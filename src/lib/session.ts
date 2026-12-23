@@ -27,21 +27,24 @@ export interface GameSession {
 export class LocalSession implements GameSession {
   private data: GameData;
   private broken = new Set<string>();
+  /** The places of a challenge, in order. Other games have none. */
+  private fixed: GameLocation[];
 
-  constructor(data: GameData) {
+  constructor(data: GameData, fixed: GameLocation[] = []) {
     this.data = data;
+    this.fixed = fixed;
   }
 
-  private pick(config: GameConfig, used: Round[]): Round | null {
-    const pool = locationsFor(config, this.data).filter((l) => !this.broken.has(l.id));
-    const location: GameLocation | null = pickLocation(pool, used.flatMap((r) => r.location ?? []), loadRecent());
+  private pick(config: GameConfig, used: Round[], fixed?: GameLocation): Round | null {
+    const pool = locationsFor(config, this.data).filter((l) => !this.broken.has(l.id) && !this.fixed.includes(l));
+    const location: GameLocation | null = fixed ?? pickLocation(pool, used.flatMap((r) => r.location ?? []), loadRecent());
     if (!location) return null;
     rememberLocation(location.id);
     return newRound(location, location);
   }
 
   async start(config: GameConfig) {
-    const first = this.pick(config, []);
+    const first = this.pick(config, [], this.fixed[0]);
     if (!first) throw new Error('There are no playable places for this mode');
     return createGame(config, first);
   }
@@ -56,7 +59,7 @@ export class LocalSession implements GameSession {
   }
 
   async next(game: Game) {
-    const round = this.pick(game.config, game.rounds);
+    const round = this.pick(game.config, game.rounds, this.fixed[game.rounds.length]);
     return round && addRound(game, round);
   }
 

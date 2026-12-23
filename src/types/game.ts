@@ -93,6 +93,8 @@ export interface Game {
   rounds: Round[];
   finished: boolean;
   startedAt: string;
+  /** The score to beat, in a game opened from somebody's link. */
+  toBeat?: number;
 }
 
 export interface Settings {

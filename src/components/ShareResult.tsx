@@ -1,0 +1,31 @@
+import { useState } from 'react';
+
+/** Opens the share sheet on phones and copies to the clipboard elsewhere. */
+export function ShareResult({ text, url }: { text: string; url: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const message = `${text}\n${url}`;
+
+  const share = async () => {
+    if ('share' in navigator && matchMedia('(pointer: coarse)').matches) {
+      try {
+        return await navigator.share({ text: message });
+      } catch (e) {
+        // Closing the share sheet is a choice, not a failure.
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    await navigator.clipboard.writeText(message).then(() => setState('copied'), () => setState('failed'));
+  };
+
+  return (
+    <div className="share">
+      <button className="btn" onClick={() => void share()}>Challenge a friend</button>
+      <p className="dim" role="status">
+        {state === 'copied' ? 'Copied. Paste it in a chat.'
+          : state === 'failed' ? 'Copying is blocked here. Copy this text yourself:'
+            : 'Share your result with a link to the same places.'}
+      </p>
+      {state === 'failed' && <textarea readOnly rows={5} aria-label="Your result" value={message} onFocus={(e) => e.target.select()} />}
+    </div>
+  );
+}

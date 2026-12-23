@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { ROUNDS_PER_GAME, gameScore, modeInfo } from '../lib/gameEngine';
+import { MAX_SCORE, challengeLink, shareText } from '../lib/challenge';
+import { gameScore, modeInfo } from '../lib/gameEngine';
 import { formatDistance, placeName } from '../lib/format';
-import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
+import { rating } from '../lib/scoring';
 import { play } from '../lib/sound';
 import type { Country, Game, Settings } from '../types/game';
 import { Donate } from './Donate';
@@ -9,6 +10,7 @@ import { Confetti, CountUp, TramRide } from './Flair';
 import { Logo } from './Logo';
 import { ResultMap } from './ResultMap';
 import { RoundRings } from './RoundRings';
+import { ShareResult } from './ShareResult';
 
 interface Props {
   game: Game;
@@ -24,9 +26,12 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
   const score = gameScore(game);
   const [one, many] = { country: ['country', 'countries'], continent: ['continent', 'continents'], distance: ['street', 'streets'] }[streak ?? 'country'];
   const unit = score === 1 ? one : many;
-  const max = ROUNDS_PER_GAME * MAX_ROUND_SCORE;
+  const max = MAX_SCORE;
+  const { toBeat } = game;
+  const lead = toBeat === undefined ? 0 : score - toBeat;
+  const modeName = (game.config.country && countries.get(game.config.country)?.name) || modeInfo(game.config.mode).name;
   const distance = game.rounds.reduce((sum, r) => sum + (r.distanceKm ?? 0), 0);
-  const celebrate = record || (!streak && score >= max * 0.6);
+  const celebrate = record || lead > 0 || (!streak && score >= max * 0.6);
 
   useEffect(() => play(celebrate ? 'win' : 'finish'), [celebrate]);
 
@@ -46,9 +51,16 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
               : `of ${max.toLocaleString('en')}. ${rating(score, max)}.`}
           </p>
           <p className="mode-name">
-            {game.config.country ? countries.get(game.config.country)?.name : modeInfo(game.config.mode).name}
+            {modeName}
             {record && <mark>New personal best</mark>}
           </p>
+          {toBeat !== undefined && (
+            <p className="verdict">
+              {lead > 0 ? `You beat ${toBeat.toLocaleString('en')} by ${lead.toLocaleString('en')}.`
+                : lead < 0 ? `${(-lead).toLocaleString('en')} short of ${toBeat.toLocaleString('en')}.`
+                  : `A draw at ${score.toLocaleString('en')}.`}
+            </p>
+          )}
           <TramRide />
         </div>
         <ol className="breakdown">
@@ -66,6 +78,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
           <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>
           <button className="btn" onClick={onMenu}>Back to menu</button>
         </div>
+        <ShareResult text={shareText(game, modeName, unit)} url={challengeLink(game)} />
         <Donate />
       </section>
     </div>

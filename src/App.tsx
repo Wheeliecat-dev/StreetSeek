@@ -3,6 +3,7 @@ import { WhoContext } from './components/AccountMenu';
 import { AccountPage } from './components/AccountPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
+import { ChallengePage } from './components/ChallengePage';
 import { DuelLobby } from './components/DuelLobby';
 import { DuelScreen } from './components/DuelScreen';
 import { FinalResults } from './components/FinalResults';
@@ -14,6 +15,7 @@ import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
+import type { Challenge } from './lib/challenge';
 import { loadGameData, loadVideoPlaces } from './lib/data';
 import { currentRound, gameScore, modeInfo, toRecord, totalScore } from './lib/gameEngine';
 import { OnlineSession } from './lib/onlineSession';
@@ -96,10 +98,22 @@ function Main({ data }: { data: GameData }) {
     setGame(await chosen.start(config));
   });
 
+  /** Runs in the browser for everybody: the answers may be known, so nothing is recorded. */
+  const playChallenge = ({ config, places, score }: Challenge, from: GameData) => attempt(async () => {
+    setLastConfig(config);
+    setRecord(false);
+    const chosen = new LocalSession(from, places);
+    setSession(chosen);
+    setGame({ ...await chosen.start(config), toBeat: score });
+    // Quitting leads to the menu. The back button returns to the challenge.
+    location.hash = '#/';
+  });
+
   const submit = (guess: Guess | null, ms: number) => attempt(async () => {
     if (!game || currentRound(game).finished) return;
     const { game: done, reward } = await session.submit(game, guess, ms);
     setGame({ ...done, finished: false });
+    if (done.toBeat !== undefined) return;
 
     const entry = toRecord(done);
     const earlier = (reward ? player : guest).games.filter((g) => g.id !== done.id);
@@ -186,6 +200,9 @@ function Main({ data }: { data: GameData }) {
           onQuit={() => setGame(null)}
         />
       );
+    }
+    if (route[0] === 'play') {
+      return <ChallengePage key={route.join('/')} link={route.slice(1)} data={data} busy={busy} onPlay={(c, from) => void playChallenge(c, from)} />;
     }
     if (route[0] === 'stats') {
       return (
