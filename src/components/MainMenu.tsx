@@ -35,21 +35,21 @@ type Choice = ModeId | (typeof QUIZZES)[number];
 const isQuiz = (choice: Choice): choice is (typeof QUIZZES)[number] => (QUIZZES as readonly string[]).includes(choice);
 
 /** All modes, folded into a few choices. The first variant is the default. */
-const CHOICES: { name: string; description: string; label?: string; variants: [Choice, string][] }[] = [
+const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
   { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
   },
-  { name: 'Europe', description: 'Five streets, one continent', variants: [['europe', 'Europe']] },
+  { name: 'Europe', description: 'One continent', variants: [['europe', 'Europe']] },
   { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
   {
-    name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
+    name: 'Streak', description: 'Until you miss', label: 'What to get right',
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
   },
   {
-    name: 'Mini-games', description: 'Something different', label: 'Mini-game',
-    variants: [['outlines', 'Outlines'], ['flags', 'Guess the flag'], ...(picturesAvailable ? [['satellite', 'Satellite view'] as [Choice, string]] : [])],
+    name: 'Mini-games', description: 'Something different', label: 'Mini-game', tiles: true,
+    variants: [['outlines', 'Outlines'], ['flags', 'Flags'], ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : [])],
   },
 ];
 
@@ -105,8 +105,13 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
     'One country': chosen && <LandShape key={country} countries={chosen} />,
     Streak: <Flame />,
     'Video walks': <VideoIcon />,
-    'Mini-games': mode === 'satellite' ? <SatelliteIcon /> : mode === 'flags' ? <FlagIcon /> : mode === 'anthems' ? <AnthemIcon />
-      : italy && <LandShape countries={italy} />,
+    'Mini-games': italy && <LandShape countries={italy} />,
+  };
+  const tileArt: Partial<Record<Choice, ReactNode>> = {
+    outlines: italy && <LandShape countries={italy} />,
+    flags: <FlagIcon />,
+    anthems: <AnthemIcon />,
+    satellite: <SatelliteIcon />,
   };
 
   const start = () => {
@@ -137,7 +142,7 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
       <div className="home-choices">
         <fieldset>
           <legend>Game mode</legend>
-          {CHOICES.map(({ name, description, label, variants }) => {
+          {CHOICES.map(({ name, description, label, tiles, variants }) => {
             const active = variants.some(([id]) => id === mode);
             return (
               <div key={name} className="choice">
@@ -147,7 +152,19 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
                   <span>{description}</span>
                   <i className="art">{art[name]}</i>
                 </label>
-                {active && variants.length > 1 && (
+                {active && tiles && (
+                  <div className="tiles">
+                    <div role="radiogroup" aria-label={label}>
+                      {variants.map(([id, text]) => (
+                        <label key={id}>
+                          <input type="radio" name="tile" checked={id === mode} onChange={() => setMode(id)} />
+                          <i>{tileArt[id]}</i>{text}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {active && !tiles && variants.length > 1 && (
                   <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as Choice)}>
                     {variants.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
                   </select>

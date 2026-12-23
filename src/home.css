@@ -61,6 +61,19 @@
 .choice .art svg { width: 100%; height: 100%; overflow: visible; }
 .choice:hover .art { scale: 1.12; rotate: -6deg; }
 .choice:has(:checked) .art { scale: 1.15; }
+/* Mini-games: the choice grows to show a small tile for each. */
+.tiles { display: grid; grid-template-rows: 1fr; animation: grow .3s cubic-bezier(.3, 1.2, .5, 1); }
+.tiles > div { min-height: 0; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 3px 14px 11px; }
+.tiles label { flex-direction: row; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border-radius: 14px; background: var(--plum); color: var(--mist); font-size: .95rem; font-weight: 800; line-height: 1.1; transition: background .15s; }
+.tiles label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tiles label:hover { background: var(--plum-up); }
+.tiles label:has(:checked) { background: var(--lamp); color: var(--night); }
+.tiles label:has(:focus-visible) { outline: 3px solid var(--plum-up); }
+.tiles i { flex: none; display: grid; width: 30px; height: 30px; }
+.tiles svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.choice:has(.tiles) > label .art { opacity: 0; }
+.choice .tiles label .land-shape path { fill: #5cb5a5; stroke: var(--night); }
+@keyframes grow { from { grid-template-rows: 0fr; } }
 .land-shape path { fill: #5cb5a5; stroke: #d5f5ec; stroke-width: 1.2; stroke-linejoin: round; transition: fill .25s; }
 .choice:has(:checked) .land-shape path { fill: var(--lamp); stroke: var(--night); }
 .land-shape { animation: pop .4s cubic-bezier(.3, 1.8, .5, 1); }
