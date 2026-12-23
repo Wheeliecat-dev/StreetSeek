@@ -113,6 +113,7 @@ names it accepts.
 These quizzes work like Outlines and cover the members of the United Nations, Kosovo, Palestine, Taiwan and Vatican City.
 `src/lib/quizzes.ts` holds that list, and the countries that share a flag or melody. Flags come from flagcdn.com, anthems from the
 United States Navy Band, through the Internet Archive, and otherwise from Wikimedia Commons.
+`src/lib/hints.ts` holds the hints for these quizzes and Outlines. Hints do not change the score.
 Anthems without a free recording are left out. The game credits each recording after the guess.
 
 To change a recording, edit `data/anthems.json`, delete its file in `public/anthems` and run the script. It refuses

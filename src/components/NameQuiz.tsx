@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { hintsFor } from '../lib/hints';
 import { draw } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import { loadBest, saveBest, type Quiz } from '../lib/storage';
@@ -114,7 +115,7 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
               </button>
             </div>
           ) : (
-            <NameForm key={index} countries={countries} pool={pool} onAnswer={settle} />
+            <NameForm key={index} countries={countries} pool={pool} hints={hintsFor(quiz, country.code)} onAnswer={settle} />
           )}
         </div>
       </div>

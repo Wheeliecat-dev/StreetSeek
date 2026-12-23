@@ -11,15 +11,18 @@ interface Props {
   onAnswer: (guess: Country | null) => void;
   /** Hears which country the field names so far. */
   onTyping?: (guess: Country | undefined) => void;
+  /** Shown one at a time, when the player asks. */
+  hints?: string[];
   disabled?: boolean;
 }
 
 /** Where a player types the name of a country. */
-export function NameForm({ countries, pool, onAnswer, onTyping, disabled }: Props) {
+export function NameForm({ countries, pool, onAnswer, onTyping, hints = [], disabled }: Props) {
   const read = useMemo(() => nameReader(countries.values()), [countries]);
   const names = useMemo(() => pool.map((c) => c.name).sort((a, b) => a.localeCompare(b)), [pool]);
   const [typed, setTyped] = useState('');
   const [hint, setHint] = useState('');
+  const [given, setGiven] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -46,7 +49,13 @@ export function NameForm({ countries, pool, onAnswer, onTyping, disabled }: Prop
       <div className="row">
         <button className="btn primary" disabled={disabled}>Guess</button>
         <button type="button" className="btn" disabled={disabled} onClick={() => onAnswer(null)}>Skip</button>
+        {hints.length > 0 && (
+          <button type="button" className="btn" disabled={disabled || given >= hints.length} onClick={() => setGiven(given + 1)}>
+            {given === 0 ? 'Hint' : given < hints.length ? 'Another hint' : 'No more hints'}
+          </button>
+        )}
       </div>
+      <div aria-live="polite">{hints.slice(0, given).map((h) => <p key={h}>{h}</p>)}</div>
     </form>
   );
 }
