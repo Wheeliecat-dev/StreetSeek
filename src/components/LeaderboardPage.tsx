@@ -159,7 +159,7 @@ function Ranking({ board, info, profile, countries, units }: RankingProps) {
 
   const row = (e: Entry) => (
     <tr key={e.username} className={e.username === me?.username ? 'is-me' : undefined}>
-      <td>{e.rank.toLocaleString('en')}</td>
+      <td>{e.rank <= 3 ? <b className={`medal medal-${e.rank}`}>{e.rank}</b> : e.rank.toLocaleString('en')}</td>
       <th scope="row">
         <a href={`#/u/${e.username}`}>
           <i className="dot" style={{ background: e.avatarColor }} aria-hidden="true" />{e.username}

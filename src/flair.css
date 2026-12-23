@@ -1,0 +1,126 @@
+/* Small touches of life on every page but the home screen. Layout lives elsewhere. */
+.page::before, .page::after {
+  content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle, #f5f1ff 0 1.2px, transparent 1.8px) 20px 30px / 230px 210px,
+    radial-gradient(circle, #cbb9f5 0 .9px, transparent 1.5px) 130px 120px / 170px 260px;
+  opacity: .5; animation: flair-twinkle 5s ease-in-out infinite;
+}
+.page::after {
+  background:
+    radial-gradient(circle, #fff3cf 0 1.4px, transparent 2px) 70px 160px / 310px 290px,
+    radial-gradient(circle, #f5f1ff 0 .9px, transparent 1.500px) 210px 60px / 190px 230px;
+  animation-delay: -2.5s;
+}
+.page-header .logo-dot, .score-card .logo-dot { animation: flair-seek 6s ease-in-out infinite; }
+.page-header nav a { transition: translate .15s; }
+.page-header nav a:hover { translate: 0 -2px; }
+
+.tram-ride { position: relative; height: 34px; overflow: hidden; border-bottom: 3px solid var(--line); pointer-events: none; }
+.tram-ride svg { position: absolute; bottom: -1px; left: 0; width: 50px; height: 30px; animation: flair-ride 22s linear infinite; }
+.page-header { margin-bottom: 0; }
+.page > .tram-ride { margin-bottom: 34px; }
+
+/* Cards get the depth of the cards on the home screen and arrive one after another. */
+.card, .badge-card:not(.is-locked) {
+  background: linear-gradient(165deg, #5538a0, #3d2577 min(60%, 260px));
+  box-shadow: inset 0 2px rgb(255 255 255 / .12), 0 5px 0 #1c0d3d;
+}
+.page > h1, .page > .lede { animation: flair-up .5s backwards; }
+.stats-grid > *, .badge-card, .duel-setup > *, .page > .card, .profile-banner, .showcase li { animation: flair-up .5s backwards; }
+:is(.stats-grid, .badge-grid, .showcase, .duel-setup) > :nth-child(2) { animation-delay: .06s; }
+:is(.stats-grid, .badge-grid, .showcase, .duel-setup) > :nth-child(3) { animation-delay: .12s; }
+:is(.stats-grid, .badge-grid, .showcase, .duel-setup) > :nth-child(4) { animation-delay: .18s; }
+:is(.stats-grid, .badge-grid, .showcase, .duel-setup) > :nth-child(n + 5) { animation-delay: .24s; }
+
+.xp-bar i { transform-origin: 0 50%; animation: flair-fill .9s .25s cubic-bezier(.2, .8, .3, 1) backwards; }
+.trend-line { stroke-dasharray: 1; animation: flair-draw 1.3s .3s ease-out backwards; }
+.trend-dot { animation: flair-pop .4s 1.3s cubic-bezier(.3, 1.8, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
+
+.badge-card { transition: translate .18s; }
+.badge-card:hover { translate: 0 -4px; }
+.badge-art { transition: rotate .3s cubic-bezier(.3, 1.8, .5, 1), scale .3s cubic-bezier(.3, 1.8, .5, 1); }
+:is(.badge-card, .showcase li):hover .badge-art:not(.locked) { rotate: -9deg; scale: 1.1; }
+.rarity-epic .badge-rim { transform-origin: 32px 32px; animation: spin 24s linear infinite; }
+.rarity-legendary { filter: drop-shadow(0 0 9px rgb(255 193 69 / .55)); }
+.toast .badge-art { animation: flair-badge .8s .15s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+
+.medal { display: inline-grid; place-items: center; width: 34px; height: 34px; margin: -5px 0 -5px -4px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .45); background: #cf8a5b; color: var(--night); font-weight: 900; }
+.medal-1 { background: var(--lamp); }
+.medal-2 { background: #d9d3ea; }
+.board tbody tr { animation: flair-up .4s backwards; }
+.board tbody tr:nth-child(2) { animation-delay: .05s; }
+.board tbody tr:nth-child(3) { animation-delay: .1s; }
+.board tbody tr:nth-child(n + 4) { animation-delay: .15s; }
+
+/* After a street */
+.reveal { animation: flair-panel .45s cubic-bezier(.2, 1, .3, 1) backwards; }
+.reveal-score, .score-card {
+  background:
+    radial-gradient(circle, rgb(245 241 255 / .55) 0 1px, transparent 1.6px) 14px 18px / 118px 96px,
+    radial-gradient(circle, rgb(255 243 207 / .5) 0 1.2px, transparent 1.8px) 70px 52px / 164px 138px,
+    linear-gradient(160deg, #180b34 45%, #3a2275);
+}
+.reveal-score h2 { animation: flair-pop .45s .12s cubic-bezier(.3, 1.6, .5, 1) backwards; transform-origin: 0 50%; }
+.reveal-body dl > * { animation: flair-up .45s .3s backwards; }
+.reveal-body dl > :nth-child(2) { animation-delay: .4s; }
+.marker-actual::after {
+  content: ""; position: absolute; inset: 0; border: 3px solid var(--lamp); border-radius: 50%;
+  animation: flair-ping 2.2s .9s ease-out infinite backwards;
+}
+/* The dots run from the guess to the street. */
+.map .guess-line { animation: flair-march .9s linear infinite; }
+
+/* After a game */
+.final-panel > * { animation: flair-up .5s backwards; }
+.final-panel > .score-card { animation-delay: .08s; }
+.final-panel > .breakdown { animation-delay: .16s; }
+.final-panel > .row { animation-delay: .24s; }
+.score-card { position: relative; overflow: hidden; box-shadow: inset 0 2px rgb(255 255 255 / .1), 0 6px 0 #1c0d3d; }
+.score-card .tram-ride { margin: 14px -28px -28px; }
+.rings li { animation: flair-pop .45s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.rings li:nth-child(1) { animation-delay: .35s; }
+.rings li:nth-child(2) { animation-delay: .47s; }
+.rings li:nth-child(3) { animation-delay: .59s; }
+.rings li:nth-child(4) { animation-delay: .71s; }
+.rings li:nth-child(n + 5) { animation-delay: .83s; }
+mark { animation: flair-record 1.6s 1s ease-in-out infinite; }
+
+.confetti { position: fixed; z-index: 50; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 15px; opacity: 0; animation: flair-fall 2.6s cubic-bezier(.3, .2, .7, 1); }
+
+/* Duels and the clock */
+.duel-cover .score { animation: flair-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
+.duel-cover h2 { animation: flair-up .4s backwards; }
+p.room-code { animation: flair-glow 2.8s ease-in-out infinite; }
+.timer.urgent { animation: flair-beat 1s ease-in-out infinite; }
+
+@keyframes flair-twinkle { 50% { opacity: .15; } }
+@keyframes flair-seek { 0%, 60%, 100% { transform: none; } 70% { transform: translate(-13px, -9px); } 82% { transform: translate(2px, -13px); } }
+@keyframes flair-ride { from { left: -60px; } to { left: calc(100% + 10px); } }
+@keyframes flair-up { from { opacity: 0; translate: 0 18px; } }
+@keyframes flair-panel { from { opacity: 0; translate: -40px 0; } }
+@keyframes flair-pop { from { opacity: 0; scale: .5; } }
+@keyframes flair-fill { from { scale: 0 1; } }
+@keyframes flair-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes flair-badge { from { rotate: -200deg; scale: 0; } }
+@keyframes flair-ping { from { scale: .8; opacity: .9; } to { scale: 2.4; opacity: 0; } }
+@keyframes flair-march { to { stroke-dashoffset: -10; } }
+@keyframes flair-record { 50% { scale: 1.06; box-shadow: 0 0 18px rgb(143 227 203 / .6); } }
+@keyframes flair-fall {
+  0% { opacity: 1; transform: rotate(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 100vh) rotate3d(1, .6, .4, 900deg); }
+}
+@keyframes flair-glow { 50% { box-shadow: 0 0 26px rgb(255 193 69 / .3); } }
+@keyframes flair-beat { 0%, 100% { scale: 1; } 12% { scale: 1.09; } }
+
+@media (max-width: 760px) {
+  .page > .tram-ride { margin-bottom: 22px; }
+  @keyframes flair-panel { from { opacity: 0; translate: 0 40px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .page::before, .page::after, .page *, .final *, .results *, .timer, .toast * { animation: none !important; }
+  .tram-ride svg { left: 24px; }
+}

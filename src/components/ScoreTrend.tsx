@@ -45,7 +45,7 @@ export function ScoreTrend({ points, max, format }: { points: TrendPoint[]; max:
         {points.length > 1 && <text x={PAD.left} y={H - 6}>{points[0].label}</text>}
         <text x={W - PAD.right} y={H - 6} textAnchor="end">{points.at(-1)!.label}</text>
         {active !== null && <line className="trend-cursor" x1={x(shown)} x2={x(shown)} y1={PAD.top} y2={H - PAD.bottom} />}
-        <polyline className="trend-line" points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
+        <polyline className="trend-line" pathLength={1} points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
         <circle className="trend-dot" cx={x(shown)} cy={y(point.value)} r="5" />
       </svg>
     </figure>

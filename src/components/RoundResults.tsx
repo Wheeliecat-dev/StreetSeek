@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { formatDistance, placeName } from '../lib/format';
 import { STREAK_DISTANCE_KM, type ModeInfo } from '../lib/gameEngine';
 import type { Country, Round, Settings } from '../types/game';
+import { Confetti, CountUp } from './Flair';
 import { ResultMap } from './ResultMap';
 
 interface Props {
@@ -38,6 +39,7 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
   return (
     <div className="results">
       <ResultMap rounds={rounds} highlight={highlight} besidePanel />
+      {(streak ? round.correct : round.countryCorrect) && <Confetti />}
       <section className="reveal" aria-live="polite">
         <div className="reveal-score">
           <h2>{headline}</h2>
@@ -61,22 +63,4 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
       </section>
     </div>
   );
-}
-
-function CountUp({ to }: { to: number }) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setValue(to);
-      return;
-    }
-    const start = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      const t = Math.min(1, Math.max(0, now - start) / 700);
-      setValue(Math.round(to * (1 - (1 - t) ** 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [to]);
-  return <>{value.toLocaleString('en')}</>;
 }

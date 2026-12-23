@@ -6,6 +6,7 @@ import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, Settings } from '../types/game';
 import { timeName } from './DuelLobby';
+import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
 import { Page } from './Page';
 import { PanoramaViewer } from './PanoramaViewer';
@@ -195,7 +196,7 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
         <div className="duel-cover" role="status">
           <h2>Street {round.n}</h2>
           {countdown !== null
-            ? <p className="score">{countdown}</p>
+            ? <p className="score" key={countdown}>{countdown}</p>
             : <p>{loaded ? `Waiting for ${opponent} to load the street` : 'Loading the street'}</p>}
         </div>
       )}
@@ -233,6 +234,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
   return (
     <div className="results">
       <ResultMap rounds={mine} rivals={theirs} besidePanel />
+      {a > b && <Confetti />}
       <section className="reveal" aria-live="polite">
         <div className="reveal-score">
           <h2>{a > b ? 'Your street.' : a < b ? 'Their street.' : 'Even.'}</h2>
@@ -291,6 +293,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
   return (
     <div className="final">
       {over.length > 0 ? <ResultMap rounds={mine} rivals={theirs} /> : <div className="map" />}
+      {duel.result === 'won' && <Confetti />}
       <section className="final-panel">
         <h1>{headline(duel)}</h1>
         {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${nameOf(opponent)} left the duel.` : 'You left the duel.'}</p>}
@@ -299,7 +302,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
           {[me, opponent].map((p, i) => (
             <div key={i}>
               <p className="duel-name"><Avatar player={p} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</p>
-              <p className="score">{points((i ? theirs : mine).reduce((sum, r) => sum + (r.score ?? 0), 0))}</p>
+              <p className="score"><CountUp to={(i ? theirs : mine).reduce((sum, r) => sum + (r.score ?? 0), 0)} ms={1100} /></p>
               <p>{p && `Level ${levelOf(p.xp).level}`}{duel.bestOf === 3 && p && `, ${p.wins} ${p.wins === 1 ? 'match' : 'matches'} won`}</p>
             </div>
           ))}

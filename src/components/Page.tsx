@@ -1,4 +1,5 @@
 import { accountsEnabled } from '../lib/supabase';
+import { TramRide } from './Flair';
 import { Logo } from './Logo';
 
 /** Frame shared by every screen that is not the menu or a game. */
@@ -12,6 +13,7 @@ export function Page({ title, children }: { title: string; children: React.React
           {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a><a href="#/account">Account</a></>}
         </nav>
       </header>
+      <TramRide />
       <h1>{title}</h1>
       {children}
     </main>

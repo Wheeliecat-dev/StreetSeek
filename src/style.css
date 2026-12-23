@@ -137,8 +137,8 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 .reveal-score { padding: 40px 36px 32px; background: var(--night); }
 .reveal-score h2 { font-size: 3rem; }
 .reveal-score .score { margin: 12px 0 14px; font-size: 5rem; }
-.reveal-score p:last-child { font-size: 1.15rem; color: var(--haze); }
-.reveal-score h2 + p:last-child { margin-top: 12px; }
+.reveal-score p:last-child:not(.score) { font-size: 1.15rem; color: var(--haze); }
+.reveal-score h2 + p:last-child:not(.score) { margin-top: 12px; }
 .reveal-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: 30px 36px 32px; }
 .reveal-body dl { display: grid; gap: 20px; }
 .reveal-body dt { display: flex; align-items: center; gap: 10px; color: var(--haze); }
@@ -193,7 +193,7 @@ mark { padding: 5px 14px 2px; border-radius: 16px; background: var(--mint); colo
   .reveal-score { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 28px 20px 14px; border-radius: inherit; }
   .reveal-score h2 { font-size: 2.1rem; }
   .reveal-score .score { margin: 0; font-size: 2.4rem; }
-  .reveal-score p:last-child { width: 100%; }
+  .reveal-score p:last-child:not(.score) { width: 100%; }
   .reveal-body { gap: 16px; padding: 0 20px 20px; }
   .reveal-body dl { gap: 14px; padding: 18px; border-radius: 22px; background: var(--plum); }
   .reveal-body dd { font-size: 1.2rem; }

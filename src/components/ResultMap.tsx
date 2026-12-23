@@ -41,7 +41,7 @@ export function ResultMap({ rounds, rivals, highlight, besidePanel }: Props) {
         if (lng - actual.lng < -180) lng += 360;
         const guessed = L.latLng(guess.lat, lng);
         bounds.extend(guessed);
-        L.polyline([guessed, actual], { color: kind === 'rival' ? COLORS.rival : COLORS.line, weight: 3, dashArray: '2 8' }).addTo(map);
+        L.polyline([guessed, actual], { color: kind === 'rival' ? COLORS.rival : COLORS.line, weight: 3, dashArray: '2 8', className: 'guess-line' }).addTo(map);
         marker(guessed, kind, { title, interactive: false }).addTo(map);
       }
       marker(actual, 'actual', { title, interactive: false, zIndexOffset: 1000 }).addTo(map);

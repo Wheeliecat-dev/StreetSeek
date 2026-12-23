@@ -1,3 +1,5 @@
+import { Tram } from './Flair';
+
 /**
  * The little town on top of the globe. The globe's centre is 0,0 and its radius
  * is 500, so everything stands on the ground after a turn around the centre.
@@ -127,19 +129,7 @@ export function PlanetTown() {
 
       <g className="tram">
         <g transform={`translate(0 ${-R - 5})`}>
-          <path d="M-6-60 8-68-4-76" fill="none" stroke={DARK} strokeWidth="3" />
-          <rect x="-66" y="-56" width="132" height="48" rx="10" fill={LAMP} />
-          <path d="M-66-44v-6a10 10 0 0 1 10-10H56a10 10 0 0 1 10 10v6Z" fill="#f5f1ff" />
-          {[-57, -31, -5, 21].map((x) => <rect key={x} x={x} y="-40" width="21" height="17" rx="3" fill="#241149" />)}
-          <path d="M47-40h12a5 5 0 0 1 5 5v12H47Z" fill="#b8f0e2" />
-          {[-47, -21, 31].map((x) => <circle key={x} cx={x} cy="-28" r="5" fill="#cbb9f5" />)}
-          <path d="M-66-16H66" stroke="#e0567a" strokeWidth="4" />
-          <circle cx="63" cy="-13" r="4" fill="#fff" />
-          {[-40, 40].map((x) => (
-            <g key={x} transform={`translate(${x} -4)`}>
-              <g className="wheel"><circle r="9" fill={DARK} /><path d="M-6 0H6M0-6V6" stroke="#a48ce0" strokeWidth="2.500" /></g>
-            </g>
-          ))}
+          <Tram />
         </g>
       </g>
     </svg>

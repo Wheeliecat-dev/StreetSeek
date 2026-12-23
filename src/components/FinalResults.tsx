@@ -2,6 +2,7 @@ import { ROUNDS_PER_GAME, gameScore, modeInfo } from '../lib/gameEngine';
 import { formatDistance, placeName } from '../lib/format';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
 import type { Country, Game, Settings } from '../types/game';
+import { Confetti, CountUp, TramRide } from './Flair';
 import { Logo } from './Logo';
 import { ResultMap } from './ResultMap';
 import { RoundRings } from './RoundRings';
@@ -26,11 +27,12 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
   return (
     <div className="final">
       <ResultMap rounds={game.rounds} />
+      {(record || (!streak && score >= max * 0.6)) && <Confetti />}
       <section className="final-panel">
         <h1>{streak ? 'That’s your streak.' : 'That’s your five.'}</h1>
         <div className="score-card">
           <Logo />
-          <p className="score">{score.toLocaleString('en')}</p>
+          <p className="score"><CountUp to={score} ms={1100} /></p>
           <RoundRings rounds={game.rounds} />
           <p>
             {streak
@@ -41,6 +43,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
             {game.config.country ? countries.get(game.config.country)?.name : modeInfo(game.config.mode).name}
             {record && <mark>New personal best</mark>}
           </p>
+          <TramRide />
         </div>
         <ol className="breakdown">
           {game.rounds.map((round) => (
