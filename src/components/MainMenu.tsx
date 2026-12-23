@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { GlobeFocus } from '../lib/globe';
 import { MODES, ROUNDS_PER_GAME, modeInfo } from '../lib/gameEngine';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
+import { DayStreak } from './DayStreak';
+import { Flame, GlobeIcon, LandShape } from './HomeArt';
+import { HomeStage } from './HomeStage';
 import { Logo } from './Logo';
-import { StreetScene } from './StreetScene';
 import '../home.css';
 
 interface Props {
@@ -33,6 +36,10 @@ const CHOICES: { name: string; description: string; label?: string; variants: [M
   },
 ];
 
+const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
+/** How long the globe rushes closer before the game opens. */
+const LAUNCH_MS = 480;
+
 export function MainMenu({ data, player, settings, initial, onSettings, onPlay }: Props) {
   const playable = useMemo(() => {
     const counts = new Map<string, number>();
@@ -46,8 +53,50 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
   const [mode, setMode] = useState<ModeId>(modeInfo(initial.mode).id);
   const [country, setCountry] = useState(initial.country ?? playable[0]?.code);
 
+  const [launching, setLaunching] = useState(false);
+  const space = useRef<HTMLDivElement>(null);
+
+  const europe = useMemo(
+    () => [...data.countries.values()].filter((c) => c.continent === 'Europe' && c.code !== 'RU'),
+    [data],
+  );
+  const chosen = useMemo(() => {
+    const found = country ? data.countries.get(country) : undefined;
+    return found && [found];
+  }, [data, country]);
+
+  const focus = useMemo<GlobeFocus | null>(() => {
+    if (mode === 'europe' || mode === 'streak-europe') {
+      return { target: { lat: 50, lng: 14 }, codes: new Set(europe.map((c) => c.code)), pin: false };
+    }
+    if (mode !== 'country' || !country) return null;
+    // The middle of the playable places, which is always near a road.
+    const places = data.locations.filter((l) => l.country === country);
+    const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
+    return {
+      target: { lat: middle(places.map((l) => l.latitude)), lng: middle(places.map((l) => l.longitude)) },
+      codes: new Set([country]),
+      pin: true,
+    };
+  }, [mode, country, data, europe]);
+
+  const art: Record<string, ReactNode> = {
+    World: <GlobeIcon />,
+    Europe: <LandShape countries={europe} within={EUROPE} />,
+    'One country': chosen && <LandShape key={country} countries={chosen} />,
+    Streak: <Flame />,
+  };
+
+  const start = () => {
+    const config: GameConfig = mode === 'country' ? { mode, country } : { mode };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onPlay(config);
+    setLaunching(true);
+    setTimeout(() => onPlay(config), LAUNCH_MS);
+  };
+
   return (
-    <main className="home">
+    <main className={launching ? 'home launching' : 'home'}>
+      <HomeStage data={data} focus={focus} space={space} />
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">
         <a href="#/stats">Statistics</a>
@@ -56,7 +105,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
       </nav>
       <PlayerChip player={player} />
 
-      <div className="porthole"><StreetScene /></div>
+      <div className="home-space" ref={space} />
 
       <div className="home-choices">
         <fieldset>
@@ -69,6 +118,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
                   <input type="radio" name="mode" checked={active} onChange={() => setMode(variants[0][0])} />
                   <b>{name}</b>
                   <span>{description}</span>
+                  <i className="art">{art[name]}</i>
                 </label>
                 {active && variants.length > 1 && (
                   <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>
@@ -95,7 +145,18 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
         </div>
       </div>
 
-      <button className="btn primary home-play" onClick={() => onPlay(mode === 'country' ? { mode, country } : { mode })}>
+      <aside className="home-side">
+        <DayStreak games={player.games} />
+        {accountsEnabled && (
+          <a className="home-duel" href="#/duel">
+            <b>Duel a friend</b>
+            <span>Same streets, same clock</span>
+            <i className="art" aria-hidden="true"><i /><i /></i>
+          </a>
+        )}
+      </aside>
+
+      <button className="btn primary home-play" disabled={launching} onClick={start}>
         Play
       </button>
     </main>
@@ -108,10 +169,10 @@ function PlayerChip({ player: { xp, profile } }: { player: Player }) {
   const signIn = accountsEnabled && !profile;
   return (
     <div className="home-player">
-      <a className="level" href={profile ? '#/account' : '#/stats'} title={`${into} of ${needed} XP to the next level`}>
+      <a className="level" href={profile ? '#/account' : '#/stats'} title={`Level ${level}`}>
         {profile && <b>{profile.username}</b>}
-        <span>Level {level}</span>
-        <i><i style={{ width: `${(into / needed) * 100}%` }} /></i>
+        <span>{into} of {needed} XP</span>
+        <i style={{ '--part': `${(into / needed) * 100}%` } as CSSProperties} aria-label={`Level ${level}`}>{level}</i>
       </a>
       {signIn && <a className="btn" href="#/account">Sign in</a>}
     </div>

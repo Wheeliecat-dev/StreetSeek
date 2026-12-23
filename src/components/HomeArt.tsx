@@ -1,0 +1,67 @@
+import { useMemo } from 'react';
+import { outerRings, simplify } from '../lib/globe';
+import type { Country } from '../types/game';
+
+const span = (ring: GeoJSON.Position[]) => {
+  const xs = ring.map((p) => p[0]);
+  const ys = ring.map((p) => p[1]);
+  return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+};
+
+/** The outline of one or more countries, without their far-away islands. */
+export function LandShape({ countries, within }: { countries: Country[]; within?: ReturnType<typeof span> }) {
+  const { path, box } = useMemo(() => {
+    const rings = countries.flatMap(outerRings).map((ring) => ({ ring, ...span(ring) }));
+    const area = (r: ReturnType<typeof span>) => (r.right - r.left) * (r.top - r.bottom);
+    const main = rings.reduce((a, b) => (area(b) > area(a) ? b : a));
+    const margin = 0.35 * Math.max(main.right - main.left, main.top - main.bottom);
+    const frame = within ?? {
+      left: main.left - margin, right: main.right + margin, bottom: main.bottom - margin, top: main.top + margin,
+    };
+    const kept = rings.filter((r) =>
+      r.left >= frame.left && r.right <= frame.right && r.bottom >= frame.bottom && r.top <= frame.top && area(r) > area(main) * 0.002);
+    const squeeze = Math.cos((((main.top + main.bottom) / 2) * Math.PI) / 180);
+    const grid = Math.max(main.right - main.left, main.top - main.bottom) / 90;
+    const at = ([lng, lat]: GeoJSON.Position) => `${(lng * squeeze).toFixed(2)} ${(-lat).toFixed(2)}`;
+    const left = Math.min(...kept.map((r) => r.left)) * squeeze;
+    const right = Math.max(...kept.map((r) => r.right)) * squeeze;
+    const top = Math.max(...kept.map((r) => r.top));
+    const bottom = Math.min(...kept.map((r) => r.bottom));
+    return {
+      path: kept.map((r) => `M${simplify(r.ring, grid).map(at).join('L')}Z`).join(''),
+      box: `${left} ${-top} ${right - left} ${top - bottom}`,
+    };
+  }, [countries, within]);
+  return (
+    <svg className="land-shape" viewBox={box} aria-hidden="true">
+      <path d={path} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="34" fill="#6a4bd0" />
+      <clipPath id="globe-icon"><circle cx="40" cy="40" r="34" /></clipPath>
+      <g clipPath="url(#globe-icon)">
+        <g className="globe-land" fill="#5cb5a5">
+          {[0, 90].map((x) => (
+            <path key={x} transform={`translate(${x} 0)`} d="M8 20q10-12 22-8l4 10-10 6-4 12-12-6ZM22 44q12-2 14 8l-8 18-8-12ZM48 14q18-8 32 4l-4 16-14 2-6-8-8 2ZM52 38q12-4 16 6l-6 18-8-4Z" />
+          ))}
+        </g>
+        <circle cx="54" cy="52" r="42" fill="none" stroke="#180b34" strokeOpacity=".28" strokeWidth="22" />
+      </g>
+      <path d="M18 24a28 28 0 0 1 14-10" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Flame() {
+  return (
+    <svg className="flame" viewBox="0 0 64 80" aria-hidden="true">
+      <path className="flame-outer" d="M33 2c4 14 22 22 22 46a23 23 0 0 1-46 0c0-10 5-15 9-22 2 6 4 8 7 9 2-12 0-22 8-33Z" fill="#ff8a3d" />
+      <path className="flame-inner" d="M33 32c2 9 11 13 11 24a12 12 0 0 1-24 0c0-6 3-9 5-13 2 3 3 4 5 4 1-6 0-10 3-15Z" fill="#ffd561" />
+    </svg>
+  );
+}
