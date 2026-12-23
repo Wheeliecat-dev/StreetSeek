@@ -8,6 +8,15 @@ const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_b
 /** Map overlay colours. Orchid is always the guess, Lamp always the real street, pink the opponent. */
 export const COLORS = { guess: '#b99dff', actual: '#ffc145', rival: '#ff9ec4', caught: '#8fe3cb', line: '#f5f1ff' };
 
+/**
+ * Fetches the English map ahead of the first round. A tab that stays open while a new
+ * version of the site goes live could not fetch it later, and would show local names.
+ */
+export function preloadMap(): void {
+  // Without it, createMap tries again and has its own fallback.
+  if (!TILES) import('./englishMap').then(({ prepare }) => prepare()).catch(() => {});
+}
+
 /** Creates a world map that keeps up with the size of its container. */
 export function createMap(container: HTMLElement): { map: L.Map; destroy: () => void } {
   const map = L.map(container, {

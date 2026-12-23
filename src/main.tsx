@@ -5,9 +5,12 @@ import '@fontsource-variable/overpass';
 import './style.css';
 import './progress.css';
 import App from './App';
+import { preloadMap } from './lib/leaflet';
 import { listenForClicks } from './lib/sound';
 
 listenForClicks();
+// Late enough not to slow down the first page.
+addEventListener('load', () => setTimeout(preloadMap, 1500));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
