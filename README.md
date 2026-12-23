@@ -137,10 +137,11 @@ supabase/              database schema, server rules and seed data
 
 The site is static. `vercel.json` is set up for Vercel: import the repository and deploy.
 
-Map tiles default to OpenStreetMap's public server, which is meant for light use. For a site with
-real traffic, set `VITE_MAP_TILES` to another tile source.
+The map comes from OpenFreeMap, which is free and needs no key, with all names in English. When it
+cannot load, the game falls back to OpenStreetMap's own tiles, which show local names. To use another
+raster map, set `VITE_MAP_TILES`.
 
 ## Credits
 
-Imagery: Panoramax contributors. Map: OpenStreetMap contributors. Borders and place names: Natural Earth.
+Imagery: Panoramax contributors. Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Borders and place names: Natural Earth.
 Typeface: Overpass (SIL Open Font License).

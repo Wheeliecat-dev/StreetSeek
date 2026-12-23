@@ -1,10 +1,9 @@
 import L from 'leaflet';
 import type { LatLng } from '../types/game';
 
-const TILES = import.meta.env.VITE_MAP_TILES || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION =
-  import.meta.env.VITE_MAP_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+const TILES = import.meta.env.VITE_MAP_TILES;
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
 
 /** Map overlay colours. Orchid is always the guess, Lamp always the real street, pink the opponent. */
 export const COLORS = { guess: '#b99dff', actual: '#ffc145', rival: '#ff9ec4', caught: '#8fe3cb', line: '#f5f1ff' };
@@ -15,12 +14,25 @@ export function createMap(container: HTMLElement): { map: L.Map; destroy: () => 
     center: [20, 0], zoom: 1, minZoom: 1, worldCopyJump: true, zoomSnap: 0.5,
   });
   map.attributionControl.setPrefix(false);
-  L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+  map.setMaxZoom(19);
+  let removed = false;
+  const addTiles = (url: string) =>
+    L.tileLayer(url, { attribution: import.meta.env.VITE_MAP_ATTRIBUTION || OSM, maxZoom: 19 }).addTo(map);
+  if (TILES) addTiles(TILES);
+  else {
+    // Loaded apart, because the menu and the panorama do not need it.
+    import('./englishMap')
+      .then(({ englishLayer }) => englishLayer())
+      .then((layer) => { if (!removed) layer.addTo(map); })
+      // Local names are better than no map.
+      .catch(() => { if (!removed) addTiles(OSM_TILES); });
+  }
   const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
   observer.observe(container);
   return {
     map,
     destroy: () => {
+      removed = true;
       observer.disconnect();
       map.remove();
     },
