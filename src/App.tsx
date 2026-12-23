@@ -57,7 +57,7 @@ function Main({ data }: { data: GameData }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [toasts, setToasts] = useState<Unlock[]>([]);
-  const [lastConfig, setLastConfig] = useState<GameConfig>({ mode: 'world' });
+  const [lastConfig, setLastConfig] = useState<GameConfig>({ mode: 'video' });
   /** Chosen once per visit, so it stays put while the player moves between pages. */
   const [suggested] = useState(() => suggestCountry(data.locations, loadSuggested()));
   useEffect(() => {
