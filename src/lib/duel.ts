@@ -1,9 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GameLocation, Guess, ModeId, Round } from '../types/game';
-import { newRound } from './gameEngine';
+import type { Country, GameLocation, Guess, ModeId, Round } from '../types/game';
+import { modeInfo, newRound } from './gameEngine';
+import { outlineCountries } from './outlines';
+import { states } from './quizzes';
 import { rpc } from './supabase';
 
-export const DUEL_MODES: ModeId[] = ['video', 'world', 'europe', 'no-move', 'nmpz', 'satellite'];
+/** Mini-games about naming a country. In a duel, a round is then a question instead of a place. */
+const QUIZZES = {
+  outlines: { name: 'Outlines', thing: 'Outline', title: 'Which country is this?', pool: outlineCountries },
+  flags: { name: 'Guess the flag', thing: 'Flag', title: 'Whose flag is this?', pool: states },
+} satisfies Record<string, { name: string; thing: string; title: string; pool: (countries: Iterable<Country>) => Country[] }>;
+export type DuelQuiz = keyof typeof QUIZZES;
+export type DuelMode = ModeId | DuelQuiz;
+
+/** The first one is the default. */
+export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz'];
+export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'satellite'];
+
+const isQuiz = (mode: DuelMode): mode is DuelQuiz => mode in QUIZZES;
+export const quizOf = (mode: DuelMode) => (isQuiz(mode) ? { id: mode, ...QUIZZES[mode] } : null);
+export const duelModeName = (mode: DuelMode): string => (isQuiz(mode) ? QUIZZES[mode] : modeInfo(mode)).name;
+/** What one round is about: a street, an outline or a flag. */
+export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? 'Street';
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
 export interface DuelPlayer {
@@ -22,6 +40,8 @@ export interface DuelPlayer {
 
 interface Result {
   guess: Guess | null;
+  /** The country somebody named. Only in quizzes. */
+  named?: string | null;
   km: number | null;
   score: number;
   correct: boolean;
@@ -31,6 +51,7 @@ interface Result {
 /** Times are server times in milliseconds. */
 export interface DuelRound {
   n: number;
+  /** In quizzes, the code of the country to name. */
   locationId: string;
   heading: number;
   startsAt: number | null;
@@ -49,7 +70,7 @@ export interface DuelRound {
 export interface Duel {
   id: string;
   code: string | null;
-  mode: ModeId;
+  mode: DuelMode;
   /** null in ranked, where a street has no end until somebody locks in. */
   seconds: number | null;
   ranked: boolean;
@@ -76,7 +97,7 @@ export interface DuelRecord {
   recent: {
     id: string;
     at: string;
-    mode: ModeId;
+    mode: DuelMode;
     result: 'won' | 'lost' | 'draw';
     ended: Duel['ended'];
     opponent: string | null;

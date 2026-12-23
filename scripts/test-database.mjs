@@ -521,6 +521,69 @@ await test('a duel can be about videos', async () => {
   for (const r of state.rounds) assert.equal(r.location.videoBy, videos.find((v) => v.id === r.locationId).videoBy);
 });
 
+await test('a duel can be a quiz, which stays out of history, badges and XP', async () => {
+  const quizzes = await vite.ssrLoadModule('/src/lib/quizzes.ts');
+  const { outlineCountries } = await vite.ssrLoadModule('/src/lib/outlines.ts');
+  const all = [...data.countries.values()];
+  for (const [mode, list] of [['outlines', outlineCountries(all)], ['flags', quizzes.states(all)]]) {
+    const { rows: [{ pool }] } = await db.query('select private.quiz_pool($1) pool', [mode]);
+    assert.deepEqual([...pool].sort(), list.map((c) => c.code).sort(), `${mode} are the same on the server and in the browser`);
+  }
+  for (const [a, b] of [['ID', 'MC'], ['RO', 'TD'], ['ID', 'RO'], ['FR', 'NL'], ['FR', 'FR']]) {
+    const { rows: [{ ok }] } = await db.query("select private.quiz_correct('flags', $1, $2) ok", [a, b]);
+    assert.equal(ok, quizzes.sameFlag({ code: a }, { code: b }), `${a} ${b}`);
+  }
+  const before = await call(cat, 'my_player');
+  const quizStart = async (id) => {
+    const r = latest(await call(cat, 'duel_state', id));
+    for (const p of [cat, dan]) await call(p, 'duel_loaded', id, r.n, r.locationId);
+    await passes(id, '4 seconds');
+    return r;
+  };
+  for (const mode of ['outlines', 'flags']) {
+    const id = await opened(mode, 60, 3);
+    const swapped = latest(await call(cat, 'duel_state', id)).locationId;
+    assert.notEqual(latest(await call(cat, 'duel_replace', id, 1, swapped)).locationId, swapped);
+    let state;
+    for (let n = 1; n <= 5; n++) {
+      const r = await quizStart(id);
+      assert.deepEqual([r.n, r.location, r.mine, r.theirs], [n, null, null, null]);
+      await assert.rejects(call(cat, 'duel_name', id, n, 'QQ'), /Unknown country/);
+      await call(cat, 'duel_guess', id, n, 0, 0); // A pin is no answer.
+      const waiting = latest(await call(cat, 'duel_name', id, n, r.locationId));
+      assert.deepEqual([waiting.guessed, waiting.mine], [true, null]);
+      await call(cat, 'duel_name', id, n, null); // Too late to change it.
+      state = await call(dan, 'duel_name', id, n, n === 1 ? null : n === 2 ? r.locationId : r.locationId === 'NL' ? 'BE' : 'NL');
+      const done = latest(state);
+      assert.equal(done.location.country, r.locationId);
+      assert.deepEqual([done.theirs.named, done.theirs.correct, done.mine.correct], [r.locationId, true, n === 2]);
+      assert(done.theirs.score > 4700 && done.theirs.score <= 5000);
+      if (n < 5) await both(id, n);
+    }
+    assert.deepEqual([state.status, state.result, state.seriesOver], ['finished', 'lost', false]);
+    assert.equal(state.opponent.total, state.rounds.reduce((sum, r) => sum + r.theirs.score, 0));
+    assert.equal(new Set(state.rounds.map((r) => r.locationId)).size, 5);
+    const [recent] = (await call(cat, 'my_duels')).recent;
+    assert.deepEqual([recent.mode, recent.mine, recent.theirs], [mode, state.opponent.total, state.me.total]);
+    const next = await call(cat, 'duel_again', id);
+    await call(dan, 'duel_again', id);
+    const again = await quizStart(next);
+    await passes(next, '30 seconds');
+    await call(cat, 'duel_name', next, 1, again.locationId);
+    const half = latest(await call(dan, 'duel_name', next, 1, again.locationId));
+    assert(Math.abs(half.mine.score - 3700) < 100, 'half the time costs a quarter of the points');
+    await both(next, 1);
+    const second = await quizStart(next);
+    await passes(next, '63 seconds');
+    const late = latest(await call(dan, 'duel_name', next, 2, second.locationId));
+    assert.deepEqual([late.mine.named, late.mine.score, late.mine.ms], [null, 0, 60_000]);
+  }
+  const after = await call(cat, 'my_player');
+  assert.deepEqual([after.games.length, after.xp], [before.games.length, before.xp]);
+  await assert.rejects(call(eve, 'duel_name', await opened('flags', 60, 1), 1, 'FR'), /Duel not found/);
+  await assert.rejects(call(cat, 'start_game', 'flags', null), /check constraint/);
+});
+
 await test('best of three goes on until somebody has two wins', async () => {
   let id = await opened('world', 90, 3);
   assert.equal((await match(id, [1, 2, 3, 4, 5])).seriesOver, false);

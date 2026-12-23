@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
-import { DUEL_MODES, DUEL_TIMES, type DuelRecord } from '../lib/duel';
-import { modeInfo } from '../lib/gameEngine';
+import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, type DuelMode, type DuelRecord } from '../lib/duel';
 import { rpc } from '../lib/supabase';
-import type { ModeId } from '../types/game';
 import { SignIn } from './AccountPage';
 import { Page } from './Page';
 
@@ -29,7 +27,7 @@ export function DuelLobby({ account, invitation }: { account: Account; invitatio
 }
 
 function Rooms({ invitation }: { invitation?: string }) {
-  const [mode, setMode] = useState<ModeId>('video');
+  const [mode, setMode] = useState<DuelMode>(DUEL_MODES[0]);
   const [seconds, setSeconds] = useState(90);
   const [bestOf, setBestOf] = useState(1);
   const [code, setCode] = useState(invitation ?? '');
@@ -73,7 +71,7 @@ function Rooms({ invitation }: { invitation?: string }) {
 
   return (
     <Page title="Duel a friend">
-      <p className="lede">You both get the same five streets and the same clock. The most points win.</p>
+      <p className="lede">You both get the same five rounds and the same clock. The most points win.</p>
       {record?.active && (
         <p className="duel-active">Your duel is still going. <a className="btn primary" href={`#/duel/${record.active}`}>Return to it</a></p>
       )}
@@ -85,11 +83,14 @@ function Rooms({ invitation }: { invitation?: string }) {
         >
           <h2>Open a room</h2>
           <label className="field"><span>Game mode</span>
-            <select value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>
-              {DUEL_MODES.map((m) => <option key={m} value={m}>{modeInfo(m).name}</option>)}
+            <select value={mode} onChange={(e) => setMode(e.target.value as DuelMode)}>
+              {DUEL_MODES.map((m) => <option key={m} value={m}>{duelModeName(m)}</option>)}
+              <optgroup label="Mini-games">
+                {DUEL_MINI_GAMES.map((m) => <option key={m} value={m}>{duelModeName(m)}</option>)}
+              </optgroup>
             </select>
           </label>
-          <label className="field"><span>Time per street</span>
+          <label className="field"><span>Time per round</span>
             <select value={seconds} onChange={(e) => setSeconds(Number(e.target.value))}>
               {DUEL_TIMES.map((s) => <option key={s} value={s}>{timeName(s)}</option>)}
             </select>
@@ -117,7 +118,7 @@ function Rooms({ invitation }: { invitation?: string }) {
                 {record.recent.map((d) => (
                   <tr key={d.id}>
                     <th scope="row"><a href={`#/duel/${d.id}`}>{d.opponent ?? 'Deleted player'}</a></th>
-                    <td className="board-extra">{modeInfo(d.mode).name}</td>
+                    <td className="board-extra">{duelModeName(d.mode)}</td>
                     <td>{RESULTS[d.result]}{d.ended === 'forfeit' && ', left early'}</td>
                     <td><b>{d.mine.toLocaleString('en')}</b> to {d.theirs.toLocaleString('en')}</td>
                   </tr>

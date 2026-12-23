@@ -120,6 +120,13 @@ three, with a rematch afterwards. The server decides everything:
 - Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
+The mini-games work in duels too. In Outlines and Guess the flag, a round is a country to name:
+
+- A right answer is worth 5,000 points at once, going down to 2,500 when time is up. A wrong or skipped one scores zero.
+- A country name that is typed but not sent still counts when time is up.
+- Like the solo quizzes, these duels do not count for statistics, badges or XP.
+- `private.quiz_pool()` lists the countries. `npm run db:test` checks that it matches the lists in `src/lib`.
+
 ### Ranked
 
 A signed-in player looks for an opponent and plays one match of five streets worldwide, with free movement.

@@ -4,7 +4,7 @@ import type { Country } from '../types/game';
 import { LandShape } from './HomeArt';
 import { NameQuiz } from './NameQuiz';
 
-function Outline({ country, shown }: { country: Country; shown: boolean }) {
+export function Outline({ country, shown }: { country: Country; shown: boolean }) {
   const countries = useMemo(() => [country], [country]);
   return (
     <div className="quiz-shape" role="img" aria-label={shown ? `The outline of ${country.name}` : 'The outline of a country'}>

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { nameReader } from '../lib/outlines';
+import { useState, type ReactNode } from 'react';
 import { draw } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import { loadBest, saveBest, type Quiz } from '../lib/storage';
 import type { Country } from '../types/game';
 import { Confetti } from './Flair';
+import { NameForm } from './NameForm';
 import { Page } from './Page';
 
 interface Answer {
@@ -35,18 +35,12 @@ const same = (guess: Country, answer: Country) => guess === answer;
 
 /** Ten countries to name. Runs in the browser, without a server. */
 export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, children, about, note }: Props) {
-  const read = useMemo(() => nameReader(countries.values()), [countries]);
-  const names = useMemo(() => pool.map((c) => c.name).sort((a, b) => a.localeCompare(b)), [pool]);
-
   const [asked, setAsked] = useState(() => draw(pool));
   const [answers, setAnswers] = useState<Answer[]>([]);
   /** The answer to the current question is on screen. */
   const [shown, setShown] = useState(false);
-  const [typed, setTyped] = useState('');
-  const [hint, setHint] = useState('');
   const [best, setBest] = useState(() => loadBest(quiz));
   const [record, setRecord] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
 
   const index = answers.length - (shown ? 1 : 0);
   const country = asked[index];
@@ -54,17 +48,11 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
   const right = answers.filter(isRight).length;
   const last = answers[answers.length - 1];
 
-  useEffect(() => {
-    if (!shown) input.current?.focus();
-  }, [shown, index]);
-
   const settle = (guess: Country | null) => {
     const correct = isRight({ country, guess });
     play(correct ? 'good' : 'miss');
     setAnswers([...answers, { country, guess }]);
     setShown(true);
-    setTyped('');
-    setHint('');
     if (answers.length + 1 === asked.length) {
       const score = right + (correct ? 1 : 0);
       setRecord(score > best);
@@ -73,13 +61,6 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
         saveBest(quiz, score);
       }
     }
-  };
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const guess = read(typed);
-    if (guess) settle(guess);
-    else setHint(typed.trim() ? 'No country has that name. Check the spelling, or pick one from the list.' : 'Type the name of a country.');
   };
 
   const again = () => {
@@ -129,20 +110,7 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
               </button>
             </div>
           ) : (
-            <form className="form" onSubmit={submit}>
-              <label className="field"><span>Country</span>
-                <input
-                  ref={input} list="quiz-names" value={typed} autoComplete="off" autoCapitalize="words" spellCheck={false}
-                  aria-describedby="quiz-hint" onChange={(e) => { setTyped(e.target.value); setHint(''); }}
-                />
-              </label>
-              <datalist id="quiz-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
-              <p id="quiz-hint" className={hint ? 'form-error' : undefined} role="alert">{hint}</p>
-              <div className="row">
-                <button className="btn primary">Guess</button>
-                <button type="button" className="btn" onClick={() => settle(null)}>Skip</button>
-              </div>
-            </form>
+            <NameForm key={index} countries={countries} pool={pool} onAnswer={settle} />
           )}
         </div>
       </div>

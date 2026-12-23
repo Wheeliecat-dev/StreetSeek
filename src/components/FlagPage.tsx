@@ -3,13 +3,21 @@ import { flagUrl, sameFlag, states } from '../lib/quizzes';
 import type { Country } from '../types/game';
 import { NameQuiz } from './NameQuiz';
 
-function Flag({ country, shown }: { country: Country; shown: boolean }) {
+interface FlagProps {
+  country: Country;
+  shown: boolean;
+  onLoad?: () => void;
+  /** Takes over from the button to try again. */
+  onError?: () => void;
+}
+
+export function Flag({ country, shown, onLoad, onError }: FlagProps) {
   const [failed, setFailed] = useState(false);
   return (
     <div className="quiz-shape">
       {failed
         ? <p role="alert">This flag did not load. <button type="button" className="btn" onClick={() => setFailed(false)}>Try again</button></p>
-        : <img src={flagUrl(country.code)} alt={shown ? `The flag of ${country.name}` : 'The flag of a country'} draggable={false} onError={() => setFailed(true)} />}
+        : <img src={flagUrl(country.code)} alt={shown ? `The flag of ${country.name}` : 'The flag of a country'} draggable={false} onLoad={onLoad} onError={onError ?? (() => setFailed(true))} />}
     </div>
   );
 }
