@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="google.maps" />
 
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
@@ -7,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_IMAGERY_PROVIDER?: string;
   readonly VITE_PANORAMAX_API?: string;
   readonly VITE_MAPILLARY_TOKEN?: string;
+  readonly VITE_GOOGLE_MAPS_KEY?: string;
   readonly VITE_MAP_TILES?: string;
   readonly VITE_MAP_ATTRIBUTION?: string;
 }

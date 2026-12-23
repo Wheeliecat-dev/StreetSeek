@@ -5,9 +5,9 @@ import { imagery } from '../providers/imagery';
 import { ImageryBusyError } from '../providers/imagery/http';
 import type { Country, Game, GameData, Guess, Round, Settings } from '../types/game';
 import { GuessMap } from './GuessMap';
-import { PanoramaViewer } from './PanoramaViewer';
 import { RoundResults } from './RoundResults';
 import { SoundButton } from './SoundButton';
+import { StreetViewer } from './StreetViewer';
 import { VideoViewer } from './VideoViewer';
 
 interface Props {
@@ -169,7 +169,8 @@ function PlayRound(props: PlayRoundProps) {
         <VideoViewer placeId={round.locationId} seed={round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
       )}
       {panoramaId && (
-        <PanoramaViewer
+        <StreetViewer
+          signedIn={Boolean(round.serverId)}
           panoramaId={panoramaId}
           heading={round.heading}
           canMove={canMove}

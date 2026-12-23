@@ -1,4 +1,4 @@
-import type { Country, GameData, GameLocation } from '../types/game';
+import type { Country, GameData, GameLocation, LatLng } from '../types/game';
 import { unscramble } from './scramble';
 
 async function get(path: string): Promise<Response> {
@@ -14,11 +14,17 @@ export async function loadVideoPlaces(): Promise<GameLocation[]> {
   return JSON.parse(unscramble(await (await get('videos.txt')).text())) as GameLocation[];
 }
 
+const positions = new Map<string, LatLng>();
+
+/** Where a street in the location database is. Signed-in rounds only carry its id. */
+export const positionOf = (id: string): LatLng | undefined => positions.get(id);
+
 export async function loadGameData(): Promise<GameData> {
   const [db, shapes] = await Promise.all([
     getJson<{ provider: string; locations: GameLocation[] }>('locations.json'),
     getJson<GeoJSON.FeatureCollection<Country['geometry'], Omit<Country, 'geometry'>>>('countries.json'),
   ]);
+  for (const l of db.locations) positions.set(l.id, { lat: l.latitude, lng: l.longitude });
   return {
     provider: db.provider,
     locations: db.locations,

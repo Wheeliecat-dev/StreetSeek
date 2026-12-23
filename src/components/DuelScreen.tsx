@@ -10,7 +10,7 @@ import { timeName } from './DuelLobby';
 import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
 import { Page } from './Page';
-import { PanoramaViewer } from './PanoramaViewer';
+import { StreetViewer } from './StreetViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import { VideoCredit, VideoViewer } from './VideoViewer';
@@ -204,7 +204,8 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
           // The shared seed starts the video at the same moment for both.
           <VideoViewer placeId={round.locationId} seed={`${duel.id}-${round.n}`} silent={!started} onReady={onReady} onUnavailable={onUnavailable} />
         ) : (
-          <PanoramaViewer
+          <StreetViewer
+            signedIn
             panoramaId={round.locationId}
             heading={round.heading}
             canMove={canMove}

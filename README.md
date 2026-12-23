@@ -109,8 +109,24 @@ The game only talks to the `ImageryProvider` interface in `src/providers/imagery
 [Mapillary](https://www.mapillary.com/developer) provider is included; see `.env.example`. It
 finds the picture nearest to each location in the database. It has not been tested with a real token yet.
 
-A provider must supply full equirectangular images. Google Street View is not included: its terms
-require Google's own viewer, and it needs a billing account.
+A provider must supply full equirectangular images.
+
+### Google Street View
+
+With a Google key, signed-in games and duels show Google Street View. Guests always see Panoramax. The
+streets are the same ones: the game asks Google for a picture within 100 m, and shows Panoramax when there
+is none or when Google refuses.
+
+1. Create a Google Cloud project with billing, and enable only the Maps JavaScript API.
+2. Create a key. Restrict it to that API and to your site's address, because visitors can read it.
+3. Under Google Maps Platform, Quotas, set "Map loads per day" to 160. It also counts panoramas. Google gives 5,000 panorama
+   loads a month for free and then charges. A budget alert does not stop charges, a quota does.
+4. Set `VITE_GOOGLE_MAPS_KEY`.
+
+Google bills each viewer that is created, so the game keeps one for the whole visit. Before going live, read
+Google's terms: outside the European Economic Area they forbid Street View next to a map that is not
+Google's, and they require a mention in your own terms and privacy policy. Google's logo in the picture can
+link to the location, and it may not be removed.
 
 ### Video walks
 

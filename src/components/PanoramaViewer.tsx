@@ -4,6 +4,7 @@ import { PanoramaRenderer } from '../lib/panoramaRenderer';
 import { imagery, type Panorama, type PanoramaLink } from '../providers/imagery';
 import { faceRoad } from '../providers/imagery/links';
 import { Compass, turnCompass } from './Compass';
+import { ViewControls } from './ViewControls';
 
 interface Props {
   panoramaId: string;
@@ -260,30 +261,14 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
 
       {panorama && <Compass ref={compass} />}
 
-      <div className="view-controls">
-        <button
-          className="round-btn"
-          disabled={!canPan}
-          onClick={() => renderer.current?.setView({ yaw: 0 })}
-          aria-label={canPan ? 'Compass: face north' : 'Compass'}
-          title={canPan ? 'Face north' : 'Compass'}
-        >
-          <svg ref={needle} viewBox="0 0 24 24" aria-hidden="true">
-            <path className="north" d="M12 2 16 12H8Z" /><path className="south" d="M12 22 8 12h8Z" />
-          </svg>
-        </button>
-        {canPan && (
-          <>
-            <button className="round-btn" onClick={() => zoom(0.8)} aria-label="Zoom in" title="Zoom in">+</button>
-            <button className="round-btn" onClick={() => zoom(1.25)} aria-label="Zoom out" title="Zoom out">&minus;</button>
-          </>
-        )}
-        {canMove && panorama && panorama.id !== panoramaId && (
-          <button className="round-btn" onClick={() => void open(panoramaId)} aria-label="Return to start" title="Return to start">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3" /></svg>
-          </button>
-        )}
-      </div>
+      <ViewControls
+        needle={needle}
+        canPan={canPan}
+        onNorth={() => renderer.current?.setView({ yaw: 0 })}
+        onZoomIn={() => zoom(0.8)}
+        onZoomOut={() => zoom(1.25)}
+        onReturn={canMove && panorama && panorama.id !== panoramaId ? () => void open(panoramaId) : undefined}
+      />
 
       {loading && <div className={panorama ? 'loader small' : 'loader'} role="status"><i /><span>Loading panorama</span></div>}
       {notice && <p className="notice" role="alert">{notice}</p>}
