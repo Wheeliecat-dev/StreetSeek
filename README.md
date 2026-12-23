@@ -123,6 +123,20 @@ finds the picture nearest to each location in the database. It has not been test
 
 A provider must supply full equirectangular images.
 
+### Saved pictures
+
+The game keeps its own smaller copy of every starting panorama in Supabase Storage. A player sees that copy when
+Panoramax does not answer within 4 seconds or refuses. Walking on still needs Panoramax. To make and upload them:
+
+```bash
+npm install --no-save sharp
+node scripts/build-panoramas.mjs
+npx supabase --experimental storage cp -r --remote -j 8 --cache-control "max-age=31536000" supabase/files/panoramax ss:///pictures/panoramax
+```
+
+The free plan stores 1 GB and sends 5 GB a month, plus 5 GB from its cache. Beyond that Supabase can restrict the whole
+project, accounts included, so check the usage page now and then.
+
 ### Google Street View
 
 With a Google key, signed-in games and duels show Google Street View. Guests always see Panoramax. The

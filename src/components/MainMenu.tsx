@@ -30,6 +30,7 @@ const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120
 
 /** The ten modes, folded into five choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; variants: [ModeId, string][] }[] = [
+  { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
@@ -40,7 +41,6 @@ const CHOICES: { name: string; description: string; label?: string; variants: [M
     name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
   },
-  { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
 ];
 
 const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };

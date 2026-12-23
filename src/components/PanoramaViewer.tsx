@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { angleBetween } from '../lib/geo';
 import { PanoramaRenderer } from '../lib/panoramaRenderer';
+import { savedPanorama } from '../lib/pictures';
 import { imagery, type Panorama, type PanoramaLink } from '../providers/imagery';
 import { faceRoad } from '../providers/imagery/links';
 import { Compass, turnCompass } from './Compass';
@@ -16,6 +17,8 @@ interface Props {
   onUnavailable: (error: Error) => void;
 }
 
+/** How long Panoramax gets to show the start of a round before the game's own copy is used. */
+const PATIENCE_MS = 4000;
 const ARROW_ELEVATION = -24;
 /** A press that moves less than this many pixels is a click, not a drag. */
 const CLICK_SLOP = 6;
@@ -26,6 +29,29 @@ const MAX_CLICK_ELEVATION = 25;
 function linkToward(links: PanoramaLink[], direction: number): PanoramaLink | undefined {
   const [best] = [...links].sort((a, b) => angleBetween(a.bearing, direction) - angleBetween(b.bearing, direction));
   return best && angleBetween(best.bearing, direction) < 70 ? best : undefined;
+}
+
+/** Shows the start of a round from Panoramax, or from the game's own copy when that takes too long or fails. */
+async function showStart(id: string, show: (panorama: Panorama) => Promise<Panorama>, signal: AbortSignal): Promise<Panorama> {
+  const live = new AbortController();
+  const stop = () => live.abort();
+  signal.addEventListener('abort', stop, { once: true });
+  const timer = setTimeout(stop, PATIENCE_MS);
+  try {
+    const panorama = await imagery.getPanorama(id, live.signal);
+    clearTimeout(timer);
+    return await show(panorama);
+  } catch (error) {
+    signal.throwIfAborted();
+    const saved = await savedPanorama(id);
+    if (saved) return show(saved);
+    // Without a copy, Panoramax gets all the time it asks for.
+    if (!live.signal.aborted) throw error;
+    return show(await imagery.getPanorama(id, signal));
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', stop);
+  }
 }
 
 export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, onUnavailable }: Props) {
@@ -83,9 +109,15 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
     setLoading(true);
     setNotice('');
     try {
-      const next = await imagery.getPanorama(id, signal);
-      await renderer.current!.show(next, startYaw === undefined ? undefined : { yaw: faceRoad(startYaw, next.roads) });
-      signal.throwIfAborted();
+      const show = async (panorama: Panorama) => {
+        signal.throwIfAborted();
+        await renderer.current!.show(panorama, startYaw === undefined ? undefined : { yaw: faceRoad(startYaw, panorama.roads) });
+        signal.throwIfAborted();
+        return panorama;
+      };
+      const next = startYaw === undefined
+        ? await show(await imagery.getPanorama(id, signal))
+        : await showStart(id, show, signal);
       setPanorama(next);
       setLinks([]);
       setLoading(false);

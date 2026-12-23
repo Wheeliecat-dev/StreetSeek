@@ -27,3 +27,6 @@ dist-ssr
 
 supabase/.temp
 .claude/settings.local.json
+
+# Pictures for Supabase Storage, made by scripts/build-satellite.mjs and scripts/build-panoramas.mjs
+supabase/files
