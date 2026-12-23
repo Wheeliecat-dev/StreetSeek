@@ -1,10 +1,14 @@
+import { landingFor } from '../lib/landing';
+import { useRoute } from '../lib/route';
 import { accountsEnabled } from '../lib/supabase';
+import { About } from './About';
 import { AccountMenu } from './AccountMenu';
 import { TramRide } from './Flair';
 import { Logo } from './Logo';
 
 /** Frame shared by every screen that is not the menu or a game. */
 export function Page({ title, children }: { title: string; children: React.ReactNode }) {
+  const landing = landingFor(useRoute()[0]);
   return (
     <main className="page">
       <header className="page-header">
@@ -18,6 +22,7 @@ export function Page({ title, children }: { title: string; children: React.React
       <TramRide />
       <h1>{title}</h1>
       {children}
+      {landing && <About landing={landing} />}
       <footer className="page-footer"><a href="/privacy.html">Privacy</a></footer>
     </main>
   );

@@ -11,6 +11,7 @@ import { FinalResults } from './components/FinalResults';
 import { FlagPage } from './components/FlagPage';
 import { GameScreen } from './components/GameScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
+import { ModePage } from './components/ModePage';
 import { MainMenu } from './components/MainMenu';
 import { OutlinePage } from './components/OutlinePage';
 import { RankedPage } from './components/RankedPage';
@@ -22,7 +23,9 @@ import type { Challenge } from './lib/challenge';
 import { dailyPlaces, type Daily } from './lib/daily';
 import { loadGameData, loadVideoPlaces } from './lib/data';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
+import { HOME, landingFor } from './lib/landing';
 import { OnlineSession } from './lib/onlineSession';
+import { picturesAvailable } from './lib/pictures';
 import type { Player } from './lib/player';
 import { useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
@@ -55,6 +58,8 @@ export default function App() {
 
 function Main({ data }: { data: GameData }) {
   const route = useRoute();
+  const landing = landingFor(route[0]);
+  useEffect(() => { document.title = (landing ?? HOME).title; }, [landing]);
   const [settings, setSettings] = useState(loadSettings);
   const [guest, setGuest] = useState(loadGuest);
   const [game, setGame] = useState<Game | null>(null);
@@ -207,7 +212,7 @@ function Main({ data }: { data: GameData }) {
           units={settings.units}
           record={record}
           onAgain={() => void play(game.config)}
-          onMenu={() => setGame(null)}
+          onMenu={() => { setGame(null); location.hash = '#/'; }}
         />
       );
     }
@@ -233,6 +238,10 @@ function Main({ data }: { data: GameData }) {
       return <DailyPage account={account} countries={data.countries} units={settings.units} busy={busy} onPlay={(d) => void playDaily(d)} />;
     }
     if (route[0] === 'outlines') return <OutlinePage countries={data.countries} />;
+    if (landing && (route[0] === 'walks' || (route[0] === 'satellite' && picturesAvailable))) {
+      const mode = route[0] === 'walks' ? 'video' : 'satellite';
+      return <ModePage landing={landing} busy={busy} onPlay={() => void play({ mode })} />;
+    }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'stats') {
       return (

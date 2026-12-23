@@ -191,6 +191,13 @@ mark { padding: 5px 14px 2px; border-radius: 16px; background: var(--mint); colo
 .intro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; color: var(--haze); }
 .intro h1 { color: var(--mist); font-size: 2.4rem; }
 .intro p { max-width: 34em; }
+.intro nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.intro a, .about a { color: var(--orchid); }
+.about { max-width: 42em; margin-top: 56px; color: var(--haze); }
+.about h2 { margin: 28px 0 10px; color: var(--mist); font-size: 1.5rem; }
+.about p + p { margin-top: 10px; }
+.about ul { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; }
+.about a { display: inline-block; padding: 8px 0; }
 #root:not(:empty) + .intro { display: none; }
 .message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 
