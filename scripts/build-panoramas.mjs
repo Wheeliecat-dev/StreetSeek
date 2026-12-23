@@ -62,7 +62,7 @@ const entries = Object.fromEntries(items.map((item) => {
     azimuth: item.properties['view:azimuth'] ?? 0,
     roads: roadBearings(at(item.geometry), near).map((b) => Math.round(b)),
     author: item.properties['geovisio:producer'] ?? 'Panoramax contributor',
-    license: item.properties.license ?? 'open license',
+    license: item.properties.license?.replace(/^\[|\]$/g, '') ?? 'open license',
   }];
 }));
 
