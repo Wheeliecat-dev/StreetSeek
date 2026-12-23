@@ -52,7 +52,7 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
   },
   {
     name: 'Mini-games', description: 'Something different', label: 'Mini-game', tiles: true,
-    variants: [['outlines', 'Outlines'], ['flags', 'Flags'], ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : [])],
+    variants: [['outlines', 'Outlines'], ['flags', 'Flags'], ['anthems', 'Anthems'], ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : [])],
   },
 ];
 

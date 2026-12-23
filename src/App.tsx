@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhoContext } from './components/AccountMenu';
 import { AccountPage } from './components/AccountPage';
+import { AnthemPage } from './components/AnthemPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { ChallengePage } from './components/ChallengePage';
@@ -253,6 +254,7 @@ function Main({ data }: { data: GameData }) {
       return <ModePage landing={landing} busy={busy} onPlay={() => void play({ mode })} />;
     }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
+    if (route[0] === 'anthems') return <AnthemPage countries={data.countries} />;
     if (route[0] === 'stats') {
       return (
         <StatsPage

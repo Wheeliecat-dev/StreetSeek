@@ -30,6 +30,7 @@ npm run dev
 | Daily challenge | Five video walks, the same for everyone, once a day |
 | Outlines | Name ten countries by their shape |
 | Guess the flag | Name ten countries by their flag |
+| Guess the anthem | Name ten countries by the first half minute of their anthem |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -107,6 +108,23 @@ This quiz draws the borders in `public/data/countries.json` in the browser, so i
 countries whose shape is too rough in that file. The best score stays in the browser. `src/lib/outlines.ts` lists other
 names it accepts.
 
+### Flags and anthems
+
+These quizzes work like Outlines and cover the members of the United Nations, Kosovo, Palestine, Taiwan and Vatican City.
+`src/lib/quizzes.ts` holds that list, and the countries that share a flag or melody. Flags come from flagcdn.com, anthems from the
+United States Navy Band, through the Internet Archive, and otherwise from Wikimedia Commons.
+Anthems without a free recording are left out. The game credits each recording after the guess.
+
+To change a recording, edit `data/anthems.json`, delete its file in `public/anthems` and run the script. It refuses
+licences that do not allow this use.
+
+```bash
+npm install --no-save sharp ffmpeg-static
+node scripts/build-flags.mjs
+node scripts/build-anthems.mjs
+```
+
+Wikimedia blocks fast downloads for ten minutes at a time. The script then waits and goes on.
 
 ### Duels
 
