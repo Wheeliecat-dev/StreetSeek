@@ -57,7 +57,7 @@ export interface Duel {
   match: number;
   now: number;
   status: 'waiting' | 'playing' | 'finished';
-  ended: 'played' | 'forfeit' | 'abandoned' | 'unavailable' | null;
+  ended: 'played' | 'forfeit' | 'abandoned' | null;
   result: 'won' | 'lost' | 'draw' | null;
   seriesOver: boolean;
   me: DuelPlayer;

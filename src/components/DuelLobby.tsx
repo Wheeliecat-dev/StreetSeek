@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
 import { DUEL_MODES, DUEL_TIMES, type DuelRecord } from '../lib/duel';
 import { modeInfo } from '../lib/gameEngine';
-import { streetViewAvailable } from '../lib/streetView';
 import { rpc } from '../lib/supabase';
 import type { ModeId } from '../types/game';
 import { SignIn } from './AccountPage';
@@ -45,7 +44,6 @@ function Rooms({ invitation }: { invitation?: string }) {
     return () => { current = false; };
   }, []);
 
-  const playable = modeInfo(mode).video || streetViewAvailable();
   const go = (form: 'open' | 'join', request: () => Promise<string>) => async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -102,9 +100,8 @@ function Rooms({ invitation }: { invitation?: string }) {
               <option value={3}>Best of three matches</option>
             </select>
           </label>
-          {!playable && <p className="form-note" role="status">Google Street View is not available right now. Video walks still work.</p>}
           {note('open')}
-          <button className={invitation ? 'btn' : 'btn primary'} disabled={busy || !playable}>Open room</button>
+          <button className={invitation ? 'btn' : 'btn primary'} disabled={busy}>Open room</button>
         </form>
         {!invitation && join}
       </div>

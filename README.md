@@ -94,8 +94,7 @@ three, with a rematch afterwards. The server decides everything:
 - Nobody sees the location or the other guess until both have guessed or time is up.
 - A mark that is not locked in still counts when time is up. No mark scores zero.
 - Someone who is gone for 90 seconds loses the match, and so does someone who leaves.
-- Pictures come from Google Street View only, on places where Google has them. If Google refuses before the
-  first street starts, nobody wins or loses. Video walks play from YouTube.
+- Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
 ### Ranked
@@ -127,9 +126,8 @@ A provider must supply full equirectangular images.
 ### Google Street View
 
 With a Google key, signed-in games and duels show Google Street View. Guests always see Panoramax. The
-streets are the same ones: the game asks Google for a picture within 100 m. Solo games show Panoramax when there
-is none or when Google refuses. Duels never do, so they need the key. `data/no-street-view.txt` lists the places
-without a Google picture, which duels skip.
+streets are the same ones: the game asks Google for a picture within 100 m. It shows Panoramax when there
+is none or when Google refuses. `data/no-street-view.txt` lists the places without a Google picture, which duels skip.
 
 1. Create a Google Cloud project with billing, and enable only the Maps JavaScript API.
 2. Create a key. Restrict it to that API and to your site's address, because visitors can read it.

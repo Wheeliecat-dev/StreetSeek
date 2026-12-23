@@ -27,9 +27,6 @@ declare global {
 /** False without a key, and for the rest of the visit once Google refuses. */
 export const streetViewAvailable = (): boolean => Boolean(KEY) && !refused;
 
-/** After a failure: whether other places could still work. Google's script may be blocked or out of reach. */
-export const streetViewWorks = (): boolean => streetViewAvailable() && Boolean(window.google?.maps);
-
 function refuse(): void {
   refused = true;
   refusalListeners.forEach((listener) => listener());
