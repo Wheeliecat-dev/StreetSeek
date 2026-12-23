@@ -551,6 +551,24 @@ await test('a short disconnection is fine, a long one loses, and leaving loses a
   assert.deepEqual([state.ended, state.result], ['abandoned', null]);
 });
 
+await test('duels only use places with Street View, and stop without a loser when Google refuses', async () => {
+  const { rows: [{ n }] } = await db.query("select count(*)::int n from private.locations where not street_view");
+  assert(n > 100);
+  // With one covered place left, a duel can only start there.
+  await db.exec("create temp table kept as select id from private.locations where street_view and video_by is null; update private.locations set street_view = false where video_by is null");
+  const { rows: [only] } = await db.query("update private.locations set street_view = true where id = (select min(id) from kept) returning id");
+  let id = await opened('world', 90, 1);
+  assert.equal(latest(await call(cat, 'duel_state', id)).locationId, only.id);
+  await db.exec('update private.locations set street_view = true where id in (select id from kept)');
+  await assert.rejects(call(eve, 'duel_unavailable', id), /Duel not found/);
+  const state = await call(cat, 'duel_unavailable', id);
+  assert.deepEqual([state.ended, state.result], ['unavailable', null]);
+
+  id = await opened('world', 90, 1);
+  await started(id);
+  assert.equal((await call(cat, 'duel_unavailable', id)).status, 'playing', 'not a way out of a started match');
+});
+
 await test('a street that does not load is swapped for both, but never after the start', async () => {
   const id = await opened('world', 90, 1);
   const { n, locationId } = latest(await call(cat, 'duel_state', id));

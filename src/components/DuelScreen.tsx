@@ -4,6 +4,7 @@ import { formatDistance, placeName } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { leagueOf, signed } from '../lib/league';
 import { play } from '../lib/sound';
+import { streetViewAvailable, streetViewWorks } from '../lib/streetView';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, Settings } from '../types/game';
@@ -12,7 +13,7 @@ import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
 import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
-import { StreetViewer } from './StreetViewer';
+import { StreetViewViewer } from './StreetViewViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import { VideoCredit, VideoViewer } from './VideoViewer';
@@ -163,6 +164,7 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   const [guess, setGuess] = useState<Guess | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [sent, setSent] = useState(false);
+  const [refused, setRefused] = useState(!video && !streetViewAvailable());
   const countdown = useSecondsTo(round.startsAt, now);
   const left = useSecondsTo(round.endsAt, now);
   const at = { p_n: round.n, p_location: round.locationId };
@@ -198,16 +200,25 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
     setLoaded(true);
     void act('duel_loaded', at);
   };
-  const onUnavailable = () => void act('duel_replace', at);
+  const onUnavailable = () => {
+    // Another street only helps when it is this place that has no picture.
+    if (video || streetViewWorks()) void act('duel_replace', at);
+    else setRefused(true);
+  };
+  useEffect(() => {
+    if (refused) void act('duel_unavailable', {});
+  }, [refused, act]);
+
   return (
     <>
       <div inert={!started}>
         {video ? (
           // The shared seed starts the video at the same moment for both.
           <VideoViewer placeId={round.locationId} seed={`${duel.id}-${round.n}`} silent={!started} onReady={onReady} onUnavailable={onUnavailable} />
+        ) : refused ? (
+          <div className="loader" role="status"><span>Google Street View is not available right now.</span></div>
         ) : (
-          <StreetViewer
-            signedIn
+          <StreetViewViewer
             panoramaId={round.locationId}
             heading={round.heading}
             canMove={canMove}
@@ -333,7 +344,8 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
         <h1>{headline(duel)}</h1>
         {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${nameOf(opponent)} left the duel.` : 'You left the duel.'}</p>}
         {duel.ended === 'abandoned' && <p className="lede">You were both away for too long, so nobody won.</p>}
-        {after && before && (
+        {duel.ended === 'unavailable' && <p className="lede">Google Street View is not available right now, so nobody won.</p>}
+        {after && before && me.ratingChange != null && (
           <p className="ranked-change">
             <LeagueShield league={after} />
             <span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
 import { LEAGUES, leagueOf, signed, type RankedRecord } from '../lib/league';
+import { streetViewAvailable } from '../lib/streetView';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
 import { RESULTS } from './DuelLobby';
@@ -21,7 +22,7 @@ export function RankedPage({ account, searching }: { account: Account; searching
       </Page>
     );
   }
-  return searching ? <Search /> : <Standing />;
+  return searching && streetViewAvailable() ? <Search /> : <Standing />;
 }
 
 function Search() {
@@ -107,7 +108,8 @@ function Standing() {
         </div>
         {record.active
           ? <a className="btn primary" href={`#/duel/${record.active}`}>Return to your match</a>
-          : <a className="btn primary" href="#/ranked/find">Find a match</a>}
+          : streetViewAvailable() ? <a className="btn primary" href="#/ranked/find">Find a match</a>
+            : <p role="status">Google Street View is not available right now. Try again later.</p>}
       </section>
       <ol className="ranked-ladder" aria-label="Leagues">
         {LEAGUES.map((l) => (

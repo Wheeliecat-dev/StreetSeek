@@ -29,6 +29,9 @@ const videos = json('data/videos.json').map((v) => ({
 }));
 writeFileSync('public/data/videos.txt', scramble(JSON.stringify(videos)));
 
+// Google has no Street View here, so duels skip these places.
+const uncovered = new Set(readFileSync('data/no-street-view.txt', 'utf8').split(/\s+/));
+
 const rings = features.flatMap(({ properties, geometry }) => {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
   return polygons.flatMap((polygon, part) => polygon.map((ring, i) =>
@@ -43,9 +46,9 @@ writeFileSync('supabase/seed.sql', [
     update('code', ['name', 'continent', 'region'])),
   'delete from private.country_rings;',
   insert('private.country_rings', 'code, part, hole, ring', rings, ''),
-  insert('private.locations', 'id, country, latitude, longitude, place, heading, difficulty, video_by',
-    [...locations, ...videos].map((l) => [text(l.id), text(l.country), l.latitude, l.longitude, text(l.place), l.heading, text(l.difficulty), text(l.videoBy)]),
-    update('id', ['country', 'latitude', 'longitude', 'place', 'heading', 'difficulty', 'video_by'])),
+  insert('private.locations', 'id, country, latitude, longitude, place, heading, difficulty, video_by, street_view',
+    [...locations, ...videos].map((l) => [text(l.id), text(l.country), l.latitude, l.longitude, text(l.place), l.heading, text(l.difficulty), text(l.videoBy), !uncovered.has(l.id)]),
+    update('id', ['country', 'latitude', 'longitude', 'place', 'heading', 'difficulty', 'video_by', 'street_view'])),
   '-- Videos that left the list. Finished games keep their results.',
   `delete from private.locations where video_by is not null and id not in (${videos.map((v) => text(v.id)).join(', ')});`,
   insert('public.achievement_definitions', 'id, name, description, category, icon, metric, tiers, secret',
