@@ -210,7 +210,7 @@ function Main({ data }: { data: GameData }) {
       return <DuelScreen key={route[1]} id={route[1]} countries={data.countries} units={settings.units} onFinished={() => void refreshAfterDuel()} />;
     }
     if (accountsEnabled && (route[0] === 'duel' || route[0] === 'join')) {
-      return <DuelLobby account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
+      return <DuelLobby key={route[1]} account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
     }
     if (accountsEnabled && route[0] === 'leaderboards') {
       return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;
