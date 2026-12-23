@@ -18,6 +18,7 @@ export function Page({ title, children }: { title: string; children: React.React
       <TramRide />
       <h1>{title}</h1>
       {children}
+      <footer className="page-footer"><a href="/privacy.html">Privacy</a></footer>
     </main>
   );
 }
