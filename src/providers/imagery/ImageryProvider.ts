@@ -14,6 +14,8 @@ export interface Panorama {
   position: LatLng;
   /** Compass bearing at the horizontal centre of the image. */
   azimuth: number;
+  /** Bearings the road takes from here, when the source knows them. */
+  roads?: number[];
   /** Quick image, about 2048 px wide. */
   previewUrl: string;
   /** Sharper imagery, loaded only where the player looks. */

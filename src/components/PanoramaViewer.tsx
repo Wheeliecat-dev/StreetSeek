@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { angleBetween } from '../lib/geo';
 import { PanoramaRenderer } from '../lib/panoramaRenderer';
 import { imagery, type Panorama, type PanoramaLink } from '../providers/imagery';
+import { faceRoad } from '../providers/imagery/links';
 import { Compass, turnCompass } from './Compass';
 
 interface Props {
@@ -82,7 +83,7 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
     setNotice('');
     try {
       const next = await imagery.getPanorama(id, signal);
-      await renderer.current!.show(next, startYaw === undefined ? undefined : { yaw: startYaw });
+      await renderer.current!.show(next, startYaw === undefined ? undefined : { yaw: faceRoad(startYaw, next.roads) });
       signal.throwIfAborted();
       setPanorama(next);
       setLinks([]);
