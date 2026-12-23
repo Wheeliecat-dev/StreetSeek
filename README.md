@@ -110,6 +110,7 @@ names it accepts.
 Two signed-in players share a room code or link, and play five streets on the same clock. One match or best of
 three, with a rematch afterwards. The server decides everything:
 
+- A room opens with video walks unless the host picks another game mode.
 - The clock starts when both have the street on screen, or after 25 seconds.
 - Nobody sees the location or the other guess until both have guessed or time is up.
 - A mark that is not locked in still counts when time is up. No mark scores zero.

@@ -29,7 +29,7 @@ export function DuelLobby({ account, invitation }: { account: Account; invitatio
 }
 
 function Rooms({ invitation }: { invitation?: string }) {
-  const [mode, setMode] = useState<ModeId>('world');
+  const [mode, setMode] = useState<ModeId>('video');
   const [seconds, setSeconds] = useState(90);
   const [bestOf, setBestOf] = useState(1);
   const [code, setCode] = useState(invitation ?? '');

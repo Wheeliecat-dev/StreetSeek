@@ -3,7 +3,7 @@ import type { GameLocation, Guess, ModeId, Round } from '../types/game';
 import { newRound } from './gameEngine';
 import { rpc } from './supabase';
 
-export const DUEL_MODES: ModeId[] = ['world', 'europe', 'no-move', 'nmpz', 'video', 'satellite'];
+export const DUEL_MODES: ModeId[] = ['video', 'world', 'europe', 'no-move', 'nmpz', 'satellite'];
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
 export interface DuelPlayer {
