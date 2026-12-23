@@ -233,6 +233,115 @@ await test('browser and database agree on every metric, badge and XP', async () 
   console.log(`    ${Object.keys(local).length} metrics, ${expected.length} badge tiers, ${xp} XP`);
 });
 
+// Leaderboards: players with known results, written straight into the tables.
+const player = async (n, { country = 'NL', visibility = 'public' } = {}) => {
+  const id = `20000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  await db.query('insert into auth.users values ($1, $2)', [id, `p${n}@example.com`]);
+  await db.query('update public.profiles set username = $2, country = $3, visibility = $4 where id = $1',
+    [id, `rank_${n}`, country, visibility]);
+  return id;
+};
+/** A finished game. Each street is [country, km], or null for one that was left open. */
+const played = async (user, mode, streets, { ago = '0', imported = false } = {}) => {
+  const { rows: [{ id }] } = await db.query(`insert into private.games (user_id, mode, started_at, finished, imported)
+    values ($1, $2, now() - $3::interval, $4, $5) returning id`, [user, mode, ago, !streets.includes(null), imported]);
+  for (const [n, street] of streets.entries()) {
+    await db.query(`insert into private.rounds (game_id, n, country, issued_at, submitted_at, km, score, correct, ms)
+      values ($1, $2, $3, now() - interval '2 hours', case when $4 then now() end, $5::float8,
+        round(5000 * exp(-$5::float8 / 2000)), $4 and $5::float8 < 100, 1000)`,
+    [id, n + 1, street?.[0] ?? 'FR', street !== null, street?.[1] ?? null]);
+  }
+};
+const board = async (user, ...args) => {
+  await db.exec('delete from private.leaderboards');
+  return call(user, 'leaderboard', ...args);
+};
+const names = (b) => b.entries.map((e) => `${e.rank} ${e.username}`);
+const five = (country, km) => Array(5).fill([country, km]);
+await db.query('delete from private.games where user_id = $1', [ann]);
+const good = await player(1);
+const fair = await player(2, { country: 'JP' });
+const hidden = await player(3, { visibility: 'private' });
+const quitter = await player(4);
+for (let i = 0; i < 5; i++) {
+  await played(good, 'world', five('FR', 10));
+  await played(fair, 'world', [...five('FR', 500).slice(1), ['JP', 1]]);
+  await played(hidden, 'world', five('FR', 0));
+  // Perfect on easy streets, but walks away from the hard ones.
+  await played(quitter, 'world', [['FR', 0], ['FR', 0], ['FR', 0], ['FR', 0], null]);
+}
+
+await test('best games rank public players only, and never transferred games', async () => {
+  await played(fair, 'world', five('FR', 0), { imported: true });
+  assert.deepEqual(names(await board(null, 'best-game', 'world')), ['1 rank_1', '2 rank_2']);
+  assert.equal((await board(hidden, 'best-game', 'world')).me, null);
+  assert.equal((await board(fair, 'best-game', 'world')).me.rank, 2);
+  assert(!JSON.stringify(await board(fair, 'best-game', 'world')).includes('0000-4000'), 'no account ids');
+});
+
+await test('leaving hard streets does not help an average', async () => {
+  const b = await board(null, 'average', 'world');
+  assert.deepEqual(names(b), ['1 rank_1', '2 rank_2', '3 rank_4']);
+  assert.equal(b.entries[2].value, 4000);
+  assert.equal(b.minimum, 25);
+  assert.equal((await board(null, 'distance', 'world')).entries[2].value, 4000);
+});
+
+await test('boards filter by continent of the street and by home of the player', async () => {
+  assert.deepEqual(names(await board(null, 'best-guess', 'world', 'all', 'Asia')), ['1 rank_2']);
+  assert.deepEqual(names(await board(null, 'average', 'world', 'all', 'Asia')), []); // Too few streets.
+  assert.deepEqual(names(await board(null, 'best-game', 'world', 'all', '', 'JP')), ['1 rank_2']);
+  assert.deepEqual(names(await board(null, 'best-game', 'world', 'all', '', 'Europe')), ['1 rank_1']);
+  assert.deepEqual(names(await board(null, 'best-game', 'nmpz')), []);
+});
+
+await test('periods leave out older games without deleting them', async () => {
+  const old = await player(5);
+  await played(old, 'world', five('FR', 0), { ago: '40 days' });
+  assert.equal((await board(null, 'best-game', 'world', 'all')).entries[0].username, 'rank_5');
+  for (const p of ['day', 'week', 'month']) {
+    assert(!names(await board(null, 'best-game', 'world', p)).join().includes('rank_5'), p);
+  }
+});
+
+await test('streak, perfect run, day streak and game count', async () => {
+  const runner = await player(6);
+  await played(runner, 'streak', [['FR', 5], ['FR', 5], ['FR', 5], ['FR', 900]]);
+  assert.equal((await board(null, 'streak', 'streak')).entries[0].value, 3);
+  assert.equal((await board(null, 'perfect-run', 'world')).entries[0].value, 25);
+  for (const ago of ['1 day', '2 days', '3 days', '5 days']) await played(runner, 'nmpz', five('FR', 900), { ago });
+  assert.equal((await board(runner, 'days')).me.value, 4);
+  assert.equal((await board(runner, 'games')).me.value, 4);
+  assert.equal((await board(runner, 'games', 'world')).me, null);
+});
+
+await test('players outside the top 100 still see their place', async () => {
+  for (let n = 100; n < 205; n++) await played(await player(n), 'no-move', five('FR', n));
+  const last = '20000000-0000-4000-8000-000000000204';
+  const b = await board(last, 'best-game', 'no-move');
+  assert.equal(b.entries.length, 100);
+  assert.equal(b.total, 105);
+  assert(b.me.rank > 100);
+});
+
+await test('boards are reused for a minute, but privacy applies at once', async () => {
+  await board(null, 'best-game', 'world');
+  await played(fair, 'world', five('FR', 0));
+  assert.equal((await call(fair, 'leaderboard', 'best-game', 'world')).me.rank, 3);
+  await db.exec("update public.profiles set visibility = 'private' where username = 'rank_1'");
+  assert.equal((await call(fair, 'leaderboard', 'best-game', 'world')).me.rank, 2);
+  await db.exec("update private.leaderboards set computed_at = now() - interval '2 minutes'");
+  assert.equal((await call(fair, 'leaderboard', 'best-game', 'world')).me.rank, 1);
+});
+
+await test('unknown boards and filters are refused', async () => {
+  for (const args of [['nonsense'], ['best-game'], ['best-game', 'country'], ['streak', 'streak-x'], ['days', '', 'year'],
+    ['best-game', 'world', 'all', 'Asia'], ['average', 'world', 'all', 'Atlantis'], ['average', null]]) {
+    await assert.rejects(call(null, 'leaderboard', ...args), /no such leaderboard/, String(args));
+  }
+  await assert.rejects(as(ann, 'select * from private.leaderboards'), /permission denied/);
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });
@@ -244,7 +353,7 @@ await test('deleting an account removes everything', async () => {
     (select count(*)::int from private.games where user_id = $1) g,
     (select count(*)::int from public.player_achievements where user_id = $1) a`, [bob]);
   assert.deepEqual(left, { p: 0, g: 0, a: 0 });
-  assert((await call(ann, 'my_player')).games.length > 0);
+  assert.equal((await call(ann, 'my_player')).profile.username.length, 17);
 });
 
 console.log(`\n${checks} checks passed`);

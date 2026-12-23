@@ -65,6 +65,16 @@ npm install --no-save @electric-sql/pglite
 npm run db:test
 ```
 
+### Leaderboards
+
+Eight leaderboards rank players for today, this week, this month or all time, by game mode, by continent of
+the streets and by home of the player. The rules:
+
+- Only games the server judged count. Games moved from a guest history do not.
+- Only public profiles are listed.
+- Averages need 25 streets, or 10 for today. Streets left open for an hour count as a miss.
+- Periods start at midnight UTC, weeks on Monday. A leaderboard is recalculated at most once a minute.
+
 ## Imagery
 
 Panoramas come from [Panoramax](https://panoramax.fr), an open network of street-level photos.

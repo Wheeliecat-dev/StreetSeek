@@ -4,6 +4,7 @@ import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { FinalResults } from './components/FinalResults';
 import { GameScreen } from './components/GameScreen';
+import { LeaderboardPage } from './components/LeaderboardPage';
 import { MainMenu } from './components/MainMenu';
 import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
@@ -195,6 +196,9 @@ function Main({ data }: { data: GameData }) {
           onShowcase={profile ? saveShowcase : undefined}
         />
       );
+    }
+    if (accountsEnabled && route[0] === 'leaderboards') {
+      return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;
     }
     if (accountsEnabled && route[0] === 'account') {
       return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;

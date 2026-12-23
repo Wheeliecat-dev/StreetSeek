@@ -113,6 +113,7 @@ function PlayerPanel({ player, units }: { player: Player; units: Settings['units
       <nav className="panel-links" aria-label="Your progress">
         <a className="btn" href="#/stats">Statistics</a>
         <a className="btn" href="#/badges">Badges</a>
+        {accountsEnabled && <a className="btn" href="#/leaderboards">Leaderboards</a>}
         {accountsEnabled && <a className="btn" href="#/account">{profile ? 'Account' : 'Sign in'}</a>}
       </nav>
     </aside>
