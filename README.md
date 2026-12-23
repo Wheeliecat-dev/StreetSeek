@@ -124,7 +124,7 @@ API tells where a picture was taken, so this does not stop someone determined to
 
 ```
 src/
-  lib/                 game rules, scoring, geometry, storage, WebGL panorama renderer
+  lib/                 game rules, scoring, geometry, storage, sounds, WebGL panorama renderer
   providers/imagery/   imagery interface and its Panoramax and Mapillary implementations
   components/          screens, panorama viewer, maps
   data/                badge definitions

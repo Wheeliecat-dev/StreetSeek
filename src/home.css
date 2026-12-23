@@ -28,6 +28,8 @@
 .home-logo .logo-dot { animation: seek 6s ease-in-out infinite; }
 .home-nav { grid-area: nav; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 32px; font-weight: 700; }
 .home-nav a { padding: 10px 0; color: var(--mist); text-underline-offset: 6px; text-decoration-color: transparent; }
+/* Under the account menu. */
+.home > .round-btn { position: absolute; z-index: 2; top: 116px; right: 44px; }
 .home-nav a:hover { text-decoration-color: var(--lamp); }
 .home > .account-menu { grid-area: player; }
 .home-choices { grid-area: choices; align-self: center; }
@@ -136,6 +138,7 @@
   .home-logo { position: absolute; z-index: 1; top: 20px; left: 20px; }
   .home-logo .logo { font-size: 1.25rem; }
   .home > .account-menu { position: absolute; top: 10px; right: 16px; }
+  .home > .round-btn { top: 72px; right: 18px; }
   .home-space { flex: none; height: 330px; min-height: 0; margin: 0 -20px; }
   .home-choices { align-self: stretch; margin: -20px -20px 0; padding: 22px 20px 0; border-radius: 28px 28px 0 0; background: var(--dusk); }
   .choice:hover, .choice:has(:checked) { translate: none; }

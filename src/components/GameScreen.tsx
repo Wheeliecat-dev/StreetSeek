@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { currentRound, gameScore, isLastRound, modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { play } from '../lib/sound';
 import { imagery } from '../providers/imagery';
 import { ImageryBusyError } from '../providers/imagery/http';
 import type { Country, Game, GameData, Guess, Round, Settings } from '../types/game';
 import { GuessMap } from './GuessMap';
 import { PanoramaViewer } from './PanoramaViewer';
 import { RoundResults } from './RoundResults';
+import { SoundButton } from './SoundButton';
 
 interface Props {
   game: Game;
@@ -72,6 +74,7 @@ function GameHeader({ game, streak, onQuit }: { game: Game; streak: boolean; onQ
         <div><dt>Street</dt><dd>{game.rounds.length}{!streak && ` of ${ROUNDS_PER_GAME}`}</dd></div>
         <div className="total"><dt>{streak ? 'Streak' : 'Score'}</dt><dd>{gameScore(game).toLocaleString('en')}</dd></div>
       </dl>
+      <SoundButton />
       {document.fullscreenEnabled && (
         <button className="round-btn" onClick={toggleFullscreen} aria-label="Toggle fullscreen" title="Fullscreen">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
@@ -160,6 +163,7 @@ function PlayRound(props: PlayRoundProps) {
             failuresInARow = 0;
             readyAt.current = performance.now();
             setReady(true);
+            play('start');
             onReady();
           }}
           onUnavailable={unavailable}
@@ -180,6 +184,7 @@ function Timer({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
     return () => clearInterval(id);
   }, [end]);
   useEffect(() => {
+    if (left > 0 && left <= 10) play('tick');
     if (left === 0) onEnd();
     // onEnd changes on every render, and submitting twice is ignored by the engine.
     // eslint-disable-next-line react-hooks/exhaustive-deps

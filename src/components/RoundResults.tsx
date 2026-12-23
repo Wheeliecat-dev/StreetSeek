@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { formatDistance, placeName } from '../lib/format';
 import { STREAK_DISTANCE_KM, type ModeInfo } from '../lib/gameEngine';
+import { MAX_ROUND_SCORE } from '../lib/scoring';
+import { play } from '../lib/sound';
 import type { Country, Round, Settings } from '../types/game';
 import { Confetti, CountUp } from './Flair';
 import { ResultMap } from './ResultMap';
@@ -26,6 +28,12 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
     if (streak === 'continent') return [...countries.values()].filter((c) => c.continent === actual.continent);
     return undefined;
   }, [actual, streak, countries]);
+
+  useEffect(() => {
+    const share = (round.score ?? 0) / MAX_ROUND_SCORE;
+    if (streak) play(round.correct ? 'good' : 'miss');
+    else play(share >= 0.9 ? 'great' : round.countryCorrect || share >= 0.5 ? 'good' : 'miss');
+  }, [round, streak]);
 
   const place = placeName(round.location!, countries);
   const distance = round.distanceKm === null ? null : formatDistance(round.distanceKm, units);

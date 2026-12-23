@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { ROUNDS_PER_GAME, gameScore, modeInfo } from '../lib/gameEngine';
 import { formatDistance, placeName } from '../lib/format';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
+import { play } from '../lib/sound';
 import type { Country, Game, Settings } from '../types/game';
 import { Confetti, CountUp, TramRide } from './Flair';
 import { Logo } from './Logo';
@@ -23,11 +25,14 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
   const unit = score === 1 ? one : many;
   const max = ROUNDS_PER_GAME * MAX_ROUND_SCORE;
   const distance = game.rounds.reduce((sum, r) => sum + (r.distanceKm ?? 0), 0);
+  const celebrate = record || (!streak && score >= max * 0.6);
+
+  useEffect(() => play(celebrate ? 'win' : 'finish'), [celebrate]);
 
   return (
     <div className="final">
       <ResultMap rounds={game.rounds} />
-      {(record || (!streak && score >= max * 0.6)) && <Confetti />}
+      {celebrate && <Confetti />}
       <section className="final-panel">
         <h1>{streak ? 'That’s your streak.' : 'That’s your five.'}</h1>
         <div className="score-card">

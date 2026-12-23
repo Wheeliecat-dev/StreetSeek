@@ -5,6 +5,9 @@ import '@fontsource-variable/overpass';
 import './style.css';
 import './progress.css';
 import App from './App';
+import { listenForClicks } from './lib/sound';
+
+listenForClicks();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

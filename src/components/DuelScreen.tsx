@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { asRound, useDuel, type Duel, type DuelPlayer, type DuelRound } from '../lib/duel';
 import { formatDistance, placeName } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, Settings } from '../types/game';
@@ -11,6 +12,7 @@ import { GuessMap } from './GuessMap';
 import { Page } from './Page';
 import { PanoramaViewer } from './PanoramaViewer';
 import { ResultMap } from './ResultMap';
+import { SoundButton } from './SoundButton';
 
 interface Props {
   id: string;
@@ -129,6 +131,7 @@ function DuelHeader({ duel }: { duel: Duel }) {
           <div key={i} className="duel-side"><dt><Avatar player={p} />{i === 0 && <b className="duel-you">You</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
         ))}
       </dl>
+      <SoundButton />
     </header>
   );
 }
@@ -175,6 +178,17 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
     if (started && left === 0) void submit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [left, started]);
+
+  useEffect(() => {
+    if (countdown === 0) play('start');
+    else if (countdown !== null) play('tick');
+  }, [countdown]);
+  useEffect(() => {
+    if (started && !guessed && left !== null && left > 0 && left <= 10) play('tick');
+  }, [started, guessed, left]);
+  useEffect(() => {
+    if (round.opponentGuessed) play('rival');
+  }, [round.opponentGuessed]);
 
   const opponent = nameOf(duel.opponent);
   return (
@@ -231,6 +245,8 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
   const [a, b] = [mine[0].score ?? 0, theirs[0].score ?? 0];
   const last = duel.status === 'finished';
 
+  useEffect(() => play(a > b ? 'great' : a < b ? 'miss' : 'good'), [a, b]);
+
   return (
     <div className="results">
       <ResultMap rounds={mine} rivals={theirs} besidePanel />
@@ -277,6 +293,8 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
   const over = duel.rounds.filter((r) => r.location);
   const mine = useMemo(() => over.map((r) => asRound(r, 'mine')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const theirs = useMemo(() => over.map((r) => asRound(r, 'theirs')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => play(duel.result === 'won' ? 'win' : duel.result === 'lost' ? 'miss' : 'finish'), [duel.result]);
 
   const again = async () => {
     setBusy(true);

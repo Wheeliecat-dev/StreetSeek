@@ -9,6 +9,7 @@ import { DayStreak } from './DayStreak';
 import { Flame, GlobeIcon, LandShape } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { Logo } from './Logo';
+import { SoundButton } from './SoundButton';
 import '../home.css';
 
 interface Props {
@@ -104,6 +105,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
         {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a></>}
       </nav>
       <AccountMenu guestLevel />
+      <SoundButton />
 
       <div className="home-space" ref={space} />
 

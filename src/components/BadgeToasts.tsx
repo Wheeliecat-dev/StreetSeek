@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { describe, TIER_NAMES, type Achievement, type Unlock } from '../lib/achievements';
+import { play } from '../lib/sound';
 import { BadgeArt } from './Badge';
 
 interface Props {
@@ -19,6 +20,7 @@ export function BadgeToasts({ queue, achievements, onDismiss, onShowcase }: Prop
 
   useEffect(() => {
     if (!unlock) return;
+    play('badge');
     const timer = setTimeout(onDismiss, SHOW_MS);
     return () => clearTimeout(timer);
   }, [unlock, onDismiss]);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { countryAt, wrapLng } from '../lib/geo';
 import { COLORS, createMap, marker } from '../lib/leaflet';
+import { play } from '../lib/sound';
 import type { Country, Guess } from '../types/game';
 
 interface Props {
@@ -30,6 +31,7 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
     map.current = created.map;
     let mark: L.Marker | null = null;
     const place = (at: L.LatLng) => {
+      play('pin');
       const point = { lat: at.lat, lng: wrapLng(at.lng) };
       onChangeRef.current({ ...point, country: countryAt(point, countries.values()) });
     };
@@ -86,7 +88,7 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
         <button className="btn map-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? 'Hide map' : 'Open map'}
         </button>
-        <button className="btn light" disabled={!ready} onClick={onSubmit}>{label}</button>
+        <button className="btn light" data-sound="lock" disabled={!ready} onClick={onSubmit}>{label}</button>
       </div>
     </section>
   );
