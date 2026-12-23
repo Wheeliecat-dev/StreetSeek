@@ -246,8 +246,8 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
           </p>
         )}
         {player.games.some((g) => g.finished) && <Donate />}
-        <Report />
       </div>
+      <Report />
     </main>
   );
 }
