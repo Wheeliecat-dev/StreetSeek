@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { signIn, type Account } from '../lib/account';
 import { MODES } from '../lib/gameEngine';
 import type { Profile } from '../lib/player';
-import { googleEnabled } from '../lib/supabase';
+import { googleEnabled, googleProblem } from '../lib/google';
 import type { Country, GameRecord } from '../types/game';
 import { CountrySelect } from './CountrySelect';
 import { Page } from './Page';
 
 /** Runs a form action and keeps its outcome next to the form. */
-function useAction() {
+function useAction(problem = '') {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(problem ? { text: problem, bad: true } : null);
   const run = async (action: () => Promise<string | void>) => {
     setBusy(true);
     setMessage(null);
@@ -67,7 +67,7 @@ export function SignIn() {
   const [form, setForm] = useState<keyof typeof TITLES>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { busy, run, note } = useAction();
+  const { busy, run, note } = useAction(googleProblem());
   const withPassword = form === 'in' || form === 'register';
 
   const submit = (e: React.FormEvent) => {

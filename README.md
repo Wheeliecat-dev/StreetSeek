@@ -53,7 +53,10 @@ streets, times the rounds, scores the guesses and awards the badges.
    `http://localhost:5173/` as a redirect URL.
 5. Under Authentication, set the minimum password length to 8, and set up your own SMTP server. Supabase's
    built-in mail service is only meant for trying things out.
-6. Optional: enable Google under Authentication, Providers, then set `VITE_SUPABASE_GOOGLE=true`.
+6. Optional: create a web client in Google Cloud, with your site's address (ending in `/`) as an authorized
+   redirect URI. Enable Google in Supabase under Authentication, Providers, with the client's ID and secret,
+   then set `VITE_GOOGLE_CLIENT_ID`. The game sends players to Google itself, so that Google shows your
+   address instead of the Supabase one.
 
 Confirmation, sign-in and reset links must be opened in the browser that asked for them.
 

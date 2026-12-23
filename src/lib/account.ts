@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameRecord } from '../types/game';
 import type { Unlock } from './achievements';
 import type { Player, Profile } from './player';
+import { askGoogle, finishGoogle } from './google';
 import { clearGuest } from './storage';
 import { accountsEnabled, rpc, supabase } from './supabase';
 
@@ -79,7 +80,8 @@ export function useAccount(): Account {
     if (!accountsEnabled) return;
     let stop = () => {};
     let cancelled = false;
-    supabase().then((client) => {
+    supabase().then(async (client) => {
+      await finishGoogle(client);
       if (cancelled) return;
       const { data } = client.auth.onAuthStateChange((event, session) => {
         if (event === 'PASSWORD_RECOVERY') setRecovering(true);
@@ -164,8 +166,7 @@ export const signIn = {
     return 'If this address has an account, a reset link is on its way.';
   },
   google: async () => {
-    const { error } = await (await supabase()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: home() } });
-    if (error) throw new Error(error.message);
+    await askGoogle();
     return '';
   },
 };

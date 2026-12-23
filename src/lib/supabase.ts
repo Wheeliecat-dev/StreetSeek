@@ -10,7 +10,6 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
  * are guest-only too.
  */
 export const accountsEnabled = Boolean(url && key) && imagery.id === 'panoramax';
-export const googleEnabled = import.meta.env.VITE_SUPABASE_GOOGLE === 'true';
 
 let client: Promise<SupabaseClient> | undefined;
 
