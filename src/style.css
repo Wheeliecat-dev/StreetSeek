@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #1e293b; border-bottom: 1px solid #334155; }
+.topbar h1 { margin: 0; font-size: 1.3rem; }
+.stats { display: flex; gap: 16px; font-size: 0.9rem; opacity: 0.9; }
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; flex: 1; min-height: 0; }
+.location-panel, .map-panel { background: #1e293b; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; min-height: 0; }
+.location-panel h2 { margin: 0 0 8px; }
+.image-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.location-img { max-width: 100%; max-height: 100%; border-radius: 8px; object-fit: contain; }
+.img-fallback { text-align: center; opacity: 0.7; }
+.hint { margin: 8px 0 0; font-size: 0.85rem; opacity: 0.7; }
+.guess-map { display: flex; flex-direction: column; height: 100%; }
+.map-container { flex: 1; border-radius: 8px; overflow: hidden; min-height: 200px; }
+.map-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-primary { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-primary:hover { background: #2563eb; }
+.btn-secondary { background: #475569; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+.btn-secondary:disabled, .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.result-bar { background: #1e293b; border-top: 1px solid #334155; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.final-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; gap: 12px; text-align: center; }
+.final-score { font-size: 1.5rem; font-weight: 700; }
+@media (max-width: 768px) { .game-grid { grid-template-columns: 1fr; } }
