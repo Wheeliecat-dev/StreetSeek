@@ -7,7 +7,7 @@ import type { ModeId } from '../types/game';
 import { SignIn } from './AccountPage';
 import { Page } from './Page';
 
-const RESULTS = { won: 'Won', lost: 'Lost', draw: 'Draw' };
+export const RESULTS = { won: 'Won', lost: 'Lost', draw: 'Draw' };
 const enter = (id: string) => { location.hash = `#/duel/${id}`; };
 
 export const timeName = (s: number) => (s < 120 ? `${s} seconds` : `${s / 60} minutes`);

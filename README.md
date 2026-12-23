@@ -96,6 +96,17 @@ three, with a rematch afterwards. The server decides everything:
 - Someone who is gone for 90 seconds loses the match, and so does someone who leaves.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
+### Ranked
+
+A signed-in player looks for an opponent and plays one match of five streets worldwide, with free movement.
+
+- There is no time limit. Once one player locks in, the other has 15 seconds.
+- Rank points follow the Elo formula, with steps of at most 50, and never drop below zero.
+- Leagues start at 0 (Bronze), 250 (Silver), 500 (Gold), 750 (Platinum) and 1,000 (Diamond).
+- Walking out or being gone for 90 seconds loses the match. There are no rematches.
+
+`supabase/migrations/20261223230000_ranked.sql` explains the matchmaking.
+
 Players ask the server for news once a second, so duels need no Realtime setup in Supabase.
 
 ## Imagery

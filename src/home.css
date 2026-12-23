@@ -85,6 +85,8 @@
 .home-duel:hover { translate: 0 -4px; }
 .home-duel b { font-size: 1.3rem; font-weight: 900; }
 .home-duel span { color: var(--haze); }
+.home-duel .league-shield { position: absolute; top: 12px; right: 28px; width: 52px; }
+.home-side { grid-auto-rows: max-content; }
 .home-duel .art > i { position: absolute; top: 26px; width: 34px; height: 34px; border: 9px solid var(--lamp); border-radius: 50% 50% 50% 0; background: var(--night); rotate: -45deg; animation: hop 1.8s ease-in-out infinite; }
 .home-duel .art > i:first-child { right: 60px; }
 .home-duel .art > i:last-child { right: 18px; border-color: var(--mint); animation-delay: -.9s; }

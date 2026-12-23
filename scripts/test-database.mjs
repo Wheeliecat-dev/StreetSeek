@@ -574,6 +574,79 @@ await test('deleting an account leaves the other player their match', async () =
   assert((await call(cat, 'my_duels')).recent.length > 0);
 });
 
+// Ranked.
+const fay = await player(304);
+const gus = await player(305);
+await db.query('select private.add_bots($1)', [Array.from({ length: 60 }, (_, i) => `rival_${i}`)]);
+/** Moves everything in a duel back in time, guesses included. */
+const waits = async (id, time) => {
+  await passes(id, time);
+  await db.query('update private.duel_guesses set submitted_at = submitted_at - $2::interval where duel = $1', [id, time]);
+};
+
+await test('ranked connects two people who are searching, and one lock-in gives the other 15 seconds', async () => {
+  await assert.rejects(call(null, 'find_ranked'), /permission denied/);
+  assert.equal((await call(fay, 'find_ranked')).duel, null);
+  const { duel: id } = await call(gus, 'find_ranked');
+  assert.equal((await call(fay, 'find_ranked')).duel, id);
+  const { n, locationId } = latest(await call(fay, 'duel_state', id));
+  await call(fay, 'duel_loaded', id, n, locationId);
+  await call(gus, 'duel_loaded', id, n, locationId);
+  await waits(id, '80 seconds');
+  await present(id);
+  assert.equal(latest(await call(fay, 'duel_state', id)).endsAt, null, 'no time limit');
+  const state = await call(fay, 'duel_guess', id, n, 1, 1);
+  const left = latest(state).endsAt - state.now;
+  assert(left > 14000 && left <= 15001, String(left));
+  await waits(id, '18 seconds');
+  assert.equal(latest(await call(gus, 'duel_state', id)).theirs.score > 0, true);
+  await call(gus, 'leave_duel', id);
+  assert.deepEqual([(await call(fay, 'my_ranked')).rating, (await call(gus, 'my_ranked')).rating], [25, 0]);
+});
+
+await test('after 15 seconds a bot plays a whole match, and nothing says so', async () => {
+  assert.equal((await call(gus, 'find_ranked')).duel, null);
+  await db.query("update private.ranked_queue set joined_at = joined_at - interval '15 seconds'");
+  const { duel: id } = await call(gus, 'find_ranked');
+  let state = await call(gus, 'duel_state', id);
+  assert(!/bot/i.test(JSON.stringify(state)));
+  assert.equal(await call(gus, 'get_profile', state.opponent.username), null);
+  for (let i = 0; i < 60 && state.status === 'playing'; i++) {
+    const r = latest(state);
+    if (r && r.startsAt === null) await call(gus, 'duel_loaded', id, r.n, r.locationId);
+    else if (r && !r.guessed && r.startsAt < state.now) await call(gus, 'duel_guess', id, r.n, 48, 10);
+    else if (r?.location) await call(gus, 'duel_continue', id, r.n);
+    await waits(id, '14 seconds');
+    await present(id);
+    await db.query("update private.duels set guest_seen = 'infinity' where id = $1", [id]);
+    state = await call(gus, 'duel_state', id);
+  }
+  assert.equal(state.ended, 'played');
+  assert(state.rounds.every((r) => r.theirs.guess), 'the bot always guesses');
+});
+
+await test('walking out on a bot costs the match', async () => {
+  await call(fay, 'find_ranked');
+  await db.query("update private.ranked_queue set joined_at = joined_at - interval '15 seconds'");
+  const { duel: id } = await call(fay, 'find_ranked');
+  await db.query("update private.duels set host_seen = now() - interval '91 seconds' where id = $1", [id]);
+  const { active, lost, rating } = await call(fay, 'my_ranked');
+  assert.equal(active, null);
+  assert.equal(lost, 1);
+  assert(rating < 25);
+});
+
+await test('bots play better in higher leagues', async () => {
+  const averages = [];
+  for (const rating of [100, 375, 625, 875, 1200]) {
+    const { rows } = await db.query(`select avg(5000 * exp(-private.distance_km(l.latitude, l.longitude, g.latitude, g.longitude) / 2000))::int as a
+      from (select * from private.locations where video_by is null order by random() limit 300) l, lateral private.bot_guess(l.id, $1) g`, [rating]);
+    averages.push(rows[0].a * 5);
+  }
+  console.log('    points per match, Bronze to Diamond:', averages.join(', '));
+  assert.deepEqual(averages, averages.toSorted((a, b) => a - b));
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });

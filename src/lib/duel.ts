@@ -14,6 +14,10 @@ export interface DuelPlayer {
   total: number;
   /** Matches won in this best of three. */
   wins: number;
+  /** Rank points when the match started. Only in ranked. */
+  rating: number | null;
+  /** Rank points won or lost, once the match is over. Only for yourself. */
+  ratingChange?: number | null;
 }
 
 interface Result {
@@ -46,7 +50,9 @@ export interface Duel {
   id: string;
   code: string | null;
   mode: ModeId;
-  seconds: number;
+  /** null in ranked, where a street has no end until somebody locks in. */
+  seconds: number | null;
+  ranked: boolean;
   bestOf: 1 | 3;
   match: number;
   now: number;

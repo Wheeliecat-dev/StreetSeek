@@ -5,9 +5,11 @@ import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
+import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Flame, GlobeIcon, LandShape, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
+import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
 import { SoundButton } from './SoundButton';
 import '../home.css';
@@ -104,7 +106,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
       <nav className="home-nav" aria-label="Pages">
         <a href="#/stats">Statistics</a>
         <a href="#/badges">Badges</a>
-        {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a></>}
+        {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
       </nav>
       <AccountMenu guestLevel />
       <SoundButton />
@@ -152,11 +154,18 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
       <aside className="home-side">
         <DayStreak games={player.games} />
         {accountsEnabled && (
-          <a className="home-duel" href="#/duel">
-            <b>Duel a friend</b>
-            <span>Same streets, same clock</span>
-            <i className="art" aria-hidden="true"><i /><i /></i>
-          </a>
+          <>
+            <a className="home-duel" href="#/duel">
+              <b>Duel a friend</b>
+              <span>Same streets, same clock</span>
+              <i className="art" aria-hidden="true"><i /><i /></i>
+            </a>
+            <a className="home-duel" href="#/ranked">
+              <b>Ranked</b>
+              <span>Climb from Bronze to Diamond</span>
+              <LeagueShield league={LEAGUES[4]} />
+            </a>
+          </>
         )}
       </aside>
 

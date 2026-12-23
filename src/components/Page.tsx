@@ -11,7 +11,7 @@ export function Page({ title, children }: { title: string; children: React.React
         <a href="#/" aria-label="StreetSeek, back to menu"><Logo /></a>
         <nav aria-label="Pages">
           <a href="#/">Play</a><a href="#/stats">Statistics</a><a href="#/badges">Badges</a>
-          {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a></>}
+          {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
         </nav>
         <AccountMenu />
       </header>

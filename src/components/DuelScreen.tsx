@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { asRound, useDuel, type Duel, type DuelPlayer, type DuelRound } from '../lib/duel';
 import { formatDistance, placeName } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { leagueOf, signed } from '../lib/league';
 import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
@@ -9,6 +10,7 @@ import type { Country, Guess, Settings } from '../types/game';
 import { timeName } from './DuelLobby';
 import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
+import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 import { StreetViewer } from './StreetViewer';
 import { ResultMap } from './ResultMap';
@@ -106,7 +108,7 @@ function WaitingRoom({ duel }: { duel: Duel }) {
           </>
         ) : <p>The match starts as soon as they accept.</p>}
         <p className="dim">
-          {modeInfo(duel.mode).name}, {timeName(duel.seconds)} per street, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
+          {modeInfo(duel.mode).name}, {timeName(duel.seconds!)} per street, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
         </p>
         <p role="status">Waiting. Keep this page open.</p>
         <button className="btn quiet" onClick={close}>Close the room</button>
@@ -117,7 +119,7 @@ function WaitingRoom({ duel }: { duel: Duel }) {
 
 function DuelHeader({ duel }: { duel: Duel }) {
   const [leaving, setLeaving] = useState(false);
-  const leave = () => void rpc('leave_duel', { p_duel: duel.id }).then(exit, () => setLeaving(false));
+  const leave = () => void rpc('leave_duel', { p_duel: duel.id }).then(duel.ranked ? () => { location.hash = '#/ranked'; } : exit, () => setLeaving(false));
   return (
     <header className="game-header duel-header">
       {leaving ? (
@@ -217,6 +219,9 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
       </div>
       {!started && (
         <div className="duel-cover" role="status">
+          {duel.ranked && round.n === 1 && duel.opponent && (
+            <p className="duel-versus"><LeagueShield league={leagueOf(duel.opponent.rating!)} />Against {opponent}, {leagueOf(duel.opponent.rating!).name}</p>
+          )}
           <h2>Street {round.n}</h2>
           {countdown !== null
             ? <p className="score" key={countdown}>{countdown}</p>
@@ -224,14 +229,14 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
         </div>
       )}
       {started && left !== null && (
-        <div className={`timer ${left <= 10 ? 'urgent' : ''}`} role="timer">
+        <div className={`timer ${left <= (duel.ranked ? 15 : 10) ? 'urgent' : ''}`} role="timer">
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
         </div>
       )}
       {started && !guessed && <GuessMap countries={countries} guess={guess} onChange={setGuess} onSubmit={() => void submit()} />}
       {started && (guessed || round.opponentGuessed) && (
         <p className="notice duel-status" role="status">
-          {guessed ? `Locked in. Waiting for ${opponent}.` : `${opponent} has locked in.`}
+          {guessed ? `Locked in. Waiting for ${opponent}.` : `${opponent} has locked in.${duel.ranked ? ' Finish your guess.' : ''}`}
         </p>
       )}
     </>
@@ -316,6 +321,8 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
       setBusy(false);
     }
   };
+  const before = duel.ranked ? leagueOf(me.rating!) : null;
+  const after = duel.ranked ? leagueOf(me.rating! + (me.ratingChange ?? 0)) : null;
   const label = seriesOver ? (next && !next.joined ? 'Accept the rematch' : 'Rematch') : 'Next match';
 
   return (
@@ -326,6 +333,16 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
         <h1>{headline(duel)}</h1>
         {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${nameOf(opponent)} left the duel.` : 'You left the duel.'}</p>}
         {duel.ended === 'abandoned' && <p className="lede">You were both away for too long, so nobody won.</p>}
+        {after && before && (
+          <p className="ranked-change">
+            <LeagueShield league={after} />
+            <span>
+              <b>{signed(me.ratingChange ?? 0)} rank points</b>
+              {after === before ? `${after.name}, ${points(me.rating! + (me.ratingChange ?? 0))} points`
+                : after.from > before.from ? `Promoted to ${after.name}` : `Down to ${after.name}`}
+            </span>
+          </p>
+        )}
         <div className="score-card duel-card">
           {[me, opponent].map((p, i) => (
             <div key={i}>
@@ -347,8 +364,9 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
         {next && !next.joined && <p role="status" className="form-note">{nameOf(opponent)} {seriesOver ? 'wants a rematch.' : 'is ready for the next match.'}</p>}
         {problem && <p className="form-error" role="alert">{problem}</p>}
         <div className="row">
-          {opponent && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
-          <a className="btn" href="#/duel">Leave</a>
+          {duel.ranked ? <a className="btn primary" href="#/ranked/find">Find a new match</a>
+            : opponent && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
+          <a className="btn" href={duel.ranked ? '#/ranked' : '#/duel'}>Leave</a>
         </div>
       </section>
     </div>

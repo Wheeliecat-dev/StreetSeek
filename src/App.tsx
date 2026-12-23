@@ -9,6 +9,7 @@ import { FinalResults } from './components/FinalResults';
 import { GameScreen } from './components/GameScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { MainMenu } from './components/MainMenu';
+import { RankedPage } from './components/RankedPage';
 import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
 import { useAccount } from './lib/account';
@@ -214,6 +215,9 @@ function Main({ data }: { data: GameData }) {
     }
     if (accountsEnabled && (route[0] === 'duel' || route[0] === 'join')) {
       return <DuelLobby key={route[1]} account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
+    }
+    if (accountsEnabled && route[0] === 'ranked') {
+      return <RankedPage account={account} searching={route[1] === 'find'} />;
     }
     if (accountsEnabled && route[0] === 'leaderboards') {
       return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;
