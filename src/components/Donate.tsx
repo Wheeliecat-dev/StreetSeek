@@ -1,11 +1,17 @@
-/** The donation page. Without one there is no link. */
-const DONATE_URL = import.meta.env.VITE_DONATE_URL;
+/** The donation pages. Without any there is no line. */
+const PAGES = [
+  { name: 'Ko-fi', url: import.meta.env.VITE_KOFI_URL },
+  { name: 'PayPal', url: import.meta.env.VITE_PAYPAL_URL },
+].filter((page) => page.url);
 
 export function Donate() {
-  if (!DONATE_URL) return null;
+  if (!PAGES.length) return null;
   return (
     <p className="donate dim">
-      Enjoying StreetSeek? <a href={DONATE_URL} target="_blank" rel="noreferrer">Buy me a coffee</a>
+      Buy me a coffee with{' '}
+      {PAGES.map(({ name, url }, i) => (
+        <span key={name}>{i > 0 && ' or '}<a href={url} target="_blank" rel="noreferrer">{name}</a></span>
+      ))}
     </p>
   );
 }
