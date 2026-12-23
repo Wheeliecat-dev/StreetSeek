@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { draw } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import { loadBest, saveBest, type Quiz } from '../lib/storage';
+import { tally } from '../lib/tally';
 import type { Country } from '../types/game';
 import { Confetti } from './Flair';
 import { NameForm } from './NameForm';
@@ -53,7 +54,10 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
     play(correct ? 'good' : 'miss');
     setAnswers([...answers, { country, guess }]);
     setShown(true);
+    // Opening the page is not playing yet.
+    if (!answers.length) tally('start', quiz);
     if (answers.length + 1 === asked.length) {
+      tally('finish', quiz);
       const score = right + (correct ? 1 : 0);
       setRecord(score > best);
       if (score > best) {

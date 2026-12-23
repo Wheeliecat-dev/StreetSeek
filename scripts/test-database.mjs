@@ -818,6 +818,63 @@ await test('the next day has other places', async () => {
   assert.equal(next.board.total, 0);
 });
 
+const visit = async (user, ip, event, detail, agent = 'Firefox') => {
+  await db.query("select set_config('request.headers', $1, false)", [JSON.stringify({ 'cf-connecting-ip': ip, 'user-agent': agent })]);
+  await call(user, 'tally', event, detail);
+};
+
+await test('site numbers count visitors once a day, and leave out robots, the owner and nonsense', async () => {
+  await db.query('insert into private.owners values ($1)', [ann]);
+  await visit(null, '1.1.1.1', 'view', 'home');
+  await visit(null, '1.1.1.1', 'view', 'flags');
+  await visit(null, '1.1.1.1', 'start', 'flags');
+  await visit(bob, '2.2.2.2', 'view', 'home');
+  await visit(null, '3.3.3.3', 'view', 'home', 'Googlebot/2.1');
+  await visit(ann, '4.4.4.4', 'view', 'home');
+  await visit(null, '5.5.5.5', 'view', '<b>');
+  await visit(null, '5.5.5.5', 'visitor', 'all');
+  await visit(null, '5.5.5.5', null, null);
+  const stats = await call(ann, 'site_stats', 30);
+  assert.equal(stats.days.length, 1);
+  const { day, ...totals } = stats.days[0];
+  assert.deepEqual(totals, { visitors: 2, views: 3, starts: 1, finishes: 0 });
+  assert.deepEqual(stats.details.filter((d) => d.event === 'view'), [
+    { event: 'view', detail: 'home', total: 2 }, { event: 'view', detail: 'flags', total: 1 }]);
+  const { rows: [real] } = await db.query('select count(*)::int n from public.profiles where id not in (select id from private.bots)');
+  assert.equal(stats.players, real.n);
+});
+
+await test('nobody but the owner sees the site numbers or can become owner', async () => {
+  assert.equal(await call(bob, 'site_stats', 30), null);
+  await assert.rejects(call(null, 'site_stats', 30), /permission denied/);
+  for (const sql of [`insert into private.owners values ('${bob}')`, 'select * from private.tallies',
+    'select * from private.visitors', "select private.bump('view', 'home')"]) {
+    await assert.rejects(as(bob, sql), /permission denied/, sql);
+  }
+});
+
+await test('made-up details cannot fill the table, and one visitor cannot count forever', async () => {
+  for (let i = 0; i < 110; i++) await visit(null, '6.6.6.6', 'source', `site${i}.example`);
+  const { rows } = await db.query("select * from private.tallies where event = 'source'");
+  assert.equal(rows.length, 101);
+  await db.exec('update private.visitors set events = 1000');
+  await visit(null, '6.6.6.6', 'click', 'share');
+  assert.equal((await db.query("select * from private.tallies where event = 'click'")).rows.length, 0);
+});
+
+await test('the next day erases the visitor codes and keeps the totals', async () => {
+  await db.exec(`alter table private.visitors drop constraint visitors_day_fkey;
+    update private.visitors set day = day - 1; update private.visit_salts set day = day - 1;
+    alter table private.visitors add constraint visitors_day_fkey foreign key (day) references private.visit_salts on delete cascade;
+    update private.tallies set day = day - 1`);
+  await visit(null, '1.1.1.1', 'view', 'home');
+  assert.equal((await db.query('select * from private.visitors')).rows.length, 1);
+  assert.equal((await db.query('select * from private.visit_salts')).rows.length, 1);
+  assert.deepEqual((await call(ann, 'site_stats', 0)).days.map((d) => d.visitors), [3, 1]);
+  assert.deepEqual((await call(ann, 'site_stats', 1)).days.map((d) => d.visitors), [1]);
+  await db.exec("select set_config('request.headers', '', false)");
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });

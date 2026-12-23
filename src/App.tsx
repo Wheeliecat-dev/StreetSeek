@@ -14,6 +14,7 @@ import { LeaderboardPage } from './components/LeaderboardPage';
 import { ModePage } from './components/ModePage';
 import { MainMenu } from './components/MainMenu';
 import { OutlinePage } from './components/OutlinePage';
+import { OwnerPage } from './components/OwnerPage';
 import { RankedPage } from './components/RankedPage';
 import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
@@ -31,6 +32,7 @@ import { useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
 import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
+import { tally, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
 
@@ -60,6 +62,8 @@ function Main({ data }: { data: GameData }) {
   const route = useRoute();
   const landing = landingFor(route[0]);
   useEffect(() => { document.title = (landing ?? HOME).title; }, [landing]);
+  useEffect(tallySource, []);
+  useEffect(() => tally('view', route[0] || 'home'), [route[0]]);
   const [settings, setSettings] = useState(loadSettings);
   const [guest, setGuest] = useState(loadGuest);
   const [game, setGame] = useState<Game | null>(null);
@@ -111,6 +115,7 @@ function Main({ data }: { data: GameData }) {
       : modeInfo(config.mode).video ? new LocalSession({ ...data, locations: await loadVideoPlaces() }) : local;
     setSession(chosen);
     setGame(await chosen.start(config));
+    tally('start', config.mode);
   });
 
   /** Runs in the browser for everybody: the answers may be known, so nothing is recorded. */
@@ -120,15 +125,17 @@ function Main({ data }: { data: GameData }) {
     const chosen = new LocalSession(from, places);
     setSession(chosen);
     setGame({ ...await chosen.start(config), toBeat: score });
+    tally('start', 'challenge');
     // Quitting leads to the menu. The back button returns to the challenge.
     location.hash = '#/';
   });
 
-  const playDaily = ({ day, places }: Daily) => attempt(async () => {
+  const playDaily = ({ day, places, mine }: Daily) => attempt(async () => {
     setRecord(false);
     if (account.player) {
       setSession(online);
       setGame(await online.startDaily());
+      if (!mine) tally('start', 'daily');
       return;
     }
     if (!places) throw new Error('Reload the page to play as a guest.');
@@ -136,15 +143,17 @@ function Main({ data }: { data: GameData }) {
     const chosen = new LocalSession(today.from, today.places);
     setSession(chosen);
     setGame({ ...await chosen.start({ mode: 'video' }), daily: day });
+    tally('start', 'daily');
   });
 
   const submit = (guess: Guess | null, ms: number) => attempt(async () => {
     if (!game || currentRound(game).finished) return;
     const { game: done, reward } = await session.submit(game, guess, ms);
     setGame({ ...done, finished: false });
+    const entry = toRecord(done);
+    if (entry.finished) tally('finish', done.toBeat !== undefined ? 'challenge' : done.daily ? 'daily' : done.config.mode);
     if (done.toBeat !== undefined) return;
 
-    const entry = toRecord(done);
     const earlier = (reward ? player : guest).games.filter((g) => g.id !== done.id);
     if (entry.finished) {
       const streak = Boolean(modeInfo(entry.mode).streak);
@@ -276,6 +285,8 @@ function Main({ data }: { data: GameData }) {
     if (accountsEnabled && route[0] === 'ranked') {
       return <RankedPage account={account} searching={route[1] === 'find'} />;
     }
+    // Not linked anywhere. The server decides who gets to see the numbers.
+    if (accountsEnabled && route[0] === 'owner') return <OwnerPage account={account} />;
     if (accountsEnabled && route[0] === 'leaderboards') {
       return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;
     }

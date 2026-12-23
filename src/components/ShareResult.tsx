@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tally } from '../lib/tally';
 
 /** Opens the share sheet on phones and copies to the clipboard elsewhere. */
 export function ShareResult({ text, url }: { text: string; url: string }) {
@@ -6,6 +7,7 @@ export function ShareResult({ text, url }: { text: string; url: string }) {
   const message = `${text}\n${url}`;
 
   const share = async () => {
+    tally('click', 'share');
     if ('share' in navigator && matchMedia('(pointer: coarse)').matches) {
       try {
         return await navigator.share({ text: message });

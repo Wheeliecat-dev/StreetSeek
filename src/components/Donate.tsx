@@ -1,3 +1,5 @@
+import { tally } from '../lib/tally';
+
 /** The donation pages. Without any there is no line. */
 const PAGES = [
   { name: 'Ko-fi', url: import.meta.env.VITE_KOFI_URL },
@@ -10,7 +12,7 @@ export function Donate() {
     <p className="donate dim">
       Enjoying the game? Buy me a coffee with{' '}
       {PAGES.map(({ name, url }, i) => (
-        <span key={name}>{i > 0 && ' or '}<a href={url} target="_blank" rel="noreferrer">{name}</a></span>
+        <span key={name}>{i > 0 && ' or '}<a href={url} target="_blank" rel="noreferrer" onClick={() => tally('click', name.toLowerCase())}>{name}</a></span>
       ))}
     </p>
   );

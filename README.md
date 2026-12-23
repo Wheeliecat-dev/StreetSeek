@@ -141,6 +141,18 @@ A signed-in player looks for an opponent and plays one match of five streets wor
 
 Players ask the server for news once a second, so duels need no Realtime setup in Supabase.
 
+### Site numbers
+
+`#/owner` shows visitors, page views, games, clicks and where visitors come from. The server gives the numbers only to
+players listed in `private.owners`, which can only be changed in the database:
+
+```sql
+insert into private.owners select id from public.profiles where username = 'your-username';
+```
+
+Only visits to streetseek.app count (see `src/lib/tally.ts`), and not those of the owner. The database keeps totals per
+day. `supabase/migrations/20261224070000_site_stats.sql` explains how a visitor is counted once a day.
+
 ## Imagery
 
 Panoramas come from [Panoramax](https://panoramax.fr), an open network of street-level photos.
