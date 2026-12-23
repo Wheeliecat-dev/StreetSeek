@@ -8,6 +8,8 @@ import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 
 const POLL_MS = 1000;
+/** Seconds from searching to playing: at most 15 to find an opponent, then the first street loads. */
+const AVERAGE_WAIT = 20;
 /** Replaces the search in the history, so Back does not start another one. */
 const enter = (id: string) => location.replace(`#/duel/${id}`);
 
@@ -69,6 +71,7 @@ function Search() {
         <div className="loader small" aria-hidden="true"><i /></div>
         <p role="status">{offline ? 'Connection lost. Trying again.' : 'Looking for someone near your league. Keep this page open.'}</p>
         <p className="score" role="timer">0:{String(Math.min(59, waited)).padStart(2, '0')}</p>
+        <p className="dim">Average wait time: {AVERAGE_WAIT} seconds</p>
         <button className="btn" onClick={() => void cancel()}>Cancel</button>
       </section>
     </Page>
