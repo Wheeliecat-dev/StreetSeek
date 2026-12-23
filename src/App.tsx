@@ -296,7 +296,7 @@ function Main({ data }: { data: GameData }) {
       return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;
     }
     if (accountsEnabled && route[0] === 'u' && route[1]) {
-      return <ProfilePage username={route[1]} achievements={achievements} countries={data.countries} />;
+      return <ProfilePage username={route[1]} account={account} achievements={achievements} countries={data.countries} />;
     }
     return (
       <MainMenu

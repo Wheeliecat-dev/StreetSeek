@@ -25,6 +25,9 @@ export interface GlobeFocus {
   pin: boolean;
 }
 
+/** The player's character: an element of the page that rides along on the globe. */
+export interface GlobeHome { at: LatLng; country: string; element: HTMLElement }
+
 interface Star { x: number; y: number; depth: number; size: number; phase: number }
 
 export interface GlobeFrame { width: number; height: number; x: number; y: number; radius: number; targetY: number }
@@ -58,6 +61,7 @@ export class Globe {
   private frame: GlobeFrame = { width: 0, height: 0, x: 0, y: 0, radius: 1, targetY: 0 };
   private focus: GlobeFocus | null = null;
   private focusedAt = 0;
+  private home: GlobeHome | null = null;
   private lng = -30;
   private lat = 0;
   private push = 0;
@@ -109,6 +113,12 @@ export class Globe {
     if (this.still) this.settle();
   }
 
+  /** With a home, the globe rests there instead of turning round and round. */
+  setHome(home: GlobeHome | null) {
+    this.home = home;
+    if (this.still) this.settle();
+  }
+
   /** Pointer position from -1 to 1, for the depth in the sky. */
   look(x: number, y: number) {
     this.pointer = { x, y };
@@ -128,8 +138,9 @@ export class Globe {
   }
 
   private settle() {
-    this.lng = this.focus?.target.lng ?? 10;
-    this.lat = this.tilt(this.focus?.target.lat ?? 25);
+    const target = this.focus?.target ?? this.home?.at;
+    this.lng = target?.lng ?? 10;
+    this.lat = this.tilt(target?.lat ?? 25);
     this.draw(0);
   }
 
@@ -140,11 +151,12 @@ export class Globe {
     const ease = 1 - Math.exp(-dt * 3.2);
     this.push *= Math.exp(-dt * 2.2);
     this.lng += this.push * dt;
-    if (this.focus) {
-      const sway = Math.sin((now - this.focusedAt) / 2600) * 5;
-      if (Math.abs(this.push) < 8) this.lng += turn(this.lng, this.focus.target.lng + sway) * ease;
+    const target = this.focus?.target ?? this.home?.at;
+    if (target) {
+      const sway = this.focus ? Math.sin((now - this.focusedAt) / 2600) * 5 : Math.sin(now / 5200) * 14;
+      if (Math.abs(this.push) < 8) this.lng += turn(this.lng, target.lng + sway) * ease;
     } else this.lng += SPIN * dt;
-    this.lat += (this.tilt(this.focus?.target.lat ?? 25) - this.lat) * ease;
+    this.lat += (this.tilt(target?.lat ?? 25) - this.lat) * ease;
     this.drift.x += (this.pointer.x - this.drift.x) * ease;
     this.drift.y += (this.pointer.y - this.drift.y) * ease;
     this.draw(now);
@@ -212,7 +224,17 @@ export class Globe {
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     ctx.restore();
 
+    if (this.home) this.placeHome(this.home);
     if (this.focus?.pin) this.drawPin(now);
+  }
+
+  private placeHome({ at, country, element }: GlobeHome) {
+    const p = this.place(onSphere(at.lat, at.lng));
+    // It shrinks away towards the edge, and steps aside for the pin in its own country.
+    const size = Math.max(0, Math.min(1, (p.z - 0.12) / 0.3));
+    const aside = this.focus?.pin && this.focus.codes.has(country) ? 52 : 0;
+    element.style.visibility = size ? 'visible' : 'hidden';
+    element.style.transform = `translate(${p.x - aside}px, ${p.y}px) scale(${size})`;
   }
 
   private place([px, py, pz]: [number, number, number]): { x: number; y: number; z: number } {

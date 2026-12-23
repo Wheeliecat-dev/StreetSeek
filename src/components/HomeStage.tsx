@@ -1,11 +1,17 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { Globe, type GlobeFocus } from '../lib/globe';
-import type { GameData } from '../types/game';
+import { readCharacter } from '../lib/character';
+import type { GameData, LatLng } from '../types/game';
+import { CharacterArt } from './CharacterArt';
 import { PlanetTown } from './PlanetTown';
+
+export interface Resident { username: string; character: string | null; country: string; at: LatLng }
 
 interface Props {
   data: GameData;
   focus: GlobeFocus | null;
+  /** The player's character and the country it stands on. */
+  resident: Resident | null;
   /** The part of the page the globe should rise from. */
   space: RefObject<HTMLElement | null>;
 }
@@ -13,10 +19,11 @@ interface Props {
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The sky and the turning globe behind the whole home screen. */
-export function HomeStage({ data, focus, space }: Props) {
+export function HomeStage({ data, focus, resident, space }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const globe = useRef<Globe>(null);
+  const character = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const instance = (globe.current = new Globe(canvas.current!, data, reducedMotion()));
@@ -50,6 +57,8 @@ export function HomeStage({ data, focus, space }: Props) {
 
   useEffect(() => globe.current?.setFocus(focus), [focus, data]);
 
+  useEffect(() => globe.current?.setHome(resident && { ...resident, element: character.current! }), [resident, data]);
+
   return (
     <div className="stage" ref={stage}>
       <canvas
@@ -58,6 +67,11 @@ export function HomeStage({ data, focus, space }: Props) {
         onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
         onPointerMove={(e) => e.buttons && globe.current?.drag(e.movementX)}
       />
+      {resident && (
+        <a ref={character} className="home-character" href={`#/u/${resident.username}`} aria-label="Your character" draggable={false}>
+          <CharacterArt character={readCharacter(resident.character)} />
+        </a>
+      )}
       <PlanetTown />
     </div>
   );

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { toProfile, type ServerProfile } from '../lib/account';
+import { toProfile, type Account, type ServerProfile } from '../lib/account';
 import { TIER_NAMES, type Achievement, type Unlock } from '../lib/achievements';
+import { readCharacter } from '../lib/character';
 import { modeInfo } from '../lib/gameEngine';
 import type { Profile } from '../lib/player';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, ModeId } from '../types/game';
 import { BadgeArt } from './Badge';
+import { CharacterArt } from './CharacterArt';
+import { CharacterCreator } from './CharacterCreator';
 import { Page } from './Page';
 
 interface Loaded {
@@ -21,6 +24,7 @@ interface Loaded {
 
 interface Props {
   username: string;
+  account: Account;
   achievements: Achievement[];
   countries: Map<string, Country>;
 }
@@ -31,12 +35,14 @@ function inkOn(hex: string): string {
   return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? 'var(--night)' : 'var(--mist)';
 }
 
-export function ProfilePage({ username, achievements, countries }: Props) {
+export function ProfilePage({ username, account, achievements, countries }: Props) {
   const [found, setFound] = useState<Loaded | null | 'loading' | 'error'>('loading');
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     let current = true;
     setFound('loading');
+    setEditing(false);
     rpc<Omit<Loaded, 'profile'> & { profile: ServerProfile } | null>('get_profile', { p_username: username }).then(
       (p) => current && setFound(p && { ...p, profile: toProfile(p.profile) }),
       () => current && setFound('error'),
@@ -48,7 +54,11 @@ export function ProfilePage({ username, achievements, countries }: Props) {
   if (found === 'error') return <Page title={username}><p>This profile could not be loaded. Try again in a moment.</p></Page>;
   if (!found) return <Page title="No such player"><p>There is no public profile called {username}.</p></Page>;
 
-  const { profile, xp, unlocks, stats } = found;
+  const { xp, unlocks, stats } = found;
+  const own = account.player?.profile;
+  const mine = own?.username === found.profile.username ? own : null;
+  // Your own changes show at once.
+  const profile = mine ?? found.profile;
   const tiers = new Map<string, number>();
   for (const u of unlocks) tiers.set(u.id, Math.max(u.tier, tiers.get(u.id) ?? 0));
   const badge = (id: string) => achievements.find((a) => a.id === id);
@@ -69,11 +79,23 @@ export function ProfilePage({ username, achievements, countries }: Props) {
   return (
     <Page title={profile.username}>
       <div className="profile-banner" style={{ background: profile.bannerColor, color: inkOn(profile.bannerColor) }}>
-        <span className="avatar" style={{ background: profile.avatarColor, color: inkOn(profile.avatarColor) }} aria-hidden="true">
-          {profile.username[0].toUpperCase()}
-        </span>
+        {profile.character ? <CharacterArt character={readCharacter(profile.character)} label={`The character of ${profile.username}`} /> : (
+          <span className="avatar" style={{ background: profile.avatarColor, color: inkOn(profile.avatarColor) }} aria-hidden="true">
+            {profile.username[0].toUpperCase()}
+          </span>
+        )}
         <ul className="profile-facts">{facts.map((f) => <li key={String(f)}>{f}</li>)}</ul>
       </div>
+      {mine && (editing
+        ? <CharacterCreator profile={mine} account={account} countries={countries} onClose={() => setEditing(false)} />
+        : (
+          <div className="row profile-edit">
+            <button className={mine.character ? 'btn' : 'btn primary'} onClick={() => setEditing(true)}>
+              {mine.character ? 'Change your character' : 'Create your character'}
+            </button>
+            {mine.character && mine.country && <a className="btn" href="#/">See it on the globe</a>}
+          </div>
+        ))}
       {profile.bio && <p className="lede">{profile.bio}</p>}
 
       {showcase.length > 0 && (

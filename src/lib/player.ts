@@ -12,6 +12,8 @@ export interface Profile {
   favouriteMode: string | null;
   visibility: Visibility;
   showcase: string[];
+  /** See lib/character. Null until the player makes one. */
+  character: string | null;
   createdAt: string;
 }
 

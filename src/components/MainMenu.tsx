@@ -1,16 +1,16 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import type { GlobeFocus } from '../lib/globe';
+import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
-import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
+import type { GameConfig, GameData, LatLng, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
 import { AnthemIcon, CalendarIcon, FlagIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
-import { HomeStage } from './HomeStage';
+import { HomeStage, type Resident } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
 import { useIsGuest } from './SignInNote';
@@ -60,6 +60,22 @@ const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
 /** How long the globe rushes closer before the game opens. */
 const LAUNCH_MS = 480;
 
+const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
+
+/** The middle of the playable places, which is always near a road, or else of the largest piece of land. */
+function middleOf(code: string, data: GameData): LatLng | null {
+  const places = data.locations.filter((l) => l.country === code);
+  if (places.length) return { lat: middle(places.map((l) => l.latitude)), lng: middle(places.map((l) => l.longitude)) };
+  const country = data.countries.get(code);
+  if (!country) return null;
+  const land = outerRings(country).reduce((a, b) => (b.length > a.length ? b : a));
+  const centre = (axis: 0 | 1) => {
+    const values = land.map((point) => point[axis]);
+    return (Math.min(...values) + Math.max(...values)) / 2;
+  };
+  return { lat: centre(1), lng: centre(0) };
+}
+
 export function MainMenu({ data, player, guestGames, settings, initial, suggested, onSettings, onPlay }: Props) {
   const playable = useMemo(
     () => playableCountries(data.locations)
@@ -92,16 +108,15 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     if (mode === 'europe' || mode === 'streak-europe') {
       return { target: { lat: 50, lng: 14 }, codes: new Set(europe.map((c) => c.code)), pin: false };
     }
-    if (mode !== 'country' || !country) return null;
-    // The middle of the playable places, which is always near a road.
-    const places = data.locations.filter((l) => l.country === country);
-    const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
-    return {
-      target: { lat: middle(places.map((l) => l.latitude)), lng: middle(places.map((l) => l.longitude)) },
-      codes: new Set([country]),
-      pin: true,
-    };
+    const target = mode === 'country' && country && middleOf(country, data);
+    return target ? { target, codes: new Set([country]), pin: true } : null;
   }, [mode, country, data, europe]);
+
+  const { profile } = player;
+  const resident = useMemo<Resident | null>(() => {
+    const at = profile?.country && middleOf(profile.country, data);
+    return at ? { username: profile.username, character: profile.character, country: profile.country!, at } : null;
+  }, [profile, data]);
 
   const art: Record<string, ReactNode> = {
     World: <GlobeIcon />,
@@ -130,7 +145,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
   return (
     <main className={launching ? 'home launching' : 'home'}>
-      <HomeStage data={data} focus={focus} space={space} />
+      <HomeStage data={data} focus={focus} resident={resident} space={space} />
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">
         {accountsEnabled && <a className="beside" href="#/daily">Daily</a>}

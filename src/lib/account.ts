@@ -16,17 +16,18 @@ export interface ServerProfile {
   favourite_mode: string | null;
   visibility: Profile['visibility'];
   showcase: string[];
+  character: string | null;
   created_at: string;
 }
 
 export const toProfile = (p: ServerProfile): Profile => ({
   username: p.username, bio: p.bio, country: p.country, avatarColor: p.avatar_color, bannerColor: p.banner_color,
-  favouriteMode: p.favourite_mode, visibility: p.visibility, showcase: p.showcase, createdAt: p.created_at,
+  favouriteMode: p.favourite_mode, visibility: p.visibility, showcase: p.showcase, character: p.character, createdAt: p.created_at,
 });
 
 const COLUMNS = {
   username: 'username', bio: 'bio', country: 'country', avatarColor: 'avatar_color', bannerColor: 'banner_color',
-  favouriteMode: 'favourite_mode', visibility: 'visibility', showcase: 'showcase',
+  favouriteMode: 'favourite_mode', visibility: 'visibility', showcase: 'showcase', character: 'character',
 } as const;
 export type ProfileChanges = Partial<Pick<Profile, keyof typeof COLUMNS>>;
 

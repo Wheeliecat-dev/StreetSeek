@@ -95,6 +95,15 @@ await test('another player cannot touch the game', async () => {
   await assert.rejects(call(bob, 'replace_round', game.round.id), /not found/);
 });
 
+await test('a player can save a character, but not just any text', async () => {
+  await as(ann, `update public.profiles set character = 'abcdefab'`);
+  assert.equal((await call(ann, 'my_player')).profile.character, 'abcdefab');
+  assert.equal((await call(bob, 'get_profile', (await call(ann, 'my_player')).profile.username)).profile.character, 'abcdefab');
+  await assert.rejects(as(ann, `update public.profiles set character = '<b>'`), /check constraint/);
+  await as(ann, `update public.profiles set character = 'b'`);
+  assert.equal((await call(bob, 'my_player')).profile.character, null);
+});
+
 await test('invalid coordinates are refused', async () => {
   await assert.rejects(call(ann, 'submit_guess', game.round.id, 91, 0), /Invalid guess/);
   await assert.rejects(call(ann, 'submit_guess', game.round.id, 5, null), /Invalid guess/);
