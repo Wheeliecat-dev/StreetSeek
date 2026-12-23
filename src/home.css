@@ -31,7 +31,7 @@
 /* Under the account menu. */
 .home > .round-btn { position: absolute; z-index: 2; top: 116px; right: 44px; }
 .home-nav a:hover { text-decoration-color: var(--lamp); }
-/* These have a card in the side column, where there is room for one. */
+/* This has a card in the side column, where there is room for one. */
 @media (min-width: 1181px) { .home-nav .beside { display: none; } }
 .home > .account-menu { grid-area: player; }
 .home-choices { grid-area: choices; align-self: center; }

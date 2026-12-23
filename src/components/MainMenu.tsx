@@ -29,19 +29,25 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
+/** Outlines is a page of its own, without streets or a server. */
+type Choice = ModeId | 'outlines';
+
 /** All modes, folded into a few choices. The first variant is the default. */
-const CHOICES: { name: string; description: string; label?: string; variants: [ModeId, string][] }[] = [
+const CHOICES: { name: string; description: string; label?: string; variants: [Choice, string][] }[] = [
   { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
   },
-  ...(picturesAvailable ? [{ name: 'Satellite view', description: 'Seen from above', variants: [['satellite', 'Satellite view']] as [ModeId, string][] }] : []),
   { name: 'Europe', description: 'Five streets, one continent', variants: [['europe', 'Europe']] },
   { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
   {
     name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
+  },
+  {
+    name: 'Mini-games', description: 'Something different', label: 'Mini-game',
+    variants: [['outlines', 'Outlines'], ...(picturesAvailable ? [['satellite', 'Satellite view'] as [Choice, string]] : [])],
   },
 ];
 
@@ -57,7 +63,7 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
     [data],
   );
 
-  const [mode, setMode] = useState<ModeId>(modeInfo(initial.mode).id);
+  const [mode, setMode] = useState<Choice>(modeInfo(initial.mode).id);
   const [country, setCountry] = useState(initial.country ?? suggested);
 
   const [launching, setLaunching] = useState(false);
@@ -93,18 +99,21 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
 
   const art: Record<string, ReactNode> = {
     World: <GlobeIcon />,
-    'Satellite view': <SatelliteIcon />,
     Europe: <LandShape countries={europe} within={EUROPE} />,
     'One country': chosen && <LandShape key={country} countries={chosen} />,
     Streak: <Flame />,
     'Video walks': <VideoIcon />,
+    'Mini-games': mode === 'satellite' ? <SatelliteIcon /> : italy && <LandShape countries={italy} />,
   };
 
   const start = () => {
-    const config: GameConfig = mode === 'country' ? { mode, country } : { mode };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onPlay(config);
+    const open = () => {
+      if (mode === 'outlines') location.hash = '#/outlines';
+      else onPlay(mode === 'country' ? { mode, country } : { mode });
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return open();
     setLaunching(true);
-    setTimeout(() => onPlay(config), LAUNCH_MS);
+    setTimeout(open, LAUNCH_MS);
   };
 
   return (
@@ -113,7 +122,6 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">
         {accountsEnabled && <a className="beside" href="#/daily">Daily</a>}
-        <a className="beside" href="#/outlines">Outlines</a>
         <a href="#/stats">Statistics</a>
         <a href="#/badges">Badges</a>
         {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
@@ -137,7 +145,7 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
                   <i className="art">{art[name]}</i>
                 </label>
                 {active && variants.length > 1 && (
-                  <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>
+                  <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as Choice)}>
                     {variants.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
                   </select>
                 )}
@@ -170,11 +178,6 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
             <i className="art"><CalendarIcon /></i>
           </a>
         )}
-        <a className="home-duel" href="#/outlines">
-          <b>Outlines</b>
-          <span>Name the shape</span>
-          <i className="art">{italy && <LandShape countries={italy} />}</i>
-        </a>
         {accountsEnabled && (
           <>
             <a className="home-duel" href="#/duel">
