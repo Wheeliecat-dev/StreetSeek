@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_PANORAMAX_API?: string;
   readonly VITE_MAPILLARY_TOKEN?: string;
   readonly VITE_STREET_VIEW_KEY?: string;
+  readonly VITE_DONATE_URL?: string;
   readonly VITE_MAP_TILES?: string;
   readonly VITE_MAP_ATTRIBUTION?: string;
 }

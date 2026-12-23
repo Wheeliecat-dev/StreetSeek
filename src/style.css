@@ -177,6 +177,7 @@ mark { padding: 5px 14px 2px; border-radius: 16px; background: var(--mint); colo
 .final-panel .breakdown + .dim { margin-top: 10px; }
 .final-panel .row { margin-top: 26px; }
 .final-panel .row .btn { flex: 1; white-space: nowrap; }
+.donate { margin-top: 20px; text-align: center; }
 
 .message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 
