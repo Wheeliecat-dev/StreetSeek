@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { currentRound, gameScore, isLastRound, modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { imagery } from '../providers/imagery';
+import { ImageryBusyError } from '../providers/imagery/http';
 import type { Country, Game, GameData, Guess, Round, Settings } from '../types/game';
 import { GuessMap } from './GuessMap';
 import { PanoramaViewer } from './PanoramaViewer';
@@ -111,7 +112,8 @@ function PlayRound(props: PlayRoundProps) {
   const [error, setError] = useState<string | null>(null);
 
   const unavailable = useCallback(async (reason: Error) => {
-    if (++failuresInARow <= MAX_REPLACEMENTS && (await onReplace())) return;
+    const busyService = reason instanceof ImageryBusyError;
+    if (!busyService && ++failuresInARow <= MAX_REPLACEMENTS && (await onReplace())) return;
     setError(reason.message);
   }, [onReplace]);
 
