@@ -13,6 +13,7 @@ import { GuessMap } from './GuessMap';
 import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 import { StreetViewer } from './StreetViewer';
+import { SatelliteViewer } from './SatelliteViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import { VideoCredit, VideoViewer } from './VideoViewer';
@@ -159,7 +160,7 @@ interface StreetProps {
 
 function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   const { act, now } = connection;
-  const { canMove, canPan, video } = modeInfo(duel.mode);
+  const { canMove, canPan, video, satellite } = modeInfo(duel.mode);
   const [guess, setGuess] = useState<Guess | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [sent, setSent] = useState(false);
@@ -205,6 +206,8 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
         {video ? (
           // The shared seed starts the video at the same moment for both.
           <VideoViewer placeId={round.locationId} seed={`${duel.id}-${round.n}`} silent={!started} onReady={onReady} onUnavailable={onUnavailable} />
+        ) : satellite ? (
+          <SatelliteViewer placeId={round.locationId} onReady={onReady} onUnavailable={onUnavailable} />
         ) : (
           <StreetViewer
             signedIn

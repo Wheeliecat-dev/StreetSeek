@@ -26,6 +26,7 @@ npm run dev
 | Continent streak | Name the continent until you miss |
 | Distance streak | Land within 500 km until you miss |
 | Video walks | Five cities, each shown as a walking video. Also for duels |
+| Satellite view | Five places from above, about 10 km across. Also for duels |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -131,10 +132,22 @@ Panoramax does not answer within 4 seconds or refuses. Walking on still needs Pa
 ```bash
 npm install --no-save sharp
 node scripts/build-panoramas.mjs
-npx supabase --experimental storage cp -r --remote -j 8 --cache-control "max-age=31536000" supabase/files/panoramax ss:///pictures/panoramax
+npx supabase --experimental storage cp -r --remote -j 8 --cache-control "max-age=31536000" supabase/files/panoramax ss:///pictures
 ```
 
-The free plan stores 1 GB and sends 5 GB a month, plus 5 GB from its cache. Beyond that Supabase can restrict the whole
+### Satellite view
+
+This mode shows the same places as squares of about 10 km from the European Sentinel-2 satellites, at 10 metres per
+pixel. The pictures are free to use, also commercially, with the credit line the game shows. The script takes the
+clearest day since 2022 and leaves out places without one; the game then picks another place.
+
+```bash
+npm install --no-save sharp geotiff proj4
+node scripts/build-satellite.mjs
+npx supabase --experimental storage cp -r --remote -j 8 --cache-control "max-age=31536000" supabase/files/satellite ss:///pictures
+```
+
+Supabase's free plan stores 1 GB and sends 5 GB a month, plus 5 GB from its cache. Beyond that Supabase can restrict the whole
 project, accounts included, so check the usage page now and then.
 
 ### Google Street View

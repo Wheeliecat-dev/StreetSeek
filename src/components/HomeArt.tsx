@@ -57,6 +57,21 @@ export function GlobeIcon() {
   );
 }
 
+export function SatelliteIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M22 70a34 34 0 0 1 48-48" fill="none" stroke="#5cb5a5" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 12" />
+      <g transform="rotate(-45 40 40)">
+        <rect x="2" y="29" width="24" height="22" rx="4" fill="#5cb5a5" />
+        <rect x="54" y="29" width="24" height="22" rx="4" fill="#5cb5a5" />
+        <path d="M14 29v22M66 29v22M2 40h24M54 40h24" stroke="#180b34" strokeOpacity=".35" strokeWidth="3" />
+        <rect x="28" y="24" width="24" height="32" rx="7" fill="#6a4bd0" />
+        <circle cx="40" cy="40" r="7" fill="#ffc145" />
+      </g>
+    </svg>
+  );
+}
+
 export function VideoIcon() {
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true">

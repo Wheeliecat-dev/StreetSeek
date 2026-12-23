@@ -6,8 +6,11 @@ const PROJECT = import.meta.env.VITE_SUPABASE_URL;
 /** The game's own pictures are in Supabase Storage. Without a project there are none. */
 export const picturesAvailable = Boolean(PROJECT);
 
-const pictureUrl = (kind: 'panoramax', id: string): string =>
+const pictureUrl = (kind: 'panoramax' | 'satellite', id: string): string =>
   `${PROJECT}/storage/v1/object/public/pictures/${kind}/${id}.webp`;
+
+/** The surroundings of a street from above, made by scripts/build-satellite.mjs. */
+export const satelliteUrl = (id: string): string => pictureUrl('satellite', id);
 
 /** What the copies in public/data/panoramas.json need besides the picture. */
 interface Saved {

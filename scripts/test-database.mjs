@@ -176,6 +176,15 @@ await test('video games show only videos, other modes never do, and the maker is
   assert((await call(ann, 'my_player')).games.some((g) => g.mode === 'video' && g.finished));
 });
 
+await test('satellite games and duels use the street places and have their own leaderboard', async () => {
+  const { gameId, round } = await call(ann, 'start_game', 'satellite', null);
+  assert(gameId && locations.some((l) => l.id === round.locationId));
+  await assert.rejects(call(null, 'leaderboard', 'best-game', 'elsewhere'));
+  assert(await call(null, 'leaderboard', 'best-game', 'satellite'));
+  assert(await call(null, 'leaderboard', 'games', 'satellite'));
+  await call(ann, 'leave_duel', await call(ann, 'create_duel', 'satellite', 90, 1));
+});
+
 await test('browser and database both find every place in its own country', async () => {
   const { rows } = await db.query(`select id, country, private.country_at(latitude, longitude) as found
     from private.locations where private.country_at(latitude, longitude) is distinct from country`);

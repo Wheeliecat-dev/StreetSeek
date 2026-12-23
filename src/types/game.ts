@@ -35,7 +35,7 @@ export interface GameData {
 
 export type ModeId =
   | 'world' | 'europe' | 'country' | 'no-move' | 'nmpz'
-  | 'streak' | 'streak-europe' | 'streak-continent' | 'streak-distance' | 'video';
+  | 'streak' | 'streak-europe' | 'streak-continent' | 'streak-distance' | 'video' | 'satellite';
 
 export interface GameConfig {
   mode: ModeId;

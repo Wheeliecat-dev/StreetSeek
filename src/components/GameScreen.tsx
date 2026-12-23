@@ -6,6 +6,7 @@ import { ImageryBusyError } from '../providers/imagery/http';
 import type { Country, Game, GameData, Guess, Round, Settings } from '../types/game';
 import { GuessMap } from './GuessMap';
 import { RoundResults } from './RoundResults';
+import { SatelliteViewer } from './SatelliteViewer';
 import { SoundButton } from './SoundButton';
 import { StreetViewer } from './StreetViewer';
 import { VideoViewer } from './VideoViewer';
@@ -51,6 +52,7 @@ export function GameScreen(props: Props) {
           canMove={mode.canMove}
           canPan={mode.canPan}
           video={mode.video}
+          satellite={mode.satellite}
           pick={mode.streak === 'distance' ? undefined : mode.streak}
           timer={settings.timer}
           busy={busy}
@@ -93,6 +95,7 @@ interface PlayRoundProps {
   canMove: boolean;
   canPan: boolean;
   video?: boolean;
+  satellite?: boolean;
   pick?: 'country' | 'continent';
   timer: number;
   busy: boolean;
@@ -108,10 +111,10 @@ let failuresInARow = 0;
 
 function PlayRound(props: PlayRoundProps) {
   const {
-    round, databaseProvider, countries, canMove, canPan, video, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
+    round, databaseProvider, countries, canMove, canPan, video, satellite, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
   } = props;
   const { location } = round;
-  const [panoramaId, setPanoramaId] = useState(!video && databaseProvider === imagery.id ? round.locationId : null);
+  const [panoramaId, setPanoramaId] = useState(!video && !satellite && databaseProvider === imagery.id ? round.locationId : null);
   const [guess, setGuess] = useState<Guess | null>(null);
   const [ready, setReady] = useState(false);
   const readyAt = useRef(0);
@@ -125,7 +128,7 @@ function PlayRound(props: PlayRoundProps) {
   }, [onReplace]);
 
   useEffect(() => {
-    if (video || panoramaId || !location) return;
+    if (video || satellite || panoramaId || !location) return;
     const request = new AbortController();
     imagery
       .findNear({ lat: location.latitude, lng: location.longitude }, request.signal)
@@ -168,6 +171,7 @@ function PlayRound(props: PlayRoundProps) {
       {video && (
         <VideoViewer placeId={round.locationId} seed={round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
       )}
+      {satellite && <SatelliteViewer placeId={round.locationId} onReady={start} onUnavailable={unavailable} />}
       {panoramaId && (
         <StreetViewer
           signedIn={Boolean(round.serverId)}

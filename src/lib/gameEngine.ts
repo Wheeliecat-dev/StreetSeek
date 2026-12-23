@@ -17,6 +17,8 @@ export interface ModeInfo {
   streak?: 'country' | 'continent' | 'distance';
   /** Shows videos, from their own list of places. */
   video?: boolean;
+  /** Shows the surroundings from above. */
+  satellite?: boolean;
 }
 
 const free = { canMove: true, canPan: true };
@@ -31,6 +33,7 @@ export const MODES: ModeInfo[] = [
   { id: 'streak-continent', name: 'Continent streak', description: 'Name the continent', ...free, streak: 'continent' },
   { id: 'streak-distance', name: 'Distance streak', description: `Land within ${STREAK_DISTANCE_KM} km`, ...free, streak: 'distance' },
   { id: 'video', name: 'Video walks', description: 'Watch somebody walk through a city', canMove: false, canPan: false, video: true },
+  { id: 'satellite', name: 'Satellite view', description: 'See the place from above', canMove: false, canPan: true, satellite: true },
 ];
 
 export const modeInfo = (id: ModeId): ModeInfo => MODES.find((m) => m.id === id) ?? MODES[0];

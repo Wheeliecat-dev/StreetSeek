@@ -64,7 +64,7 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
         </div>
         <div className="reveal-body">
           <dl>
-            <div><dt><i className="key key-actual" />{mode.video ? 'The city' : 'The street'}</dt><dd>{place}{streak === 'continent' && ` (${actual?.continent})`}</dd></div>
+            <div><dt><i className="key key-actual" />{mode.video ? 'The city' : mode.satellite ? 'The place' : 'The street'}</dt><dd>{place}{streak === 'continent' && ` (${actual?.continent})`}</dd></div>
             {round.guess && <div><dt><i className="key key-guess" />Your guess</dt><dd>{guessed ?? 'Out at sea'}</dd></div>}
             {mode.video && <div><dt>Video by</dt><dd><VideoCredit place={round.location!} /></dd></div>}
           </dl>

@@ -82,6 +82,8 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 .panorama canvas { display: block; width: 100%; height: 100%; }
 .panorama.can-pan { cursor: grab; }
 .panorama.can-pan:active { cursor: grabbing; }
+/* The viewer sets the size, so that the picture always covers the screen. */
+.satellite img { position: absolute; top: 50%; left: 50%; max-width: none; pointer-events: none; }
 /* The player takes no clicks: hovering or pausing would show the title. */
 .video-frame iframe { position: absolute; top: 50%; left: 50%; width: max(100%, min(178vh, 250vw)); height: auto; aspect-ratio: 16 / 9; translate: -50% -50%; border: 0; pointer-events: none; }
 .video-cover { position: absolute; inset: 0; background: var(--dusk); }

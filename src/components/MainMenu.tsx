@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
+import { picturesAvailable } from '../lib/pictures';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
@@ -8,7 +9,7 @@ import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
-import { Flame, GlobeIcon, LandShape, VideoIcon } from './HomeArt';
+import { Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
@@ -28,13 +29,14 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
-/** The ten modes, folded into five choices. The first variant is the default. */
+/** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; variants: [ModeId, string][] }[] = [
   { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
   },
+  ...(picturesAvailable ? [{ name: 'Satellite view', description: 'Seen from above', variants: [['satellite', 'Satellite view']] as [ModeId, string][] }] : []),
   { name: 'Europe', description: 'Five streets, one continent', variants: [['europe', 'Europe']] },
   { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
   {
@@ -87,6 +89,7 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
 
   const art: Record<string, ReactNode> = {
     World: <GlobeIcon />,
+    'Satellite view': <SatelliteIcon />,
     Europe: <LandShape countries={europe} within={EUROPE} />,
     'One country': chosen && <LandShape key={country} countries={chosen} />,
     Streak: <Flame />,

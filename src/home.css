@@ -45,6 +45,7 @@
 .choice:nth-of-type(3) { animation-delay: .31s; }
 .choice:nth-of-type(4) { animation-delay: .39s; }
 .choice:nth-of-type(5) { animation-delay: .47s; }
+.choice:nth-of-type(6) { animation-delay: .55s; }
 .choice:hover { translate: 6px 0; }
 .choice:has(:checked) { background: var(--mist); color: var(--night); translate: 10px 0; box-shadow: 0 6px 0 var(--lamp), 0 14px 34px rgb(255 193 69 / .28); }
 .choice:has(input:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 3px; }
@@ -156,7 +157,7 @@
   .home-play:has(+ .donate) { margin-bottom: 0; }
   .home > .donate { align-self: center; margin-top: 16px; background: none; font-size: 1rem; }
 }
-@media (min-width: 761px) and (max-height: 760px) {
+@media (min-width: 761px) and (max-height: 880px) {
   .home-choices fieldset { gap: 11px; }
   .choice label { padding-block: 10px 8px; }
   .choice .art { width: 70px; height: 70px; }
