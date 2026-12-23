@@ -168,13 +168,13 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 @media (max-width: 760px) {
   .duel-header .duel-street, .duel-side span { display: none; }
   .duel-you { display: inline; }
-  .duel-notice { top: 190px; }
   .duel-status { top: 182px; }
   .duel-notice { top: 240px; }
 }
-/* Two names make the header too wide to sit next to the timer. */
-@media (min-width: 761px) and (max-width: 1300px) {
-  .duel-header ~ .timer { top: 84px; }
-  .duel-status { top: 148px; }
-  .duel-notice { top: 208px; }
+/* Two names can fill the top row, so the compass and everything under it move down a row. */
+@media (min-width: 761px) {
+  .duel-header ~ div .compass { top: 78px; left: 50%; translate: -50% 0; }
+  .duel-header ~ .timer { top: 136px; }
+  .duel-header ~ div .loader.small, .duel-header ~ div .notice, .duel-status { top: 194px; }
+  .duel-notice { top: 252px; }
 }

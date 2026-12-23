@@ -27,7 +27,7 @@ npm run dev
 | Distance streak | Land within 500 km until you miss |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
-- **Walk:** click an arrow on the ground, or use the up and down arrow keys.
+- **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
 Finished streets earn XP and count towards 35 badges, most with several tiers. Levels are only for show.

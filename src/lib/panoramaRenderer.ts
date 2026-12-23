@@ -166,6 +166,21 @@ export class PanoramaRenderer {
     };
   }
 
+  /** World direction at a position in CSS pixels, the reverse of project. */
+  directionAt(x: number, y: number): { bearing: number; elevation: number } {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const scale = Math.tan((this.view.fov * RAD) / 2) / (h / 2);
+    const right = (x - w / 2) * scale;
+    const above = (h / 2 - y) * scale;
+    const pitch = this.view.pitch * RAD;
+    const up = above * Math.cos(pitch) + Math.sin(pitch);
+    const ahead = Math.cos(pitch) - above * Math.sin(pitch);
+    return {
+      bearing: (this.view.yaw + Math.atan2(right, ahead) / RAD + 360) % 360,
+      elevation: Math.atan2(up, Math.hypot(right, ahead)) / RAD,
+    };
+  }
+
   destroy(): void {
     this.loading?.abort();
     this.observer.disconnect();
