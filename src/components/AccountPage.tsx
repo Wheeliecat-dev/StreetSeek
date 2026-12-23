@@ -51,7 +51,7 @@ export function AccountPage({ account, countries, guestGames, onImport }: Props)
     );
   }
   const profile = account.player?.profile;
-  if (!profile) return <Page title="Sign in"><SignIn /></Page>;
+  if (!profile) return <Page title="Sign in"><p className="lede">You never need an account to play. It keeps your history on every device and gives you a profile.</p><SignIn /></Page>;
   return (
     <Page title="Account">
       <Transfer count={guestGames.length} onImport={onImport} />
@@ -63,7 +63,7 @@ export function AccountPage({ account, countries, guestGames, onImport }: Props)
 
 const TITLES = { in: 'Sign in', register: 'Create account', link: 'Email me a link', forgot: 'Reset password' };
 
-function SignIn() {
+export function SignIn() {
   const [form, setForm] = useState<keyof typeof TITLES>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,8 +80,6 @@ function SignIn() {
   };
 
   return (
-    <>
-      <p className="lede">You never need an account to play. It keeps your history on every device and gives you a profile.</p>
       <form className="card form" onSubmit={submit}>
         <h2>{TITLES[form]}</h2>
         {googleEnabled && withPassword && (
@@ -107,7 +105,6 @@ function SignIn() {
           ))}
         </div>
       </form>
-    </>
   );
 }
 

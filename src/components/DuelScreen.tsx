@@ -1,0 +1,325 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { asRound, useDuel, type Duel, type DuelPlayer, type DuelRound } from '../lib/duel';
+import { formatDistance, placeName } from '../lib/format';
+import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { rpc } from '../lib/supabase';
+import { levelOf } from '../lib/xp';
+import type { Country, Guess, Settings } from '../types/game';
+import { timeName } from './DuelLobby';
+import { GuessMap } from './GuessMap';
+import { Page } from './Page';
+import { PanoramaViewer } from './PanoramaViewer';
+import { ResultMap } from './ResultMap';
+
+interface Props {
+  id: string;
+  countries: Map<string, Country>;
+  units: Settings['units'];
+  /** The match is over, so history, badges and XP may have changed. */
+  onFinished: () => void;
+}
+
+type Connection = ReturnType<typeof useDuel>;
+const exit = () => { location.hash = '#/duel'; };
+const points = (n: number) => n.toLocaleString('en');
+const nameOf = (p: DuelPlayer | null) => p?.username ?? 'Deleted player';
+
+/** One match, from the waiting room to the final score. Mounted fresh for every match. */
+export function DuelScreen({ id, countries, units, onFinished }: Props) {
+  const connection = useDuel(id);
+  const { duel, missing, offline, act } = connection;
+  const [seen, setSeen] = useState(0);
+  const played = useRef(false);
+
+  const status = duel?.status;
+  useEffect(() => {
+    if (status === 'playing') played.current = true;
+    if (status === 'finished' && played.current) onFinished();
+    // Once per match. onFinished is new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
+
+  if (missing) {
+    return <Page title="No such duel"><p>This room is closed, or it belongs to other players.</p><p><a href="#/duel">Set up a duel</a></p></Page>;
+  }
+  if (!duel) return <div className="loader" role="status"><i /><span>{offline ? 'Trying to connect' : 'Loading'}</span></div>;
+  if (duel.status === 'waiting') return <WaitingRoom duel={duel} />;
+
+  const round = duel.rounds.at(-1);
+  // The last result stays up after the match ends, until the player moves on.
+  const showResult = round?.location && (duel.status === 'playing' || (duel.ended === 'played' && played.current && seen < round.n));
+  if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} />;
+
+  return (
+    <div className="game">
+      <DuelHeader duel={duel} />
+      {showResult ? (
+        <StreetResult
+          key={round.n}
+          duel={duel}
+          round={round}
+          countries={countries}
+          units={units}
+          now={connection.now}
+          onContinue={() => {
+            setSeen(round.n);
+            if (duel.status === 'playing') void act('duel_continue', { p_n: round.n });
+          }}
+        />
+      ) : round
+        ? <DuelStreet key={`${round.n}-${round.locationId}`} duel={duel} round={round} connection={connection} countries={countries} />
+        : <div className="loader" role="status"><i /><span>Loading</span></div>}
+      {(offline || duel.opponentAway) && (
+        <p className="notice duel-notice" role="status">
+          {offline ? 'Connection lost. Trying again.' : `${nameOf(duel.opponent)} lost connection. They have 90 seconds to return.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Avatar({ player }: { player: DuelPlayer | null }) {
+  return <i className="dot" style={{ background: player?.avatarColor }} aria-hidden="true" />;
+}
+
+function WaitingRoom({ duel }: { duel: Duel }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${location.origin}${import.meta.env.BASE_URL}#/join/${duel.code}`;
+  const close = () => void rpc('leave_duel', { p_duel: duel.id }).catch(() => {}).then(exit);
+  const copy = () => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
+
+  return (
+    <Page title={duel.code ? 'Your room is open' : 'Waiting for your opponent'}>
+      <section className="card form">
+        {duel.code ? (
+          <>
+            <p>Give your friend this code, or send the link. The duel starts as soon as they join.</p>
+            <p className="room-code" aria-label={`Room code ${[...duel.code].join(' ')}`}>{duel.code}</p>
+            <label className="field"><span>Invitation link</span>
+              <input readOnly value={link} onFocus={(e) => e.target.select()} />
+            </label>
+            <button className="btn primary" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+          </>
+        ) : <p>The match starts as soon as they accept.</p>}
+        <p className="dim">
+          {modeInfo(duel.mode).name}, {timeName(duel.seconds)} per street, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
+        </p>
+        <p role="status">Waiting. Keep this page open.</p>
+        <button className="btn quiet" onClick={close}>Close the room</button>
+      </section>
+    </Page>
+  );
+}
+
+function DuelHeader({ duel }: { duel: Duel }) {
+  const [leaving, setLeaving] = useState(false);
+  const leave = () => void rpc('leave_duel', { p_duel: duel.id }).then(exit, () => setLeaving(false));
+  return (
+    <header className="game-header duel-header">
+      {leaving ? (
+        <>
+          <button className="btn light" onClick={leave}>Leave and lose</button>
+          <button className="btn" autoFocus onClick={() => setLeaving(false)}>Stay</button>
+        </>
+      ) : <button className="btn" onClick={() => setLeaving(true)}>Leave</button>}
+      <dl>
+        <div className="duel-street"><dt>Street</dt><dd>{Math.max(1, duel.rounds.length)} of {ROUNDS_PER_GAME}</dd></div>
+        {[duel.me, duel.opponent].map((p, i) => (
+          <div key={i} className="duel-side"><dt><Avatar player={p} />{i === 0 && <b className="duel-you">You</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
+        ))}
+      </dl>
+    </header>
+  );
+}
+
+/** Seconds until a server time, kept up to date. */
+function useSecondsTo(at: number | null, now: () => number): number | null {
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (at === null) return;
+    const id = setInterval(() => refresh((n) => n + 1), 200);
+    return () => clearInterval(id);
+  }, [at]);
+  return at === null ? null : Math.max(0, Math.ceil((at - now()) / 1000));
+}
+
+interface StreetProps {
+  duel: Duel;
+  round: DuelRound;
+  connection: Connection;
+  countries: Map<string, Country>;
+}
+
+function DuelStreet({ duel, round, connection, countries }: StreetProps) {
+  const { act, now } = connection;
+  const { canMove, canPan } = modeInfo(duel.mode);
+  const [guess, setGuess] = useState<Guess | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [sent, setSent] = useState(false);
+  const countdown = useSecondsTo(round.startsAt, now);
+  const left = useSecondsTo(round.endsAt, now);
+  const at = { p_n: round.n, p_location: round.locationId };
+
+  const started = countdown === 0;
+  const guessed = sent || round.guessed;
+  const submit = async () => {
+    if (!guess || guessed) return;
+    setSent(true);
+    await act('duel_guess', { p_n: round.n, p_latitude: guess.lat, p_longitude: guess.lng });
+    // From here round.guessed tells whether it arrived, so a lost guess can be sent again.
+    setSent(false);
+  };
+  useEffect(() => {
+    // A mark that was never locked in still counts when time is up.
+    if (started && left === 0) void submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, started]);
+
+  const opponent = nameOf(duel.opponent);
+  return (
+    <>
+      <div inert={!started}>
+        <PanoramaViewer
+          panoramaId={round.locationId}
+          heading={round.heading}
+          canMove={canMove}
+          canPan={canPan && started}
+          onReady={() => {
+            setLoaded(true);
+            void act('duel_loaded', at);
+          }}
+          onUnavailable={() => void act('duel_replace', at)}
+        />
+      </div>
+      {!started && (
+        <div className="duel-cover" role="status">
+          <h2>Street {round.n}</h2>
+          {countdown !== null
+            ? <p className="score">{countdown}</p>
+            : <p>{loaded ? `Waiting for ${opponent} to load the street` : 'Loading the street'}</p>}
+        </div>
+      )}
+      {started && left !== null && (
+        <div className={`timer ${left <= 10 ? 'urgent' : ''}`} role="timer">
+          {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+        </div>
+      )}
+      {started && !guessed && <GuessMap countries={countries} guess={guess} onChange={setGuess} onSubmit={() => void submit()} />}
+      {started && (guessed || round.opponentGuessed) && (
+        <p className="notice duel-status" role="status">
+          {guessed ? `Locked in. Waiting for ${opponent}.` : `${opponent} has locked in.`}
+        </p>
+      )}
+    </>
+  );
+}
+
+interface StreetResultProps {
+  duel: Duel;
+  round: DuelRound;
+  countries: Map<string, Country>;
+  units: Settings['units'];
+  now: () => number;
+  onContinue: () => void;
+}
+
+function StreetResult({ duel, round, countries, units, now, onContinue }: StreetResultProps) {
+  const mine = useMemo(() => [asRound(round, 'mine')], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theirs = useMemo(() => [asRound(round, 'theirs')], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wait = useSecondsTo(duel.status === 'playing' ? round.nextAt : null, now);
+  const [a, b] = [mine[0].score ?? 0, theirs[0].score ?? 0];
+  const last = duel.status === 'finished';
+
+  return (
+    <div className="results">
+      <ResultMap rounds={mine} rivals={theirs} besidePanel />
+      <section className="reveal" aria-live="polite">
+        <div className="reveal-score">
+          <h2>{a > b ? 'Your street.' : a < b ? 'Their street.' : 'Even.'}</h2>
+          <p>{placeName(round.location!, countries)}</p>
+        </div>
+        <div className="reveal-body">
+          <dl className="duel-guesses">
+            {[{ player: duel.me, r: mine[0], key: 'key-guess' }, { player: duel.opponent, r: theirs[0], key: 'key-rival' }].map(({ player, r, key }) => (
+              <div key={key}>
+                <dt><i className={`key ${key}`} />{nameOf(player)}</dt>
+                <dd>{points(r.score ?? 0)}</dd>
+                <dd className="duel-detail">
+                  {r.distanceKm === null ? 'No guess'
+                    : `${formatDistance(r.distanceKm, units)}, ${(r.guess?.country && countries.get(r.guess.country)?.name) ?? 'out at sea'}`}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            {!last && round.continued
+              ? <p role="status">Waiting for {nameOf(duel.opponent)}. Next street in {wait} seconds at most.</p>
+              : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? 'See the result' : `Next street (${wait})`}</button>}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function headline({ ended, result, bestOf, seriesOver }: Duel): string {
+  if (ended === 'abandoned' || !result) return 'The duel stopped.';
+  const what = bestOf === 3 && !seriesOver ? ' this match' : bestOf === 3 && ended === 'played' ? ' the last match' : '';
+  return result === 'draw' ? 'A draw.' : `You ${result}${what}.`;
+}
+
+function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<string, Country>; units: Settings['units'] }) {
+  const { me, opponent, next, seriesOver } = duel;
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const over = duel.rounds.filter((r) => r.location);
+  const mine = useMemo(() => over.map((r) => asRound(r, 'mine')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theirs = useMemo(() => over.map((r) => asRound(r, 'theirs')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const again = async () => {
+    setBusy(true);
+    setProblem('');
+    try {
+      location.hash = `#/duel/${await rpc<string>('duel_again', { p_duel: duel.id })}`;
+    } catch (e) {
+      setProblem((e as Error).message);
+      setBusy(false);
+    }
+  };
+  const label = seriesOver ? (next && !next.joined ? 'Accept the rematch' : 'Rematch') : 'Next match';
+
+  return (
+    <div className="final">
+      {over.length > 0 ? <ResultMap rounds={mine} rivals={theirs} /> : <div className="map" />}
+      <section className="final-panel">
+        <h1>{headline(duel)}</h1>
+        {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${nameOf(opponent)} left the duel.` : 'You left the duel.'}</p>}
+        {duel.ended === 'abandoned' && <p className="lede">You were both away for too long, so nobody won.</p>}
+        <div className="score-card duel-card">
+          {[me, opponent].map((p, i) => (
+            <div key={i}>
+              <p className="duel-name"><Avatar player={p} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</p>
+              <p className="score">{points((i ? theirs : mine).reduce((sum, r) => sum + (r.score ?? 0), 0))}</p>
+              <p>{p && `Level ${levelOf(p.xp).level}`}{duel.bestOf === 3 && p && `, ${p.wins} ${p.wins === 1 ? 'match' : 'matches'} won`}</p>
+            </div>
+          ))}
+        </div>
+        <ol className="breakdown">
+          {over.map((r, i) => (
+            <li key={r.n}>
+              <span>{placeName(r.location!, countries)}</span>
+              <span className={(mine[i].score ?? 0) > (theirs[i].score ?? 0) ? 'duel-better' : 'dim'} title={mine[i].distanceKm === null ? 'No guess' : formatDistance(mine[i].distanceKm!, units)}>{points(mine[i].score ?? 0)}</span>
+              <span className={(theirs[i].score ?? 0) > (mine[i].score ?? 0) ? 'duel-better' : 'dim'} title={theirs[i].distanceKm === null ? 'No guess' : formatDistance(theirs[i].distanceKm!, units)}>{points(theirs[i].score ?? 0)}</span>
+            </li>
+          ))}
+        </ol>
+        {next && !next.joined && <p role="status" className="form-note">{nameOf(opponent)} {seriesOver ? 'wants a rematch.' : 'is ready for the next match.'}</p>}
+        {problem && <p className="form-error" role="alert">{problem}</p>}
+        <div className="row">
+          {opponent && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
+          <a className="btn" href="#/duel">Leave</a>
+        </div>
+      </section>
+    </div>
+  );
+}

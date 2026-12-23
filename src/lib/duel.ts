@@ -1,0 +1,150 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { GameLocation, Guess, ModeId, Round } from '../types/game';
+import { newRound } from './gameEngine';
+import { rpc } from './supabase';
+
+export const DUEL_MODES: ModeId[] = ['world', 'europe', 'no-move', 'nmpz'];
+export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
+
+export interface DuelPlayer {
+  username: string;
+  avatarColor: string;
+  xp: number;
+  /** Points in this match. */
+  total: number;
+  /** Matches won in this best of three. */
+  wins: number;
+}
+
+interface Result {
+  guess: Guess | null;
+  km: number | null;
+  score: number;
+  correct: boolean;
+  ms: number;
+}
+
+/** Times are server times in milliseconds. */
+export interface DuelRound {
+  n: number;
+  locationId: string;
+  heading: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  guessed: boolean;
+  opponentGuessed: boolean;
+  continued: boolean;
+  opponentContinued: boolean;
+  nextAt: number | null;
+  /** Filled in once the street is over for both. */
+  location: GameLocation | null;
+  mine: Result | null;
+  theirs: Result | null;
+}
+
+export interface Duel {
+  id: string;
+  code: string | null;
+  mode: ModeId;
+  seconds: number;
+  bestOf: 1 | 3;
+  match: number;
+  now: number;
+  status: 'waiting' | 'playing' | 'finished';
+  ended: 'played' | 'forfeit' | 'abandoned' | null;
+  result: 'won' | 'lost' | 'draw' | null;
+  seriesOver: boolean;
+  me: DuelPlayer;
+  /** null while waiting, or when their account is gone. */
+  opponent: DuelPlayer | null;
+  opponentAway: boolean;
+  rounds: DuelRound[];
+  next: { id: string; joined: boolean } | null;
+}
+
+export interface DuelRecord {
+  won: number;
+  lost: number;
+  drawn: number;
+  active: string | null;
+  recent: {
+    id: string;
+    at: string;
+    mode: ModeId;
+    result: 'won' | 'lost' | 'draw';
+    ended: Duel['ended'];
+    opponent: string | null;
+    mine: number;
+    theirs: number;
+  }[];
+}
+
+/** One side of a finished street, in the shape the maps and result lists use. */
+export function asRound(r: DuelRound, side: 'mine' | 'theirs'): Round {
+  const result = r[side];
+  return {
+    ...newRound({ id: r.locationId, heading: r.heading }, r.location),
+    finished: true,
+    guess: result?.guess ?? null,
+    distanceKm: result?.km ?? null,
+    score: result?.score ?? 0,
+    correct: result?.correct ?? false,
+    countryCorrect: result?.correct ?? false,
+    ms: result?.ms ?? 0,
+  };
+}
+
+/** Finished duels are only watched for a rematch, so they poll less often. */
+const POLL_MS = 1000;
+
+/** Follows a duel. The server moves it on whenever one of the players asks for its state. */
+export function useDuel(id: string) {
+  const [duel, setDuel] = useState<Duel | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const finished = useRef(false);
+  /** Server time minus this device's time, from the fastest answer so far. */
+  const clock = useRef({ offset: 0, trip: Infinity });
+
+  const call = useCallback(async (name: string, args: Record<string, unknown> = {}) => {
+    const sent = performance.now();
+    const next = await rpc<Duel>(name, { p_duel: id, ...args });
+    const trip = performance.now() - sent;
+    if (trip < clock.current.trip) clock.current = { trip, offset: next.now + trip / 2 - Date.now() };
+    // Answers can arrive out of order. An older one must not undo a newer one.
+    setDuel((last) => (last && last.id === next.id && last.now > next.now ? last : next));
+    finished.current = next.status === 'finished';
+    setOffline(false);
+  }, [id]);
+
+  useEffect(() => {
+    let timer = 0;
+    let stopped = false;
+    const poll = async () => {
+      try {
+        await call('duel_state');
+      } catch (e) {
+        if (stopped) return;
+        if ((e as Error).message.includes('Duel not found')) {
+          setMissing(true);
+          return;
+        }
+        setOffline(true);
+      }
+      if (!stopped) timer = window.setTimeout(poll, finished.current ? 3 * POLL_MS : POLL_MS);
+    };
+    void poll();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [call]);
+
+  /** Sends a move. If it fails, the next poll shows where things stand. */
+  const act = useCallback(
+    (name: string, args: Record<string, unknown>) => call(name, args).catch(() => setOffline(true)),
+    [call],
+  );
+  const now = useCallback(() => Date.now() + clock.current.offset, []);
+  return { duel, missing, offline, act, now };
+}

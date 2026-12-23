@@ -1,6 +1,6 @@
 # StreetSeek
 
-A free, single-player geography game. You are dropped on a real street somewhere in the
+A free geography game, alone or in a duel. You are dropped on a real street somewhere in the
 world, look and walk around, and mark on a map where you think you are.
 
 No ads, lives, or paid features. No account or API key is needed to play. Accounts are optional and off
@@ -74,6 +74,19 @@ the streets and by home of the player. The rules:
 - Only public profiles are listed.
 - Averages need 25 streets, or 10 for today. Streets left open for an hour count as a miss.
 - Periods start at midnight UTC, weeks on Monday. A leaderboard is recalculated at most once a minute.
+
+### Duels
+
+Two signed-in players share a room code or link, and play five streets on the same clock. One match or best of
+three, with a rematch afterwards. The server decides everything:
+
+- The clock starts when both have the street on screen, or after 25 seconds.
+- Nobody sees the location or the other guess until both have guessed or time is up.
+- A mark that is not locked in still counts when time is up. No mark scores zero.
+- Someone who is gone for 90 seconds loses the match, and so does someone who leaves.
+- Duels count for statistics, badges and XP, but not for the leaderboards.
+
+Players ask the server for news once a second, so duels need no Realtime setup in Supabase.
 
 ## Imagery
 

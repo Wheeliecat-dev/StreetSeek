@@ -9,7 +9,7 @@ export function Page({ title, children }: { title: string; children: React.React
         <a href="#/" aria-label="StreetSeek, back to menu"><Logo /></a>
         <nav aria-label="Pages">
           <a href="#/">Play</a><a href="#/stats">Statistics</a><a href="#/badges">Badges</a>
-          {accountsEnabled && <><a href="#/leaderboards">Leaderboards</a><a href="#/account">Account</a></>}
+          {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a><a href="#/account">Account</a></>}
         </nav>
       </header>
       <h1>{title}</h1>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
+import { DuelLobby } from './components/DuelLobby';
+import { DuelScreen } from './components/DuelScreen';
 import { FinalResults } from './components/FinalResults';
 import { GameScreen } from './components/GameScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
@@ -136,6 +138,13 @@ function Main({ data }: { data: GameData }) {
     return `Moved ${added} ${added === 1 ? 'game' : 'games'} to your account.`;
   };
 
+  /** The server awarded badges during the duel. Show the ones that are new. */
+  const refreshAfterDuel = async () => {
+    const seen = new Set(player.unlocks.map((u) => `${u.id}:${u.tier}`));
+    const fresh = await account.reload();
+    if (fresh) setToasts((q) => [...q, ...fresh.unlocks.filter((u) => !seen.has(`${u.id}:${u.tier}`))]);
+  };
+
   const saveShowcase = (showcase: string[]) => void attempt(() => account.saveProfile({ showcase }));
 
   const changeSettings = (s: Settings) => {
@@ -196,6 +205,12 @@ function Main({ data }: { data: GameData }) {
           onShowcase={profile ? saveShowcase : undefined}
         />
       );
+    }
+    if (accountsEnabled && route[0] === 'duel' && route[1] && account.player) {
+      return <DuelScreen key={route[1]} id={route[1]} countries={data.countries} units={settings.units} onFinished={() => void refreshAfterDuel()} />;
+    }
+    if (accountsEnabled && (route[0] === 'duel' || route[0] === 'join')) {
+      return <DuelLobby account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
     }
     if (accountsEnabled && route[0] === 'leaderboards') {
       return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;

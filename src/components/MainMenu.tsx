@@ -80,6 +80,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
         <button className="btn primary huge" onClick={() => onPlay(mode === 'country' ? { mode, country } : { mode })}>
           Play
         </button>
+        {accountsEnabled && <a className="btn huge menu-duel" href="#/duel">Duel a friend</a>}
       </div>
       <PlayerPanel player={player} units={settings.units} />
     </main>

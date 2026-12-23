@@ -36,7 +36,8 @@ export interface Account {
   player: Player | null;
   /** The player followed a password reset link and must choose a new one. */
   recovering: boolean;
-  reload: () => Promise<void>;
+  /** Resolves to the fresh player, or null when that failed. */
+  reload: () => Promise<Player | null>;
   /** Shows a finished street right away, without fetching the history again. */
   applyRound: (game: GameRecord, unlocked: Unlock[], xp: number) => void;
   saveProfile: (changes: ProfileChanges) => Promise<void>;
@@ -59,15 +60,18 @@ export function useAccount(): Account {
   const [recovering, setRecovering] = useState(false);
   const userId = useRef<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<Player | null> => {
     const id = userId.current;
     try {
       const loaded = await fetchPlayer();
-      if (userId.current !== id) return;
+      if (userId.current !== id) return null;
       setPlayer(loaded);
       setStatus('signed-in');
+      return loaded;
     } catch {
-      if (userId.current === id) setStatus('error');
+      // A failed refresh keeps what is already on screen.
+      if (userId.current === id) setStatus((s) => (s === 'signed-in' ? s : 'error'));
+      return null;
     }
   }, []);
 

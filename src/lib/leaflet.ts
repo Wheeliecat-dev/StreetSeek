@@ -6,8 +6,8 @@ const ATTRIBUTION =
   import.meta.env.VITE_MAP_ATTRIBUTION ||
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
 
-/** Map overlay colours. Orchid is always the guess, Lamp always the real street. */
-export const COLORS = { guess: '#b99dff', actual: '#ffc145', caught: '#8fe3cb', line: '#f5f1ff' };
+/** Map overlay colours. Orchid is always the guess, Lamp always the real street, pink the opponent. */
+export const COLORS = { guess: '#b99dff', actual: '#ffc145', rival: '#ff9ec4', caught: '#8fe3cb', line: '#f5f1ff' };
 
 /** Creates a world map that keeps up with the size of its container. */
 export function createMap(container: HTMLElement): { map: L.Map; destroy: () => void } {
@@ -28,10 +28,10 @@ export function createMap(container: HTMLElement): { map: L.Map; destroy: () => 
 }
 
 /** The guess is an orchid ring; the real street is a light that switches on. */
-export function marker(position: LatLng, kind: 'guess' | 'actual', options: L.MarkerOptions = {}): L.Marker {
+export function marker(position: LatLng, kind: 'guess' | 'actual' | 'rival', options: L.MarkerOptions = {}): L.Marker {
   return L.marker(position, {
     icon: L.divIcon({ className: `marker marker-${kind}`, html: '<i></i>', iconSize: [40, 40], iconAnchor: [20, 20] }),
-    alt: kind === 'guess' ? 'Your guess' : 'Actual location',
+    alt: { guess: 'Your guess', actual: 'Actual location', rival: 'Opponent’s guess' }[kind],
     ...options,
   });
 }
