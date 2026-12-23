@@ -9,7 +9,7 @@ import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
-import { CalendarIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
+import { AnthemIcon, CalendarIcon, FlagIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
@@ -29,8 +29,10 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
-/** Outlines is a page of its own, without streets or a server. */
-type Choice = ModeId | 'outlines';
+/** These are pages of their own, without streets or a server. */
+const QUIZZES = ['outlines', 'flags', 'anthems'] as const;
+type Choice = ModeId | (typeof QUIZZES)[number];
+const isQuiz = (choice: Choice): choice is (typeof QUIZZES)[number] => (QUIZZES as readonly string[]).includes(choice);
 
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; variants: [Choice, string][] }[] = [
@@ -47,7 +49,7 @@ const CHOICES: { name: string; description: string; label?: string; variants: [C
   },
   {
     name: 'Mini-games', description: 'Something different', label: 'Mini-game',
-    variants: [['outlines', 'Outlines'], ...(picturesAvailable ? [['satellite', 'Satellite view'] as [Choice, string]] : [])],
+    variants: [['outlines', 'Outlines'], ['flags', 'Guess the flag'], ...(picturesAvailable ? [['satellite', 'Satellite view'] as [Choice, string]] : [])],
   },
 ];
 
@@ -103,12 +105,13 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
     'One country': chosen && <LandShape key={country} countries={chosen} />,
     Streak: <Flame />,
     'Video walks': <VideoIcon />,
-    'Mini-games': mode === 'satellite' ? <SatelliteIcon /> : italy && <LandShape countries={italy} />,
+    'Mini-games': mode === 'satellite' ? <SatelliteIcon /> : mode === 'flags' ? <FlagIcon /> : mode === 'anthems' ? <AnthemIcon />
+      : italy && <LandShape countries={italy} />,
   };
 
   const start = () => {
     const open = () => {
-      if (mode === 'outlines') location.hash = '#/outlines';
+      if (isQuiz(mode)) location.hash = `#/${mode}`;
       else onPlay(mode === 'country' ? { mode, country } : { mode });
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return open();

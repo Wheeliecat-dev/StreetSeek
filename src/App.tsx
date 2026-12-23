@@ -8,6 +8,7 @@ import { DailyPage } from './components/DailyPage';
 import { DuelLobby } from './components/DuelLobby';
 import { DuelScreen } from './components/DuelScreen';
 import { FinalResults } from './components/FinalResults';
+import { FlagPage } from './components/FlagPage';
 import { GameScreen } from './components/GameScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { MainMenu } from './components/MainMenu';
@@ -231,6 +232,7 @@ function Main({ data }: { data: GameData }) {
       return <DailyPage account={account} countries={data.countries} units={settings.units} busy={busy} onPlay={(d) => void playDaily(d)} />;
     }
     if (route[0] === 'outlines') return <OutlinePage countries={data.countries} />;
+    if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'stats') {
       return (
         <StatsPage

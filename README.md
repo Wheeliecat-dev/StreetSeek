@@ -29,6 +29,7 @@ npm run dev
 | Satellite view | Five places from above, about 10 km across. Also for duels |
 | Daily challenge | Five video walks, the same for everyone, once a day |
 | Outlines | Name ten countries by their shape |
+| Guess the flag | Name ten countries by their flag |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -104,6 +105,7 @@ The server draws five video walks from different countries for each day, which s
 This quiz draws the borders in `public/data/countries.json` in the browser, so it needs no pictures and no server. It skips
 countries whose shape is too rough in that file. The best score stays in the browser. `src/lib/outlines.ts` lists other
 names it accepts.
+
 
 ### Duels
 

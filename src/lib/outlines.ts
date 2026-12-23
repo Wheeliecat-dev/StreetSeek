@@ -1,8 +1,6 @@
 import type { Country } from '../types/game';
 import { outerRings } from './globe';
 
-export const OUTLINES_PER_GAME = 10;
-
 /** Smaller shapes are too rough in the border data to recognise. */
 const MIN_POINTS = 20;
 /** Not countries that anybody would name. */
@@ -14,7 +12,7 @@ const ALIASES: Record<string, string[]> = {
   CI: ['Ivory Coast'], CZ: ['Czechia', 'Czech Republic'], GB: ['UK', 'Great Britain', 'Britain'], KP: ['North Korea'],
   KR: ['South Korea'], LA: ['Laos'], MK: ['Macedonia'], MM: ['Burma'], NL: ['Holland'], SZ: ['Swaziland'],
   TR: ['Turkiye'], AE: ['UAE', 'Emirates'], US: ['USA', 'US', 'America', 'United States of America'],
-  CF: ['CAR'], VN: ['Viet Nam'],
+  CF: ['CAR'], VN: ['Viet Nam'], TL: ['East Timor'], VA: ['Holy See'], FM: ['Micronesia'], CV: ['Cape Verde'],
 };
 
 /** Ignores capitals, accents, punctuation and "the". */
@@ -38,10 +36,4 @@ export function nameReader(countries: Iterable<Country>): (typed: string) => Cou
   for (const c of all) for (const alias of ALIASES[c.code] ?? []) add(alias, c);
   for (const c of all) add(common.of(c.code), c);
   return (typed) => byName.get(plain(typed));
-}
-
-export function drawOutlines(pool: Country[]): Country[] {
-  const left = [...pool];
-  return Array.from({ length: Math.min(OUTLINES_PER_GAME, left.length) }, () =>
-    left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }

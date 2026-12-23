@@ -77,6 +77,28 @@ export function SatelliteIcon() {
   );
 }
 
+export function FlagIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M18 10v64" stroke="#f5f1ff" strokeWidth="7" strokeLinecap="round" />
+      <path d="M21 14q14-8 27 0t26 0v14q-13 8-26 0t-27 0Z" fill="#5cb5a5" />
+      <path d="M21 28q14-8 27 0t26 0v14q-13 8-26 0t-27 0Z" fill="#ffc145" />
+      <path d="M21 42q14-8 27 0t26 0v10q-13 8-26 0t-27 0Z" fill="#6a4bd0" />
+    </svg>
+  );
+}
+
+export function AnthemIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M29 60V20l38-9v40" fill="none" stroke="#6a4bd0" strokeWidth="8" strokeLinejoin="round" />
+      <path d="M29 30l38-9" stroke="#6a4bd0" strokeWidth="8" />
+      <ellipse cx="20" cy="61" rx="13" ry="10" fill="#ffc145" />
+      <ellipse cx="58" cy="52" rx="13" ry="10" fill="#5cb5a5" />
+    </svg>
+  );
+}
+
 export function VideoIcon() {
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true">
