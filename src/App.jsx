@@ -87,7 +87,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>🌍 GeoGuessr Clone</h1>
+        <h1>🌍 StreetSeek</h1>
         <div className="stats">
           <span>Round {round}/{TOTAL_ROUNDS}</span>
           <span>Score: {totalScore}</span>

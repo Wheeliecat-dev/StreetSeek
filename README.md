@@ -1,4 +1,4 @@
-# GeoGuessr Clone
+# StreetSeek
 
 A GeoGuessr-style geography guessing game built with React, Vite, and Leaflet.
 
@@ -20,7 +20,7 @@ npm run preview
 
 1. Push this repo to GitHub (create a new repo, then):
    ```bash
-   git remote add origin https://github.com/<you>/geoguessr-clone.git
+   git remote add origin https://github.com/<you>/streetseek.git
    git push -u origin main
    ```
 2. In Vercel, import the GitHub repo. Framework preset: Vite. Build command: `npm run build`, output: `dist`.
