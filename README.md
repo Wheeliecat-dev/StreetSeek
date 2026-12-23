@@ -121,7 +121,7 @@ is none or when Google refuses.
 2. Create a key. Restrict it to that API and to your site's address, because visitors can read it.
 3. Under Google Maps Platform, Quotas, set "Map loads per day" to 160. It also counts panoramas. Google gives 5,000 panorama
    loads a month for free and then charges. A budget alert does not stop charges, a quota does.
-4. Set `VITE_GOOGLE_MAPS_KEY`.
+4. Set `VITE_STREET_VIEW_KEY`.
 
 Google bills each viewer that is created, so the game keeps one for the whole visit. Before going live, read
 Google's terms: outside the European Economic Area they forbid Street View next to a map that is not

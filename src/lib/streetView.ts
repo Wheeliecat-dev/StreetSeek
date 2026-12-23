@@ -7,7 +7,7 @@ import type { LatLng } from '../types/game';
  * Google bills every StreetViewPanorama that is created, not the places it
  * shows. One viewer is therefore kept for the whole visit and moved between rounds.
  */
-const KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY;
+const KEY = import.meta.env.VITE_STREET_VIEW_KEY;
 const SEARCH_RADIUS = 100;
 const TIMEOUT = 12_000;
 
