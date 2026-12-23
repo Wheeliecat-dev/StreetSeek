@@ -48,7 +48,8 @@ export default function App() {
       </div>
     );
   }
-  if (!data) return <div className="loader" role="status"><i /><span>Loading</span></div>;
+  // The intro in index.html stays visible while there is nothing here.
+  if (!data) return null;
   return <Main data={data} />;
 }
 

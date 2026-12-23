@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StreetSeek</title>
+    <title>StreetSeek: free GeoGuessr alternative with real streets</title>
     <meta name="theme-color" content="#2b1853" />
-    <meta name="description" content="Free geography guessing game with real street-level panoramas." />
+    <meta name="description" content="Look around a real street and guess where on Earth you are. StreetSeek is a free geography game in your browser, with streaks, duels and no account needed." />
+    <link rel="canonical" href="https://streetseek.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="StreetSeek" />
     <meta property="og:title" content="StreetSeek: where on Earth is this?" />
@@ -20,6 +21,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Shown until the game has loaded, and read by crawlers that do not run scripts. -->
+    <main class="intro">
+      <i aria-hidden="true"></i>
+      <h1>StreetSeek</h1>
+      <p>Look around a real street and guess where on Earth you are. The closer your pin, the more points you get.</p>
+      <p>A free geography game in your browser. Play the world, Europe or one country, keep a streak going, or duel a friend on the same streets. You can start without an account.</p>
+      <noscript><p>StreetSeek needs JavaScript to run.</p></noscript>
+    </main>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
