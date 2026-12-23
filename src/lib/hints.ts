@@ -48,7 +48,7 @@ CZ|People here drink more beer per head than anyone else.|The word robot was fir
 DE|This country was two countries until 1990.|It has hundreds of kinds of bread.
 DJ|One of the saltiest lakes in the world is here, far below sea level.|France, the United States, China and Japan all have a military base here.
 DK|Lego comes from here.|Its flag is often called the oldest that is still in use.
-DM|It has a lake that is almost boiling.|Its flag has a purple parrot. It is easily mixed up with a larger country that has a similar name.
+DM|It has a lake that is almost boiling.|Its name is easily mixed up with that of a larger country in the same sea.
 DO|Merengue comes from here.|It shares its island with a country that speaks French and Creole.
 DZ|It is the largest country in Africa.|This wasn't an independent country until 1962, after a long war with France.
 EC|It is named after a line that you can't see.|Darwin's famous finches live on its islands.
@@ -64,7 +64,7 @@ FM|Its name means "small islands".|The ruined city of Nan Madol was built here o
 FR|It covers twelve time zones, more than any other country.|Its longest land border is with Brazil.
 GA|Rainforest covers most of it.|Forest elephants and even hippos walk on its beaches.
 GB|It is one of the few countries without a single written constitution.|Its stamps don't say which country they are from.
-GD|It is called the Spice Island.|There is a nutmeg on its flag.
+GD|It is called the Spice Island.|The United States invaded it in 1983.
 GE|People have made wine here for about 8,000 years.|Stalin was born here.
 GH|This country was called the Gold Coast until 1957.|It has the largest reservoir in the world by area, Lake Volta.
 GL|It is the largest island in the world that is not a continent.|Its name promises more colour than you will find there.
@@ -90,9 +90,9 @@ IT|Two other countries lie completely inside it.|The first pizza Margherita was 
 JM|It sent a bobsleigh team to the Winter Olympics in 1988.|Reggae comes from here.
 JO|An ancient city here is carved out of pink rock.|You can float in its lowest lake.
 JP|It has millions of vending machines.|It has the oldest royal family still on the throne.
-KE|Many of the fastest marathon runners come from here.|The Great Rift Valley runs through it, and its flag has a shield.
-KG|Its flag shows the top of a yurt.|It has one of the longest poems in the world, about the hero Manas.
-KH|There is a temple on its flag, and that temple is real.|A river here changes direction every year.
+KE|Many of the fastest marathon runners come from here.|The Great Rift Valley runs through it, and zebras graze right next to its capital.
+KG|It has one of the largest mountain lakes in the world, and it never freezes.|It has one of the longest poems in the world, about the hero Manas.
+KH|The largest religious monument in the world is here.|A river here changes direction every year.
 KI|Its islands are spread over all four hemispheres.|It is one of the first countries to see the new year.
 KM|A fish that was thought extinct for 66 million years turned up near these islands.|It lies between Mozambique and Madagascar, and has had around twenty coups or attempts.
 KN|It is the smallest country in the Americas.|Two islands, and both are in the name.
@@ -101,7 +101,7 @@ KR|Babies here were once one year old at birth, by local counting.|Kimchi comes 
 KW|Its currency is worth more than any other in the world.|Its neighbour invaded it in 1990.
 KZ|It is the largest country without a coast on an ocean.|People first went to space from here.
 LA|It is the only country in Southeast Asia without a coast.|The Plain of Jars is here, full of giant stone jars.
-LB|There is a cedar tree on its flag.|People have lived in its city of Byblos for thousands of years.
+LB|It is famous for its cedar trees, and for hummus.|People have lived in its city of Byblos for thousands of years.
 LC|It is named after a woman, which is rare for a country.|It has produced two Nobel Prize winners with fewer than 200,000 people.
 LI|It is one of only two countries where you must cross two borders to reach a sea.|Switzerland once invaded it by accident.
 LK|Cinnamon comes from this island.|It had the first woman in the world to be elected prime minister.
@@ -122,20 +122,20 @@ ML|The largest mud building in the world stands here.|Timbuktu is a real place, 
 MM|It has two names in common use. The other one is Burma.|Thousands of temples stand on the plain of Bagan.
 MN|It is the emptiest independent country in the world.|Genghis Khan came from here.
 MR|One of the longest trains in the world carries iron ore here.|The Eye of the Sahara is here, and you can see it from space.
-MT|Its flag shows a medal, the George Cross.|Its stone temples are older than the pyramids.
+MT|Its whole population was given a medal for bravery in 1942.|Its stone temples are older than the pyramids.
 MU|The dodo lived here and nowhere else.|Just off its coast there seems to be an underwater waterfall.
 MV|It is the flattest country in the world.|Its cabinet once held a meeting under water.
 MW|Its lake has more kinds of fish than any other lake.|It is called the Warm Heart of Africa.
 MX|Chocolate, chillies and tomatoes were on the menu here long before Europe had them.|Its capital was built on a lake, and is slowly sinking.
 MY|The world's largest flower grows here, and smells terrible.|Its two halves are separated by the South China Sea.
-MZ|It is the only country with a modern rifle on its flag.|People here speak Portuguese, and it faces Madagascar.
+MZ|Its name probably comes from a sheikh, Musa Bin Bique.|People here speak Portuguese, and it faces Madagascar.
 NA|Shipwrecks and whale bones lie along its Skeleton Coast.|It has some of the highest sand dunes in the world, and a strange thin strip in the northeast.
 NE|Most of it is Sahara, and a famous dinosaur fossil site is here.|It is named after a river, just like the larger country to its south.
 NG|More people live here than in any other African country.|It has the second busiest film industry in the world, by number of films.
 NI|Sharks swim in its largest lake.|It is the largest country in Central America.
 NL|It has more bicycles than people.|A good part of it lies below sea level.
 NO|A penguin in the zoo of Edinburgh holds a rank in this country's army.|It has won more Winter Olympic medals than any other country.
-NP|It has the only national flag that is not a rectangle.|Eight of the ten highest mountains are here or on its border.
+NP|Its clocks are 5 hours and 45 minutes ahead of London in winter.|Eight of the ten highest mountains are here or on its border.
 NR|It is the smallest island country in the world.|It got rich from bird droppings, or phosphate, and then ran out.
 NZ|Women here were the first in any country to win the vote in national elections.|It was one of the last large pieces of land that people settled.
 OM|Its trees give some of the world's best frankincense.|It is the oldest independent country in the Arab world, by many counts.
@@ -148,13 +148,13 @@ PL|Marie Curie and Chopin were born here.|It disappeared from the map for 123 ye
 PS|Bethlehem is here.|Its two parts do not touch each other.
 PT|About half of the world's cork comes from here.|It has the oldest border in Europe, by many counts.
 PW|It created the first shark sanctuary in the world.|You can swim with harmless jellyfish in a lake here.
-PY|Its flag has a different picture on each side.|Most people here speak Guaraní as well as Spanish.
+PY|It has a navy, but no sea. It uses its rivers.|Most people here speak Guaraní as well as Spanish.
 QA|It was the first Arab country to host the football World Cup.|Robots ride the camels in its races.
 RO|Bram Stoker put Dracula's castle here.|It has one of the heaviest buildings in the world, its parliament.
 RS|A large part of the world's raspberries comes from here.|Nikola Tesla's parents belonged to this people, and his museum is in its capital.
 RU|It crosses eleven time zones.|The deepest lake in the world is here.
 RW|More than half of the members of its parliament are women.|It is called the land of a thousand hills.
-SA|It is the largest country without a single permanent river.|There is a sword on its flag.
+SA|It is the largest country without a single permanent river.|Millions of pilgrims come here every year.
 SB|One of the bloodiest battles in the Pacific was fought on its island of Guadalcanal.|Some people here are born with dark skin and blond hair.
 SC|The largest seed in the world grows here, and has a cheeky shape.|It has the smallest population of any African country.
 SD|It has more pyramids than Egypt.|It was the largest country in Africa until 2011.
@@ -163,7 +163,7 @@ SG|You can be fined for selling chewing gum here.|It became a country in 1965 be
 SI|It has the word "love" in its English name.|It has just one island worth the name, in Lake Bled, with a church on it.
 SK|Of all countries, it is said to have the most castles per person.|This wasn't a country until 1993, when it split from its western neighbour.
 SL|Its name means "lion mountains".|Many people know it for diamonds, and for a film about them.
-SM|It says it is the oldest republic in the world.|It lies completely inside Italy.
+SM|It says it is the oldest republic in the world.|It once made Abraham Lincoln an honorary citizen.
 SN|The Dakar Rally used to finish here.|It almost completely surrounds another country.
 SO|It has the longest coast on the African mainland.|It has more camels than any other country, by many counts.
 SR|It is the smallest country in South America.|Its people speak Dutch.
@@ -172,7 +172,7 @@ ST|It is named after a saint and a prince.|These two islands lie almost on the e
 SV|It was the first country to make Bitcoin an official currency.|It is the smallest country on the Central American mainland.
 SY|Its capital is one of the oldest cities people still live in.|A famous ancient city with rows of columns, Palmyra, stands in its desert.
 SZ|It changed its name in 2018. Its king announced it.|It is one of the last absolute monarchies, and lies next to Mozambique.
-TD|It is named after a lake that has shrunk a lot.|Its flag is almost the same as that of a country in Europe.
+TD|It is named after a lake that has shrunk a lot.|Its capital, N'Djamena, lies right on the border with Cameroon.
 TG|On a map it is a thin strip, only about 50 kilometres wide at the coast.|It lies between Ghana and Benin.
 TH|No European country ever colonised it.|The full name of its capital is one of the longest place names in the world.
 TJ|More than 90 percent of it is mountains.|It once had the tallest flagpole in the world.
@@ -186,7 +186,7 @@ TV|It earns a lot of money from its internet ending.|It has fewer than 12,000 pe
 TW|Bubble tea was invented here.|Its garbage trucks play classical music.
 TZ|The highest mountain in Africa is here.|Its name combines a mainland and an island group.
 UA|The largest plane ever built came from here.|It is the largest country that lies completely in Europe.
-UG|About half of the world's mountain gorillas live here.|It has a grey crowned crane on its flag.
+UG|About half of the world's mountain gorillas live here.|The Nile leaves Lake Victoria here.
 US|It bought its largest state from Russia.|People here have walked on the Moon.
 UY|It hosted and won the first football World Cup.|It has about four cows for every person.
 UZ|It is one of only two countries where you must cross two borders to reach a sea.|Samarkand, on the old Silk Road, is here.
@@ -196,52 +196,71 @@ VE|The highest waterfall in the world is here.|Its name may mean "little Venice"
 VN|The largest cave in the world is here.|It grows more coffee than any country except Brazil.
 VU|Bungee jumping goes back to a ritual here, with vines.|It has a post office under water.
 WS|It skipped a whole day in 2011 to change its side of the date line.|The writer of Treasure Island is buried here.
-XK|This wasn't a country until 2008, and not every country agrees that it is one.|Its flag shows its own shape.
+XK|This wasn't a country until 2008, and not every country agrees that it is one.|It is one of the youngest countries in Europe, and it uses the euro without being in the EU.
 YE|Mocha coffee is named after a port here.|Dragon blood trees grow on its island of Socotra.
 ZA|It has three capitals.|It has eleven spoken official languages, and another country lies inside it.
 ZM|It went to the Olympics under one name and left under another, in 1964.|It shares Victoria Falls with its southern neighbour.
 ZW|It once had a banknote of 100 trillion dollars.|It has sixteen official languages, and is named after an old stone city.
 `;
 
-/** Hints that only fit one quiz. They come before the facts. */
+/** Extra hints for one quiz. They come before the facts. */
 const FIRST: Record<Quiz, Record<string, string>> = {
+  // About the country, not the flag: a player already sees the flag.
   flags: {
-    AD: 'Similar to the flags of Romania and Chad, but with a coat of arms.',
-    AU: 'Similar to the flag of New Zealand, but with white stars and more of them.',
-    BE: 'The same three colours as the flag of Germany, but standing up.',
-    BH: 'Similar to the flag of Qatar, but redder.',
-    CI: 'Similar to the flag of Ireland, but the other way round.',
-    CO: 'Similar to the flag of Ecuador, but without a coat of arms.',
-    CU: 'Similar to the flag of Puerto Rico, but with red and blue swapped.',
-    EC: 'Similar to the flag of Colombia, but with a coat of arms.',
-    GN: 'Similar to the flag of Mali, but the other way round.',
-    HN: 'Similar to the flag of El Salvador, but with five stars.',
-    ID: 'Similar to the flag of Poland, but upside down.',
-    IN: 'Similar to the flag of Niger, but with a wheel in the middle.',
-    IE: 'Similar to the flag of Côte d’Ivoire, but the other way round.',
-    IS: 'Similar to the flag of Norway, but with red and blue swapped.',
-    IT: 'Similar to the flag of Mexico, but without the eagle.',
-    LU: 'Similar to the flag of the Netherlands, but with a lighter blue.',
-    MC: 'Similar to the flag of Poland, but upside down.',
-    MD: 'Similar to the flag of Romania, but with an eagle.',
-    ML: 'Similar to the flag of Guinea, but the other way round.',
-    MX: 'Similar to the flag of Italy, but with an eagle.',
-    NE: 'Similar to the flag of India, but with an orange dot in the middle.',
-    NI: 'Similar to the flag of El Salvador. Look for the tiny rainbow.',
-    NL: 'Similar to the flag of Luxembourg, but with a darker blue.',
-    NO: 'Similar to the flag of Iceland, but with red and blue swapped.',
-    NZ: 'Similar to the flag of Australia, but with red stars and fewer of them.',
-    PL: 'Similar to the flag of Monaco, but upside down.',
-    QA: 'Similar to the flag of Bahrain, but darker and much wider.',
-    RO: 'Similar to the flag of Chad. You can hardly tell them apart.',
-    SI: 'Similar to the flag of Slovakia, but with a different coat of arms.',
-    SK: 'Similar to the flag of Slovenia, but with a different coat of arms.',
-    SN: 'Similar to the flag of Mali, but with a star.',
-    SV: 'Similar to the flag of Nicaragua, with a very detailed coat of arms.',
-    TD: 'Similar to the flag of Romania. You can hardly tell them apart.',
-    TN: 'Similar to the flag of Turkey, but with a white circle.',
-    TR: 'Similar to the flag of Tunisia, but without the white circle.',
-    VE: 'Similar to the flag of Colombia, but with an arc of stars.',
+    AD: 'Similar to Liechtenstein: tiny, rich and up in the mountains.',
+    AR: 'Similar to Uruguay: tango, steak and mate tea.',
+    AT: 'Similar to Switzerland: Alps, skiing and people who speak German.',
+    AU: 'Similar to New Zealand, but much larger, drier and hotter.',
+    AZ: 'Similar to Turkey: the languages are so close that people can often understand each other.',
+    BE: 'Similar to Switzerland: one country, several languages. And both are proud of their chocolate.',
+    BH: 'Similar to Qatar: small, rich and in the Persian Gulf.',
+    BI: 'Similar to Rwanda, its neighbour: small, hilly and very full.',
+    BN: 'Similar to Kuwait: small, rich from oil and ruled by one family.',
+    BY: 'Similar to Russia: most people here speak Russian every day.',
+    CA: 'Similar to the United States, but colder and with more French.',
+    CO: 'Similar to Venezuela: they were once one country, and both love arepas.',
+    CY: 'Similar to Greece: most people here speak Greek.',
+    CZ: 'Similar to Slovakia: they were one country until 1993.',
+    DK: 'Similar to Norway: people there can read this country’s newspapers without a dictionary.',
+    DO: 'Similar to Cuba: Spanish, baseball and Caribbean beaches.',
+    EE: 'Similar to Finland: saunas, and a language that is close to Finnish.',
+    FI: 'Similar to Sweden, its neighbour, but with a completely different language.',
+    GM: 'Similar to Senegal, which is all around it. But here the official language is English.',
+    HN: 'Similar to El Salvador, its neighbour: Spanish, coffee and pupusas.',
+    HR: 'Similar to Serbia: people understand each other, but write in different alphabets.',
+    ID: 'Similar to Malaysia: the languages are close, and both claim batik and satay.',
+    IE: 'Similar to Scotland: green, rainy, and with its own whiskey and Gaelic.',
+    IS: 'Similar to Norway: Vikings from there settled it, and both have fjords.',
+    KP: 'Similar to its southern neighbour in language and food, but in almost nothing else.',
+    KR: 'Similar to Japan: high-speed trains, comics and very late nights at the office.',
+    LA: 'Similar to Thailand: the languages are close, and people in both eat sticky rice.',
+    LI: 'Similar to Switzerland: it even uses Swiss francs.',
+    LS: 'Similar to Eswatini: a small African kingdom next to South Africa.',
+    LT: 'Similar to Latvia: only these two countries still speak a Baltic language.',
+    LU: 'Similar to Belgium, its neighbour, but much smaller and richer.',
+    LV: 'Similar to Lithuania: only these two countries still speak a Baltic language.',
+    MC: 'Similar to Vatican City: so small that you can walk across it.',
+    MD: 'Similar to Romania: people speak the same language.',
+    MK: 'Similar to Bulgaria: the languages are so close that the two countries argue about it.',
+    NL: 'Similar to Belgium: flat, full of bikes, and half of Belgium speaks its language.',
+    NO: 'Similar to Sweden, its neighbour, but with more mountains, more fjords and more oil.',
+    NZ: 'Similar to Australia, but smaller, greener and without snakes.',
+    PS: 'Similar to Jordan: many people in Jordan have family from here.',
+    PT: 'Similar to Spain, its only neighbour, but its language is the one of Brazil.',
+    QA: 'Similar to Bahrain: small, rich and in the Persian Gulf.',
+    RO: 'Similar to Italy in one way: its language also comes from Latin, unlike most of those around it.',
+    RS: 'Similar to Croatia: people understand each other, but write in different alphabets.',
+    RW: 'Similar to Burundi, its neighbour: small, hilly and very full.',
+    SE: 'Similar to Norway, its neighbour, but with fewer mountains and more forest.',
+    SK: 'Similar to the Czech Republic: they were one country until 1993.',
+    SM: 'Similar to Vatican City: a tiny country inside Italy.',
+    SZ: 'Similar to Lesotho: a small African kingdom next to South Africa.',
+    TD: 'Similar to Niger, its neighbour: large, hot and mostly desert in the north.',
+    TN: 'Similar to Algeria, its neighbour, but much smaller and with far more tourists.',
+    TW: 'Similar to China in language, but with elections.',
+    UY: 'Similar to Argentina: tango, steak and mate tea.',
+    VA: 'Similar to San Marino: a tiny country inside Italy.',
+    VE: 'Similar to Colombia: they were once one country, and both love arepas.',
   },
   outlines: {
     CL: 'Think of a chilli pepper, very long and thin.',
