@@ -213,6 +213,7 @@ function Main({ data }: { data: GameData }) {
           record={record}
           onAgain={() => void play(game.config)}
           onMenu={() => { setGame(null); location.hash = '#/'; }}
+          onLeave={() => setGame(null)}
         />
       );
     }
@@ -288,6 +289,7 @@ function Main({ data }: { data: GameData }) {
       <MainMenu
         data={data}
         player={player}
+        guestGames={guest.games.length}
         settings={settings}
         initial={lastConfig}
         suggested={suggested}

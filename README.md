@@ -36,7 +36,8 @@ npm run dev
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
 Finished streets earn XP and count towards 35 badges, most with several tiers. Levels are only for show.
-A guest's history and settings are kept in the browser's local storage.
+A guest's history and settings are kept in the browser's local storage. Signing in is offered with the results,
+on the statistics page and on the home screen, which also offers to move a guest's games to the account.
 
 ## Accounts
 

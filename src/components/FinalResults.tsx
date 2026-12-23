@@ -12,6 +12,7 @@ import { Logo } from './Logo';
 import { ResultMap } from './ResultMap';
 import { RoundRings } from './RoundRings';
 import { ShareResult } from './ShareResult';
+import { SignInNote } from './SignInNote';
 
 interface Props {
   game: Game;
@@ -20,9 +21,11 @@ interface Props {
   record: boolean;
   onAgain: () => void;
   onMenu: () => void;
+  /** Closes the results, for a link to another page. */
+  onLeave: () => void;
 }
 
-export function FinalResults({ game, countries, units, record, onAgain, onMenu }: Props) {
+export function FinalResults({ game, countries, units, record, onAgain, onMenu, onLeave }: Props) {
   const { streak } = modeInfo(game.config.mode);
   const score = gameScore(game);
   const [one, many] = { country: ['country', 'countries'], continent: ['continent', 'continents'], distance: ['street', 'streets'] }[streak ?? 'country'];
@@ -81,6 +84,9 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
             : <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>}
           <button className="btn" onClick={() => { if (daily) location.hash = '#/'; onMenu(); }}>Back to menu</button>
         </div>
+        {toBeat === undefined
+          ? <SignInNote action="Sign in to save your results" onLeave={onLeave}>This result is only kept in this browser.</SignInNote>
+          : <SignInNote action="Sign in to play with your friends" href="#/duel" onLeave={onLeave}>In a duel you play the same streets at the same time.</SignInNote>}
         <ShareResult text={shareText(game, modeName, unit)} url={daily ? dailyLink() : challengeLink(game)} />
         <Donate />
       </section>

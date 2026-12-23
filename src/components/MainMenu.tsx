@@ -13,12 +13,15 @@ import { AnthemIcon, CalendarIcon, FlagIcon, Flame, GlobeIcon, LandShape, Satell
 import { HomeStage } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
+import { useIsGuest } from './SignInNote';
 import { SoundButton } from './SoundButton';
 import '../home.css';
 
 interface Props {
   data: GameData;
   player: Player;
+  /** Games in this browser that are not in an account. */
+  guestGames: number;
   settings: Settings;
   initial: GameConfig;
   /** The country to offer until the player picks one. */
@@ -57,7 +60,7 @@ const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
 /** How long the globe rushes closer before the game opens. */
 const LAUNCH_MS = 480;
 
-export function MainMenu({ data, player, settings, initial, suggested, onSettings, onPlay }: Props) {
+export function MainMenu({ data, player, guestGames, settings, initial, suggested, onSettings, onPlay }: Props) {
   const playable = useMemo(
     () => playableCountries(data.locations)
       .map((code) => ({ code, name: data.countries.get(code)?.name ?? code }))
@@ -68,6 +71,7 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
   const [mode, setMode] = useState<Choice>(modeInfo(initial.mode).id);
   const [country, setCountry] = useState(initial.country ?? suggested);
 
+  const isGuest = useIsGuest();
   const [launching, setLaunching] = useState(false);
   const space = useRef<HTMLDivElement>(null);
 
@@ -202,12 +206,12 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
           <>
             <a className="home-duel" href="#/duel">
               <b>Duel a friend</b>
-              <span>Same streets, same clock</span>
+              <span>{isGuest ? 'Sign in to play with your friends' : 'Same streets, same clock'}</span>
               <i className="art" aria-hidden="true"><i /><i /></i>
             </a>
             <a className="home-duel" href="#/ranked">
               <b>Ranked</b>
-              <span>Climb from Bronze to Diamond</span>
+              <span>{isGuest ? 'Sign in to climb the leagues' : 'Climb from Bronze to Diamond'}</span>
               <LeagueShield league={LEAGUES[4]} />
             </a>
           </>
@@ -217,7 +221,16 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
       <button className="btn primary home-play" disabled={launching} onClick={start}>
         Play
       </button>
-      {player.games.some((g) => g.finished) && <Donate />}
+      <div className="home-foot">
+        {guestGames > 0 && (isGuest || player.profile) && (
+          <p>
+            <a href="#/account">
+              {isGuest ? 'Sign in to save your results' : `Move your ${guestGames === 1 ? 'guest game' : `${guestGames} guest games`} to your account`}
+            </a>
+          </p>
+        )}
+        {player.games.some((g) => g.finished) && <Donate />}
+      </div>
     </main>
   );
 }

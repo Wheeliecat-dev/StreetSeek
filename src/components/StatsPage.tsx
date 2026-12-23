@@ -10,6 +10,7 @@ import type { Country, Settings } from '../types/game';
 import { CoverageMap, LEGEND, RAMP, type Shade } from './CoverageMap';
 import { Page } from './Page';
 import { ScoreTrend } from './ScoreTrend';
+import { SignInNote } from './SignInNote';
 
 interface Props {
   player: Player;
@@ -64,6 +65,9 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
 
   return (
     <Page title="Statistics">
+      {player.games.length > 0 && (
+        <SignInNote action="Sign in to save your results">These numbers are only kept in this browser.</SignInNote>
+      )}
       <div className="filters">
         <label className="field"><span>Period</span>
           <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
