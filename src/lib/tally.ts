@@ -7,8 +7,14 @@ const counting = accountsEnabled && window.location.hostname === 'streetseek.app
  * Adds one to an anonymous total for the owner, see site_stats.sql. Nothing is kept
  * in the browser, and the game goes on when it fails.
  */
-export function tally(event: 'view' | 'source' | 'start' | 'finish' | 'click', detail: string): void {
+export function tally(event: 'view' | 'source' | 'start' | 'finish' | 'click' | 'crash', detail: string): void {
   if (counting) rpc('tally', { p_event: event, p_detail: detail }).catch(() => {});
+}
+
+/** Counts a crash by its place and kind, like "flags.typeerror". The message stays out: it can hold anything. */
+export function tallyCrash(where: string, error: unknown): void {
+  const kind = error instanceof Error ? error.name : 'unknown';
+  tally('crash', `${where}.${kind}`.toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, 60));
 }
 
 /** The site that led here, or "direct". Null when this is not a new visit. */

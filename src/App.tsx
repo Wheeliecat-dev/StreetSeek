@@ -5,6 +5,7 @@ import { AnthemPage } from './components/AnthemPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { ChallengePage } from './components/ChallengePage';
+import { CrashScreen } from './components/CrashScreen';
 import { DailyPage } from './components/DailyPage';
 import { DuelLobby } from './components/DuelLobby';
 import { DuelScreen } from './components/DuelScreen';
@@ -18,6 +19,7 @@ import { OutlinePage } from './components/OutlinePage';
 import { OwnerPage } from './components/OwnerPage';
 import { RankedPage } from './components/RankedPage';
 import { ProfilePage } from './components/ProfilePage';
+import { Report } from './components/Report';
 import { StatsPage } from './components/StatsPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
@@ -33,7 +35,7 @@ import { useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
 import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
-import { tally, tallySource } from './lib/tally';
+import { tally, tallyCrash, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
 
@@ -42,7 +44,10 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadGameData().then(setData, (e: Error) => setError(e.message));
+    loadGameData().then(setData, (e: Error) => {
+      setError(e.message);
+      tallyCrash('start', e);
+    });
   }, []);
 
   if (error) {
@@ -51,6 +56,7 @@ export default function App() {
         <h2>StreetSeek could not start</h2>
         <p>{error}</p>
         <button className="btn primary" onClick={() => location.reload()}>Reload</button>
+        <Report />
       </div>
     );
   }
@@ -322,9 +328,12 @@ function Main({ data }: { data: GameData }) {
     }
     : undefined;
 
+  const where = game ? game.config.mode : route[0] || 'home';
+
   return (
     <WhoContext value={who}>
-      {screen()}
+      {/* The key gives the next screen a fresh start after a crash. */}
+      <CrashScreen key={where} where={where}>{screen()}</CrashScreen>
       {problem && (
         <div className="toast" role="alert">
           <div><h3>That did not work</h3><p>{problem}</p></div>

@@ -9,6 +9,7 @@ import type { Country, Game, Settings } from '../types/game';
 import { Donate } from './Donate';
 import { Confetti, CountUp, TramRide } from './Flair';
 import { Logo } from './Logo';
+import { Report } from './Report';
 import { ResultMap } from './ResultMap';
 import { RoundRings } from './RoundRings';
 import { ShareResult } from './ShareResult';
@@ -89,6 +90,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
           : <SignInNote action="Sign in to play with your friends" href="#/duel" onLeave={onLeave}>In a duel you play the same streets at the same time.</SignInNote>}
         <ShareResult text={shareText(game, modeName, unit)} url={daily ? dailyLink() : challengeLink(game)} />
         <Donate />
+        <Report />
       </section>
     </div>
   );

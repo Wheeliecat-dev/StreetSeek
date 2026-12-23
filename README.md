@@ -162,7 +162,7 @@ Players ask the server for news once a second, so duels need no Realtime setup i
 
 ### Site numbers
 
-`#/owner` shows visitors, page views, games, clicks and where visitors come from. The server gives the numbers only to
+`#/owner` shows visitors, page views, games, clicks, crashes and where visitors come from. The server gives the numbers only to
 players listed in `private.owners`, which can only be changed in the database:
 
 ```sql

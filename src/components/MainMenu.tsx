@@ -14,6 +14,7 @@ import { HomeStage, type Resident } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
 import { useIsGuest } from './SignInNote';
+import { Report } from './Report';
 import { SoundButton } from './SoundButton';
 import '../home.css';
 
@@ -245,6 +246,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
           </p>
         )}
         {player.games.some((g) => g.finished) && <Donate />}
+        <Report />
       </div>
     </main>
   );

@@ -5,6 +5,7 @@ import { About } from './About';
 import { AccountMenu } from './AccountMenu';
 import { TramRide } from './Flair';
 import { Logo } from './Logo';
+import { Report } from './Report';
 
 /** Frame shared by every screen that is not the menu or a game. */
 export function Page({ title, children }: { title: string; children: React.ReactNode }) {
@@ -23,7 +24,7 @@ export function Page({ title, children }: { title: string; children: React.React
       <h1>{title}</h1>
       {children}
       {landing && <About landing={landing} />}
-      <footer className="page-footer"><a href="/privacy.html">Privacy</a></footer>
+      <footer className="page-footer"><a href="/privacy.html">Privacy</a><Report /></footer>
     </main>
   );
 }

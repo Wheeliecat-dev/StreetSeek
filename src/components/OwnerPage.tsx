@@ -43,6 +43,13 @@ const PAGES: Record<string, string> = {
 };
 const CLICKS: Record<string, string> = { share: 'Challenge a friend', 'ko-fi': 'Ko-fi', paypal: 'PayPal' };
 
+/** "flags.typeerror" is an error of the kind TypeError on the flag page. */
+const crashName = (detail: string) => {
+  const [where, ...kind] = detail.split('.');
+  const place = { app: 'Whole site', start: 'Loading the site' }[where] ?? GAMES[where] ?? PAGES[where] ?? where;
+  return kind.length ? `${place} (${kind.join('.')})` : place;
+};
+
 const count = (n: number) => Math.round(n).toLocaleString('en');
 const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : 'None yet');
 const dayLabel = (day: string) =>
@@ -78,10 +85,12 @@ export function OwnerPage({ account }: { account: Account }) {
   const sum = (key: Measure) => stats.days.reduce((total, d) => total + d[key], 0);
   const of = (event: string) => stats.details.filter((d) => d.event === event);
   const finished = new Map(of('finish').map((d) => [d.detail, d.total]));
+  const crashes = of('crash');
   const figures: [string, string][] = [
     ['Visitors', count(sum('visitors'))], ['Page views', count(sum('views'))],
     ['Games started', count(sum('starts'))], ['Games finished', count(sum('finishes'))],
     ['Started games that are finished', percent(sum('finishes'), sum('starts'))],
+    ['Crashes', count(crashes.reduce((total, c) => total + c.total, 0))],
     ['Duels', count(stats.duels)], ['Ranked matches', count(stats.ranked)],
     ['New accounts', count(stats.newPlayers)], ['Accounts that played', count(stats.activePlayers)],
     ['Accounts in total', count(stats.players)],
@@ -139,6 +148,7 @@ export function OwnerPage({ account }: { account: Account }) {
         <List title="Pages" rows={of('view')} names={PAGES} />
         <List title="Where visitors come from" rows={of('source')} names={{ direct: 'Unknown or typed address' }} />
         <List title="Clicks" rows={of('click')} names={CLICKS} />
+        <List title="Crashes" rows={crashes} names={Object.fromEntries(crashes.map((c) => [c.detail, crashName(c.detail)]))} />
 
         <section className="card wide">
           <h2>Every day</h2>

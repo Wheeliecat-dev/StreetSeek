@@ -874,6 +874,7 @@ await test('site numbers count visitors once a day, and leave out robots, the ow
   await visit(null, '1.1.1.1', 'view', 'home');
   await visit(null, '1.1.1.1', 'view', 'flags');
   await visit(null, '1.1.1.1', 'start', 'flags');
+  await visit(null, '1.1.1.1', 'crash', 'flags.typeerror');
   await visit(bob, '2.2.2.2', 'view', 'home');
   await visit(null, '3.3.3.3', 'view', 'home', 'Googlebot/2.1');
   await visit(ann, '4.4.4.4', 'view', 'home');
@@ -886,6 +887,7 @@ await test('site numbers count visitors once a day, and leave out robots, the ow
   assert.deepEqual(totals, { visitors: 2, views: 3, starts: 1, finishes: 0 });
   assert.deepEqual(stats.details.filter((d) => d.event === 'view'), [
     { event: 'view', detail: 'home', total: 2 }, { event: 'view', detail: 'flags', total: 1 }]);
+  assert.deepEqual(stats.details.filter((d) => d.event === 'crash'), [{ event: 'crash', detail: 'flags.typeerror', total: 1 }]);
   const { rows: [real] } = await db.query('select count(*)::int n from public.profiles where id not in (select id from private.bots)');
   assert.equal(stats.players, real.n);
 });

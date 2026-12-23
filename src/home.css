@@ -119,6 +119,7 @@
 .home-foot p { margin: 0; padding: 4px 12px; border-radius: 16px; font-size: .85rem; background: rgb(24 11 52 / .75); }
 .home-play:has(+ .home-foot > p) { margin-bottom: 54px; }
 .home-play:has(+ .home-foot > p + p) { margin-bottom: 88px; }
+.home-play:has(+ .home-foot > p + p + p) { margin-bottom: 122px; }
 .home-play::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .6) 50%, transparent 60%) no-repeat; translate: -100% 0; animation: shine 5s 2s ease-in-out infinite; }
 .home-play:hover { scale: 1.05; }
 .home-play:active, .home-play:disabled { translate: 0 6px; box-shadow: inset 0 3px rgb(255 255 255 / .55), 0 1px 0 #b06f10; }
