@@ -8,5 +8,6 @@ export function formatDistance(km: number, units: Settings['units']): string {
 
 export function placeName(location: GameLocation, countries: Map<string, Country>): string {
   const country = countries.get(location.country)?.name ?? location.country;
+  if (location.video && location.place && location.place !== country) return `${location.place}, ${country}`;
   return location.place && location.place !== country ? `Near ${location.place}, ${country}` : country;
 }

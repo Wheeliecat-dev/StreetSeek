@@ -44,6 +44,7 @@
 .choice:nth-of-type(2) { animation-delay: .23s; }
 .choice:nth-of-type(3) { animation-delay: .31s; }
 .choice:nth-of-type(4) { animation-delay: .39s; }
+.choice:nth-of-type(5) { animation-delay: .47s; }
 .choice:hover { translate: 6px 0; }
 .choice:has(:checked) { background: var(--mist); color: var(--night); translate: 10px 0; box-shadow: 0 6px 0 var(--lamp), 0 14px 34px rgb(255 193 69 / .28); }
 .choice:has(input:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 3px; }

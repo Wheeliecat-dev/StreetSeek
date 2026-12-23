@@ -185,7 +185,7 @@ const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
 const pick = (list) => list[Math.floor(random() * list.length)];
 const codes = [...data.countries.keys()];
 const guestGames = Array.from({ length: 160 }, (_, i) => {
-  const { id: mode, streak } = pick(engine.MODES);
+  const { id: mode, streak } = pick(engine.MODES.filter((m) => !m.video));
   const skill = random();
   const rounds = Array.from({ length: streak ? 1 + Math.floor(random() * 14) : 5 }, (_, k, all = 0) => {
     const { country } = pick(locations);

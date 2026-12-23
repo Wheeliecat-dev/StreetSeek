@@ -63,8 +63,14 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
         </div>
         <div className="reveal-body">
           <dl>
-            <div><dt><i className="key key-actual" />The street</dt><dd>{place}{streak === 'continent' && ` (${actual?.continent})`}</dd></div>
+            <div><dt><i className="key key-actual" />{round.location!.video ? 'The city' : 'The street'}</dt><dd>{place}{streak === 'continent' && ` (${actual?.continent})`}</dd></div>
             {round.guess && <div><dt><i className="key key-guess" />Your guess</dt><dd>{guessed ?? 'Out at sea'}</dd></div>}
+            {round.location!.video && (
+              <div>
+                <dt>Video by</dt>
+                <dd><a href={`https://www.youtube.com/watch?v=${round.location!.id}`} target="_blank" rel="noreferrer">{round.location!.video.channel}</a></dd>
+              </div>
+            )}
           </dl>
           <button className="btn primary" autoFocus onClick={onNext}>{last ? 'See results' : 'Next street'}</button>
         </div>

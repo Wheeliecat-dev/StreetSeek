@@ -6,7 +6,7 @@ import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
 import { DayStreak } from './DayStreak';
-import { Flame, GlobeIcon, LandShape } from './HomeArt';
+import { Flame, GlobeIcon, LandShape, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { Logo } from './Logo';
 import { SoundButton } from './SoundButton';
@@ -23,7 +23,7 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
-/** The nine modes, folded into four choices. The first variant is the default. */
+/** The ten modes, folded into five choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; variants: [ModeId, string][] }[] = [
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
@@ -35,6 +35,7 @@ const CHOICES: { name: string; description: string; label?: string; variants: [M
     name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
   },
+  { name: 'Video walks', description: 'Five cities, just for fun', variants: [['video', 'Video walks']] },
 ];
 
 const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
@@ -86,6 +87,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
     Europe: <LandShape countries={europe} within={EUROPE} />,
     'One country': chosen && <LandShape key={country} countries={chosen} />,
     Streak: <Flame />,
+    'Video walks': <VideoIcon />,
   };
 
   const start = () => {

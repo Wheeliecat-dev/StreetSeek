@@ -13,7 +13,7 @@ import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
-import { loadGameData } from './lib/data';
+import { loadGameData, loadVideoPlaces } from './lib/data';
 import { currentRound, gameScore, modeInfo, toRecord, totalScore } from './lib/gameEngine';
 import { OnlineSession } from './lib/onlineSession';
 import type { Player } from './lib/player';
@@ -89,7 +89,9 @@ function Main({ data }: { data: GameData }) {
   const play = (config: GameConfig) => attempt(async () => {
     setLastConfig(config);
     setRecord(false);
-    const chosen = account.player ? online : local;
+    const chosen = modeInfo(config.mode).video
+      ? new LocalSession({ ...data, locations: await loadVideoPlaces() })
+      : account.player ? online : local;
     setSession(chosen);
     setGame(await chosen.start(config));
   });
@@ -98,6 +100,7 @@ function Main({ data }: { data: GameData }) {
     if (!game || currentRound(game).finished) return;
     const { game: done, reward } = await session.submit(game, guess, ms);
     setGame({ ...done, finished: false });
+    if (modeInfo(done.config.mode).video) return;
 
     const entry = toRecord(done);
     const earlier = (reward ? player : guest).games.filter((g) => g.id !== done.id);

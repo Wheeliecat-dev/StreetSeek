@@ -188,7 +188,7 @@ function ProfileForm({ profile, account, countries }: { profile: Profile; accoun
       <label className="field"><span>Favourite mode</span>
         <select value={draft.favouriteMode ?? ''} onChange={(e) => set({ favouriteMode: e.target.value || null })}>
           <option value="">Not set</option>
-          {MODES.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          {MODES.filter((m) => !m.video).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
       </label>
       <Colours label="Avatar colour" value={draft.avatarColor} onChange={(avatarColor) => set({ avatarColor })} />

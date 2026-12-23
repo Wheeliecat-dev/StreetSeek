@@ -8,6 +8,7 @@ import { GuessMap } from './GuessMap';
 import { PanoramaViewer } from './PanoramaViewer';
 import { RoundResults } from './RoundResults';
 import { SoundButton } from './SoundButton';
+import { VideoViewer } from './VideoViewer';
 
 interface Props {
   game: Game;
@@ -121,7 +122,7 @@ function PlayRound(props: PlayRoundProps) {
   }, [onReplace]);
 
   useEffect(() => {
-    if (panoramaId || !location) return;
+    if (panoramaId || !location || location.video) return;
     const request = new AbortController();
     imagery
       .findNear({ lat: location.latitude, lng: location.longitude }, request.signal)
@@ -151,21 +152,26 @@ function PlayRound(props: PlayRoundProps) {
     );
   }
 
+  const start = () => {
+    failuresInARow = 0;
+    readyAt.current = performance.now();
+    setReady(true);
+    play('start');
+    onReady();
+  };
+
   return (
     <>
-      {panoramaId && (
+      {location?.video && (
+        <VideoViewer videoId={location.id} seconds={location.video.seconds} onReady={start} onUnavailable={unavailable} />
+      )}
+      {!location?.video && panoramaId && (
         <PanoramaViewer
           panoramaId={panoramaId}
           heading={round.heading}
           canMove={canMove}
           canPan={canPan}
-          onReady={() => {
-            failuresInARow = 0;
-            readyAt.current = performance.now();
-            setReady(true);
-            play('start');
-            onReady();
-          }}
+          onReady={start}
           onUnavailable={unavailable}
         />
       )}

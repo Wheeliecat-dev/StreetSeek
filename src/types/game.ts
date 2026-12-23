@@ -14,6 +14,8 @@ export interface GameLocation {
   place: string | null;
   heading: number;
   difficulty: Difficulty;
+  /** Only for places shown as a video. The id is then YouTube's. */
+  video?: { seconds: number; channel: string; channelUrl: string };
 }
 
 export interface Country {
@@ -33,7 +35,7 @@ export interface GameData {
 
 export type ModeId =
   | 'world' | 'europe' | 'country' | 'no-move' | 'nmpz'
-  | 'streak' | 'streak-europe' | 'streak-continent' | 'streak-distance';
+  | 'streak' | 'streak-europe' | 'streak-continent' | 'streak-distance' | 'video';
 
 export interface GameConfig {
   mode: ModeId;

@@ -57,6 +57,17 @@ export function GlobeIcon() {
   );
 }
 
+export function VideoIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect x="6" y="16" width="68" height="48" rx="13" fill="#6a4bd0" />
+      <path d="M6 51l15-14 13 11 15-17 25 21v-1a13 13 0 0 1-13 13H19A13 13 0 0 1 6 51Z" fill="#5cb5a5" />
+      <circle cx="40" cy="40" r="15" fill="#ffc145" />
+      <path d="M36 32.5v15L48 40Z" fill="#180b34" stroke="#180b34" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Flame() {
   return (
     <svg className="flame" viewBox="0 0 64 80" aria-hidden="true">

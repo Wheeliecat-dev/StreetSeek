@@ -25,6 +25,7 @@ npm run dev
 | Country streak, Europe streak | Name the country until you miss |
 | Continent streak | Name the continent until you miss |
 | Distance streak | Land within 500 km until you miss |
+| Video walks | Five cities, each shown as a walking video. Just for fun |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -104,6 +105,19 @@ finds the picture nearest to each location in the database. It has not been test
 
 A provider must supply full equirectangular images. Google Street View is not included: its terms
 require Google's own viewer, and it needs a billing account.
+
+### Video walks
+
+This mode plays walking videos from YouTube, listed in `public/data/videos.json` with the city, its
+coordinates and the maker. Nothing is copied: YouTube's own player shows them, and the maker is credited with a
+link after each guess. Every round starts at a random moment between 20% and 70% of the video.
+
+The games run in the browser, also for signed-in players, so they do not count for history, XP, badges or
+leaderboards. Distances are measured to the middle of the walked area, not to the exact street.
+
+YouTube shows the title, which gives the city away, while a video starts or is paused. The game covers the
+player during those seconds. Makers can remove videos or forbid embedding at any time; the game then picks
+another one. `node scripts/check-videos.mjs` lists the ones to replace.
 
 ## Location database
 

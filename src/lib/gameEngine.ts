@@ -15,6 +15,8 @@ export interface ModeInfo {
   canPan: boolean;
   /** What must be right to keep a streak going. Absent for five-round games. */
   streak?: 'country' | 'continent' | 'distance';
+  /** Played in the browser from its own list of places, and not kept in history, XP or leaderboards. */
+  video?: boolean;
 }
 
 const free = { canMove: true, canPan: true };
@@ -28,6 +30,7 @@ export const MODES: ModeInfo[] = [
   { id: 'streak-europe', name: 'Europe streak', description: 'Name the country, Europe only', ...free, streak: 'country' },
   { id: 'streak-continent', name: 'Continent streak', description: 'Name the continent', ...free, streak: 'continent' },
   { id: 'streak-distance', name: 'Distance streak', description: `Land within ${STREAK_DISTANCE_KM} km`, ...free, streak: 'distance' },
+  { id: 'video', name: 'Video walks', description: 'Watch somebody walk through a city', canMove: false, canPan: false, video: true },
 ];
 
 export const modeInfo = (id: ModeId): ModeInfo => MODES.find((m) => m.id === id) ?? MODES[0];
