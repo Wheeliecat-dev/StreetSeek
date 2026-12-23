@@ -118,7 +118,6 @@ export function PlanetTown() {
 
       <circle r={R} fill="none" stroke="#24114a" strokeWidth="9" />
       <circle r={R + 5} fill="none" stroke="#a48ce0" strokeWidth="2" />
-      <path d={`M${-R * 0.72 - 40} ${-R * 0.72 - 40}A${R + 80} ${R + 80} 0 0 1 ${R * 0.72 + 40} ${-R * 0.72 - 40}`} fill="none" stroke={DARK} strokeWidth="2" />
       {LAMPS.map((angle) => (
         <g key={angle} transform={on(angle)}>
           <circle cy="-60" r="19" fill={LAMP} opacity=".22" className="glow" />
