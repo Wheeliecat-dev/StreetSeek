@@ -88,6 +88,8 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 /* Google's credits run along the bottom edge and must stay visible. */
 /* Its own layer, or Google's parts would cover the compass and buttons. */
 .street-view { position: absolute !important; inset: 0; z-index: 0; isolation: isolate; }
+/* Google's logo links to the exact spot. It stays visible, but does nothing during a round. */
+.street-view a[href*="/maps/@"] { pointer-events: none; }
 .view-lock { position: absolute; inset: 0 0 28px; }
 .game:has(.panorama.google) .guess-map { bottom: 34px; }
 .step-arrow { position: absolute; top: 0; left: 0; width: 84px; height: 84px; padding: 0; border: 0; background: none; cursor: pointer; }

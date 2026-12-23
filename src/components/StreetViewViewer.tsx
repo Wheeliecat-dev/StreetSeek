@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { positionOf } from '../lib/data';
 import { angleBetween } from '../lib/geo';
 import { findStreetView, mountStreetView, onStreetViewRefused, unmountStreetView } from '../lib/streetView';
@@ -39,6 +39,13 @@ function shown(panorama: google.maps.StreetViewPanorama, pano: string): Promise<
     });
     panorama.setPano(pano);
   });
+}
+
+/** Stops links that open the spot in Google Maps. The style sheet stops the mouse, this the keyboard. */
+function blockMapLinks(e: MouseEvent) {
+  if (!(e.target as Element).closest('.street-view a[href*="/maps/@"]')) return;
+  e.preventDefault();
+  e.stopPropagation();
 }
 
 /** Google's own viewer with the game's compass, buttons and keys around it. */
@@ -178,7 +185,7 @@ export function StreetViewViewer({ panoramaId, heading, canMove, canPan, onReady
   }, [canMove, canPan]);
 
   return (
-    <div ref={container} className="panorama google" aria-label="Street-level panorama" role="application">
+    <div ref={container} className="panorama google" onClickCapture={blockMapLinks} aria-label="Street-level panorama" role="application">
       {/* Holds the view still, but leaves Google's credits at the bottom clickable. */}
       {!canPan && <div className="view-lock" />}
       {!loading && <Compass ref={compass} />}
