@@ -178,3 +178,7 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
   .duel-header ~ div .loader.small, .duel-header ~ div .notice, .duel-status { top: 194px; }
   .duel-notice { top: 252px; }
 }
+/* Both names make this header too wide to sit beside the result panel on a tablet. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  .duel-header ~ div .reveal { top: 84px; }
+}

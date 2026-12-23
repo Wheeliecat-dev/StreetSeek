@@ -119,6 +119,7 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 
 .leaflet-container .leaflet-control-attribution { padding: 2px 10px 0; font-size: .75rem; background: var(--night); color: var(--haze); border-radius: 10px 0 0; }
 .leaflet-container .leaflet-control-attribution a { color: var(--orchid); }
+.guess-map:not(.open) .leaflet-control-attribution { padding-inline: 8px 12px; font-size: .66rem; white-space: nowrap; }
 .leaflet-bar.leaflet-control-zoom { border: 0; border-radius: 20px; overflow: hidden; }
 .leaflet-touch .leaflet-bar a, .leaflet-bar a { width: 40px; height: 40px; line-height: 42px; border-color: var(--plum); background: var(--night); color: var(--mist); }
 .leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--plum); color: var(--mist); }
@@ -130,10 +131,10 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 @keyframes place { from { scale: 1.5; opacity: 0; } }
 @keyframes light { 0%, 45% { scale: .3; opacity: 0; box-shadow: 0 0 0 0 rgb(255 193 69 / .4); } }
 
-/* Reveal */
+/* Reveal. On tablets the panel narrows to leave room for the header and the badge pop-up. */
 .results { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .results .map, .final .map { border-radius: 0; }
-.reveal { position: absolute; z-index: 10; top: 28px; bottom: 28px; left: 28px; width: 440px; display: flex; flex-direction: column; border-radius: 28px; background: var(--plum); overflow: auto; }
+.reveal { position: absolute; z-index: 10; top: 28px; bottom: 28px; left: 28px; width: min(440px, calc(100vw - 460px)); display: flex; flex-direction: column; border-radius: 28px; background: var(--plum); overflow: auto; }
 .reveal-score { padding: 40px 36px 32px; background: var(--night); }
 .reveal-score h2 { font-size: 3rem; }
 .reveal-score .score { margin: 12px 0 14px; font-size: 5rem; }
@@ -168,6 +169,11 @@ mark { padding: 5px 14px 2px; border-radius: 16px; background: var(--mint); colo
 
 .message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 
+/* Touch cannot hover, so tablets open the map with the button too. */
+@media (any-pointer: coarse) and (min-width: 761px) {
+  .map-toggle { display: block; flex: none; }
+  .guess-actions .btn { padding-inline: 16px; }
+}
 /* The game header needs the right half here. */
 @media (max-width: 1200px) and (min-width: 761px) {
   .compass { left: 20px; translate: none; width: 300px; }

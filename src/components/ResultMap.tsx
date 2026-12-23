@@ -46,7 +46,7 @@ export function ResultMap({ rounds, rivals, highlight, besidePanel }: Props) {
       }
       marker(actual, 'actual', { title, interactive: false, zIndexOffset: 1000 }).addTo(map);
     });
-    const panel = besidePanel && matchMedia('(min-width: 761px)').matches ? 480 : 0;
+    const panel = besidePanel && matchMedia('(min-width: 761px)').matches ? Math.min(480, innerWidth - 420) : 0;
     map.fitBounds(bounds, {
       paddingTopLeft: [panel + 50, 80], paddingBottomRight: [50, 50], maxZoom: 10, animate: false,
     });
