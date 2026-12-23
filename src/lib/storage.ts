@@ -4,6 +4,7 @@ import type { Unlock } from './achievements';
 const KEYS = {
   games: 'streetseek.games', unlocks: 'streetseek.unlocks',
   settings: 'streetseek.settings', recent: 'streetseek.recent',
+  suggested: 'streetseek.suggested',
 };
 const RECENT_LIMIT = 300;
 const GAME_LIMIT = 5000;
@@ -41,6 +42,11 @@ export function rememberLocation(id: string): void {
   const ids = readList<string>(KEYS.recent).filter((x) => x !== id);
   write(KEYS.recent, [...ids, id].slice(-RECENT_LIMIT));
 }
+
+/** Countries the menu suggested on earlier visits, oldest first. */
+export const loadSuggested = (): string[] => readList<string>(KEYS.suggested);
+export const rememberSuggested = (code: string): void =>
+  write(KEYS.suggested, [...loadSuggested().filter((x) => x !== code), code]);
 
 /** Games and badges of a guest. Signed-in players keep theirs on the server. */
 export const loadGuest = (): { games: GameRecord[]; unlocks: Unlock[] } => ({

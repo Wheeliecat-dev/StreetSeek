@@ -17,12 +17,12 @@ import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
 import type { Challenge } from './lib/challenge';
 import { loadGameData, loadVideoPlaces } from './lib/data';
-import { currentRound, gameScore, modeInfo, toRecord, totalScore } from './lib/gameEngine';
+import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { OnlineSession } from './lib/onlineSession';
 import type { Player } from './lib/player';
 import { useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
-import { clearGuest, loadGuest, loadSettings, saveGuest, saveSettings } from './lib/storage';
+import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
@@ -58,6 +58,11 @@ function Main({ data }: { data: GameData }) {
   const [problem, setProblem] = useState('');
   const [toasts, setToasts] = useState<Unlock[]>([]);
   const [lastConfig, setLastConfig] = useState<GameConfig>({ mode: 'world' });
+  /** Chosen once per visit, so it stays put while the player moves between pages. */
+  const [suggested] = useState(() => suggestCountry(data.locations, loadSuggested()));
+  useEffect(() => {
+    if (suggested) rememberSuggested(suggested);
+  }, [suggested]);
 
   const account = useAccount();
   const local = useMemo(() => new LocalSession(data), [data]);
@@ -251,6 +256,7 @@ function Main({ data }: { data: GameData }) {
         player={player}
         settings={settings}
         initial={lastConfig}
+        suggested={suggested}
         onSettings={changeSettings}
         onPlay={(config) => void play(config)}
       />

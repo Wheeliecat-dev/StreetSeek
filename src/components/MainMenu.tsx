@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { GlobeFocus } from '../lib/globe';
-import { MODES, ROUNDS_PER_GAME, modeInfo } from '../lib/gameEngine';
+import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
@@ -20,6 +20,8 @@ interface Props {
   player: Player;
   settings: Settings;
   initial: GameConfig;
+  /** The country to offer until the player picks one. */
+  suggested?: string;
   onSettings: (settings: Settings) => void;
   onPlay: (config: GameConfig) => void;
 }
@@ -45,18 +47,16 @@ const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
 /** How long the globe rushes closer before the game opens. */
 const LAUNCH_MS = 480;
 
-export function MainMenu({ data, player, settings, initial, onSettings, onPlay }: Props) {
-  const playable = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const l of data.locations) counts.set(l.country, (counts.get(l.country) ?? 0) + 1);
-    return [...counts]
-      .filter(([, n]) => n >= ROUNDS_PER_GAME)
-      .map(([code]) => ({ code, name: data.countries.get(code)?.name ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [data]);
+export function MainMenu({ data, player, settings, initial, suggested, onSettings, onPlay }: Props) {
+  const playable = useMemo(
+    () => playableCountries(data.locations)
+      .map((code) => ({ code, name: data.countries.get(code)?.name ?? code }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [data],
+  );
 
   const [mode, setMode] = useState<ModeId>(modeInfo(initial.mode).id);
-  const [country, setCountry] = useState(initial.country ?? playable[0]?.code);
+  const [country, setCountry] = useState(initial.country ?? suggested);
 
   const [launching, setLaunching] = useState(false);
   const space = useRef<HTMLDivElement>(null);

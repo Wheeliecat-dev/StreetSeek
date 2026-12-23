@@ -48,6 +48,25 @@ export function locationsFor(config: GameConfig, data: GameData): GameLocation[]
   return data.locations;
 }
 
+/** Countries with enough streets for a full game. */
+export function playableCountries(locations: GameLocation[]): string[] {
+  return [...Map.groupBy(locations, (l) => l.country)]
+    .filter(([, places]) => places.length >= ROUNDS_PER_GAME)
+    .map(([code]) => code);
+}
+
+/**
+ * A random country that was not suggested before. Once all have had a turn, one
+ * of those seen longest ago. `seen` runs from oldest to newest.
+ */
+export function suggestCountry(locations: GameLocation[], seen: string[]): string | undefined {
+  const playable = playableCountries(locations);
+  const fresh = playable.filter((code) => !seen.includes(code));
+  const options = fresh.length ? fresh
+    : seen.filter((code) => playable.includes(code)).slice(0, Math.ceil(playable.length / 2));
+  return options[Math.floor(Math.random() * options.length)];
+}
+
 /**
  * Picks a country first and a location second, so well-covered countries do not
  * dominate. `used` is never repeated; `recent` and used countries are avoided
