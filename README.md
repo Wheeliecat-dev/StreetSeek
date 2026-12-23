@@ -3,7 +3,8 @@
 A free, single-player geography game. You are dropped on a real street somewhere in the
 world, look and walk around, and mark on a map where you think you are.
 
-No accounts, ads, limits, lives, or paid features. No API key is needed.
+No ads, lives, or paid features. No account or API key is needed to play. Accounts are optional and off
+until you connect a Supabase project.
 
 ## Run locally
 
@@ -21,13 +22,48 @@ npm run dev
 | World, Europe, One country | Five rounds, free movement |
 | No moving | Look around from one spot |
 | Frozen view | No moving, panning or zooming |
-| Country streak | Name the country until you miss |
+| Country streak, Europe streak | Name the country until you miss |
+| Continent streak | Name the continent until you miss |
+| Distance streak | Land within 500 km until you miss |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click an arrow on the ground, or use the up and down arrow keys.
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
-Statistics and settings are kept in the browser's local storage.
+Finished streets earn XP and count towards 35 badges, most with several tiers. Levels are only for show.
+A guest's history and settings are kept in the browser's local storage.
+
+## Accounts
+
+With an account, history, badges and profile live in a Supabase database. The server then picks the
+streets, times the rounds, scores the guesses and awards the badges.
+
+1. Create a project at [supabase.com](https://supabase.com). The free plan is enough to start.
+2. Load the tables, places and badges. The project ref is in the project's URL.
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref your-project-ref
+   npx supabase db push --remote --include-seed
+   ```
+
+3. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Set the
+   same variables at your host. Never use the `service_role` or secret key: the game does not need it.
+4. In Supabase, under Authentication, URL Configuration, set the site URL to your site, and add
+   `http://localhost:5173/` as a redirect URL.
+5. Under Authentication, set the minimum password length to 8, and set up your own SMTP server. Supabase's
+   built-in mail service is only meant for trying things out.
+6. Optional: enable Google under Authentication, Providers, then set `VITE_SUPABASE_GOOGLE=true`.
+
+Confirmation, sign-in and reset links must be opened in the browser that asked for them.
+
+After changing places, borders or `src/data/achievements.json`, run `npm run db:seed` and push again.
+To test the database rules without a Supabase project:
+
+```bash
+npm install --no-save @electric-sql/pglite
+npm run db:test
+```
 
 ## Imagery
 
@@ -57,8 +93,9 @@ The script samples the weekly Panoramax data dump, keeps 360° pictures that bel
 sequences, drops places within about 3 km of a border, limits each country to 50, and rejects
 pictures that look dark, blank or indoor. It can take half an hour, because it waits when the image servers ask.
 
-Coordinates never appear in the interface during a round. They are in the browser's network
-traffic, though, so the game does not stop someone determined to cheat.
+Coordinates never appear in the interface during a round. For signed-in players the server also keeps
+them back until the guess is in. The picture's id still has to reach the browser, and Panoramax's public
+API tells where a picture was taken, so this does not stop someone determined to cheat.
 
 ## Structure
 
@@ -67,8 +104,10 @@ src/
   lib/                 game rules, scoring, geometry, storage, WebGL panorama renderer
   providers/imagery/   imagery interface and its Panoramax and Mapillary implementations
   components/          screens, panorama viewer, maps
+  data/                badge definitions
   types/               shared types
-scripts/               location database builder
+scripts/               location and seed builders, database tests
+supabase/              database schema, server rules and seed data
 ```
 
 ## Deploy

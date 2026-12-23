@@ -3,6 +3,7 @@ import { formatDistance } from '../lib/format';
 import { MODES, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import type { Player } from '../lib/player';
 import { summarize } from '../lib/statistics';
+import { accountsEnabled } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
 import { Logo } from './Logo';
@@ -112,6 +113,7 @@ function PlayerPanel({ player, units }: { player: Player; units: Settings['units
       <nav className="panel-links" aria-label="Your progress">
         <a className="btn" href="#/stats">Statistics</a>
         <a className="btn" href="#/badges">Badges</a>
+        {accountsEnabled && <a className="btn" href="#/account">{profile ? 'Account' : 'Sign in'}</a>}
       </nav>
     </aside>
   );

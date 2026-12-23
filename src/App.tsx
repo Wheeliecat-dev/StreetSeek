@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BadgesPage } from './components/BadgesPage';
+import { AccountPage } from './components/AccountPage';
+import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { FinalResults } from './components/FinalResults';
 import { GameScreen } from './components/GameScreen';
 import { MainMenu } from './components/MainMenu';
+import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
+import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
 import { loadGameData } from './lib/data';
 import { currentRound, gameScore, modeInfo, toRecord, totalScore } from './lib/gameEngine';
+import { OnlineSession } from './lib/onlineSession';
 import type { Player } from './lib/player';
 import { useRoute } from './lib/route';
-import { LocalSession } from './lib/session';
+import { LocalSession, type GameSession } from './lib/session';
 import { clearGuest, loadGuest, loadSettings, saveGuest, saveSettings } from './lib/storage';
+import { accountsEnabled } from './lib/supabase';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
 
@@ -47,12 +52,18 @@ function Main({ data }: { data: GameData }) {
   const [toasts, setToasts] = useState<Unlock[]>([]);
   const [lastConfig, setLastConfig] = useState<GameConfig>({ mode: 'world' });
 
-  const session = useMemo(() => new LocalSession(data), [data]);
+  const account = useAccount();
+  const local = useMemo(() => new LocalSession(data), [data]);
+  const online = useMemo(() => new OnlineSession(data.countries), [data]);
+  /** A game stays with the session that started it, even if the login changes meanwhile. */
+  const [session, setSession] = useState<GameSession>(local);
   const world = useMemo(() => worldOf(data), [data]);
   const achievements = useMemo(() => achievementsFor(world), [world]);
-  const player = useMemo<Player>(() => ({
+  const guestPlayer = useMemo<Player>(() => ({
     ...guest, profile: null, xp: xpOf(guest.games, guest.unlocks, achievements),
   }), [guest, achievements]);
+  const player = account.player ?? guestPlayer;
+  const { profile } = player;
   const dismiss = useCallback(() => setToasts((q) => q.slice(1)), []);
 
   /** Runs one step of a game at a time and reports what went wrong. */
@@ -73,20 +84,27 @@ function Main({ data }: { data: GameData }) {
   const play = (config: GameConfig) => attempt(async () => {
     setLastConfig(config);
     setRecord(false);
-    setGame(await session.start(config));
+    const chosen = account.player ? online : local;
+    setSession(chosen);
+    setGame(await chosen.start(config));
   });
 
   const submit = (guess: Guess | null, ms: number) => attempt(async () => {
     if (!game || currentRound(game).finished) return;
-    const done = await session.submit(game, guess, ms);
+    const { game: done, reward } = await session.submit(game, guess, ms);
     setGame({ ...done, finished: false });
 
     const entry = toRecord(done);
-    const earlier = guest.games.filter((g) => g.id !== done.id);
+    const earlier = (reward ? player : guest).games.filter((g) => g.id !== done.id);
     if (entry.finished) {
       const streak = Boolean(modeInfo(entry.mode).streak);
       const rivals = earlier.filter((g) => g.finished && (streak ? g.mode === entry.mode : !modeInfo(g.mode).streak));
       setRecord(gameScore(done) > Math.max(0, ...rivals.map(totalScore)));
+    }
+    if (reward) {
+      account.applyRound(entry, reward.unlocked, reward.xp);
+      setToasts((q) => [...q, ...reward.unlocked]);
+      return;
     }
     const games = [...earlier, entry];
     const fresh = newUnlocks(achievements, metricsOf(games, world, settings.home), guest.unlocks);
@@ -108,12 +126,26 @@ function Main({ data }: { data: GameData }) {
     return Boolean(swapped);
   };
 
+  const importGuest = async () => {
+    const { added, unlocked } = await account.importGuest(guest.games);
+    setGuest({ games: [], unlocks: [] });
+    // Badges the guest already saw are not news.
+    const seen = new Set(guest.unlocks.map((u) => `${u.id}:${u.tier}`));
+    setToasts(unlocked.filter((u) => !seen.has(`${u.id}:${u.tier}`)));
+    return `Moved ${added} ${added === 1 ? 'game' : 'games'} to your account.`;
+  };
+
+  const saveShowcase = (showcase: string[]) => void attempt(() => account.saveProfile({ showcase }));
+
   const changeSettings = (s: Settings) => {
     setSettings(s);
     saveSettings(s);
   };
 
   const screen = () => {
+    if (account.recovering && !game) {
+      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;
+    }
     if (game?.finished) {
       return (
         <FinalResults
@@ -133,7 +165,7 @@ function Main({ data }: { data: GameData }) {
           data={data}
           settings={settings}
           busy={busy}
-          onReady={() => session.ready()}
+          onReady={() => session.ready(game)}
           onSubmit={(guess, ms) => void submit(guess, ms)}
           onNext={() => void next()}
           onReplace={replace}
@@ -147,7 +179,7 @@ function Main({ data }: { data: GameData }) {
           player={player}
           countries={data.countries}
           units={settings.units}
-          onErase={() => { clearGuest(); setGuest({ games: [], unlocks: [] }); }}
+          onErase={profile ? undefined : () => { clearGuest(); setGuest({ games: [], unlocks: [] }); }}
         />
       );
     }
@@ -157,11 +189,18 @@ function Main({ data }: { data: GameData }) {
           player={player}
           achievements={achievements}
           world={world}
-          home={settings.home}
+          home={profile ? profile.country ?? '' : settings.home}
           countries={data.countries}
-          onHome={(home) => changeSettings({ ...settings, home })}
+          onHome={profile ? undefined : (home) => changeSettings({ ...settings, home })}
+          onShowcase={profile ? saveShowcase : undefined}
         />
       );
+    }
+    if (accountsEnabled && route[0] === 'account') {
+      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;
+    }
+    if (accountsEnabled && route[0] === 'u' && route[1]) {
+      return <ProfilePage username={route[1]} achievements={achievements} countries={data.countries} />;
     }
     return (
       <MainMenu
@@ -175,6 +214,15 @@ function Main({ data }: { data: GameData }) {
     );
   };
 
+  const canShowcase = profile && profile.showcase.length < SHOWCASE_LIMIT
+    && player.unlocks.some((u) => u.id === toasts[0]?.id);
+  const addToShowcase = canShowcase
+    ? (id: string) => {
+      if (!profile.showcase.includes(id)) saveShowcase([...profile.showcase, id]);
+      dismiss();
+    }
+    : undefined;
+
   return (
     <>
       {screen()}
@@ -184,7 +232,7 @@ function Main({ data }: { data: GameData }) {
           <button className="toast-close" onClick={() => setProblem('')} aria-label="Dismiss">&times;</button>
         </div>
       )}
-      {!problem && <BadgeToasts queue={toasts} achievements={achievements} onDismiss={dismiss} />}
+      {!problem && <BadgeToasts queue={toasts} achievements={achievements} onDismiss={dismiss} onShowcase={addToShowcase} />}
     </>
   );
 }

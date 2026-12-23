@@ -1,0 +1,7 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "streetseek",
+  "db": {
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  }
+}

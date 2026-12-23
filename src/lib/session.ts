@@ -1,15 +1,22 @@
 import type { Game, GameConfig, GameData, GameLocation, Guess, Round } from '../types/game';
+import type { Unlock } from './achievements';
 import {
   addRound, createGame, currentRound, isLastRound, locationsFor, newRound, pickLocation, replaceRound, scoreGuess,
 } from './gameEngine';
 import { loadRecent, rememberLocation } from './storage';
+
+export interface Submitted {
+  game: Game;
+  /** What the server awarded. Guests work this out in the browser. */
+  reward?: { unlocked: Unlock[]; xp: number };
+}
 
 /** Where rounds come from and where guesses are judged. */
 export interface GameSession {
   start(config: GameConfig): Promise<Game>;
   /** The panorama is on screen, so the clock starts. */
   ready(game: Game): void;
-  submit(game: Game, guess: Guess | null, ms: number): Promise<Game>;
+  submit(game: Game, guess: Guess | null, ms: number): Promise<Submitted>;
   /** null when no further location is available. */
   next(game: Game): Promise<Game | null>;
   /** Swaps a location whose imagery is unavailable. */
@@ -39,13 +46,13 @@ export class LocalSession implements GameSession {
     return createGame(config, first);
   }
 
-  ready() {}
+  ready(): void {}
 
   async submit(game: Game, guess: Guess | null, ms: number) {
     const round = currentRound(game);
     const result = scoreGuess(game.config.mode, round.location!, guess, this.data.countries);
     const done = replaceRound(game, { ...round, ...result, guess, ms, finished: true });
-    return { ...done, finished: isLastRound(done) };
+    return { game: { ...done, finished: isLastRound(done) } };
   }
 
   async next(game: Game) {
