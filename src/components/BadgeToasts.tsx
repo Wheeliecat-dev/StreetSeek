@@ -1,0 +1,40 @@
+import { useEffect } from 'react';
+import { describe, TIER_NAMES, type Achievement, type Unlock } from '../lib/achievements';
+import { BadgeArt } from './Badge';
+
+interface Props {
+  queue: Unlock[];
+  achievements: Achievement[];
+  onDismiss: () => void;
+  /** Absent for guests, who have no public profile to show a badge on. */
+  onShowcase?: (id: string) => void;
+}
+
+const SHOW_MS = 4500;
+
+/** One small notice at a time, so a good round never buries the game. */
+export function BadgeToasts({ queue, achievements, onDismiss, onShowcase }: Props) {
+  const unlock = queue[0];
+  const achievement = achievements.find((a) => a.id === unlock?.id);
+
+  useEffect(() => {
+    if (!unlock) return;
+    const timer = setTimeout(onDismiss, SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [unlock, onDismiss]);
+
+  if (!unlock || !achievement) return null;
+  const { rarity } = achievement.tiers[unlock.tier - 1];
+  return (
+    <div className="toast" role="status" key={`${unlock.id}:${unlock.tier}`}>
+      <BadgeArt achievement={achievement} tier={unlock.tier} />
+      <div>
+        <p className="badge-meta">New {rarity} badge{queue.length > 1 && `, ${queue.length - 1} more`}</p>
+        <h3>{achievement.name}{achievement.tiers.length > 1 && ` ${TIER_NAMES[unlock.tier - 1]}`}</h3>
+        <p>{describe(achievement, unlock.tier)}</p>
+        {onShowcase && <button className="btn quiet" onClick={() => onShowcase(unlock.id)}>Show on profile</button>}
+      </div>
+      <button className="toast-close" onClick={onDismiss} aria-label="Dismiss">&times;</button>
+    </div>
+  );
+}

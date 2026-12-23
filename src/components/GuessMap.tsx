@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import { countryAt, wrapLng } from '../lib/geo';
+import { COLORS, createMap, marker } from '../lib/leaflet';
+import type { Country, Guess } from '../types/game';
+
+interface Props {
+  countries: Map<string, Country>;
+  /** In some streaks the mark picks a whole country or continent, so the map highlights it. */
+  pick?: 'country' | 'continent';
+  guess: Guess | null;
+  onChange: (guess: Guess) => void;
+  onSubmit: () => void;
+}
+
+/** Mounted fresh for every round, so no guess can carry over. */
+export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map>(null);
+  const onChangeRef = useRef(onChange);
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef(0);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    const created = createMap(container.current!);
+    map.current = created.map;
+    let mark: L.Marker | null = null;
+    const place = (at: L.LatLng) => {
+      const point = { lat: at.lat, lng: wrapLng(at.lng) };
+      onChangeRef.current({ ...point, country: countryAt(point, countries.values()) });
+    };
+    created.map.on('click', ({ latlng }) => {
+      if (!mark) {
+        mark = marker(latlng, 'guess', { draggable: true, autoPan: true }).addTo(created.map);
+        mark.on('dragend', () => place(mark!.getLatLng()));
+      }
+      mark.setLatLng(latlng);
+      place(latlng);
+    });
+    return () => {
+      map.current = null;
+      created.destroy();
+    };
+  }, [countries]);
+
+  const picked = pick && guess?.country ? countries.get(guess.country) : undefined;
+  useEffect(() => {
+    if (!picked || !map.current) return;
+    const areas = pick === 'continent'
+      ? [...countries.values()].filter((c) => c.continent === picked.continent)
+      : [picked];
+    const layer = L.featureGroup(areas.map((c) => L.geoJSON(c.geometry, {
+      interactive: false,
+      style: { color: COLORS.guess, weight: 2, fillColor: COLORS.guess, fillOpacity: 0.4 },
+    }))).addTo(map.current);
+    return () => void layer.remove();
+  }, [picked, pick, countries]);
+
+  // Only a mouse opens the map by hovering. Touch uses the button.
+  const hover = (next: boolean) => (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(closeTimer.current);
+    if (next) setOpen(true);
+    else if (!e.buttons) closeTimer.current = window.setTimeout(() => setOpen(false), 450);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  const ready = pick ? Boolean(picked) : Boolean(guess);
+  const label = picked
+    ? `Lock in ${pick === 'continent' ? picked.continent : picked.name}`
+    : ready ? 'Lock in guess' : pick ? `Pick a ${pick}` : 'Mark the map';
+
+  return (
+    <section
+      className={`guess-map ${open ? 'open' : ''}`}
+      aria-label="Guessing map"
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}
+    >
+      <div ref={container} className="map" />
+      <div className="guess-actions">
+        <button className="btn map-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? 'Hide map' : 'Open map'}
+        </button>
+        <button className="btn light" disabled={!ready} onClick={onSubmit}>{label}</button>
+      </div>
+    </section>
+  );
+}

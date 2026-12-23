@@ -1,0 +1,92 @@
+/* Statistics, badges, account and profile pages. Tokens come from style.css. */
+a { color: var(--orchid); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; color: var(--mist); text-decoration: none; }
+a.btn.primary, a.btn.light { color: var(--night); }
+
+.xp-bar { height: 10px; margin: 8px 0; border-radius: 5px; background: var(--night); overflow: hidden; }
+.xp-bar i { display: block; height: 100%; border-radius: 5px; background: var(--mint); }
+.stats .figures { margin-top: 20px; }
+.panel-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.panel-links .btn { flex: 1; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 40px 72px; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: 44px; }
+.page-header > a { color: var(--mist); text-decoration: none; }
+.page-header nav { display: flex; flex-wrap: wrap; gap: 8px 26px; font-weight: 700; }
+.page-header nav a { padding: 8px 0; color: var(--mist); text-underline-offset: 5px; text-decoration-color: transparent; }
+.page-header nav a:hover { text-decoration-color: var(--lamp); }
+.page > h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+.page > h2 { margin: 40px 0 16px; font-size: 1.7rem; }
+.page > .lede { margin-bottom: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.filters .field { flex: 0 1 230px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.card { min-width: 0; padding: 28px; border-radius: 28px; background: var(--plum); }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { margin-bottom: 16px; font-size: 1.5rem; }
+.card .field { max-width: 260px; margin: 0 0 16px; }
+.card select { background: var(--plum-up); }
+.figures.four { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.trend { margin: 0; }
+.trend figcaption b { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.trend svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.trend text { fill: var(--haze); font-size: 13px; }
+.trend-grid { stroke: var(--line); stroke-width: 1; }
+.trend-cursor { stroke: var(--haze); stroke-width: 1; }
+.trend-line { fill: none; stroke: var(--lamp); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.trend-dot { fill: var(--lamp); stroke: var(--plum); stroke-width: 2; }
+
+.coverage-map { height: clamp(260px, 42vw, 500px); background: var(--night); }
+.leaflet-container .leaflet-tooltip { padding: 8px 14px 6px; border: 0; border-radius: 14px; background: var(--mist); color: var(--night); font: 600 .95rem "Overpass Variable", system-ui, sans-serif; box-shadow: none; }
+.leaflet-tooltip::before { display: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; list-style: none; color: var(--haze); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 16px; height: 16px; border-radius: 5px; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
+thead th { color: var(--haze); font-weight: 600; }
+th, td { padding: 10px 16px 8px 0; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child { text-align: left; }
+tbody tr:last-child > * { border-bottom: 0; }
+
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; list-style: none; }
+.badge-card { display: flex; gap: 18px; padding: 22px; border-radius: 24px; background: var(--plum); }
+.badge-card.is-locked { background: #35205f; }
+.badge-card > div { flex: 1; min-width: 0; }
+.badge-meta { color: var(--haze); }
+.badge-meta::first-letter { text-transform: uppercase; }
+.badge-art { flex: none; width: 76px; height: 76px; --tone: var(--haze); }
+.badge-face { fill: var(--night); }
+.badge-rim { fill: none; stroke: var(--tone); stroke-width: 5; }
+.badge-glyph { fill: none; stroke: var(--tone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.glyph-dot { fill: var(--tone); }
+.badge-art.locked { --tone: #7c60c6; }
+.rarity-uncommon { --tone: var(--mint); }
+.rarity-rare { --tone: var(--orchid); }
+.rarity-epic { --tone: #ff9ec4; }
+.rarity-legendary { --tone: var(--lamp); }
+.rarity-epic .badge-rim { stroke-dasharray: 16 6; }
+.rarity-legendary .badge-face { fill: var(--lamp); }
+.rarity-legendary .badge-glyph { stroke: var(--night); }
+.rarity-legendary .glyph-dot { fill: var(--night); }
+
+.toast { position: fixed; z-index: 60; top: 84px; right: 20px; width: min(400px, calc(100vw - 24px)); display: flex; gap: 16px; padding: 18px 48px 16px 18px; border-radius: 24px; background: var(--mist); color: var(--night); box-shadow: 0 10px 30px rgb(24 11 52 / .45); animation: toast-in .3s ease-out; }
+.toast .badge-art { width: 60px; height: 60px; }
+.toast .badge-meta { color: var(--plum); }
+.toast .btn.quiet { min-height: 32px; padding: 4px 0; color: var(--plum); }
+.toast-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: none; font-size: 1.5rem; cursor: pointer; }
+@keyframes toast-in { from { opacity: 0; translate: 0 -16px; } }
+
+@media (max-width: 760px) {
+  .page { padding: 20px 16px 48px; }
+  .page-header { margin-bottom: 28px; }
+  .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 22px 18px; }
+  .badge-grid { grid-template-columns: minmax(0, 1fr); }
+  .filters .field { flex: 1 1 140px; margin-top: 8px; }
+  .trend text { font-size: 26px; }
+  .toast { right: 12px; top: 76px; }
+}
