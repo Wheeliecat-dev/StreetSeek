@@ -5,9 +5,6 @@ a.btn.primary, a.btn.light { color: var(--night); }
 
 .xp-bar { height: 10px; margin: 8px 0; border-radius: 5px; background: var(--night); overflow: hidden; }
 .xp-bar i { display: block; height: 100%; border-radius: 5px; background: var(--mint); }
-.stats .figures { margin-top: 20px; }
-.panel-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.panel-links .btn { flex: 1; }
 
 .page { max-width: 1180px; margin: 0 auto; padding: 32px 40px 72px; }
 .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: 44px; }
@@ -137,7 +134,6 @@ textarea { border-radius: 20px; resize: vertical; }
 }
 
 /* Duels */
-a.menu-duel { width: 100%; margin-top: 12px; }
 .duel-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; margin-top: 24px; }
 .duel-setup .form { max-width: none; margin: 0; }
 .duel-active { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; font-weight: 700; }

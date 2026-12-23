@@ -34,7 +34,6 @@ button, select { font: inherit; color: inherit; }
 .btn.light:hover:not(:disabled) { background: #fff; }
 .btn:disabled { background: #35205f; color: #b7a3e6; cursor: default; }
 .btn.quiet { min-height: 44px; padding: 8px 0; background: none; color: var(--orchid); text-decoration: underline; text-underline-offset: 3px; }
-.btn.huge { width: 100%; min-height: 60px; border-radius: 30px; font-size: 1.2rem; }
 
 .round-btn {
   width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
@@ -53,42 +52,13 @@ button, select { font: inherit; color: inherit; }
 .logo-dot { fill: var(--lamp); }
 .score { font-size: 4rem; font-weight: 900; line-height: 1; color: var(--lamp); font-variant-numeric: tabular-nums; }
 
-/* Menu */
-.menu {
-  position: relative; min-height: 100%; max-width: 1280px; margin: 0 auto; padding: 40px 48px 56px; overflow: clip; overflow-clip-margin: 100vw;
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); grid-template-rows: auto auto 1fr; gap: 32px 72px; align-items: start;
-}
-#root:has(.menu) { overflow-x: clip; }
-.menu > .logo { grid-column: 1; }
-.menu-play { grid-column: 1; grid-row: 2 / span 2; }
-.menu-play h1 { font-size: clamp(2.5rem, 5.2vw, 4.25rem); }
-.porthole {
-  grid-column: 2; grid-row: 1 / span 2; justify-self: start; width: max(440px, 40vw); max-width: 620px; aspect-ratio: 1;
-  margin: -110px 0 0; border: 18px solid var(--mist); border-radius: 50%; overflow: hidden;
-}
+/* Shared pieces */
 .scene { display: block; width: 100%; height: 100%; }
 .lede { max-width: 34em; margin: 16px 0 28px; font-size: 1.2rem; color: var(--haze); }
-.modes { min-width: 0; border: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.modes legend, .field span { padding: 0; margin-bottom: 8px; color: var(--haze); font-weight: 600; }
-.modes label {
-  position: relative; display: flex; flex-direction: column; padding: 16px 20px; border-radius: 22px;
-  background: var(--plum); line-height: 1.3; cursor: pointer; transition: background .15s;
-}
-.modes label:hover { background: #4a318b; }
-.modes label:has(:checked) { background: var(--mist); color: var(--night); }
-.modes label:has(:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 3px; }
-.modes input { position: absolute; opacity: 0; }
-.modes b { font-size: 1.15rem; font-weight: 800; }
-.modes label span { color: var(--haze); }
-.modes label:has(:checked) span { color: var(--plum); }
+.field span { padding: 0; margin-bottom: 8px; color: var(--haze); font-weight: 600; }
 .field { display: flex; flex-direction: column; flex: 1; margin-top: 18px; }
-.field-row { display: flex; gap: 12px; margin-bottom: 24px; }
 select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-radius: 24px; background: var(--plum); }
 
-.stats { grid-column: 2; grid-row: 3; padding: 28px; border-radius: 28px; background: var(--plum); }
-.stats h2 { font-size: 1.5rem; margin-bottom: 14px; }
-.stats h3 { font-size: 1.15rem; margin: 26px 0 4px; }
-.stats > .btn { margin-top: 14px; }
 .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
 .figures dt { color: var(--haze); }
 .figures dd { font-size: 1.5rem; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -189,19 +159,8 @@ mark { padding: 5px 14px 2px; border-radius: 16px; background: var(--mint); colo
 
 .message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 
-@media (max-width: 1000px) and (min-width: 761px) {
-  .modes { grid-template-columns: 1fr 1fr; }
-  .menu { gap: 28px 40px; padding-inline: 32px; }
-}
 @media (max-width: 760px) {
-  .menu { display: block; padding: 0 20px 32px; }
-  .menu > .logo { position: absolute; z-index: 1; top: 20px; left: 20px; padding: 11px 20px 9px 14px; border-radius: 26px; background: var(--plum); font-size: 1.25rem; }
-  .porthole { justify-self: stretch; width: auto; max-width: none; height: 250px; aspect-ratio: auto; margin: 0 -20px; border: 0; border-radius: 0; }
-  .menu-play { position: relative; margin: -30px -20px 0; padding: 30px 20px 0; border-radius: 28px 28px 0 0; background: var(--dusk); }
   .lede { margin: 10px 0 22px; font-size: 1.1rem; }
-  .modes { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .modes label { padding: 14px 16px; }
-  .stats { margin-top: 32px; padding: 24px 20px; }
   .guess-map { left: 12px; right: 12px; bottom: 34px; width: auto; height: 52px; }
   .guess-map .map { display: none; }
   .guess-map.open { width: auto; height: 62dvh; }

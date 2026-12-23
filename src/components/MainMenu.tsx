@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { formatDistance } from '../lib/format';
-import { MODES, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { MODES, ROUNDS_PER_GAME, modeInfo } from '../lib/gameEngine';
 import type { Player } from '../lib/player';
-import { summarize } from '../lib/statistics';
 import { accountsEnabled } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
 import { Logo } from './Logo';
 import { StreetScene } from './StreetScene';
+import '../home.css';
 
 interface Props {
   data: GameData;
@@ -18,7 +17,21 @@ interface Props {
   onPlay: (config: GameConfig) => void;
 }
 
-const TIMERS = [[0, 'No limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
+const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
+
+/** The nine modes, folded into four choices. The first variant is the default. */
+const CHOICES: { name: string; description: string; label?: string; variants: [ModeId, string][] }[] = [
+  {
+    name: 'World', description: 'Five streets, anywhere', label: 'Movement',
+    variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
+  },
+  { name: 'Europe', description: 'Five streets, one continent', variants: [['europe', 'Europe']] },
+  { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
+  {
+    name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
+    variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
+  },
+];
 
 export function MainMenu({ data, player, settings, initial, onSettings, onPlay }: Props) {
   const playable = useMemo(() => {
@@ -26,97 +39,81 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
     for (const l of data.locations) counts.set(l.country, (counts.get(l.country) ?? 0) + 1);
     return [...counts]
       .filter(([, n]) => n >= ROUNDS_PER_GAME)
-      .map(([code, n]) => ({ code, n, name: data.countries.get(code)?.name ?? code }))
+      .map(([code]) => ({ code, name: data.countries.get(code)?.name ?? code }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [data]);
 
-  const [mode, setMode] = useState<ModeId>(initial.mode);
+  const [mode, setMode] = useState<ModeId>(modeInfo(initial.mode).id);
   const [country, setCountry] = useState(initial.country ?? playable[0]?.code);
 
   return (
-    <main className="menu">
-      <Logo />
+    <main className="home">
+      <h1 className="home-logo"><Logo /></h1>
+      <nav className="home-nav" aria-label="Pages">
+        <a href="#/stats">Statistics</a>
+        <a href="#/badges">Badges</a>
+        {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a></>}
+      </nav>
+      <PlayerChip player={player} />
+
       <div className="porthole"><StreetScene /></div>
-      <div className="menu-play">
-        <h1>Where in the world is this?</h1>
-        <p className="lede">We drop you on a real street. Look around, then mark the map.</p>
 
-        <fieldset className="modes">
+      <div className="home-choices">
+        <fieldset>
           <legend>Game mode</legend>
-          {MODES.map((m) => (
-            <label key={m.id}>
-              <input type="radio" name="mode" checked={mode === m.id} onChange={() => setMode(m.id)} />
-              <b>{m.name}</b>
-              <span>{m.description}</span>
-            </label>
-          ))}
+          {CHOICES.map(({ name, description, label, variants }) => {
+            const active = variants.some(([id]) => id === mode);
+            return (
+              <div key={name} className="choice">
+                <label>
+                  <input type="radio" name="mode" checked={active} onChange={() => setMode(variants[0][0])} />
+                  <b>{name}</b>
+                  <span>{description}</span>
+                </label>
+                {active && variants.length > 1 && (
+                  <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>
+                    {variants.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                  </select>
+                )}
+                {active && mode === 'country' && (
+                  <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
+                    {playable.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                  </select>
+                )}
+              </div>
+            );
+          })}
         </fieldset>
-
-        {mode === 'country' && (
-          <label className="field">
-            <span>Country</span>
-            <select value={country} onChange={(e) => setCountry(e.target.value)}>
-              {playable.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.n} places)</option>)}
-            </select>
-          </label>
-        )}
-
-        <div className="field-row">
-          <label className="field">
-            <span>Time per street</span>
-            <select value={settings.timer} onChange={(e) => onSettings({ ...settings, timer: Number(e.target.value) })}>
-              {TIMERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          <label className="field">
-            <span>Distances in</span>
-            <select value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
-              <option value="km">Kilometres</option>
-              <option value="mi">Miles</option>
-            </select>
-          </label>
+        <div className="home-settings">
+          <select aria-label="Time per street" value={settings.timer} onChange={(e) => onSettings({ ...settings, timer: Number(e.target.value) })}>
+            {TIMERS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          </select>
+          <select aria-label="Distances in" value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
+            <option value="km">Kilometres</option>
+            <option value="mi">Miles</option>
+          </select>
         </div>
-
-        <button className="btn primary huge" onClick={() => onPlay(mode === 'country' ? { mode, country } : { mode })}>
-          Play
-        </button>
-        {accountsEnabled && <a className="btn huge menu-duel" href="#/duel">Duel a friend</a>}
       </div>
-      <PlayerPanel player={player} units={settings.units} />
+
+      <button className="btn primary home-play" onClick={() => onPlay(mode === 'country' ? { mode, country } : { mode })}>
+        Play
+      </button>
     </main>
   );
 }
 
-function PlayerPanel({ player, units }: { player: Player; units: Settings['units'] }) {
-  const { games, unlocks, xp, profile } = player;
-  const s = useMemo(() => summarize(games), [games]);
+/** Level and progress in the top bar. The full record lives on the statistics page. */
+function PlayerChip({ player: { xp, profile } }: { player: Player }) {
   const { level, into, needed } = levelOf(xp);
-  const figures: [string, string][] = [
-    ['Best game', s.bestGame?.toLocaleString('en') ?? 'None yet'],
-    ['Average street', s.averageRound === null ? 'None yet' : Math.round(s.averageRound).toLocaleString('en')],
-    ['Closest guess', s.closestKm === null ? 'None yet' : formatDistance(s.closestKm, units)],
-    ['Best streak', String(s.bestStreak ?? 0)],
-    ['Days in a row', String(s.days.current)],
-    ['Badges', String(new Set(unlocks.map((u) => u.id)).size)],
-  ];
+  const signIn = accountsEnabled && !profile;
   return (
-    <aside className="stats">
-      <h2>{profile?.username ?? 'Your record'}</h2>
-      <p>Level {level} <span className="dim">{into} of {needed} XP</span></p>
-      <div className="xp-bar"><i style={{ width: `${(into / needed) * 100}%` }} /></div>
-      {games.length === 0 ? (
-        <p className="dim">Every street you finish earns XP and counts towards your badges.</p>
-      ) : (
-        <dl className="figures">
-          {figures.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-      )}
-      <nav className="panel-links" aria-label="Your progress">
-        <a className="btn" href="#/stats">Statistics</a>
-        <a className="btn" href="#/badges">Badges</a>
-        {accountsEnabled && <a className="btn" href="#/leaderboards">Leaderboards</a>}
-        {accountsEnabled && <a className="btn" href="#/account">{profile ? 'Account' : 'Sign in'}</a>}
-      </nav>
-    </aside>
+    <div className="home-player">
+      <a className="level" href={profile ? '#/account' : '#/stats'} title={`${into} of ${needed} XP to the next level`}>
+        {profile && <b>{profile.username}</b>}
+        <span>Level {level}</span>
+        <i><i style={{ width: `${(into / needed) * 100}%` }} /></i>
+      </a>
+      {signIn && <a className="btn" href="#/account">Sign in</a>}
+    </div>
   );
 }
