@@ -125,8 +125,7 @@ supabase/              database schema, server rules and seed data
 The site is static. `vercel.json` is set up for Vercel: import the repository and deploy.
 
 Map tiles default to OpenStreetMap's public server, which is meant for light use. For a site with
-real traffic, set `VITE_MAP_TILES` to another tile source. `MapTint.tsx` recolours tiles to the game's
-palette and is tuned to OpenStreetMap's standard colours, so another style may need new land and water values.
+real traffic, set `VITE_MAP_TILES` to another tile source.
 
 ## Credits
 

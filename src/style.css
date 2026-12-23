@@ -130,8 +130,9 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 
 .guess-map { position: absolute; z-index: 20; right: 20px; bottom: 20px; width: 320px; height: 280px; display: flex; flex-direction: column; gap: 10px; transition: width .22s ease, height .22s ease; }
 .guess-map.open { width: min(720px, 62vw); height: min(580px, 74vh); }
-.map { flex: 1; min-height: 0; border-radius: 24px; background: #221046; z-index: 0; font: inherit; }
-.map .leaflet-tile-pane { filter: url(#map-tint); }
+.map { flex: 1; min-height: 0; border-radius: 24px; background: #aad3df; z-index: 0; font: inherit; }
+/* A dark edge keeps the pale guess lines and outlines visible on the light map. */
+.map .leaflet-overlay-pane svg { filter: drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night)); }
 .guess-map .map { cursor: crosshair; }
 .guess-actions { display: flex; gap: 10px; }
 .guess-actions .light { flex: 1; }
