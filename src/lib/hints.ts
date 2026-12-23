@@ -36,18 +36,18 @@ CF|Its name tells you exactly where it is.|This wasn't an independent country un
 CG|Its capital lies right across the river from another capital.|Its capital is named after a French explorer, Brazza.
 CH|It has four official languages.|It has enough bunker space for nearly everyone who lives there.
 CI|No other country grows more cocoa.|It asks the world to use its French name.
-CL|The driest desert outside the poles is here.|It is more than 4,000 kilometres long, but very narrow.
+CL|The driest desert outside the poles is here.|Easter Island and its stone heads belong to this country.
 CM|It was German first, then split between France and Britain.|Its name comes from the Portuguese word for shrimps.
 CN|It is huge, but it has only one time zone.|Paper, gunpowder and the compass were invented here.
 CO|Its name honours Columbus, who never set foot there.|It is the only South American country with coasts on both the Pacific and the Caribbean.
 CR|It got rid of its army in 1948.|Its name means "rich coast".
-CU|Old American cars from the 1950s still drive around here.|From above it looks a bit like a crocodile, some say.
+CU|Old American cars from the 1950s still drive around here.|It is famous for its cigars.
 CV|These islands lie in the Atlantic, far off Senegal.|The singer Cesária Évora came from here.
 CY|Aphrodite is said to have risen from the sea here.|Its capital is still divided in two.
 CZ|People here drink more beer per head than anyone else.|The word robot was first used in a play from here.
 DE|This country was two countries until 1990.|It has hundreds of kinds of bread.
 DJ|One of the saltiest lakes in the world is here, far below sea level.|France, the United States, China and Japan all have a military base here.
-DK|Lego comes from here.|Its flag is often called the oldest that is still in use.
+DK|Lego comes from here.|The Little Mermaid sits by the water in its capital.
 DM|It has a lake that is almost boiling.|Its name is easily mixed up with that of a larger country in the same sea.
 DO|Merengue comes from here.|It shares its island with a country that speaks French and Creole.
 DZ|It is the largest country in Africa.|This wasn't an independent country until 1962, after a long war with France.
@@ -68,7 +68,7 @@ GD|It is called the Spice Island.|The United States invaded it in 1983.
 GE|People have made wine here for about 8,000 years.|Stalin was born here.
 GH|This country was called the Gold Coast until 1957.|It has the largest reservoir in the world by area, Lake Volta.
 GL|It is the largest island in the world that is not a continent.|Its name promises more colour than you will find there.
-GM|It is a narrow strip along a river, and only one country borders it.|It is the smallest country on the African mainland.
+GM|Its name comes from a river, and only one country borders it.|It is the smallest country on the African mainland.
 GN|This was the first French colony in Africa to say no to France in 1958.|It has huge amounts of bauxite, which aluminium is made from.
 GQ|It is the only country in Africa with Spanish as an official language.|It has an island off Cameroon, but most of the country is on the mainland.
 GR|No spot here is very far from the sea.|The first modern Olympics were held here in 1896.
@@ -105,12 +105,12 @@ LB|It is famous for its cedar trees, and for hummus.|People have lived in its ci
 LC|It is named after a woman, which is rare for a country.|It has produced two Nobel Prize winners with fewer than 200,000 people.
 LI|It is one of only two countries where you must cross two borders to reach a sea.|Switzerland once invaded it by accident.
 LK|Cinnamon comes from this island.|It had the first woman in the world to be elected prime minister.
-LR|Freed Americans founded it, and its capital is named after a US president.|Many of the world's ships sail under its flag without ever going there.
+LR|Freed Americans founded it, and its capital is named after a US president.|It had the first woman in Africa to be elected president.
 LS|It lies completely inside another country.|All of it is more than 1,000 metres above sea level.
 LT|Its people love basketball. Some call it their second religion.|It was the first Soviet republic to declare independence, in 1990.
 LU|It is the only grand duchy left in the world.|Nearly all public transport here is free.
 LV|Its capital is full of Art Nouveau houses.|Blue jeans were invented by a tailor who was born here.
-LY|From 1977 to 2011 its flag was plain green.|Most of it is Sahara, and some of the best Roman ruins stand on its coast.
+LY|Muammar Gaddafi ruled it for 42 years.|Most of it is Sahara, and some of the best Roman ruins stand on its coast.
 MA|Its blue town, Chefchaouen, is all over travel photos.|The oldest university still running is here, by some counts.
 MC|You could fit it inside New York's Central Park.|Formula 1 cars race through its streets.
 MD|It has the largest wine cellar in the world.|People here speak Romanian, and it lies next to Romania.
@@ -129,7 +129,7 @@ MW|Its lake has more kinds of fish than any other lake.|It is called the Warm He
 MX|Chocolate, chillies and tomatoes were on the menu here long before Europe had them.|Its capital was built on a lake, and is slowly sinking.
 MY|The world's largest flower grows here, and smells terrible.|Its two halves are separated by the South China Sea.
 MZ|Its name probably comes from a sheikh, Musa Bin Bique.|People here speak Portuguese, and it faces Madagascar.
-NA|Shipwrecks and whale bones lie along its Skeleton Coast.|It has some of the highest sand dunes in the world, and a strange thin strip in the northeast.
+NA|Shipwrecks and whale bones lie along its Skeleton Coast.|It has some of the highest sand dunes in the world. It was ruled by South Africa until 1990.
 NE|Most of it is Sahara, and a famous dinosaur fossil site is here.|It is named after a river, just like the larger country to its south.
 NG|More people live here than in any other African country.|It has the second busiest film industry in the world, by number of films.
 NI|Sharks swim in its largest lake.|It is the largest country in Central America.
@@ -173,9 +173,9 @@ SV|It was the first country to make Bitcoin an official currency.|It is the smal
 SY|Its capital is one of the oldest cities people still live in.|A famous ancient city with rows of columns, Palmyra, stands in its desert.
 SZ|It changed its name in 2018. Its king announced it.|It is one of the last absolute monarchies, and lies next to Mozambique.
 TD|It is named after a lake that has shrunk a lot.|Its capital, N'Djamena, lies right on the border with Cameroon.
-TG|On a map it is a thin strip, only about 50 kilometres wide at the coast.|It lies between Ghana and Benin.
+TG|It was a German colony until the First World War.|It lies between Ghana and Benin.
 TH|No European country ever colonised it.|The full name of its capital is one of the longest place names in the world.
-TJ|More than 90 percent of it is mountains.|It once had the tallest flagpole in the world.
+TJ|More than 90 percent of it is mountains.|Its language is close to Persian, but written in Cyrillic letters.
 TL|This wasn't an independent country until 2002.|Its name says "east" twice, in two languages.
 TM|A crater full of gas has burned in its desert for decades.|A former president put up a golden statue of himself that turned with the sun.
 TN|Many Star Wars scenes were filmed here, and one of its towns inspired the name Tatooine.|Hannibal and his elephants came from here.
@@ -262,12 +262,9 @@ const FIRST: Record<Quiz, Record<string, string>> = {
     VA: 'Similar to San Marino: a tiny country inside Italy.',
     VE: 'Similar to Colombia: they were once one country, and both love arepas.',
   },
+  // Not about the shape itself, for the same reason.
   outlines: {
-    CL: 'Think of a chilli pepper, very long and thin.',
     FR: 'People there call their country the Hexagon.',
-    HR: 'It is often compared to a boomerang.',
-    IT: 'Think of footwear.',
-    SO: 'Think of the number seven. It is also called a horn.',
   },
   anthems: {
     BA: 'Nobody sings along: it has no official words.',
