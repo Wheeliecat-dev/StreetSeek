@@ -76,6 +76,10 @@ export class OnlineSession implements GameSession {
     return { game: { ...done, finished: isLastRound(done) }, reward: { unlocked, xp } };
   }
 
+  peek(game: Game) {
+    return rpc<string | null>('peek_round', { p_game: game.id });
+  }
+
   async next(game: Game) {
     const round = await rpc<Issued | null>('next_round', { p_game: game.id });
     return round && addRound(game, toRound(round));

@@ -94,7 +94,7 @@ the streets and by home of the player. The rules:
 ### Daily challenge
 
 The server draws five video walks from different countries for each day, which starts at midnight UTC. Places of the last
-60 days are avoided. Everybody sees the same videos from the same moment.
+60 days are avoided. Everybody sees the same videos from about the same moment.
 
 - A signed-in player gets one attempt, and can leave and continue the same day.
 - The page ranks today's finished games. Those games count for statistics, badges and XP, but not for the other score

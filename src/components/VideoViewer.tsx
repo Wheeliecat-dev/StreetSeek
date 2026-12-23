@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { videoOf } from '../lib/scramble';
 import { useSoundOn } from '../lib/sound';
 import { ENDED, loadYouTube, PAUSED, PLAYING, type YouTubePlayer } from '../lib/youtube';
@@ -10,6 +10,8 @@ interface Props {
   seed: string;
   /** Keeps the sound off for now. */
   silent?: boolean;
+  /** Loads behind something else. The video is only reported ready once this ends. */
+  waiting?: boolean;
   onReady: () => void;
   onUnavailable: (reason: Error) => void;
 }
@@ -17,6 +19,11 @@ interface Props {
 /** YouTube shows the title, and so the answer, for the first seconds of playing. */
 const TITLE_MS = 5000;
 const START_TIMEOUT = 20_000;
+/**
+ * Pausing or rewinding shows the title again, so a waiting video plays on. Slowly,
+ * which saves data and keeps the daily challenge close to the same moment for everybody.
+ */
+const WAITING_RATE = 0.25;
 
 /** A number from 0 to 1 that is always the same for the same text. */
 function chance(seed: string): number {
@@ -35,22 +42,29 @@ function nameless(frame: HTMLIFrameElement) {
 }
 
 /** A walk through a city, from a random moment between the intro and the credits. */
-export function VideoViewer({ placeId, seed, silent = false, onReady, onUnavailable }: Props) {
+export function VideoViewer({ placeId, seed, silent = false, waiting = false, onReady, onUnavailable }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer>(null);
   const [covered, setCovered] = useState(true);
   const soundOn = useSoundOn();
   /** The browser refused to play with sound. */
   const blocked = useRef(false);
-  const callbacks = useRef({ onReady, onUnavailable });
+  /** Whether onReady or onUnavailable has been called. */
+  const reported = useRef(false);
+  const latest = useRef({ onReady, onUnavailable, waiting });
 
   useEffect(() => {
-    callbacks.current = { onReady, onUnavailable };
+    latest.current = { onReady, onUnavailable, waiting };
   });
+
+  const fail = useCallback((reason: Error) => {
+    if (reported.current) return;
+    reported.current = true;
+    latest.current.onUnavailable(reason);
+  }, []);
 
   useEffect(() => {
     let gone = false;
-    let started = false;
     let hidden = true;
     let reveal = 0;
     const { youtubeId, seconds } = videoOf(placeId);
@@ -59,21 +73,9 @@ export function VideoViewer({ placeId, seed, silent = false, onReady, onUnavaila
     const holder = document.createElement('div');
     container.current!.append(holder);
 
-    const fail = (reason: Error) => {
-      if (gone || started) return;
-      gone = true;
-      callbacks.current.onUnavailable(reason);
-    };
-    const patience = setTimeout(() => fail(new Error('The video did not start')), START_TIMEOUT);
-
     const show = () => {
       hidden = false;
       setCovered(false);
-      if (!started) {
-        started = true;
-        clearTimeout(patience);
-        callbacks.current.onReady();
-      }
     };
 
     loadYouTube().then((api) => {
@@ -95,9 +97,10 @@ export function VideoViewer({ placeId, seed, silent = false, onReady, onUnavaila
           },
           // Subtitles often name the place.
           onApiChange: () => created.unloadModule('captions'),
-          onError: () => fail(new Error('This video is no longer available')),
+          onError: () => gone || fail(new Error('This video is no longer available')),
           onStateChange: ({ data }) => {
             if (gone) return;
+            if (data === PLAYING && latest.current.waiting) created.setPlaybackRate(WAITING_RATE);
             if (data === PLAYING && hidden) {
               clearTimeout(reveal);
               reveal = window.setTimeout(show, TITLE_MS);
@@ -119,30 +122,41 @@ export function VideoViewer({ placeId, seed, silent = false, onReady, onUnavaila
           },
         },
       });
-    }).catch(fail);
+    }).catch((reason: Error) => gone || fail(reason));
 
     return () => {
       gone = true;
-      clearTimeout(patience);
       clearTimeout(reveal);
       titles.disconnect();
       player.current?.destroy();
       player.current = null;
       holder.remove();
     };
-  }, [placeId, seed]);
+  }, [placeId, seed, fail]);
+
+  useEffect(() => {
+    if (waiting) return;
+    player.current?.setPlaybackRate(1);
+    const patience = setTimeout(() => fail(new Error('The video did not start')), START_TIMEOUT);
+    return () => clearTimeout(patience);
+  }, [waiting, fail]);
+  useEffect(() => {
+    if (covered || waiting || reported.current) return;
+    reported.current = true;
+    latest.current.onReady();
+  }, [covered, waiting]);
 
   useEffect(() => {
     blocked.current = false;
   }, [soundOn]);
   // Silent behind the cover. `blocked` keeps a refused sound off until the player asks again.
   useEffect(() => {
-    if (soundOn && !silent && !covered && !blocked.current && navigator.userActivation?.hasBeenActive !== false) player.current?.unMute();
+    if (soundOn && !silent && !waiting && !covered && !blocked.current && navigator.userActivation?.hasBeenActive !== false) player.current?.unMute();
     else player.current?.mute();
-  }, [soundOn, silent, covered]);
+  }, [soundOn, silent, waiting, covered]);
 
   return (
-    <div className="panorama video" role="application" aria-label="Walking video">
+    <div className={`panorama video ${waiting ? 'waiting' : ''}`} inert={waiting} role="application" aria-label="Walking video">
       <div className="video-frame" ref={container} />
       {covered && <div className="video-cover"><div className="loader" role="status"><i /><span>Loading video</span></div></div>}
       <p className="credit">YouTube video, credited after your guess</p>

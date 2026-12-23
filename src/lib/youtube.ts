@@ -2,6 +2,7 @@
 export interface YouTubePlayer {
   loadVideoById(video: { videoId: string; startSeconds: number }): void;
   playVideo(): void;
+  setPlaybackRate(rate: number): void;
   mute(): void;
   unMute(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;

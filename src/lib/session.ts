@@ -17,6 +17,8 @@ export interface GameSession {
   /** The panorama is on screen, so the clock starts. */
   ready(game: Game): void;
   submit(game: Game, guess: Guess | null, ms: number): Promise<Submitted>;
+  /** The place that next() will give, so that it can load early. null when there is none. */
+  peek(game: Game): Promise<string | null>;
   /** null when no further location is available. */
   next(game: Game): Promise<Game | null>;
   /** Swaps a location whose imagery is unavailable. */
@@ -29,6 +31,8 @@ export class LocalSession implements GameSession {
   private broken = new Set<string>();
   /** The places of a challenge, in order. Other games have none. */
   private fixed: GameLocation[];
+  /** Drawn by peek(). `after` tells which round of which game it follows. */
+  private queued: { after: string; round: Round } | null = null;
 
   constructor(data: GameData, fixed: GameLocation[] = []) {
     this.data = data;
@@ -58,8 +62,20 @@ export class LocalSession implements GameSession {
     return { game: { ...done, finished: isLastRound(done) } };
   }
 
-  async next(game: Game) {
+  private following(game: Game): Round | null {
+    const after = `${game.id} ${game.rounds.length}`;
+    if (this.queued?.after === after) return this.queued.round;
     const round = this.pick(game.config, game.rounds, this.fixed[game.rounds.length]);
+    this.queued = round && { after, round };
+    return round;
+  }
+
+  async peek(game: Game) {
+    return this.following(game)?.locationId ?? null;
+  }
+
+  async next(game: Game) {
+    const round = this.following(game);
     return round && addRound(game, round);
   }
 

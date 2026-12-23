@@ -238,6 +238,7 @@ function Main({ data }: { data: GameData }) {
           onSubmit={(guess, ms) => void submit(guess, ms)}
           onNext={() => void next()}
           onReplace={replace}
+          onPeek={() => session.peek(game)}
           onQuit={() => setGame(null)}
         />
       );

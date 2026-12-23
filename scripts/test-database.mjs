@@ -819,6 +819,43 @@ await test('a daily video that does not play gets a stand-in, and the others sta
   assert.equal((await call(eve, 'daily_challenge')).mine.finished, true);
 });
 
+await test('the next video is known early, stays the same, and starts no clock', async () => {
+  const fay = await player(93);
+  let { gameId, round } = await call(fay, 'start_game', 'video', null);
+  await assert.rejects(call(ann, 'peek_round', gameId), /not found/);
+  await assert.rejects(call(null, 'peek_round', gameId), /permission denied/);
+  const seen = new Set();
+  for (let n = 1; n <= 5; n++) {
+    seen.add(round.locationId);
+    const early = await call(fay, 'peek_round', gameId);
+    assert.equal(await call(fay, 'peek_round', gameId), early);
+    assert.equal((await db.query('select count(*)::int as n from private.rounds where game_id = $1', [gameId])).rows[0].n, n);
+    await call(fay, 'submit_guess', round.id, 0, 0);
+    assert.equal(await call(fay, 'peek_round', gameId), early);
+    if (n === 5) assert.equal(early, null);
+    else {
+      round = await call(fay, 'next_round', gameId);
+      assert.equal(round.locationId, early);
+    }
+  }
+  assert.equal(seen.size, 5);
+  const streets = await call(fay, 'start_game', 'world', null);
+  assert.equal(await call(fay, 'peek_round', streets.gameId), null, 'only for videos');
+});
+
+await test('knowing the next daily video early changes nothing about the challenge', async () => {
+  const gil = await player(94);
+  const { places } = await call(null, 'daily_challenge');
+  let { gameId, round } = await call(gil, 'start_daily');
+  for (let n = 1; n <= 5; n++) {
+    assert.equal(round.locationId, places[n - 1]);
+    assert.equal(await call(gil, 'peek_round', gameId), places[n] ?? null);
+    await call(gil, 'submit_guess', round.id, 0, 0);
+    if (n === 2) ({ round } = await call(gil, 'start_daily'));
+    else if (n < 5) round = await call(gil, 'next_round', gameId);
+  }
+});
+
 await test('the next day has other places', async () => {
   const { places } = await call(null, 'daily_challenge');
   await db.exec('update private.daily_places set day = day - 1; update private.games set daily = daily - 1 where daily is not null');

@@ -22,18 +22,56 @@ interface Props {
   onNext: () => void;
   /** Replaces the location. Resolves to false when none is left. */
   onReplace: () => Promise<boolean>;
+  /** The place of the next round, so that its video can load early. */
+  onPeek: () => Promise<string | null>;
   onQuit: () => void;
 }
 
+/** A video is ready, or cannot be played. */
+type VideoState = true | Error;
+
 export function GameScreen(props: Props) {
-  const { game, data, settings, busy, onReady, onSubmit, onNext, onReplace, onQuit } = props;
+  const { game, data, settings, busy, onReady, onSubmit, onNext, onReplace, onPeek, onQuit } = props;
   const round = currentRound(game);
   const mode = modeInfo(game.config.mode);
   const streak = Boolean(mode.streak);
+  const [videos, setVideos] = useState<Record<string, VideoState>>({});
+  const [marked, setMarked] = useState('');
+  const [upcoming, setUpcoming] = useState({ after: '', placeId: '' });
+
+  // Not from the start of the round: two videos at once take a lot of data.
+  const preload = Boolean(mode.video) && !isLastRound(game) && (round.finished || marked === round.locationId);
+  useEffect(() => {
+    if (!preload) return;
+    let gone = false;
+    onPeek()
+      .then((placeId) => { if (placeId && !gone) setUpcoming({ after: round.locationId, placeId }); })
+      // Then the video loads when its round starts.
+      .catch(() => {});
+    return () => { gone = true; };
+    // onPeek is new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preload, round.locationId]);
+
+  /** The video on screen and the one that waits. Moving on keeps the player of the second. */
+  const players = !mode.video ? [] : [
+    ...(round.finished ? [] : [round.locationId]),
+    ...(upcoming.after === round.locationId ? [upcoming.placeId] : []),
+  ].filter((id) => !(videos[id] instanceof Error));
 
   return (
     <div className="game">
       <GameHeader game={game} streak={streak} onQuit={onQuit} />
+      {players.map((id) => (
+        <VideoViewer
+          key={id}
+          placeId={id}
+          seed={`${game.daily ?? game.id} ${id}`}
+          waiting={round.finished || id !== round.locationId}
+          onReady={() => setVideos((v) => ({ ...v, [id]: true }))}
+          onUnavailable={(reason) => setVideos((v) => ({ ...v, [id]: reason }))}
+        />
+      ))}
       {round.finished ? (
         <RoundResults
           round={round}
@@ -52,11 +90,12 @@ export function GameScreen(props: Props) {
           canMove={mode.canMove}
           canPan={mode.canPan}
           video={mode.video}
+          videoState={videos[round.locationId]}
           satellite={mode.satellite}
-          moment={game.daily && `${game.daily} ${round.locationId}`}
           pick={mode.streak === 'distance' ? undefined : mode.streak}
           timer={settings.timer}
           busy={busy}
+          onMark={() => setMarked(round.locationId)}
           onReady={onReady}
           onSubmit={onSubmit}
           onReplace={onReplace}
@@ -96,12 +135,13 @@ interface PlayRoundProps {
   canMove: boolean;
   canPan: boolean;
   video?: boolean;
+  videoState?: VideoState;
   satellite?: boolean;
-  /** Decides where the video starts, when that has to be the same for everybody. */
-  moment?: string;
   pick?: 'country' | 'continent';
   timer: number;
   busy: boolean;
+  /** The player put a mark on the map. */
+  onMark: () => void;
   onReady: () => void;
   onSubmit: (guess: Guess | null, ms: number) => void;
   onReplace: () => Promise<boolean>;
@@ -114,14 +154,13 @@ let failuresInARow = 0;
 
 function PlayRound(props: PlayRoundProps) {
   const {
-    round, databaseProvider, countries, canMove, canPan, video, satellite, moment, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
+    round, databaseProvider, countries, canMove, canPan, video, videoState, satellite, pick, timer, busy, onMark, onReady, onSubmit, onReplace, onQuit,
   } = props;
   const { location } = round;
   const [panoramaId, setPanoramaId] = useState(!video && !satellite && databaseProvider === imagery.id ? round.locationId : null);
   const [guess, setGuess] = useState<Guess | null>(null);
   const [ready, setReady] = useState(false);
   const readyAt = useRef(0);
-  const [ownSeed] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
 
   const unavailable = useCallback(async (reason: Error) => {
@@ -148,6 +187,22 @@ function PlayRound(props: PlayRoundProps) {
     }
   };
 
+  const start = () => {
+    failuresInARow = 0;
+    readyAt.current = performance.now();
+    setReady(true);
+    play('start');
+    onReady();
+  };
+
+  // The videos live in GameScreen, because the next one starts to load a round early.
+  useEffect(() => {
+    if (videoState instanceof Error) void unavailable(videoState);
+    else if (videoState) start();
+    // Once per video. The functions are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoState]);
+
   if (error) {
     return (
       <div className="message">
@@ -161,19 +216,8 @@ function PlayRound(props: PlayRoundProps) {
     );
   }
 
-  const start = () => {
-    failuresInARow = 0;
-    readyAt.current = performance.now();
-    setReady(true);
-    play('start');
-    onReady();
-  };
-
   return (
     <>
-      {video && (
-        <VideoViewer placeId={round.locationId} seed={moment ?? round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
-      )}
       {satellite && <SatelliteViewer placeId={round.locationId} onReady={start} onUnavailable={unavailable} />}
       {panoramaId && (
         <StreetViewer
@@ -187,7 +231,7 @@ function PlayRound(props: PlayRoundProps) {
         />
       )}
       {timer > 0 && ready && <Timer seconds={timer} onEnd={() => onSubmit(guess && (!pick || guess.country) ? guess : null, timer * 1000)} />}
-      <GuessMap countries={countries} pick={pick} guess={guess} onChange={setGuess} onSubmit={submit} />
+      <GuessMap countries={countries} pick={pick} guess={guess} onChange={(g) => { setGuess(g); onMark(); }} onSubmit={submit} />
     </>
   );
 }

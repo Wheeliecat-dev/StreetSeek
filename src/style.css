@@ -86,6 +86,8 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 .satellite img { position: absolute; top: 50%; left: 50%; max-width: none; pointer-events: none; }
 /* The player takes no clicks: hovering or pausing would show the title. */
 .video-frame iframe { position: absolute; top: 50%; left: 50%; width: max(100%, min(178vh, 250vw)); height: auto; aspect-ratio: 16 / 9; translate: -50% -50%; border: 0; pointer-events: none; }
+/* The next video, loading behind the current one or behind the results. */
+.video.waiting { z-index: -1; }
 .video-cover { position: absolute; inset: 0; background: var(--dusk); }
 /* Google's credits run along the bottom edge and must stay visible. */
 /* Its own layer, or Google's parts would cover the compass and buttons. */
