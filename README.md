@@ -135,7 +135,10 @@ is none or when Google refuses. `data/no-street-view.txt` lists the places witho
    loads a month for free and then charges. A budget alert does not stop charges, a quota does.
 4. Set `VITE_STREET_VIEW_KEY`.
 
-Google bills each viewer that is created, so the game keeps one for the whole visit. Before going live, read
+Google bills each viewer that is created, so the game keeps one for the whole visit. The server shares out the
+160 of each day: a player gets 2 for solo games, and the last 60 are kept for duels and ranked. After that the
+game shows Panoramax. `supabase/migrations/20261224020000_street_view_ration.sql` holds these numbers; change them
+together with the quota. Before going live, read
 Google's terms: outside the European Economic Area they forbid Street View next to a map that is not
 Google's, and they require a mention in your own terms and privacy policy. Google's logo in the picture can
 link to the location, and it may not be removed.

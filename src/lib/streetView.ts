@@ -1,4 +1,5 @@
 import type { LatLng } from '../types/game';
+import { rpc } from './supabase';
 
 /**
  * Google Street View, the source for signed-in players. Google requires its own
@@ -12,6 +13,11 @@ const SEARCH_RADIUS = 100;
 const TIMEOUT = 12_000;
 
 let refused = false;
+/** The server's yes to one viewer, kept until that viewer exists. */
+let claimed = false;
+/** Solo games had their share for today. Duels may still ask. */
+let soloSpent = false;
+let lastClaim = Promise.resolve(true);
 let library: Promise<google.maps.StreetViewLibrary> | undefined;
 let viewer: { element: HTMLDivElement; panorama: google.maps.StreetViewPanorama } | undefined;
 const refusalListeners = new Set<() => void>();
@@ -24,8 +30,9 @@ declare global {
   }
 }
 
-/** False without a key, and for the rest of the visit once Google refuses. */
-export const streetViewAvailable = (): boolean => Boolean(KEY) && !refused;
+/** False without a key, once Google refuses, and for solo games once their share is used up. */
+export const streetViewAvailable = (duelId?: string): boolean =>
+  Boolean(KEY) && !refused && (Boolean(viewer) || claimed || Boolean(duelId) || !soloSpent);
 
 function refuse(): void {
   refused = true;
@@ -109,7 +116,26 @@ function watchForQuota(element: HTMLElement): void {
   setTimeout(() => observer.disconnect(), TIMEOUT);
 }
 
-/** Puts the one viewer into a container. Call only after findStreetView succeeded. */
+/**
+ * Asks the server for one of today's viewers, unless this visit already has one.
+ * If the server cannot answer, the game goes on: Google's own quota prevents charges.
+ */
+export function claimStreetView(duelId?: string): Promise<boolean> {
+  // One after the other, so a street that is reopened quickly does not claim twice.
+  lastClaim = lastClaim.then(() => claim(duelId));
+  return lastClaim;
+}
+
+async function claim(duelId?: string): Promise<boolean> {
+  if (viewer || claimed) return true;
+  if (!duelId && soloSpent) return false;
+  const allowed = await rpc<boolean>('claim_street_view', { p_duel: duelId ?? null }).catch(() => true);
+  if (allowed) claimed = true;
+  else if (!duelId) soloSpent = true;
+  return allowed;
+}
+
+/** Puts the one viewer into a container. Call only after findStreetView and claimStreetView succeeded. */
 export function mountStreetView(container: HTMLElement, options: google.maps.StreetViewPanoramaOptions): google.maps.StreetViewPanorama {
   if (viewer) {
     container.prepend(viewer.element);
@@ -119,6 +145,7 @@ export function mountStreetView(container: HTMLElement, options: google.maps.Str
     element.className = 'street-view';
     container.prepend(element);
     watchForQuota(element);
+    claimed = false;
     viewer = { element, panorama: new google.maps.StreetViewPanorama(element, options) };
   }
   return viewer.panorama;

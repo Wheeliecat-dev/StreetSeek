@@ -658,6 +658,26 @@ await test('bots play better in higher leagues', async () => {
   assert.deepEqual(averages, averages.toSorted((a, b) => a - b));
 });
 
+await test('Google viewers are shared out, with the last ones kept for duels', async () => {
+  const fill = (n) => db.query(`insert into private.street_view_loads
+    select (now() at time zone 'America/Los_Angeles')::date, null, true from generate_series(1, $1::int)`, [n]);
+  await db.exec("insert into private.street_view_loads values ('2020-01-01', null, false)");
+  await assert.rejects(call(null, 'claim_street_view'), /permission denied/);
+  assert.deepEqual([await call(ann, 'claim_street_view'), await call(ann, 'claim_street_view'), await call(ann, 'claim_street_view')], [true, true, false]);
+  assert.equal((await db.query('select count(*)::int as n from private.street_view_loads')).rows[0].n, 2, 'older days are erased');
+  const duel = await call(ann, 'create_duel', 'world', 90, 1);
+  assert.equal(await call(ann, 'claim_street_view', duel), true);
+  await assert.rejects(call(bob, 'claim_street_view', duel), /not found/);
+  await fill(96);
+  assert.equal(await call(bob, 'claim_street_view'), true);
+  assert.equal(await call(gus, 'claim_street_view'), false, 'the last 60 are not for solo games');
+  assert.equal(await call(ann, 'claim_street_view', duel), true);
+  await fill(59);
+  assert.equal(await call(ann, 'claim_street_view', duel), false, 'never more than 160');
+  await call(ann, 'leave_duel', duel);
+  await db.exec('delete from private.street_view_loads');
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });

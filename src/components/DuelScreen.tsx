@@ -208,6 +208,7 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
         ) : (
           <StreetViewer
             signedIn
+            duelId={duel.id}
             panoramaId={round.locationId}
             heading={round.heading}
             canMove={canMove}

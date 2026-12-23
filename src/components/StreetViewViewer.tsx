@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { positionOf } from '../lib/data';
 import { angleBetween } from '../lib/geo';
-import { findStreetView, mountStreetView, onStreetViewRefused, unmountStreetView } from '../lib/streetView';
+import { claimStreetView, findStreetView, mountStreetView, onStreetViewRefused, unmountStreetView } from '../lib/streetView';
 import { imagery } from '../providers/imagery';
 import { faceRoad } from '../providers/imagery/links';
 import { Compass, turnCompass } from './Compass';
@@ -10,11 +10,13 @@ import { ViewControls } from './ViewControls';
 interface Props {
   /** The game's street. Google's nearest picture to it is shown. */
   panoramaId: string;
+  /** Set in duels, which have first call on Google's daily supply. */
+  duelId?: string;
   heading: number;
   canMove: boolean;
   canPan: boolean;
   onReady: () => void;
-  /** Google has no picture here, or refuses to show one. */
+  /** Google has no picture here or refuses to show one, or today's share is used up. */
   onUnavailable: () => void;
 }
 
@@ -49,7 +51,7 @@ function blockMapLinks(e: MouseEvent) {
 }
 
 /** Google's own viewer with the game's compass, buttons and keys around it. */
-export function StreetViewViewer({ panoramaId, heading, canMove, canPan, onReady, onUnavailable }: Props) {
+export function StreetViewViewer({ panoramaId, duelId, heading, canMove, canPan, onReady, onUnavailable }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const needle = useRef<SVGSVGElement>(null);
   const compass = useRef<HTMLDivElement>(null);
@@ -85,6 +87,8 @@ export function StreetViewViewer({ panoramaId, heading, canMove, canPan, onReady
     const open = async () => {
       const position = positionOf(panoramaId) ?? (await imagery.getPanorama(panoramaId, request.signal)).position;
       const { pano, roads } = await findStreetView(position);
+      if (gone) return;
+      if (!(await claimStreetView(duelId))) return fail();
       if (gone) return;
       const pov = { heading: faceRoad(heading, roads), pitch: 0 };
       const panorama = mountStreetView(el, {
@@ -123,7 +127,7 @@ export function StreetViewViewer({ panoramaId, heading, canMove, canPan, onReady
       view.current = null;
       unmountStreetView(el);
     };
-  }, [panoramaId, heading, canMove]);
+  }, [panoramaId, duelId, heading, canMove]);
 
   // Starts once the compass is on the page, so it shows the first bearing too.
   useEffect(() => {
