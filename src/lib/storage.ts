@@ -5,6 +5,7 @@ const KEYS = {
   games: 'streetseek.games', unlocks: 'streetseek.unlocks',
   settings: 'streetseek.settings', recent: 'streetseek.recent',
   suggested: 'streetseek.suggested',
+  daily: 'streetseek.daily', outlines: 'streetseek.outlines',
 };
 const RECENT_LIMIT = 300;
 const GAME_LIMIT = 5000;
@@ -47,6 +48,17 @@ export function rememberLocation(id: string): void {
 export const loadSuggested = (): string[] => readList<string>(KEYS.suggested);
 export const rememberSuggested = (code: string): void =>
   write(KEYS.suggested, [...loadSuggested().filter((x) => x !== code), code]);
+
+/** A guest's result in the daily challenge of `day`. */
+export function loadGuestDaily(day: string): number | null {
+  const [saved] = readList<{ day: string; score: number }>(KEYS.daily);
+  return saved?.day === day ? saved.score : null;
+}
+export const saveGuestDaily = (day: string, score: number): void => write(KEYS.daily, [{ day, score }]);
+
+/** The most outlines somebody named in one game on this device. */
+export const loadBestOutlines = (): number => readList<number>(KEYS.outlines)[0] ?? 0;
+export const saveBestOutlines = (score: number): void => write(KEYS.outlines, [score]);
 
 /** Games and badges of a guest. Signed-in players keep theirs on the server. */
 export const loadGuest = (): { games: GameRecord[]; unlocks: Unlock[] } => ({

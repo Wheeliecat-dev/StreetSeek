@@ -688,6 +688,73 @@ await test('Google viewers are shared out, with the last ones kept for duels', a
   await db.exec('delete from private.street_view_loads');
 });
 
+await test('the daily challenge is the same for everybody, once a day, with its own ranking', async () => {
+  const cat = await player(90);
+  const dan = await player(91);
+  const guest = await call(null, 'daily_challenge');
+  assert.equal(new Set(guest.places).size, 5);
+  assert.equal(new Set(guest.places.map((id) => videos.find((v) => v.id === id).country)).size, 5);
+  assert.deepEqual((await call(null, 'daily_challenge')).places, guest.places);
+  await assert.rejects(call(null, 'start_daily'), /permission denied/);
+
+  const finish = async (user, offset) => {
+    let { gameId, round } = await call(user, 'start_daily');
+    const seen = [];
+    for (let n = 1; n <= 5; n++) {
+      seen.push(round.locationId);
+      const spot = await answer(round.locationId);
+      const { score } = await call(user, 'submit_guess', round.id, spot.latitude > 0 ? spot.latitude - offset : spot.latitude + offset, spot.longitude);
+      assert.equal(score === 5000, offset === 0);
+      if (n === 2) {
+        // Leaving and coming back continues the same game.
+        const back = await call(user, 'start_daily');
+        assert.equal(back.gameId, gameId);
+        assert.deepEqual(back.done.map((r) => [r.location.id, r.score === 5000]), seen.map((id) => [id, offset === 0]));
+        assert.equal((await call(user, 'start_daily')).round.id, back.round.id);
+        assert.deepEqual((await call(user, 'daily_challenge')).mine.streets, 2);
+        round = back.round;
+      } else if (n < 5) round = await call(user, 'next_round', gameId);
+    }
+    return seen;
+  };
+  assert.deepEqual(await finish(cat, 5), guest.places);
+  assert.deepEqual(await finish(dan, 0), guest.places);
+  await assert.rejects(call(cat, 'start_daily'), /already played/);
+
+  const today = await call(cat, 'daily_challenge');
+  assert.equal(today.places, null);
+  assert.equal(today.mine.finished, true);
+  assert.deepEqual(names(today.board), ['1 rank_91', '2 rank_90']);
+  assert.equal(today.board.me.rank, 2);
+  assert(!names(await board(null, 'best-game', 'video')).some((n) => /rank_9[01]/.test(n)), 'not on the ordinary leaderboard');
+  assert(names(await board(null, 'games', 'video')).some((n) => /rank_90/.test(n)));
+});
+
+await test('a daily video that does not play gets a stand-in, and the others stay', async () => {
+  const eve = await player(92);
+  const { places } = await call(null, 'daily_challenge');
+  let { gameId, round } = await call(eve, 'start_daily');
+  const other = await call(eve, 'replace_round', round.id);
+  assert(!places.includes(other.locationId));
+  const third = await call(eve, 'replace_round', round.id);
+  assert(!places.includes(third.locationId) && third.locationId !== other.locationId);
+  await call(eve, 'submit_guess', round.id, 0, 0);
+  for (const place of places.slice(1)) {
+    round = await call(eve, 'next_round', gameId);
+    assert.equal(round.locationId, place);
+    await call(eve, 'submit_guess', round.id, 0, 0);
+  }
+  assert.equal((await call(eve, 'daily_challenge')).mine.finished, true);
+});
+
+await test('the next day has other places', async () => {
+  const { places } = await call(null, 'daily_challenge');
+  await db.exec('update private.daily_places set day = day - 1; update private.games set daily = daily - 1 where daily is not null');
+  const next = await call(null, 'daily_challenge');
+  assert(next.places.every((id) => !places.includes(id)));
+  assert.equal(next.board.total, 0);
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });

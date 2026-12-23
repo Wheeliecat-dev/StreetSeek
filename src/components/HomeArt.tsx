@@ -9,7 +9,12 @@ const span = (ring: GeoJSON.Position[]) => {
 };
 
 /** The outline of one or more countries, without their far-away islands. */
-export function LandShape({ countries, within }: { countries: Country[]; within?: ReturnType<typeof span> }) {
+export function LandShape({ countries, within, detail = 90 }: {
+  countries: Country[];
+  within?: ReturnType<typeof span>;
+  /** How many steps fit in the longest side. More is finer. */
+  detail?: number;
+}) {
   const { path, box } = useMemo(() => {
     const rings = countries.flatMap(outerRings).map((ring) => ({ ring, ...span(ring) }));
     const area = (r: ReturnType<typeof span>) => (r.right - r.left) * (r.top - r.bottom);
@@ -21,7 +26,7 @@ export function LandShape({ countries, within }: { countries: Country[]; within?
     const kept = rings.filter((r) =>
       r.left >= frame.left && r.right <= frame.right && r.bottom >= frame.bottom && r.top <= frame.top && area(r) > area(main) * 0.002);
     const squeeze = Math.cos((((main.top + main.bottom) / 2) * Math.PI) / 180);
-    const grid = Math.max(main.right - main.left, main.top - main.bottom) / 90;
+    const grid = Math.max(main.right - main.left, main.top - main.bottom) / detail;
     const at = ([lng, lat]: GeoJSON.Position) => `${(lng * squeeze).toFixed(2)} ${(-lat).toFixed(2)}`;
     const left = Math.min(...kept.map((r) => r.left)) * squeeze;
     const right = Math.max(...kept.map((r) => r.right)) * squeeze;
@@ -31,7 +36,7 @@ export function LandShape({ countries, within }: { countries: Country[]; within?
       path: kept.map((r) => `M${simplify(r.ring, grid).map(at).join('L')}Z`).join(''),
       box: `${left} ${-top} ${right - left} ${top - bottom}`,
     };
-  }, [countries, within]);
+  }, [countries, within, detail]);
   return (
     <svg className="land-shape" viewBox={box} aria-hidden="true">
       <path d={path} vectorEffect="non-scaling-stroke" />
@@ -79,6 +84,19 @@ export function VideoIcon() {
       <path d="M6 51l15-14 13 11 15-17 25 21v-1a13 13 0 0 1-13 13H19A13 13 0 0 1 6 51Z" fill="#5cb5a5" />
       <circle cx="40" cy="40" r="15" fill="#ffc145" />
       <path d="M36 32.5v15L48 40Z" fill="#180b34" stroke="#180b34" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A calendar page with a pin on it. */
+export function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect x="10" y="14" width="60" height="58" rx="13" fill="#f5f1ff" />
+      <path d="M10 32v-5a13 13 0 0 1 13-13h34a13 13 0 0 1 13 13v5Z" fill="#5cb5a5" />
+      <path d="M26 8v12M54 8v12" stroke="#180b34" strokeWidth="6" strokeLinecap="round" />
+      <path d="M40 66c-7-8-11-12-11-18a11 11 0 0 1 22 0c0 6-4 10-11 18Z" fill="#ffc145" stroke="#180b34" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="40" cy="48" r="4" fill="#180b34" />
     </svg>
   );
 }

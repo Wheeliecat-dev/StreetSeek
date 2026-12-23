@@ -22,6 +22,13 @@ interface Verdict {
   xp: number;
 }
 
+/** A street of today's challenge that was guessed on an earlier visit. */
+interface Done extends Omit<Verdict, 'unlocked' | 'xp'> {
+  id: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 const toRound = (r: Issued): Round => newRound({ id: r.locationId, heading: r.heading }, null, r.id);
 
 /** Rounds are issued, timed and judged by the server. Used by signed-in players. */
@@ -36,6 +43,20 @@ export class OnlineSession implements GameSession {
     const { gameId, startedAt, round } = await rpc<{ gameId: string; startedAt: string; round: Issued }>(
       'start_game', { p_mode: config.mode, p_country: config.country ?? null });
     return { ...createGame(config, toRound(round), gameId), startedAt };
+  }
+
+  /** Today's challenge, from the first street or from where the player left. */
+  async startDaily(): Promise<Game> {
+    const { gameId, startedAt, day, round, done } = await rpc<{
+      gameId: string; startedAt: string; day: string; round: Issued; done: Done[];
+    }>('start_daily');
+    const earlier = done.map(({ id, location, latitude, longitude, guessCountry, km, ...result }): Round => ({
+      ...newRound(location, location, id), ...result, distanceKm: km, finished: true,
+      guess: latitude === null || longitude === null ? null
+        : { lat: latitude, lng: longitude, country: guessCountry && this.countries.has(guessCountry) ? guessCountry : null },
+    }));
+    const game = createGame({ mode: 'video' }, toRound(round), gameId);
+    return { ...game, rounds: [...earlier, ...game.rounds], startedAt, daily: day };
   }
 
   ready(game: Game) {

@@ -4,25 +4,28 @@ import { AccountPage } from './components/AccountPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { ChallengePage } from './components/ChallengePage';
+import { DailyPage } from './components/DailyPage';
 import { DuelLobby } from './components/DuelLobby';
 import { DuelScreen } from './components/DuelScreen';
 import { FinalResults } from './components/FinalResults';
 import { GameScreen } from './components/GameScreen';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { MainMenu } from './components/MainMenu';
+import { OutlinePage } from './components/OutlinePage';
 import { RankedPage } from './components/RankedPage';
 import { ProfilePage } from './components/ProfilePage';
 import { StatsPage } from './components/StatsPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
 import type { Challenge } from './lib/challenge';
+import { dailyPlaces, type Daily } from './lib/daily';
 import { loadGameData, loadVideoPlaces } from './lib/data';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { OnlineSession } from './lib/onlineSession';
 import type { Player } from './lib/player';
 import { useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
-import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveSettings } from './lib/storage';
+import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
@@ -114,6 +117,20 @@ function Main({ data }: { data: GameData }) {
     location.hash = '#/';
   });
 
+  const playDaily = ({ day, places }: Daily) => attempt(async () => {
+    setRecord(false);
+    if (account.player) {
+      setSession(online);
+      setGame(await online.startDaily());
+      return;
+    }
+    if (!places) throw new Error('Reload the page to play as a guest.');
+    const today = await dailyPlaces(places, data);
+    const chosen = new LocalSession(today.from, today.places);
+    setSession(chosen);
+    setGame({ ...await chosen.start({ mode: 'video' }), daily: day });
+  });
+
   const submit = (guess: Guess | null, ms: number) => attempt(async () => {
     if (!game || currentRound(game).finished) return;
     const { game: done, reward } = await session.submit(game, guess, ms);
@@ -132,6 +149,7 @@ function Main({ data }: { data: GameData }) {
       setToasts((q) => [...q, ...reward.unlocked]);
       return;
     }
+    if (done.daily && entry.finished) saveGuestDaily(done.daily, gameScore(done));
     const games = [...earlier, entry];
     const fresh = newUnlocks(achievements, metricsOf(games, world, settings.home), guest.unlocks);
     const next = { games, unlocks: [...guest.unlocks, ...fresh] };
@@ -209,6 +227,10 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'play') {
       return <ChallengePage key={route.join('/')} link={route.slice(1)} data={data} busy={busy} onPlay={(c, from) => void playChallenge(c, from)} />;
     }
+    if (accountsEnabled && route[0] === 'daily') {
+      return <DailyPage account={account} countries={data.countries} units={settings.units} busy={busy} onPlay={(d) => void playDaily(d)} />;
+    }
+    if (route[0] === 'outlines') return <OutlinePage countries={data.countries} />;
     if (route[0] === 'stats') {
       return (
         <StatsPage

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { MAX_SCORE, challengeLink, shareText } from '../lib/challenge';
 import { gameScore, modeInfo } from '../lib/gameEngine';
+import { dailyLink, dayName } from '../lib/daily';
 import { formatDistance, placeName } from '../lib/format';
 import { rating } from '../lib/scoring';
 import { play } from '../lib/sound';
@@ -27,7 +28,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
   const [one, many] = { country: ['country', 'countries'], continent: ['continent', 'continents'], distance: ['street', 'streets'] }[streak ?? 'country'];
   const unit = score === 1 ? one : many;
   const max = MAX_SCORE;
-  const { toBeat } = game;
+  const { toBeat, daily } = game;
   const lead = toBeat === undefined ? 0 : score - toBeat;
   const modeName = (game.config.country && countries.get(game.config.country)?.name) || modeInfo(game.config.mode).name;
   const distance = game.rounds.reduce((sum, r) => sum + (r.distanceKm ?? 0), 0);
@@ -51,7 +52,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
               : `of ${max.toLocaleString('en')}. ${rating(score, max)}.`}
           </p>
           <p className="mode-name">
-            {modeName}
+            {daily ? `Daily challenge, ${dayName(daily)}` : modeName}
             {record && <mark>New personal best</mark>}
           </p>
           {toBeat !== undefined && (
@@ -75,10 +76,12 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
         </ol>
         {!streak && <p className="dim">Total distance: {formatDistance(distance, units)}</p>}
         <div className="row">
-          <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>
-          <button className="btn" onClick={onMenu}>Back to menu</button>
+          {daily
+            ? <button className="btn primary" autoFocus onClick={onMenu}>See today’s ranking</button>
+            : <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>}
+          <button className="btn" onClick={() => { if (daily) location.hash = '#/'; onMenu(); }}>Back to menu</button>
         </div>
-        <ShareResult text={shareText(game, modeName, unit)} url={challengeLink(game)} />
+        <ShareResult text={shareText(game, modeName, unit)} url={daily ? dailyLink() : challengeLink(game)} />
         <Donate />
       </section>
     </div>

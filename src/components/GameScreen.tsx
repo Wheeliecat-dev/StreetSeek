@@ -53,6 +53,7 @@ export function GameScreen(props: Props) {
           canPan={mode.canPan}
           video={mode.video}
           satellite={mode.satellite}
+          moment={game.daily && `${game.daily} ${round.locationId}`}
           pick={mode.streak === 'distance' ? undefined : mode.streak}
           timer={settings.timer}
           busy={busy}
@@ -96,6 +97,8 @@ interface PlayRoundProps {
   canPan: boolean;
   video?: boolean;
   satellite?: boolean;
+  /** Decides where the video starts, when that has to be the same for everybody. */
+  moment?: string;
   pick?: 'country' | 'continent';
   timer: number;
   busy: boolean;
@@ -111,7 +114,7 @@ let failuresInARow = 0;
 
 function PlayRound(props: PlayRoundProps) {
   const {
-    round, databaseProvider, countries, canMove, canPan, video, satellite, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
+    round, databaseProvider, countries, canMove, canPan, video, satellite, moment, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
   } = props;
   const { location } = round;
   const [panoramaId, setPanoramaId] = useState(!video && !satellite && databaseProvider === imagery.id ? round.locationId : null);
@@ -169,7 +172,7 @@ function PlayRound(props: PlayRoundProps) {
   return (
     <>
       {video && (
-        <VideoViewer placeId={round.locationId} seed={round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
+        <VideoViewer placeId={round.locationId} seed={moment ?? round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
       )}
       {satellite && <SatelliteViewer placeId={round.locationId} onReady={start} onUnavailable={unavailable} />}
       {panoramaId && (

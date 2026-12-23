@@ -27,6 +27,8 @@ npm run dev
 | Distance streak | Land within 500 km until you miss |
 | Video walks | Five cities, each shown as a walking video. Also for duels |
 | Satellite view | Five places from above, about 10 km across. Also for duels |
+| Daily challenge | Five video walks, the same for everyone, once a day |
+| Outlines | Name ten countries by their shape |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -85,6 +87,23 @@ the streets and by home of the player. The rules:
 - Only public profiles are listed.
 - Averages need 25 streets, or 10 for today. Streets left open for an hour count as a miss.
 - Periods start at midnight UTC, weeks on Monday. A leaderboard is recalculated at most once a minute.
+
+### Daily challenge
+
+The server draws five video walks from different countries for each day, which starts at midnight UTC. Places of the last
+60 days are avoided. Everybody sees the same videos from the same moment.
+
+- A signed-in player gets one attempt, and can leave and continue the same day.
+- The page ranks today's finished games. Those games count for statistics, badges and XP, but not for the other score
+  leaderboards, because somebody who has played can tell the answers.
+- Guests can play too. Their result stays in the browser and is not ranked.
+- Three extra places a day stand in for videos that do not play.
+
+### Outlines
+
+This quiz draws the borders in `public/data/countries.json` in the browser, so it needs no pictures and no server. It skips
+countries whose shape is too rough in that file. The best score stays in the browser. `src/lib/outlines.ts` lists other
+names it accepts.
 
 ### Duels
 

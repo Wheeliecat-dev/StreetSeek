@@ -9,7 +9,7 @@ import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
-import { Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
+import { CalendarIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
@@ -67,6 +67,10 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
     () => [...data.countries.values()].filter((c) => c.continent === 'Europe' && c.code !== 'RU'),
     [data],
   );
+  const italy = useMemo(() => {
+    const found = data.countries.get('IT');
+    return found && [found];
+  }, [data]);
   const chosen = useMemo(() => {
     const found = country ? data.countries.get(country) : undefined;
     return found && [found];
@@ -108,6 +112,8 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
       <HomeStage data={data} focus={focus} space={space} />
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">
+        {accountsEnabled && <a className="beside" href="#/daily">Daily</a>}
+        <a className="beside" href="#/outlines">Outlines</a>
         <a href="#/stats">Statistics</a>
         <a href="#/badges">Badges</a>
         {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
@@ -157,6 +163,18 @@ export function MainMenu({ data, player, settings, initial, suggested, onSetting
 
       <aside className="home-side">
         <DayStreak games={player.games} />
+        {accountsEnabled && (
+          <a className="home-duel" href="#/daily">
+            <b>Daily challenge</b>
+            <span>Five cities, once a day</span>
+            <i className="art"><CalendarIcon /></i>
+          </a>
+        )}
+        <a className="home-duel" href="#/outlines">
+          <b>Outlines</b>
+          <span>Name the shape</span>
+          <i className="art">{italy && <LandShape countries={italy} />}</i>
+        </a>
         {accountsEnabled && (
           <>
             <a className="home-duel" href="#/duel">

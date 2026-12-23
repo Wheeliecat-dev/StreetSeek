@@ -1,5 +1,6 @@
 import type { Game, GameConfig, GameData, GameLocation } from '../types/game';
 import { MODES, ROUNDS_PER_GAME, gameScore, locationsFor, modeInfo } from './gameEngine';
+import { dayName } from './daily';
 import { MAX_ROUND_SCORE } from './scoring';
 
 /** The start of an id is enough to find a place, and keeps links short. */
@@ -48,5 +49,6 @@ export function shareText(game: Game, modeName: string, streakUnit: string): str
   const result = modeInfo(game.config.mode).streak
     ? `${score} ${streakUnit} in a row`
     : `${score.toLocaleString('en')} of ${MAX_SCORE.toLocaleString('en')}\n${game.rounds.map((r) => square(r.score ?? 0)).join('')}`;
-  return `StreetSeek: ${modeName}\n${result}\nCan you beat me on the same places?`;
+  const title = game.daily ? `daily challenge, ${dayName(game.daily)}` : modeName;
+  return `StreetSeek: ${title}\n${result}\nCan you beat me on the same places?`;
 }

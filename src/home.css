@@ -31,6 +31,8 @@
 /* Under the account menu. */
 .home > .round-btn { position: absolute; z-index: 2; top: 116px; right: 44px; }
 .home-nav a:hover { text-decoration-color: var(--lamp); }
+/* These have a card in the side column, where there is room for one. */
+@media (min-width: 1181px) { .home-nav .beside { display: none; } }
 .home > .account-menu { grid-area: player; }
 .home-choices { grid-area: choices; align-self: center; }
 .home-choices fieldset { min-width: 0; border: 0; display: grid; gap: 14px; }
@@ -70,7 +72,7 @@
 .home-settings select:hover { background: var(--plum); }
 .home select option { background: var(--plum); color: var(--mist); }
 
-.home-side { grid-area: side; align-self: center; display: grid; gap: 26px; }
+.home-side { grid-area: side; align-self: center; display: grid; gap: 18px; }
 .days { padding: 18px 20px 20px; }
 .days .flame { position: absolute; top: -30px; right: 14px; width: 62px; }
 .days:not(.lit) .flame { filter: grayscale(1) brightness(.75); }
@@ -82,13 +84,15 @@
 .days li b { display: grid; place-items: center; height: 34px; border-radius: 10px; background: rgb(24 11 52 / .45); font-size: .95rem; }
 .days li.played b { background: linear-gradient(#ffd561, #ff9a3d); color: var(--night); }
 .days li.today b { outline: 2px solid var(--lamp); outline-offset: 2px; }
-.home-duel { display: flex; flex-direction: column; padding: 18px 110px 18px 20px; color: var(--mist); line-height: 1.3; text-decoration: none; transition: translate .18s; }
+.home-duel { display: flex; flex-direction: column; padding: 14px 96px 12px 20px; color: var(--mist); line-height: 1.3; text-decoration: none; transition: translate .18s; }
 .home-duel:hover { translate: 0 -4px; }
 .home-duel b { font-size: 1.3rem; font-weight: 900; }
-.home-duel span { color: var(--haze); }
-.home-duel .league-shield { position: absolute; top: 12px; right: 28px; width: 52px; }
+.home-duel span { color: var(--haze); font-size: .95rem; }
+.home-duel .league-shield { position: absolute; top: 9px; right: 28px; width: 50px; }
 .home-side { grid-auto-rows: max-content; }
-.home-duel .art > i { position: absolute; top: 26px; width: 34px; height: 34px; border: 9px solid var(--lamp); border-radius: 50% 50% 50% 0; background: var(--night); rotate: -45deg; animation: hop 1.8s ease-in-out infinite; }
+.home-duel .art:has(svg) { position: absolute; top: 50%; right: 22px; width: 60px; height: 60px; translate: 0 -50%; }
+.home-duel .art svg { width: 100%; height: 100%; }
+.home-duel .art > i { position: absolute; top: 20px; width: 34px; height: 34px; border: 9px solid var(--lamp); border-radius: 50% 50% 50% 0; background: var(--night); rotate: -45deg; animation: hop 1.8s ease-in-out infinite; }
 .home-duel .art > i:first-child { right: 60px; }
 .home-duel .art > i:last-child { right: 18px; border-color: var(--mint); animation-delay: -.9s; }
 

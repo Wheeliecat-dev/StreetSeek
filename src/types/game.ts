@@ -95,6 +95,8 @@ export interface Game {
   startedAt: string;
   /** The score to beat, in a game opened from somebody's link. */
   toBeat?: number;
+  /** The day of the daily challenge this game is, such as "2026-12-23". */
+  daily?: string;
 }
 
 export interface Settings {
