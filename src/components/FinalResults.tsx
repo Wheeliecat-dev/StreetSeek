@@ -4,13 +4,11 @@ import { formatDistance, placeName } from '../lib/format';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
 import { play } from '../lib/sound';
 import type { Country, Game, Settings } from '../types/game';
+import { Donate } from './Donate';
 import { Confetti, CountUp, TramRide } from './Flair';
 import { Logo } from './Logo';
 import { ResultMap } from './ResultMap';
 import { RoundRings } from './RoundRings';
-
-/** The donation page. Without one there is no link. */
-const DONATE_URL = import.meta.env.VITE_DONATE_URL;
 
 interface Props {
   game: Game;
@@ -68,11 +66,7 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu }
           <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>
           <button className="btn" onClick={onMenu}>Back to menu</button>
         </div>
-        {DONATE_URL && (
-          <p className="donate dim">
-            Enjoying StreetSeek? <a href={DONATE_URL} target="_blank" rel="noreferrer">Buy me a coffee</a>
-          </p>
-        )}
+        <Donate />
       </section>
     </div>
   );

@@ -7,6 +7,7 @@ import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
+import { Donate } from './Donate';
 import { Flame, GlobeIcon, LandShape, VideoIcon } from './HomeArt';
 import { HomeStage } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
@@ -172,6 +173,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
       <button className="btn primary home-play" disabled={launching} onClick={start}>
         Play
       </button>
+      {player.games.some((g) => g.finished) && <Donate />}
     </main>
   );
 }
