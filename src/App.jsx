@@ -4,6 +4,7 @@ import { randomLocation } from './utils/locations.js';
 import { distanceKm, scoreFor } from './utils/geo.js';
 
 const TOTAL_ROUNDS = 5;
+const GM_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
 export default function App() {
   const [round, setRound] = useState(1);
@@ -16,7 +17,6 @@ export default function App() {
   const [roundScore, setRoundScore] = useState(null);
   const [showResult, setShowResult] = useState(false);
   const [gameOver, setGameOver] = useState(false);
-  const [imgError, setImgError] = useState(false);
 
   const newRound = useCallback(() => {
     setLocation(randomLocation());
@@ -24,7 +24,6 @@ export default function App() {
     setDistance(null);
     setRoundScore(null);
     setShowResult(false);
-    setImgError(false);
   }, []);
 
   useEffect(() => {
@@ -70,7 +69,7 @@ export default function App() {
     return (
       <div className="app">
         <div className="final-screen">
-          <h1>Game Over</h1>
+          <h1>🏁 Game Over</h1>
           <p className="final-score">Total Score: {totalScore} / {TOTAL_ROUNDS * 5000}</p>
           <p>Best Streak: {bestStreak}</p>
           <p>Average: {Math.round(totalScore / TOTAL_ROUNDS)} points/round</p>
@@ -80,9 +79,9 @@ export default function App() {
     );
   }
 
-  const satUrl = location
-    ? `https://static-maps.yandex.ru/1.x/?ll=${location.lng},${location.lat}&z=16&l=sat&size=650,450`
-    : '';
+  const svUrl = location && GM_KEY
+    ? `https://www.google.com/maps/embed/v1/streetview?key=${GM_KEY}&location=${location.lat},${location.lng}&fov=90&heading=0&pitch=0`
+    : null;
 
   return (
     <div className="app">
@@ -95,44 +94,54 @@ export default function App() {
         </div>
       </header>
 
-      <main className="game-grid">
-        <section className="location-panel">
-          <h2>Where is this?</h2>
-          <div className="image-wrap">
-            {!imgError ? (
-              <img
-                src={satUrl}
-                alt="Mystery location"
-                onError={() => setImgError(true)}
-                className="location-img"
-              />
-            ) : (
-              <div className="img-fallback">
-                <p>Satellite image unavailable.</p>
-                <p>Clue: {location?.lat.toFixed(2)}°, {location?.lng.toFixed(2)}° (just kidding — guess!)</p>
-              </div>
-            )}
-          </div>
-          <p className="hint">Study the image, then click your guess on the map.</p>
-        </section>
+      <main className="stage">
+        <div className="streetview">
+          {svUrl ? (
+            <iframe
+              title="Street View"
+              src={svUrl}
+              className="sv-frame"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          ) : (
+            <div className="sv-fallback">
+              <h2>Google Street View API key required</h2>
+              <p>Create a key at console.cloud.google.com (Maps Embed API enabled), then add it to <code>.env</code>:</p>
+              <pre>VITE_GOOGLE_MAPS_KEY=your_key_here</pre>
+              <p>Current mystery location: {location?.lat.toFixed(4)}, {location?.lng.toFixed(4)}</p>
+            </div>
+          )}
+        </div>
 
-        <section className="map-panel">
-          <GuessMap onGuess={handleGuess} disabled={showResult} />
-        </section>
+        <div className="map-overlay">
+          <GuessMap
+            onGuess={handleGuess}
+            disabled={showResult}
+            actualLocation={location}
+            guessed={guessed}
+            showResult={showResult}
+          />
+        </div>
       </main>
 
       {showResult && (
-        <div className="result-bar">
-          <div>
-            <strong>{location.name}</strong> — {location.lat.toFixed(3)}°, {location.lng.toFixed(3)}°
+        <div className="result-popup">
+          <div className="sparkles" aria-hidden="true">
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span key={i} className="sparkle" style={{ '--i': i }} />
+            ))}
           </div>
-          <div>
-            You guessed {guessed.lat.toFixed(3)}°, {guessed.lng.toFixed(3)}° · Distance: {Math.round(distance)} km ·
-            Round score: <strong>{roundScore}</strong>
+          <div className="result-card">
+            <h2>Round {round} Result</h2>
+            <p className="points">+{roundScore} points</p>
+            <p>Actual: {location.name} ({location.lat.toFixed(3)}, {location.lng.toFixed(3)})</p>
+            <p>You: {guessed.lat.toFixed(3)}, {guessed.lng.toFixed(3)} · {Math.round(distance)} km away</p>
+            <button className="btn-primary" onClick={nextRound}>
+              {round >= TOTAL_ROUNDS ? 'Finish' : 'Next Round'}
+            </button>
           </div>
-          <button className="btn-primary" onClick={nextRound}>
-            {round >= TOTAL_ROUNDS ? 'Finish' : 'Next Round'}
-          </button>
         </div>
       )}
     </div>
