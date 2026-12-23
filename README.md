@@ -25,7 +25,7 @@ npm run dev
 | Country streak, Europe streak | Name the country until you miss |
 | Continent streak | Name the continent until you miss |
 | Distance streak | Land within 500 km until you miss |
-| Video walks | Five cities, each shown as a walking video. Just for fun |
+| Video walks | Five cities, each shown as a walking video. Also for duels |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -61,7 +61,13 @@ streets, times the rounds, scores the guesses and awards the badges.
 
 Confirmation, sign-in and reset links must be opened in the browser that asked for them.
 
-After changing places, borders or `src/data/achievements.json`, run `npm run db:seed` and push again.
+After changing places, videos, borders or `src/data/achievements.json`, run `npm run db:seed` and load the
+result. `db push` does not run a seed again once it has been loaded, so use:
+
+```bash
+npx supabase db query --remote --file supabase/seed.sql
+```
+
 To test the database rules without a Supabase project:
 
 ```bash
@@ -108,12 +114,16 @@ require Google's own viewer, and it needs a billing account.
 
 ### Video walks
 
-This mode plays walking videos from YouTube, listed in `public/data/videos.json` with the city, its
+This mode plays walking videos from YouTube, listed in `data/videos.json` with the city, its
 coordinates and the maker. Nothing is copied: YouTube's own player shows them, and the maker is credited with a
 link after each guess. Every round starts at a random moment between 20% and 70% of the video.
 
-The games run in the browser, also for signed-in players, so they do not count for history, XP, badges or
-leaderboards. Distances are measured to the middle of the walked area, not to the exact street.
+In a duel both players start at the same moment. Distances are measured to the middle of the walked area, not to the exact street.
+
+After changing the list, run `npm run db:seed` and load the seed as described above. That also writes `public/data/videos.txt`, from
+which guests play. The ids of videos and that file are scrambled, and the player is asked for the video without
+its address appearing in the page. That stops a quick look, not a determined player: the browser has to know
+which video to play, and this list is in the repository.
 
 YouTube shows the title, which gives the city away, while a video starts or is paused. The game covers the
 player during those seconds. Makers can remove videos or forbid embedding at any time; the game then picks

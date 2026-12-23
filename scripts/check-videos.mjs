@@ -1,7 +1,7 @@
-// Lists videos in public/data/videos.json that were removed or may no longer be embedded.
+// Lists videos in data/videos.json that were removed or may no longer be embedded.
 import { readFile } from 'node:fs/promises';
 
-const videos = JSON.parse(await readFile('public/data/videos.json', 'utf8'));
+const videos = JSON.parse(await readFile('data/videos.json', 'utf8'));
 const queue = [...videos];
 let gone = 0;
 await Promise.all(Array.from({ length: 5 }, async () => {

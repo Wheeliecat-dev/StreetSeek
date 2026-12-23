@@ -36,7 +36,7 @@ interface BoardInfo {
   note: string;
 }
 
-const SCORED: ModeId[] = ['world', 'europe', 'no-move', 'nmpz'];
+const SCORED: ModeId[] = ['world', 'europe', 'no-move', 'nmpz', 'video'];
 /** Mirrors the checks in the leaderboard function of the database. */
 const BOARDS: BoardInfo[] = [
   { id: 'best-game', name: 'Best game', value: 'Score', modes: SCORED, note: 'The highest score in one game.' },
@@ -46,7 +46,7 @@ const BOARDS: BoardInfo[] = [
   { id: 'streak', name: 'Longest streak', value: 'Streets', modes: ['streak', 'streak-europe', 'streak-continent', 'streak-distance'], note: 'The most right answers in one streak.' },
   { id: 'perfect-run', name: 'Perfect run', value: 'Streets', modes: SCORED, note: 'The most streets in a row with 4,900 points or more.' },
   { id: 'days', name: 'Days in a row', value: 'Days', modes: [''], note: 'The most days in a row with a finished game.' },
-  { id: 'games', name: 'Games played', value: 'Games', modes: ['', 'world', 'europe', 'country', 'no-move', 'nmpz'], note: 'Finished games of five streets.' },
+  { id: 'games', name: 'Games played', value: 'Games', modes: ['', 'world', 'europe', 'country', 'no-move', 'nmpz', 'video'], note: 'Finished games of five streets.' },
 ];
 
 const PERIODS = [['all', 'All time'], ['month', 'This month'], ['week', 'This week'], ['day', 'Today']] as const;

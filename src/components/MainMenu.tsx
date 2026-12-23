@@ -35,7 +35,7 @@ const CHOICES: { name: string; description: string; label?: string; variants: [M
     name: 'Streak', description: 'Keep going until you miss', label: 'What to get right',
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
   },
-  { name: 'Video walks', description: 'Five cities, just for fun', variants: [['video', 'Video walks']] },
+  { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
 ];
 
 const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };

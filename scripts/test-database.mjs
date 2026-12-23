@@ -13,9 +13,11 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws
 const engine = await vite.ssrLoadModule('/src/lib/gameEngine.ts');
 const badges = await vite.ssrLoadModule('/src/lib/achievements.ts');
 const geo = await vite.ssrLoadModule('/src/lib/geo.ts');
+const scrambling = await vite.ssrLoadModule('/src/lib/scramble.ts');
 const { xpOf } = await vite.ssrLoadModule('/src/lib/xp.ts');
 
 const { locations } = JSON.parse(readFileSync('public/data/locations.json', 'utf8'));
+const videos = JSON.parse(scrambling.unscramble(readFileSync('public/data/videos.txt', 'utf8')));
 const { features } = JSON.parse(readFileSync('public/data/countries.json', 'utf8'));
 const data = {
   provider: 'panoramax', locations,
@@ -152,11 +154,32 @@ await test('country mode stays in the country', async () => {
   await assert.rejects(call(ann, 'start_game', 'nonsense', null), /check constraint/);
 });
 
+await test('video games show only videos, other modes never do, and the maker is named after the guess', async () => {
+  const source = JSON.parse(readFileSync('data/videos.json', 'utf8'));
+  assert.equal(videos.length, source.length);
+  assert.deepEqual(videos.map((v) => scrambling.videoOf(v.id).youtubeId), source.map((v) => v.id));
+  const { rows: [kinds] } = await db.query(`select
+    (select count(*)::int from private.playable('video', null)) videos,
+    (select count(*)::int from private.playable('world', null)) streets,
+    (select count(*)::int from private.playable('country', 'EG')) egypt`);
+  assert.deepEqual(kinds, { videos: videos.length, streets: locations.length, egypt: 0 });
+  const v = await call(ann, 'start_game', 'video', null);
+  assert.deepEqual(Object.keys(v.round).sort(), ['heading', 'id', 'locationId']);
+  let { round } = v;
+  for (let n = 1; n <= 5; n++) {
+    const spot = videos.find((x) => x.id === round.locationId);
+    const result = await call(ann, 'submit_guess', round.id, spot.latitude, spot.longitude);
+    assert.deepEqual([result.score, result.location.videoBy, result.location.place], [5000, spot.videoBy, spot.place]);
+    if (n < 5) round = await call(ann, 'next_round', v.gameId);
+  }
+  assert((await call(ann, 'my_player')).games.some((g) => g.mode === 'video' && g.finished));
+});
+
 await test('browser and database both find every place in its own country', async () => {
   const { rows } = await db.query(`select id, country, private.country_at(latitude, longitude) as found
     from private.locations where private.country_at(latitude, longitude) is distinct from country`);
   assert.deepEqual(rows, []);
-  const wrong = data.locations.filter((l) =>
+  const wrong = [...locations, ...videos].filter((l) =>
     geo.countryAt({ lat: l.latitude, lng: l.longitude }, data.countries.values()) !== l.country);
   assert.deepEqual(wrong, []);
 });
@@ -185,10 +208,10 @@ const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
 const pick = (list) => list[Math.floor(random() * list.length)];
 const codes = [...data.countries.keys()];
 const guestGames = Array.from({ length: 160 }, (_, i) => {
-  const { id: mode, streak } = pick(engine.MODES.filter((m) => !m.video));
+  const { id: mode, streak } = pick(engine.MODES);
   const skill = random();
   const rounds = Array.from({ length: streak ? 1 + Math.floor(random() * 14) : 5 }, (_, k, all = 0) => {
-    const { country } = pick(locations);
+    const { country } = pick(mode === 'video' ? videos : locations);
     const guessCountry = random() < 0.1 ? null : random() < 0.7 ? country : pick(codes);
     const pinned = !streak || streak === 'distance';
     const km = pinned ? (random() < 0.05 ? null : random() ** (2 + 8 * skill) * 9000) : null;
@@ -313,6 +336,14 @@ await test('streak, perfect run, day streak and game count', async () => {
   assert.equal((await board(runner, 'days')).me.value, 4);
   assert.equal((await board(runner, 'games')).me.value, 4);
   assert.equal((await board(runner, 'games', 'world')).me, null);
+});
+
+await test('video walks have their own boards', async () => {
+  const walker = await player(7);
+  await played(walker, 'video', five('EG', 100));
+  assert.deepEqual(names(await board(null, 'best-game', 'video')), ['1 rank_7']);
+  assert.equal((await board(walker, 'games', 'video')).me.value, 1);
+  assert.equal((await board(walker, 'best-game', 'world')).me, null);
 });
 
 await test('players outside the top 100 still see their place', async () => {
@@ -470,6 +501,14 @@ await test('five streets decide a match, and it lands in both histories', async 
   assert.equal(won, 1);
   assert.deepEqual([recent[0].opponent, recent[0].result, recent[0].mine], ['rank_302', 'won', 25000]);
   assert.equal((await board(cat, 'best-game', 'world')).me, null, 'duels stay off the solo leaderboards');
+});
+
+await test('a duel can be about videos', async () => {
+  const id = await opened('video', 90, 1);
+  assert.equal(latest(await call(cat, 'duel_state', id)).location, null);
+  const state = await match(id, [1, 2, 3, 4, 5]);
+  assert.deepEqual([state.result, state.me.total], ['won', 25000]);
+  for (const r of state.rounds) assert.equal(r.location.videoBy, videos.find((v) => v.id === r.locationId).videoBy);
 });
 
 await test('best of three goes on until somebody has two wins', async () => {

@@ -1,10 +1,12 @@
 /**
  * Writes supabase/seed.sql from the game's own data files, so the database and
- * the browser always agree on places, borders and badges.
+ * the browser always agree on places, borders and badges. Also writes the list
+ * of videos that guests play from.
  *
  *   npm run db:seed
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { scramble, videoPlaceId } from '../src/lib/scramble.ts';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const text = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replaceAll("'", "''")}'`);
@@ -21,6 +23,11 @@ const update = (key, columns) =>
 const { features } = json('public/data/countries.json');
 const { locations } = json('public/data/locations.json');
 const achievements = json('src/data/achievements.json');
+const videos = json('data/videos.json').map((v) => ({
+  id: videoPlaceId(v.id, v.seconds), country: v.country, latitude: v.latitude, longitude: v.longitude,
+  place: v.place, heading: 0, difficulty: 'medium', videoBy: v.channel,
+}));
+writeFileSync('public/data/videos.txt', scramble(JSON.stringify(videos)));
 
 const rings = features.flatMap(({ properties, geometry }) => {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
@@ -36,13 +43,15 @@ writeFileSync('supabase/seed.sql', [
     update('code', ['name', 'continent', 'region'])),
   'delete from private.country_rings;',
   insert('private.country_rings', 'code, part, hole, ring', rings, ''),
-  insert('private.locations', 'id, country, latitude, longitude, place, heading, difficulty',
-    locations.map((l) => [text(l.id), text(l.country), l.latitude, l.longitude, text(l.place), l.heading, text(l.difficulty)]),
-    update('id', ['country', 'latitude', 'longitude', 'place', 'heading', 'difficulty'])),
+  insert('private.locations', 'id, country, latitude, longitude, place, heading, difficulty, video_by',
+    [...locations, ...videos].map((l) => [text(l.id), text(l.country), l.latitude, l.longitude, text(l.place), l.heading, text(l.difficulty), text(l.videoBy)]),
+    update('id', ['country', 'latitude', 'longitude', 'place', 'heading', 'difficulty', 'video_by'])),
+  '-- Videos that left the list. Finished games keep their results.',
+  `delete from private.locations where video_by is not null and id not in (${videos.map((v) => text(v.id)).join(', ')});`,
   insert('public.achievement_definitions', 'id, name, description, category, icon, metric, tiers, secret',
     achievements.map((a) => [a.id, a.name, a.description, a.category, a.icon, a.metric, JSON.stringify(a.tiers)].map(text).concat(Boolean(a.secret))),
     update('id', ['name', 'description', 'category', 'icon', 'metric', 'tiers', 'secret'])),
   'commit;',
   '',
 ].join('\n'));
-console.log(`${features.length} countries, ${locations.length} places, ${achievements.length} badges`);
+console.log(`${features.length} countries, ${locations.length} places, ${videos.length} videos, ${achievements.length} badges`);

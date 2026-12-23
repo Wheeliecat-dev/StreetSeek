@@ -50,6 +50,7 @@ export function GameScreen(props: Props) {
           countries={data.countries}
           canMove={mode.canMove}
           canPan={mode.canPan}
+          video={mode.video}
           pick={mode.streak === 'distance' ? undefined : mode.streak}
           timer={settings.timer}
           busy={busy}
@@ -91,6 +92,7 @@ interface PlayRoundProps {
   countries: Map<string, Country>;
   canMove: boolean;
   canPan: boolean;
+  video?: boolean;
   pick?: 'country' | 'continent';
   timer: number;
   busy: boolean;
@@ -106,13 +108,14 @@ let failuresInARow = 0;
 
 function PlayRound(props: PlayRoundProps) {
   const {
-    round, databaseProvider, countries, canMove, canPan, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
+    round, databaseProvider, countries, canMove, canPan, video, pick, timer, busy, onReady, onSubmit, onReplace, onQuit,
   } = props;
   const { location } = round;
-  const [panoramaId, setPanoramaId] = useState(databaseProvider === imagery.id ? round.locationId : null);
+  const [panoramaId, setPanoramaId] = useState(!video && databaseProvider === imagery.id ? round.locationId : null);
   const [guess, setGuess] = useState<Guess | null>(null);
   const [ready, setReady] = useState(false);
   const readyAt = useRef(0);
+  const [ownSeed] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
 
   const unavailable = useCallback(async (reason: Error) => {
@@ -122,7 +125,7 @@ function PlayRound(props: PlayRoundProps) {
   }, [onReplace]);
 
   useEffect(() => {
-    if (panoramaId || !location || location.video) return;
+    if (video || panoramaId || !location) return;
     const request = new AbortController();
     imagery
       .findNear({ lat: location.latitude, lng: location.longitude }, request.signal)
@@ -162,10 +165,10 @@ function PlayRound(props: PlayRoundProps) {
 
   return (
     <>
-      {location?.video && (
-        <VideoViewer videoId={location.id} seconds={location.video.seconds} onReady={start} onUnavailable={unavailable} />
+      {video && (
+        <VideoViewer placeId={round.locationId} seed={round.serverId ?? ownSeed} onReady={start} onUnavailable={unavailable} />
       )}
-      {!location?.video && panoramaId && (
+      {panoramaId && (
         <PanoramaViewer
           panoramaId={panoramaId}
           heading={round.heading}

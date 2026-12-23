@@ -5,7 +5,7 @@ export interface LatLng {
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-/** One entry of public/data/locations.json. */
+/** One entry of public/data/locations.json, or a video place. */
 export interface GameLocation {
   id: string;
   latitude: number;
@@ -14,8 +14,8 @@ export interface GameLocation {
   place: string | null;
   heading: number;
   difficulty: Difficulty;
-  /** Only for places shown as a video. The id is then YouTube's. */
-  video?: { seconds: number; channel: string; channelUrl: string };
+  /** Who made the video. Only for video places, whose id videoOf() can read. */
+  videoBy?: string | null;
 }
 
 export interface Country {

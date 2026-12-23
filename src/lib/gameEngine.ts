@@ -15,7 +15,7 @@ export interface ModeInfo {
   canPan: boolean;
   /** What must be right to keep a streak going. Absent for five-round games. */
   streak?: 'country' | 'continent' | 'distance';
-  /** Played in the browser from its own list of places, and not kept in history, XP or leaderboards. */
+  /** Shows videos, from their own list of places. */
   video?: boolean;
 }
 

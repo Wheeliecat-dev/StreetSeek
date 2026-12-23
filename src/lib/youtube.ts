@@ -1,5 +1,6 @@
 /** The part of YouTube's IFrame Player API that the game uses. */
 export interface YouTubePlayer {
+  loadVideoById(video: { videoId: string; startSeconds: number }): void;
   playVideo(): void;
   mute(): void;
   unMute(): void;
@@ -11,7 +12,6 @@ export interface YouTubePlayer {
 
 interface PlayerOptions {
   host: string;
-  videoId: string;
   playerVars: Record<string, string | number>;
   events: {
     onReady: (e: { target: YouTubePlayer }) => void;

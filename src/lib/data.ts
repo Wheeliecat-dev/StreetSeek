@@ -1,28 +1,17 @@
 import type { Country, GameData, GameLocation } from '../types/game';
+import { unscramble } from './scramble';
 
-async function getJson<T>(path: string): Promise<T> {
+async function get(path: string): Promise<Response> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
   if (!res.ok) throw new Error(`Could not load ${path} (HTTP ${res.status})`);
-  return res.json() as Promise<T>;
+  return res;
 }
 
-interface VideoPlace {
-  id: string;
-  place: string;
-  country: string;
-  latitude: number;
-  longitude: number;
-  seconds: number;
-  channel: string;
-  channelUrl: string;
-}
+const getJson = async <T>(path: string): Promise<T> => (await get(path)).json() as Promise<T>;
 
-/** The places of the video mode, in the shape of the others. */
+/** The places of the video mode, for guests. The server picks them for signed-in players. */
 export async function loadVideoPlaces(): Promise<GameLocation[]> {
-  const videos = await getJson<VideoPlace[]>('videos.json');
-  return videos.map(({ seconds, channel, channelUrl, ...place }) => ({
-    ...place, heading: 0, difficulty: 'medium', video: { seconds, channel, channelUrl },
-  }));
+  return JSON.parse(unscramble(await (await get('videos.txt')).text())) as GameLocation[];
 }
 
 export async function loadGameData(): Promise<GameData> {

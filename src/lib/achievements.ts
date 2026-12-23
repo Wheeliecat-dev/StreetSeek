@@ -119,7 +119,7 @@ export function metricsOf(games: GameRecord[], world: World, home: string): Reco
     countries: new Set(rounds.map((r) => r.country)).size,
     continents: new Set(rounds.map((r) => continent(r.country))).size,
     europe_countries: new Set(rounds.map((r) => r.country).filter((c) => continent(c) === 'Europe')).size,
-    hidden_gem: count((r) => (world.placesIn.get(r.country) ?? 0) <= 10),
+    hidden_gem: count((r) => (world.placesIn.get(r.country) ?? Infinity) <= 10),
     within_1000m: within(1),
     within_100m: within(0.1),
     within_10m: within(0.01),

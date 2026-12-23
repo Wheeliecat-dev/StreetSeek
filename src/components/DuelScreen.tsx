@@ -13,6 +13,7 @@ import { Page } from './Page';
 import { PanoramaViewer } from './PanoramaViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
+import { VideoCredit, VideoViewer } from './VideoViewer';
 
 interface Props {
   id: string;
@@ -156,7 +157,7 @@ interface StreetProps {
 
 function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   const { act, now } = connection;
-  const { canMove, canPan } = modeInfo(duel.mode);
+  const { canMove, canPan, video } = modeInfo(duel.mode);
   const [guess, setGuess] = useState<Guess | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [sent, setSent] = useState(false);
@@ -191,20 +192,27 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   }, [round.opponentGuessed]);
 
   const opponent = nameOf(duel.opponent);
+  const onReady = () => {
+    setLoaded(true);
+    void act('duel_loaded', at);
+  };
+  const onUnavailable = () => void act('duel_replace', at);
   return (
     <>
       <div inert={!started}>
-        <PanoramaViewer
-          panoramaId={round.locationId}
-          heading={round.heading}
-          canMove={canMove}
-          canPan={canPan && started}
-          onReady={() => {
-            setLoaded(true);
-            void act('duel_loaded', at);
-          }}
-          onUnavailable={() => void act('duel_replace', at)}
-        />
+        {video ? (
+          // The shared seed starts the video at the same moment for both.
+          <VideoViewer placeId={round.locationId} seed={`${duel.id}-${round.n}`} silent={!started} onReady={onReady} onUnavailable={onUnavailable} />
+        ) : (
+          <PanoramaViewer
+            panoramaId={round.locationId}
+            heading={round.heading}
+            canMove={canMove}
+            canPan={canPan && started}
+            onReady={onReady}
+            onUnavailable={onUnavailable}
+          />
+        )}
       </div>
       {!started && (
         <div className="duel-cover" role="status">
@@ -255,6 +263,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
         <div className="reveal-score">
           <h2>{a > b ? 'Your street.' : a < b ? 'Their street.' : 'Even.'}</h2>
           <p>{placeName(round.location!, countries)}</p>
+          {round.location!.videoBy && <p>Video by <VideoCredit place={round.location!} /></p>}
         </div>
         <div className="reveal-body">
           <dl className="duel-guesses">
