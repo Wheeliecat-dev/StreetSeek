@@ -64,7 +64,9 @@ step('Writing borders');
 // Simplifying wipes out the tiniest countries, so those keep their full outline.
 const shapes = await rows(`SELECT cc, any_value(name) AS name, any_value(continent) AS continent, any_value(region) AS region,
   ST_AsGeoJSON(CASE WHEN ST_IsEmpty(any_value(small)) THEN any_value(geom) ELSE any_value(small) END) AS geometry
-  FROM (SELECT cc, min(name) AS name, min(continent) AS continent, min(region) AS region, ST_Union_Agg(geom) AS geom,
+  FROM (SELECT cc, -- Territories can share a code, so the largest one names it.
+          arg_max(name, ST_Area(geom)) AS name, arg_max(continent, ST_Area(geom)) AS continent,
+          arg_max(region, ST_Area(geom)) AS region, ST_Union_Agg(geom) AS geom,
           ST_ReducePrecision(ST_SimplifyPreserveTopology(ST_Union_Agg(geom), 0.04), 0.01) AS small
         FROM country GROUP BY cc)
   GROUP BY cc ORDER BY name`);

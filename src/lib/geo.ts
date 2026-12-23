@@ -46,12 +46,46 @@ function inRing({ lat, lng }: LatLng, ring: GeoJSON.Position[]): boolean {
   return inside;
 }
 
+/** Distance to the edge of a ring in degrees, close enough for a few kilometres. */
+function degreesFromRing({ lat, lng }: LatLng, ring: GeoJSON.Position[]): number {
+  let nearest = Infinity;
+  for (let i = 1; i < ring.length; i++) {
+    const [ax, ay] = ring[i - 1];
+    const dx = ring[i][0] - ax;
+    const dy = ring[i][1] - ay;
+    const along = Math.max(0, Math.min(1, ((lng - ax) * dx + (lat - ay) * dy) / (dx * dx + dy * dy || 1)));
+    nearest = Math.min(nearest, Math.hypot(ax + along * dx - lng, ay + along * dy - lat));
+  }
+  return nearest;
+}
+
+const polygonsOf = ({ geometry }: Country): GeoJSON.Position[][][] =>
+  geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+
+/**
+ * Borders are simplified, which leaves some harbours and headlands outside.
+ * Those count for the nearest country within this many degrees, about 10 km.
+ */
+const COAST_DEGREES = 0.1;
+
 export function countryAt(point: LatLng, countries: Iterable<Country>): string | null {
-  for (const { code, geometry } of countries) {
-    const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-    for (const [outer, ...holes] of polygons) {
+  const all = [...countries];
+  for (const country of all) {
+    const { code } = country;
+    for (const [outer, ...holes] of polygonsOf(country)) {
       if (outer && inRing(point, outer) && !holes.some((h) => inRing(point, h))) return code;
     }
   }
-  return null;
+  let nearest: string | null = null;
+  let distance = COAST_DEGREES;
+  for (const country of all) {
+    for (const ring of polygonsOf(country).flat()) {
+      const d = degreesFromRing(point, ring);
+      if (d < distance) {
+        distance = d;
+        nearest = country.code;
+      }
+    }
+  }
+  return nearest;
 }
