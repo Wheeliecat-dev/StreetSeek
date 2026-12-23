@@ -8,7 +8,7 @@ export function Donate() {
   if (!PAGES.length) return null;
   return (
     <p className="donate dim">
-      Buy me a coffee with{' '}
+      Enjoying the game? Buy me a coffee with{' '}
       {PAGES.map(({ name, url }, i) => (
         <span key={name}>{i > 0 && ' or '}<a href={url} target="_blank" rel="noreferrer">{name}</a></span>
       ))}
