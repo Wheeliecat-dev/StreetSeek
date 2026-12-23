@@ -29,21 +29,7 @@
 .home-nav { grid-area: nav; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 32px; font-weight: 700; }
 .home-nav a { padding: 10px 0; color: var(--mist); text-underline-offset: 6px; text-decoration-color: transparent; }
 .home-nav a:hover { text-decoration-color: var(--lamp); }
-.home-player { grid-area: player; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
-.home-player .btn { min-height: 44px; padding: 6px 20px; }
-.level {
-  display: grid; grid-template-columns: auto 52px; align-items: center; column-gap: 12px;
-  color: var(--haze); font-weight: 600; line-height: 1.25; text-align: right; text-decoration: none;
-}
-.level b { grid-column: 1; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mist); }
-.level > i {
-  grid-area: 1 / 2 / span 2; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--night) 79%, transparent 81%), conic-gradient(var(--lamp) var(--part), var(--line) 0);
-  color: var(--lamp); font-size: 1.25rem; font-style: normal; font-weight: 900; transition: scale .2s;
-}
-.level:not(:has(b)) > i { grid-row: 1; }
-.level:hover > i { scale: 1.1; }
-
+.home > .account-menu { grid-area: player; }
 .home-choices { grid-area: choices; align-self: center; }
 .home-choices fieldset { min-width: 0; border: 0; display: grid; gap: 14px; }
 .home-choices legend { position: absolute; clip-path: inset(50%); }
@@ -143,17 +129,13 @@
 @media (max-width: 1000px) and (min-width: 761px) {
   .home { column-gap: 20px; }
   .home-nav { column-gap: 14px; }
-  .level > span { display: none; }
-  .level b { grid-row: 1 / span 2; }
 }
 @media (max-width: 760px) {
   .home { display: flex; flex-direction: column; gap: 0; padding: 0 20px 20px; background: var(--dusk); }
   .home > .stage { bottom: auto; height: 350px; background: linear-gradient(#160a31, #4b2d96); }
   .home-logo { position: absolute; z-index: 1; top: 20px; left: 20px; }
   .home-logo .logo { font-size: 1.25rem; }
-  .home-player { position: absolute; z-index: 1; top: 10px; right: 16px; }
-  .level > span { display: none; }
-  .level b { grid-row: 1 / span 2; }
+  .home > .account-menu { position: absolute; top: 10px; right: 16px; }
   .home-space { flex: none; height: 330px; min-height: 0; margin: 0 -20px; }
   .home-choices { align-self: stretch; margin: -20px -20px 0; padding: 22px 20px 0; border-radius: 28px 28px 0 0; background: var(--dusk); }
   .choice:hover, .choice:has(:checked) { translate: none; }

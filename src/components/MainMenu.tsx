@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { GlobeFocus } from '../lib/globe';
 import { MODES, ROUNDS_PER_GAME, modeInfo } from '../lib/gameEngine';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
-import { levelOf } from '../lib/xp';
 import type { GameConfig, GameData, ModeId, Settings } from '../types/game';
+import { AccountMenu } from './AccountMenu';
 import { DayStreak } from './DayStreak';
 import { Flame, GlobeIcon, LandShape } from './HomeArt';
 import { HomeStage } from './HomeStage';
@@ -103,7 +103,7 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
         <a href="#/badges">Badges</a>
         {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/leaderboards">Leaderboards</a></>}
       </nav>
-      <PlayerChip player={player} />
+      <AccountMenu guestLevel />
 
       <div className="home-space" ref={space} />
 
@@ -160,21 +160,5 @@ export function MainMenu({ data, player, settings, initial, onSettings, onPlay }
         Play
       </button>
     </main>
-  );
-}
-
-/** Level and progress in the top bar. The full record lives on the statistics page. */
-function PlayerChip({ player: { xp, profile } }: { player: Player }) {
-  const { level, into, needed } = levelOf(xp);
-  const signIn = accountsEnabled && !profile;
-  return (
-    <div className="home-player">
-      <a className="level" href={profile ? '#/account' : '#/stats'} title={`Level ${level}`}>
-        {profile && <b>{profile.username}</b>}
-        <span>{into} of {needed} XP</span>
-        <i style={{ '--part': `${(into / needed) * 100}%` } as CSSProperties} aria-label={`Level ${level}`}>{level}</i>
-      </a>
-      {signIn && <a className="btn" href="#/account">Sign in</a>}
-    </div>
   );
 }

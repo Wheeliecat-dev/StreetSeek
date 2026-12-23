@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { WhoContext } from './components/AccountMenu';
 import { AccountPage } from './components/AccountPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
@@ -67,6 +68,7 @@ function Main({ data }: { data: GameData }) {
   }), [guest, achievements]);
   const player = account.player ?? guestPlayer;
   const { profile } = player;
+  const who = useMemo(() => ({ account, player }), [account, player]);
   const dismiss = useCallback(() => setToasts((q) => q.slice(1)), []);
 
   /** Runs one step of a game at a time and reports what went wrong. */
@@ -243,7 +245,7 @@ function Main({ data }: { data: GameData }) {
     : undefined;
 
   return (
-    <>
+    <WhoContext value={who}>
       {screen()}
       {problem && (
         <div className="toast" role="alert">
@@ -252,6 +254,6 @@ function Main({ data }: { data: GameData }) {
         </div>
       )}
       {!problem && <BadgeToasts queue={toasts} achievements={achievements} onDismiss={dismiss} onShowcase={addToShowcase} />}
-    </>
+    </WhoContext>
   );
 }

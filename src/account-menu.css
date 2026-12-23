@@ -1,0 +1,47 @@
+/* Top right of every screen: level, account menu, or the way to sign in. */
+.account-menu { position: relative; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.account-menu > .btn { min-height: 44px; padding: 6px 20px; }
+.level {
+  display: grid; grid-template-columns: auto 52px; align-items: center; column-gap: 12px; padding: 0; border: 0; background: none;
+  color: var(--haze); font-weight: 600; line-height: 1.25; text-align: right; text-decoration: none; cursor: pointer;
+}
+.level b { grid-column: 1; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mist); }
+.level > i {
+  grid-area: 1 / 2 / span 2; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--night) 79%, transparent 81%), conic-gradient(var(--lamp) var(--part), var(--line) 0);
+  color: var(--lamp); font-size: 1.25rem; font-style: normal; font-weight: 900; transition: scale .2s;
+}
+.level:not(:has(b)) > i { grid-row: 1; }
+.level:hover > i, .level[aria-expanded="true"] > i { scale: 1.1; }
+
+.account-panel {
+  position: absolute; top: calc(100% + 12px); right: 0; width: 250px; padding: 18px 10px 10px; border-radius: 22px;
+  background: var(--mist); color: var(--night); box-shadow: 0 18px 44px rgb(10 3 30 / .5); text-align: left;
+}
+.account-panel > p { padding: 0 14px 12px; }
+.account-panel > p b, .account-panel > p span { display: block; overflow-wrap: anywhere; }
+.account-panel > p span { color: #5a4690; font-size: .9rem; }
+.account-panel ul { list-style: none; }
+.account-panel li:last-child { margin-top: 6px; padding-top: 6px; border-top: 1px solid #d8ccf3; }
+.account-panel li > * {
+  display: flex; align-items: center; width: 100%; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 14px;
+  background: none; color: var(--night); font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.account-panel li > :hover { background: #e2d7fa; }
+.account-panel li > :focus-visible { outline-color: var(--plum-up); outline-offset: -3px; }
+.account-panel .form-error { padding: 8px 14px; color: #a3123f; }
+
+@media (max-width: 1000px) {
+  .level > span { display: none; }
+  .level b { grid-row: 1 / span 2; }
+}
+@media (max-width: 760px) {
+  /* The menu itself shows the name. */
+  .level b { display: none; }
+  .level { grid-template-columns: 52px; }
+  .level > i { grid-area: 1 / 1; }
+}
+@media (max-width: 1180px) {
+  /* Keeps the menu in the corner: the links move to their own line. */
+  .page-header nav { order: 1; width: 100%; }
+}
