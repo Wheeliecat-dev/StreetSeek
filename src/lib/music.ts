@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { connect, isSoundOn, noiseBuffer, onSoundChange } from './sound';
+import { useEffect, useSyncExternalStore } from 'react';
+import { connect, isMuted, noiseBuffer, onSoundChange } from './sound';
 import { TUNES, type Tune } from './tunes';
 
 /** Plays the tunes in the menus, with the Web Audio API and without audio files. */
@@ -46,9 +46,24 @@ const BASS_STEPS: Record<string, number> = { 1: 0, 5: 7, 8: 12 };
 const barsOf = ({ a, b }: Tune, voice: 'melody' | 'chords') => [a, a, b, a].flatMap((part) => part[voice].split('|'));
 
 /** What is playing now. Every start gets its own output, so that a stop silences all notes already planned. */
-let stage: { output: GainNode; melody: AudioNode; timer: number } | null = null;
+let stage: { output: GainNode; timer: number } | null = null;
 let tune = Math.floor(Math.random() * TUNES.length);
 let bar = 0;
+
+/** The tune that can be heard, or would be. The next one is planned a moment before it sounds. */
+let heard = tune;
+const listeners = new Set<() => void>();
+function show(index: number): void {
+  heard = index;
+  listeners.forEach((listener) => listener());
+}
+export const useTuneName = (): string => useSyncExternalStore(
+  (listener) => {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  },
+  () => TUNES[heard].name,
+);
 
 const waves = new Map<number, PeriodicWave>();
 /** A pulse wave of any width. The Web Audio API itself only has the square. */
@@ -154,6 +169,10 @@ function start(): void {
       const seconds = (song.beats * 60) / song.tempo;
       echo.delayTime.setValueAtTime(45 / song.tempo, next);
       planBar(context, output, melody, song, bar, next, seconds);
+      if (bar === 0) {
+        const index = tune;
+        setTimeout(() => { if (stage === mine) show(index); }, (next - context.currentTime) * 1000);
+      }
       next += seconds;
       bar++;
       if (bar === barsOf(song, 'chords').length) {
@@ -164,7 +183,8 @@ function start(): void {
       }
     }
   };
-  stage = { output, melody, timer: window.setInterval(plan, CHECK_MS) };
+  const mine = stage = { output, timer: window.setInterval(plan, CHECK_MS) };
+  show(tune);
   plan();
 }
 
@@ -177,12 +197,21 @@ function stop(): void {
   setTimeout(() => output.disconnect(), 1000);
 }
 
+export function nextTune(): void {
+  tune = (heard + 1) % TUNES.length;
+  bar = 0;
+  show(tune);
+  if (!stage) return;
+  stop();
+  start();
+}
+
 let wanted = false;
 let restUntil = 0;
 
 function update(): void {
   // Browsers block sound until the visitor has clicked or typed something.
-  const audible = wanted && isSoundOn() && !document.hidden && navigator.userActivation?.hasBeenActive !== false;
+  const audible = wanted && !isMuted() && !document.hidden && navigator.userActivation?.hasBeenActive !== false;
   try {
     if (audible && !stage) start();
     else if (!audible && stage) stop();

@@ -22,9 +22,9 @@ import { FriendCard } from './FriendCard';
 import { HomeStage, type Resident } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
+import { MusicPlayer } from './MusicPlayer';
 import { useIsGuest } from './SignInNote';
 import { Report } from './Report';
-import { SoundButton } from './SoundButton';
 import '../home.css';
 import '../friends.css';
 
@@ -197,7 +197,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
         <a href="#/help">How to play</a>
       </nav>
       <AccountMenu guestLevel />
-      <SoundButton />
+      <MusicPlayer on={settings.music} onChange={(music) => onSettings({ ...settings, music })} />
 
       <div className="home-space" ref={space} />
       {friend && <FriendCard friend={friend} countries={data.countries} onClose={closeFriend} />}
@@ -248,10 +248,6 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
           <select aria-label="Distances in" value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
             <option value="km">Kilometres</option>
             <option value="mi">Miles</option>
-          </select>
-          <select aria-label="Music in the menus" value={settings.music ? 'on' : 'off'} onChange={(e) => onSettings({ ...settings, music: e.target.value === 'on' })}>
-            <option value="off">No music</option>
-            <option value="on">8-bit music</option>
           </select>
         </div>
       </div>

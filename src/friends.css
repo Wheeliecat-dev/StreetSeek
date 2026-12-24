@@ -59,7 +59,7 @@ p.friend-code { font-size: clamp(1.7rem, 8vw, 2.6rem); letter-spacing: .1em; }
 
 @media (max-width: 1180px) and (min-width: 761px) {
   .friend-card { grid-area: space; justify-self: end; width: 290px; }
-  /* No room for the column. The way to your friends stays, under the sound button. */
+  /* No room for the column. The way to your friends stays, under the music player. */
   .home > .home-side { grid-area: space; place-self: start end; z-index: 1; display: block; margin-top: 76px; }
   .home-side > :not(.home-friends), .home-friends .friend-face { display: none; }
 }

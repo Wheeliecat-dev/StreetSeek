@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
  * Any element can carry data-sound to replace the normal click, or data-sound="none" to stay silent.
  */
 const KEY = 'streetseek.sound';
+const MUTED_KEY = 'streetseek.muted';
 const VOLUME = 0.5;
 /** Several parts of the screen may ask for the same sound at once. */
 const MIN_GAP_MS = 60;
@@ -129,21 +130,31 @@ const SOUNDS = {
 
 export type Sound = keyof typeof SOUNDS;
 
-function load(): boolean {
+function load(key: string, standard: 'on' | 'off'): boolean {
   try {
-    return localStorage.getItem(KEY) !== 'off';
+    return (localStorage.getItem(key) ?? standard) === 'on';
   } catch {
-    return true;
+    return standard === 'on';
+  }
+}
+function save(key: string, on: boolean): void {
+  try {
+    localStorage.setItem(key, on ? 'on' : 'off');
+  } catch {
+    // Storage may be blocked. The choice then lasts until the page closes.
   }
 }
 
-let enabled = load();
+/** The sounds of the game itself. The music has its own setting. */
+let enabled = load(KEY, 'on');
+/** Silences the game and the music, and leaves both settings as they are. */
+let muted = load(MUTED_KEY, 'off');
 const listeners = new Set<() => void>();
 const lastPlayed = new Map<Sound, number>();
 
 export function play(sound: Sound): void {
   // Browsers block sound until the visitor has clicked or typed something.
-  if (!enabled || document.hidden || navigator.userActivation?.hasBeenActive === false) return;
+  if (!isSoundOn() || document.hidden || navigator.userActivation?.hasBeenActive === false) return;
   const now = performance.now();
   if (now - (lastPlayed.get(sound) ?? -Infinity) < MIN_GAP_MS) return;
   lastPlayed.set(sound, now);
@@ -155,23 +166,34 @@ export function play(sound: Sound): void {
   }
 }
 
-export function setSoundOn(on: boolean): void {
-  enabled = on;
-  if (context) output.gain.value = on ? VOLUME : 0;
-  try {
-    localStorage.setItem(KEY, on ? 'on' : 'off');
-  } catch {
-    // Storage may be blocked. The choice then lasts until the page closes.
-  }
+function changed(): void {
+  if (context) output.gain.value = isSoundOn() ? VOLUME : 0;
   listeners.forEach((listener) => listener());
 }
+export function setMuted(on: boolean): void {
+  muted = on;
+  save(MUTED_KEY, on);
+  changed();
+}
+/** Whoever turns the sound on wants to hear it, so that also ends the mute. */
+export function setSoundOn(on: boolean): void {
+  enabled = on;
+  save(KEY, on);
+  if (on && muted) setMuted(false);
+  else changed();
+}
 
-export const isSoundOn = (): boolean => enabled;
+export const isMuted = (): boolean => muted;
+/** Whether the game can be heard. */
+export const isSoundOn = (): boolean => enabled && !muted;
 export function onSoundChange(listener: () => void): () => void {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }
 export const useSoundOn = (): boolean => useSyncExternalStore(onSoundChange, isSoundOn);
+export const useMuted = (): boolean => useSyncExternalStore(onSoundChange, isMuted);
+/** The setting itself, which a mute does not change. */
+export const useGameSounds = (): boolean => useSyncExternalStore(onSoundChange, () => enabled);
 
 /** Gives every button and link its click, including ones added later. */
 export function listenForClicks(): void {

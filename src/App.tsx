@@ -45,7 +45,7 @@ import { picturesAvailable } from './lib/pictures';
 import { SHOWCASE_LIMIT, type Player } from './lib/player';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
-import { setSoundOn } from './lib/sound';
+import { setMuted } from './lib/sound';
 import { clearGuest, isMiniGame, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
 import { tally, tallyCrash, tallySource } from './lib/tally';
@@ -237,7 +237,7 @@ function Main({ data }: { data: GameData }) {
 
   const changeSettings = (s: Settings) => {
     // Whoever asks for music wants to hear it.
-    if (s.music && !settings.music) setSoundOn(true);
+    if (s.music && !settings.music) setMuted(false);
     setSettings(s);
     saveSettings(s);
   };
