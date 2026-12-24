@@ -122,7 +122,7 @@
 .daily-today > .daily-next { margin-top: 18px; color: var(--haze); }
 .daily-today .arena-find + .daily-next { margin-top: 4px; }
 .daily-next b { color: var(--mist); font-variant-numeric: tabular-nums; }
-.arena .board-place { text-align: center; }
+.arena .board-place, .arena-matches > p { text-align: center; }
 .arena .about ul { justify-content: center; }
 
 /* Both players, just before the match. Covers the header of the game. */
