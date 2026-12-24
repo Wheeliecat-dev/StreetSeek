@@ -144,6 +144,10 @@
 @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(34px, -26px); } }
 @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg); } }
 @keyframes glow { 50% { opacity: .42; } }
+
+/* The right column nearly fills a low window, so the sound button makes way for it. */
+@media (min-width: 1181px) and (max-height: 880px) { .home-side { gap: 12px; } }
+@media (min-width: 1181px) and (max-height: 849px) { .home > .round-btn { right: 356px; } }
 @keyframes flicker { 0%, 100% { fill: #ffc145; } 55% { fill: #2f1b5c; } 80% { fill: #ffc145; } }
 @keyframes seek { 0%, 60%, 100% { transform: none; } 70% { transform: translate(-13px, -9px); } 82% { transform: translate(2px, -13px); } }
 @keyframes globe { to { transform: translate(-90px, 0); } }

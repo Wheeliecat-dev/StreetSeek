@@ -67,7 +67,7 @@ const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
 const LAUNCH_MS = 480;
 /** More would crowd the globe. The page with friends shows them all. */
 const MAX_ON_GLOBE = 24;
-const MAX_FACES = 5;
+const MAX_FACES = 3;
 
 const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
 
@@ -185,16 +185,6 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
       <SoundButton />
 
       <div className="home-space" ref={space} />
-      {accountsEnabled && (
-        <div className="home-friends">
-          {list?.slice(0, MAX_FACES).map((f) => (
-            <button key={f.username} className="friend-face" aria-pressed={f === friend} title={f.username} aria-label={f.username} onClick={() => setPicked(f === friend ? null : f.username)}>
-              <CharacterArt character={readCharacter(f.character)} head />
-            </button>
-          ))}
-          <a className="btn" href="#/friends">{list?.length ? list.length > MAX_FACES ? `All ${list.length} friends` : 'Friends' : 'Add friends'}</a>
-        </div>
-      )}
       {friend && <FriendCard friend={friend} countries={data.countries} onClose={closeFriend} />}
 
       <div className="home-choices" onChange={closeFriend}>
@@ -269,6 +259,16 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
               <LeagueShield league={LEAGUES[4]} />
             </a>
           </>
+        )}
+        {accountsEnabled && (
+          <div className="home-friends">
+            {list?.slice(0, MAX_FACES).map((f) => (
+              <button key={f.username} className="friend-face" aria-pressed={f === friend} title={f.username} aria-label={f.username} onClick={() => setPicked(f === friend ? null : f.username)}>
+                <CharacterArt character={readCharacter(f.character)} head />
+              </button>
+            ))}
+            <a className="btn" href="#/friends">{list?.length ? list.length > MAX_FACES ? 'All friends' : 'Friends' : 'Add friends'}</a>
+          </div>
         )}
       </aside>
 

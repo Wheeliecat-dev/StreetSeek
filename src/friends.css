@@ -10,11 +10,11 @@
 .home-character.friend:hover, .home-character.friend:focus-visible { z-index: 1; }
 .home-character.friend:hover > span { max-width: none; }
 
-.home-friends { grid-area: space; place-self: start center; z-index: 1; display: flex; align-items: center; gap: 8px; }
+.home-friends { display: flex; align-items: center; gap: 8px; }
 .home-friends button { cursor: pointer; transition: scale .2s; }
 .home-friends button:hover { scale: 1.1; }
 .home-friends [aria-pressed=true] { background: #a48ce0; box-shadow: 0 0 0 3px var(--lamp); }
-.home-friends .btn { display: flex; align-items: center; min-height: 44px; padding: 6px 18px 4px; color: var(--mist); text-decoration: none; }
+.home-friends .btn { flex: 1; min-height: 44px; padding: 6px 18px 4px; color: var(--mist); text-decoration: none; }
 
 .friend-card {
   grid-area: side; align-self: center; position: relative; z-index: 2; display: grid; gap: 14px; padding: 22px 20px 20px; border-radius: 26px;
@@ -59,12 +59,12 @@ p.friend-code { font-size: clamp(1.7rem, 8vw, 2.6rem); letter-spacing: .1em; }
 
 @media (max-width: 1180px) and (min-width: 761px) {
   .friend-card { grid-area: space; justify-self: end; width: 290px; }
+  /* No room for the column. The way to your friends stays, under the sound button. */
+  .home > .home-side { grid-area: space; place-self: start end; z-index: 1; display: block; margin-top: 76px; }
+  .home-side > :not(.home-friends), .home-friends .friend-face { display: none; }
 }
 @media (max-width: 760px) {
   .stage .home-character.friend { width: 54px; margin: -67px 0 0 -27px; }
-  .home-friends { position: absolute; top: 72px; left: 20px; }
-  .home-friends .friend-face { width: 44px; height: 44px; }
-  .home-friends .friend-face:nth-of-type(n + 4) { display: none; }
   .home > .friend-card { position: fixed; z-index: 20; inset: auto 12px 12px; gap: 12px; }
   .friend-card header .character { width: 56px; }
   .friend-card .figures { grid-template-columns: repeat(3, 1fr); }
