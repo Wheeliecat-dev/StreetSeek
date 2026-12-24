@@ -1,22 +1,52 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { readCharacter } from '../lib/character';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME, STREAK_DISTANCE_KM } from '../lib/gameEngine';
-import { MAX_ROUND_SCORE, scoreFor } from '../lib/scoring';
+import { LEAGUES } from '../lib/league';
+import { flagUrl } from '../lib/quizzes';
+import { MAX_ROUND_SCORE, rating, scoreFor } from '../lib/scoring';
+import { play } from '../lib/sound';
 import { accountsEnabled } from '../lib/supabase';
 import type { Settings } from '../types/game';
+import { CharacterArt } from './CharacterArt';
+import {
+  AnywayScene, Arrow, LandScene, LinesScene, LockScene, LookScene, MarkScene, MiniCompass, PickScene, PointsMap, SignsScene, SunScene, TrafficScene,
+} from './HelpArt';
+import { CalendarIcon, FlagIcon, Flame, GlobeIcon, VideoIcon } from './HomeArt';
+import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 import '../help.css';
 
-const EXAMPLES_KM = [50, 250, 1000, 2000, 5000];
+const points = (km: number) => scoreFor(km).toLocaleString('en');
 
-const TIPS: [string, string][] = [
-  ['Read everything', 'Shop signs, road signs and adverts show the language. Web addresses can end in a country code, such as .pl or .br.'],
-  ['Know the letters', 'ł is Polish, ő and ű are Hungarian, ğ is Turkish, ã and õ point to Portuguese, and ø to Danish or Norwegian.'],
-  ['Watch the traffic', 'People drive on the left in Britain, Ireland, Japan, Thailand, India, Australia, New Zealand and much of southern and eastern Africa.'],
-  ['Check the road lines', 'Yellow lines down the middle are common in the Americas. In most of Europe they are white.'],
-  ['Find the sun', 'Around midday it stands in the south if you are in Europe or North America, and in the north if you are in Australia or southern Africa. The compass shows which way you look.'],
-  ['Look at the land', 'Plants, soil and roofs narrow it down when there is nothing to read.'],
-  ['Guess anyway', 'A mark in the right part of the world still earns points. No mark earns nothing.'],
+const EXAMPLES_KM = [50, 250, 1000, 2000, 5000];
+const FARTHEST_KM = 5000;
+/** The slider gives short distances more room, because that is where the points are. */
+const toKm = (place: number) => FARTHEST_KM * place ** 3;
+const toPlace = (km: number) => Math.cbrt(km / FARTHEST_KM);
+
+const GUIDE = readCharacter('bdbbcfda');
+const ASKER = readCharacter('efaedcaa');
+const RIVAL = readCharacter('acfafeba');
+
+const LETTERS: [string, string[]][] = [['ł', ['PL']], ['ő ű', ['HU']], ['ğ', ['TR']], ['ã õ', ['PT', 'BR']], ['ø', ['DK', 'NO']]];
+const LEFT_DRIVERS = ['GB', 'IE', 'JP', 'TH', 'IN', 'AU', 'NZ', 'ZA', 'KE'];
+
+/** The flags repeat what the text says, so they have no description of their own. */
+const Flags = ({ codes }: { codes: string[] }) => <>{codes.map((code) => <img key={code} src={flagUrl(code)} alt="" />)}</>;
+
+const TIPS: [string, string, ReactNode][] = [
+  ['Read everything', 'Shop signs, road signs and adverts show the language. Web addresses can end in a country code, such as .pl or .br.', <SignsScene />],
+  ['Know the letters', 'ł is Polish, ő and ű are Hungarian, ğ is Turkish, ã and õ point to Portuguese, and ø to Danish or Norwegian.', (
+    <div className="help-letters" aria-hidden="true">{LETTERS.map(([letter, codes]) => <span key={letter}><b>{letter}</b><i><Flags codes={codes} /></i></span>)}</div>
+  )],
+  ['Watch the traffic', 'People drive on the left in Britain, Ireland, Japan, Thailand, India, Australia, New Zealand and much of southern and eastern Africa.', (
+    <><TrafficScene /><div className="help-flags"><Flags codes={LEFT_DRIVERS} /></div></>
+  )],
+  ['Check the road lines', 'Yellow lines down the middle are common in the Americas. In most of Europe they are white.', <LinesScene />],
+  ['Find the sun', 'Around midday it stands in the south if you are in Europe or North America, and in the north if you are in Australia or southern Africa. The compass shows which way you look.', <SunScene />],
+  ['Look at the land', 'Plants, soil and roofs narrow it down when there is nothing to read.', <LandScene />],
+  ['Guess anyway', 'A mark in the right part of the world still earns points. No mark earns nothing.', <AnywayScene score={points(2000)} />],
 ];
 
 const FAQ: [string, ReactNode][] = [
@@ -35,78 +65,150 @@ const FAQ: [string, ReactNode][] = [
   ['What if a street or video does not load?', 'The game looks for another place by itself. If that fails too, it asks you to try again.'],
 ];
 
+/** Try it out: how far away is worth how much. */
+function PointsSlider({ units }: { units: Settings['units'] }) {
+  const [place, setPlace] = useState(() => toPlace(250));
+  const km = toKm(place);
+  const score = scoreFor(km);
+  const settle = () => play(km < 1 ? 'good' : 'pin');
+  return (
+    <section className="card help-points" style={{ '--place': place } as React.CSSProperties}>
+      <div className="help-points-text">
+        <h3>Points</h3>
+        <p>The closer your mark, the more points. The most you can get is {MAX_ROUND_SCORE.toLocaleString('en')} per place. Drag the mark to try it.</p>
+      </div>
+      <p className="help-score"><b>{score.toLocaleString('en')}</b><span>{formatDistance(km, units)} away. {rating(score, MAX_ROUND_SCORE)}.</span></p>
+      <div className="help-track">
+        <PointsMap />
+        <div className="help-rail">
+          <i className="help-gap" /><i className="help-answer" /><i className="help-guess" />
+          <input
+            type="range" min="0" max="1" step="0.005" value={place} aria-label="Distance from the right answer"
+            aria-valuetext={`${formatDistance(km, units)}, ${score.toLocaleString('en')} points`}
+            onChange={(e) => setPlace(Number(e.target.value))} onPointerUp={settle}
+          />
+        </div>
+      </div>
+      <div className="help-ticks">
+        {EXAMPLES_KM.map((at) => (
+          <button key={at} data-sound="pin" style={{ left: `${toPlace(at) * 100}%` }} onClick={() => setPlace(toPlace(at))}>
+            <b>{points(at)}</b><span>{formatDistance(at, units)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const KEYS: Record<string, [ReactNode, string]> = {
+  ArrowLeft: [<Arrow turn={-90} />, 'left arrow'], ArrowRight: [<Arrow turn={90} />, 'right arrow'], ArrowUp: [<Arrow turn={0} />, 'up arrow'], ArrowDown: [<Arrow turn={180} />, 'down arrow'], '+': ['+', 'plus'], '-': ['-', 'minus'],
+};
+
+/** The keys light up when the visitor presses the real ones. */
+function Controls() {
+  const [down, setDown] = useState<string | null>(null);
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => setDown(e.key === '=' ? '+' : e.key);
+    const release = () => setDown(null);
+    addEventListener('keydown', press);
+    addEventListener('keyup', release);
+    addEventListener('blur', release);
+    return () => {
+      removeEventListener('keydown', press);
+      removeEventListener('keyup', release);
+      removeEventListener('blur', release);
+    };
+  }, []);
+  const keys = (...names: string[]) => (
+    <span className="help-keys">{names.map((name) => <kbd key={name} className={down === name ? 'down' : undefined} role="img" aria-label={KEYS[name][1]}>{KEYS[name][0]}</kbd>)}</span>
+  );
+  return (
+    <section className="card help-controls">
+      <h3>Controls on a street</h3>
+      <dl>
+        <div><dt>Look around</dt><dd>{keys('ArrowLeft', 'ArrowRight')}Drag, or use the arrow keys</dd></div>
+        <div><dt>Walk</dt><dd>{keys('ArrowUp', 'ArrowDown')}Click where you want to go, or use the arrow keys</dd></div>
+        <div><dt>Zoom</dt><dd>{keys('+', '-')}Scroll, pinch, or press a key</dd></div>
+        <div><dt>Face north</dt><dd><span className="help-keys"><MiniCompass /></span>Click the compass</dd></div>
+        <div><dt>Map on a phone</dt><dd><span className="help-keys"><span className="help-open" aria-hidden="true">Open map</span></span>Tap Open map</dd></div>
+      </dl>
+    </section>
+  );
+}
+
+function goTo(id: string) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+}
+
 /** The rules, tips and common questions. */
 export function HelpPage({ units }: { units: Settings['units'] }) {
-  const far = (km: number) => formatDistance(km, units);
+  const steps: [string, ReactNode][] = [
+    ['Pick a game mode and press Play.', <PickScene />],
+    ['Look around for clues.', <LookScene />],
+    ['Click the map to place your mark. You can still move it.', <MarkScene />],
+    ['Lock in your guess to see the answer.', <LockScene score={points(250)} />],
+  ];
+  const modes: [ReactNode, string, ReactNode, string?][] = [
+    [<VideoIcon />, 'Video walks', 'Watch somebody walk through a city. You cannot steer.'],
+    [<GlobeIcon />, 'World, Europe, One country', 'Real streets. World can also be played without walking, or with a frozen view.'],
+    [<Flame />, 'Streak', `Name the country or continent, or land within ${formatDistance(STREAK_DISTANCE_KM, units)}, until you miss.`],
+    [<FlagIcon />, 'Mini-games', `Name countries by their outline, flag or anthem${accountsEnabled ? ', or find places on satellite pictures' : ''}.`],
+    ...(accountsEnabled ? [
+      [<CalendarIcon />, 'Daily challenge', 'Five video walks, the same for everybody. One attempt a day.', '#/daily'],
+      [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play a friend on the same places and the same clock.', '#/duel'],
+      [<LeagueShield league={LEAGUES[4]} />, 'Ranked', 'Play a stranger for rank points. Once one of you locks in, the other has 15 seconds.', '#/ranked'],
+    ] as [ReactNode, string, ReactNode, string][] : []),
+  ];
   return (
     <Page title="How to play">
-      <p className="lede">You are somewhere in the world. Look around, find clues, and mark on the map where you think you are.</p>
-      <nav className="help-links" aria-label="On this page">
-        {/* Plain links would change the route, which lives in the hash. */}
-        {[['help-rules', 'Rules'], ['help-tips', 'Tips'], ['help-faq', 'FAQ']].map(([id, name]) => (
-          <button key={id} className="btn" onClick={() => document.getElementById(id)?.scrollIntoView()}>{name}</button>
-        ))}
-      </nav>
+      <div className="help-hero">
+        <p className="lede">You are somewhere in the world. Look around, find clues, and mark on the map where you think you are.</p>
+        <div className="help-corner">
+          <div className="help-guide"><CharacterArt character={GUIDE} /></div>
+          {/* Plain links would change the route, which lives in the hash. */}
+          <nav className="help-signpost" aria-label="On this page">
+            {[['help-rules', 'Rules'], ['help-tips', 'Tips'], ['help-faq', 'FAQ']].map(([id, name]) => (
+              <button key={id} onClick={() => goTo(id)}>{name}</button>
+            ))}
+          </nav>
+        </div>
+      </div>
 
       <h2 id="help-rules">Rules</h2>
-      <div className="stats-grid">
-        <section className="card">
-          <h3>A game</h3>
-          <ol>
-            <li>Pick a game mode and press Play.</li>
-            <li>Look around for clues.</li>
-            <li>Click the map to place your mark. You can still move it.</li>
-            <li>Lock in your guess to see the answer.</li>
-          </ol>
-          <p>Most games have {ROUNDS_PER_GAME} places. You can set a time limit on the home screen.</p>
-        </section>
-        <section className="card">
-          <h3>Points</h3>
-          <p>The closer your mark, the more points. The most you can get is {MAX_ROUND_SCORE.toLocaleString('en')} per place.</p>
-          <table>
-            <thead><tr><th scope="col">Distance</th><th scope="col">Points</th></tr></thead>
-            <tbody>
-              {EXAMPLES_KM.map((km) => <tr key={km}><th scope="row">{far(km)}</th><td>{scoreFor(km).toLocaleString('en')}</td></tr>)}
-            </tbody>
-          </table>
-        </section>
-        <section className="card">
-          <h3>Controls on a street</h3>
-          <dl>
-            <div><dt>Look around</dt><dd>Drag, or use the left and right arrow keys</dd></div>
-            <div><dt>Walk</dt><dd>Click where you want to go, or use the up and down arrow keys</dd></div>
-            <div><dt>Zoom</dt><dd>Scroll, pinch, or press + and -</dd></div>
-            <div><dt>Face north</dt><dd>Click the compass</dd></div>
-            <div><dt>Map on a phone</dt><dd>Tap Open map</dd></div>
-          </dl>
-        </section>
-        <section className="card">
-          <h3>Game modes</h3>
-          <dl>
-            <div><dt>Video walks</dt><dd>Watch somebody walk through a city. You cannot steer.</dd></div>
-            <div><dt>World, Europe, One country</dt><dd>Real streets. World can also be played without walking, or with a frozen view.</dd></div>
-            <div><dt>Streak</dt><dd>Name the country or continent, or land within {far(STREAK_DISTANCE_KM)}, until you miss.</dd></div>
-            <div><dt>Mini-games</dt><dd>Name countries by their outline, flag or anthem{accountsEnabled && ', or find places on satellite pictures'}.</dd></div>
-            {accountsEnabled && (
-              <>
-                <div><dt><a href="#/daily">Daily challenge</a></dt><dd>Five video walks, the same for everybody. One attempt a day.</dd></div>
-                <div><dt><a href="#/duel">Duel</a></dt><dd>Play a friend on the same places and the same clock.</dd></div>
-                <div><dt><a href="#/ranked">Ranked</a></dt><dd>Play a stranger for rank points. Once one of you locks in, the other has 15 seconds.</dd></div>
-              </>
-            )}
-          </dl>
-        </section>
-      </div>
+      <ol className="help-steps">
+        {steps.map(([text, art]) => <li key={text}>{art}<p>{text}</p></li>)}
+      </ol>
+      <p className="help-note">Most games have {ROUNDS_PER_GAME} places. You can set a time limit on the home screen.</p>
+      <PointsSlider units={units} />
+      <Controls />
+
+      <h3 className="help-title">Game modes</h3>
+      <ul className="help-modes">
+        {modes.map(([icon, name, text, link]) => (
+          <li key={name}>
+            <span className="help-icon" aria-hidden="true">{icon}</span>
+            <div><h4>{link ? <a href={link}>{name}</a> : name}</h4><p>{text}</p></div>
+          </li>
+        ))}
+      </ul>
 
       <h2 id="help-tips">Tips</h2>
       <ul className="help-tips">
-        {TIPS.map(([title, text]) => <li key={title} className="card"><h3>{title}</h3><p>{text}</p></li>)}
+        {TIPS.map(([title, text, art]) => (
+          <li key={title}><div className="help-picture">{art}</div><h3>{title}</h3><p>{text}</p></li>
+        ))}
       </ul>
 
       <h2 id="help-faq">Frequently asked questions</h2>
       <div className="help-faq">
-        {FAQ.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        <div>
+          {FAQ.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
+        <div className="help-asker" aria-hidden="true"><b>?</b><CharacterArt character={ASKER} /></div>
       </div>
+
+      <div className="help-end"><p>Ready to get lost?</p><a className="btn primary" href="#/" data-sound="start">Play</a></div>
     </Page>
   );
 }
