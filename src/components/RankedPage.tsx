@@ -4,11 +4,10 @@ import { readCharacter } from '../lib/character';
 import { LEAGUES, leagueOf, signed, type RankedRecord } from '../lib/league';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
-import { Arena, RecentForm } from './Arena';
+import { Arena, ArenaFoot, RecentForm } from './Arena';
 import { CharacterArt } from './CharacterArt';
 import { RESULTS } from './DuelLobby';
 import { LeagueShield } from './LeagueShield';
-import { Report } from './Report';
 
 const POLL_MS = 1000;
 /** Seconds from searching to playing: at most 15 to find an opponent, then the first street loads. */
@@ -25,6 +24,7 @@ export function RankedPage({ account, searching }: { account: Account; searching
           <div className="arena-body">
             <p className="lede">Climb from Bronze to Diamond. Ranked needs an account to keep your league.</p>
             <SignIn />
+            <ArenaFoot />
           </div>
         ) : searching ? <Search character={player.profile?.character} /> : <Standing />}
     </Arena>
@@ -146,7 +146,7 @@ function Standing() {
           </div>
         </section>
       )}
-      <footer className="page-footer"><a href="/privacy.html">Privacy</a><Report /></footer>
+      <ArenaFoot />
     </div>
   );
 }

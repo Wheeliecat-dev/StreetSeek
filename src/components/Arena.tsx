@@ -1,14 +1,20 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { readCharacter } from '../lib/character';
 import type { Outcome } from '../lib/duel';
-import { AccountMenu } from './AccountMenu';
+import { landingFor } from '../lib/landing';
+import { useRoute } from '../lib/route';
+import { About } from './About';
+import { AccountMenu, WhoContext } from './AccountMenu';
+import { CharacterArt } from './CharacterArt';
+import { Report } from './Report';
 import '../arena.css';
 
-/** The sky and the planet behind ranked, from the league to the start of a match. */
+/** The sky and the planet behind the daily challenge, duels and ranked. */
 export function ArenaSky() {
   return <div className="arena-sky" aria-hidden="true"><i /><i /><b /></div>;
 }
 
-/** The ranked screen: everything in the middle, with the home screen to its left. */
+/** The frame of the daily challenge, duels and ranked: everything in the middle, with the home screen to its left. */
 export function Arena({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="arena">
@@ -22,6 +28,31 @@ export function Arena({ title, children }: { title: string; children: ReactNode 
       </header>
       {children}
     </main>
+  );
+}
+
+/** Below everything: what the game is, on pages that search engines can find, and the footer. */
+export function ArenaFoot() {
+  const landing = landingFor(useRoute());
+  return (
+    <>
+      {landing && <About landing={landing} />}
+      <footer className="page-footer"><a href="/privacy.html">Privacy</a><Report /></footer>
+    </>
+  );
+}
+
+/** The player facing a friend, or a shadow with a question mark for somebody unknown. */
+export function FaceOff({ rival, waiting = false }: { rival?: string | null; waiting?: boolean }) {
+  const own = useContext(WhoContext)?.player.profile?.character;
+  return (
+    <div className={`face-off${waiting ? ' waiting' : ''}`} aria-hidden="true">
+      <span><CharacterArt character={readCharacter(own)} /></span>
+      <b>VS</b>
+      {rival === undefined
+        ? <span className="unknown"><CharacterArt character={readCharacter(null)} /><i>?</i></span>
+        : <span><CharacterArt character={readCharacter(rival)} /></span>}
+    </div>
   );
 }
 

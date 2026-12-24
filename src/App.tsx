@@ -35,7 +35,7 @@ import { HOME, landingFor } from './lib/landing';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
 import type { Player } from './lib/player';
-import { useRoute } from './lib/route';
+import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
 import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
@@ -240,7 +240,7 @@ function Main({ data }: { data: GameData }) {
           units={settings.units}
           record={record}
           onAgain={() => void play(game.config)}
-          onMenu={() => { setGame(null); location.hash = '#/'; }}
+          onMenu={() => { setGame(null); jumpHome(); }}
           onLeave={() => setGame(null)}
         />
       );

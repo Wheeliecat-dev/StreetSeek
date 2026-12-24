@@ -81,9 +81,9 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
         {!streak && <p className="dim">Total distance: {formatDistance(distance, units)}</p>}
         <div className="row">
           {daily
-            ? <button className="btn primary" autoFocus onClick={onMenu}>See today’s ranking</button>
+            ? <button className="btn primary" autoFocus onClick={onLeave}>See today’s ranking</button>
             : <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>}
-          <button className="btn" onClick={() => { if (daily) location.hash = '#/'; onMenu(); }}>Back to menu</button>
+          <button className="btn" onClick={onMenu}>Back to menu</button>
         </div>
         {toBeat === undefined
           ? <SignInNote action="Sign in to save your results" onLeave={onLeave}>This result is only kept in this browser.</SignInNote>

@@ -24,10 +24,14 @@ const show = () => {
   listeners.forEach((notify) => notify());
 };
 
-/** Ranked lies to the right of the home screen, so the two push each other aside. */
-function slideTo(from: string, to: string): 'left' | 'right' | null {
-  if (from === '' && to === 'ranked') return 'left';
-  if (from === 'ranked' && to === '') return 'right';
+/** These lie to the right of the home screen, so they and home push each other aside. */
+const BESIDE = ['daily', 'duel', 'ranked'];
+/** A match that is being played has an address below #/duel, but is no neighbour of home. */
+const isBeside = ([page, id]: string[]) => BESIDE.includes(page) && !(page === 'duel' && id);
+
+function slideTo(from: string[], to: string[]): 'left' | 'right' | null {
+  if (from[0] === '' && isBeside(to)) return 'left';
+  if (isBeside(from) && to[0] === '') return 'right';
   return null;
 }
 
@@ -37,13 +41,17 @@ const changed = () => {
   if (hash && pathname !== BASE) window.history.replaceState(window.history.state, '', BASE + hash);
   // One click causes both events. The slide shows whatever the address is by then.
   if (waiting) return;
-  const slide = slideTo(split(shown)[0], split(read())[0]);
+  const slide = slideTo(split(shown), split(read()));
   // Older browsers simply switch.
   if (!slide || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
   const { dataset } = document.documentElement;
   dataset.slide = slide;
   waiting = true;
-  const transition = sliding = document.startViewTransition(() => flushSync(show));
+  const transition = sliding = document.startViewTransition(() => {
+    flushSync(show);
+    // On a phone the menu can be scrolled down.
+    if (slide === 'left') window.scrollTo(0, 0);
+  });
   // Rejects when the browser skips the animation. The screen has changed all the same.
   transition.ready.catch(() => {});
   void transition.finished.finally(() => {
@@ -51,6 +59,12 @@ const changed = () => {
     sliding = null;
     delete dataset.slide;
   });
+};
+
+/** Goes home at once, in the same step as other changes to the screen. */
+export const jumpHome = () => {
+  window.history.pushState(null, '', `${BASE}#/`);
+  show();
 };
 
 /** Whether a slide is bringing the current screen in. */

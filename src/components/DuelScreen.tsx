@@ -8,6 +8,7 @@ import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, ModeId, Settings } from '../types/game';
+import { Arena, FaceOff } from './Arena';
 import { timeName } from './DuelLobby';
 import { Flag } from './FlagPage';
 import { Confetti, CountUp } from './Flair';
@@ -109,26 +110,26 @@ function WaitingRoom({ duel }: { duel: Duel }) {
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
 
   return (
-    <Page title={duel.code ? 'Your room is open' : 'Waiting for your opponent'}>
-      <section className="card form">
-        {duel.code ? (
+    <Arena title={duel.code ? 'Your room is open' : 'Waiting for your opponent'}>
+      <div className="arena-body duel-room">
+        <FaceOff waiting />
+        <p role="status">{duel.code ? 'The duel starts as soon as your friend joins. Keep this page open.' : 'The match starts as soon as they accept. Keep this page open.'}</p>
+        {duel.code && (
           <>
-            <p>Give your friend this code, or send the link. The duel starts as soon as they join.</p>
             <p className="room-code" aria-label={`Room code ${[...duel.code].join(' ')}`}>{duel.code}</p>
-            <label className="field"><span>Invitation link</span>
-              <input readOnly value={link} onFocus={(e) => e.target.select()} />
-            </label>
-            <button className="btn primary" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+            <div className="duel-link">
+              <input readOnly aria-label="Invitation link" value={link} onFocus={(e) => e.target.select()} />
+              <button className="btn primary" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+            </div>
           </>
-        ) : <p>The match starts as soon as they accept.</p>}
+        )}
         <p className="dim">
           {duelModeName(duel.mode)}, {timeName(duel.seconds!)} per round, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
         </p>
-        <p role="status">Waiting. Keep this page open.</p>
+        {duel.code && <InviteFriends duel={duel.id} />}
         <button className="btn quiet" onClick={close}>Close the room</button>
-      </section>
-      {duel.code && <InviteFriends duel={duel.id} />}
-    </Page>
+      </div>
+    </Arena>
   );
 }
 
