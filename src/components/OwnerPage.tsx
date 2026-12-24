@@ -41,6 +41,10 @@ const PAGES: Record<string, string> = {
   anthems: 'Guess the anthem',  home: 'Home', help: 'How to play', stats: 'Statistics', badges: 'Badges', duel: 'Duel', join: 'Duel invitation', ranked: 'Ranked',
   leaderboards: 'Leaderboards', account: 'Sign in and settings', u: 'Player profiles', play: 'Challenge from a friend',
 };
+const DEVICES: Record<string, string> = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer', unknown: 'Unknown' };
+const BROWSERS: Record<string, string> = {
+  chrome: 'Chrome', safari: 'Safari', firefox: 'Firefox', edge: 'Edge', opera: 'Opera', samsung: 'Samsung Internet', unknown: 'Unknown',
+};
 const CLICKS: Record<string, string> = { share: 'Challenge a friend', 'ko-fi': 'Ko-fi', paypal: 'PayPal' };
 
 /** "flags.typeerror" is an error of the kind TypeError on the flag page. */
@@ -48,6 +52,13 @@ const crashName = (detail: string) => {
   const [where, ...kind] = detail.split('.');
   const place = { app: 'Whole site', start: 'Loading the site' }[where] ?? GAMES[where] ?? PAGES[where] ?? where;
   return kind.length ? `${place} (${kind.join('.')})` : place;
+};
+
+/** Names codes like "nl" in English. */
+const named = (type: 'region' | 'language', rows: SiteStats['details']) => {
+  const names = new Intl.DisplayNames('en', { type });
+  return Object.fromEntries(rows.map(({ detail }) => [detail,
+    detail === 'unknown' ? 'Unknown' : detail === 'other' ? 'Other' : names.of(type === 'region' ? detail.toUpperCase() : detail) ?? detail]));
 };
 
 const count = (n: number) => Math.round(n).toLocaleString('en');
@@ -86,6 +97,7 @@ export function OwnerPage({ account }: { account: Account }) {
   const of = (event: string) => stats.details.filter((d) => d.event === event);
   const finished = new Map(of('finish').map((d) => [d.detail, d.total]));
   const crashes = of('crash');
+  const joined = new Map(of('joined').map((d) => [d.detail, d.total]));
   const figures: [string, string][] = [
     ['Visitors', count(sum('visitors'))], ['Page views', count(sum('views'))],
     ['Games started', count(sum('starts'))], ['Games finished', count(sum('finishes'))],
@@ -145,6 +157,28 @@ export function OwnerPage({ account }: { account: Account }) {
           {!of('start').length && <p className="dim">None yet</p>}
         </section>
 
+        <section className="card wide">
+          <h2>First page of the day</h2>
+          <div className="table-scroll">
+            <table>
+              <thead><tr><th>Page</th><th>Visitors</th><th>New accounts</th><th>Share with a new account</th></tr></thead>
+              <tbody>
+                {of('entry').map((d) => (
+                  <tr key={d.detail}>
+                    <th scope="row">{PAGES[d.detail] ?? d.detail}</th><td>{count(d.total)}</td>
+                    <td>{count(joined.get(d.detail) ?? 0)}</td><td>{percent(joined.get(d.detail) ?? 0, d.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!of('entry').length && <p className="dim">None yet</p>}
+        </section>
+
+        <List title="Countries" rows={of('country')} names={named('region', of('country'))} />
+        <List title="Languages" rows={of('language')} names={named('language', of('language'))} />
+        <List title="Devices" rows={of('device')} names={DEVICES} />
+        <List title="Browsers" rows={of('browser')} names={BROWSERS} />
         <List title="Pages" rows={of('view')} names={PAGES} />
         <List title="Where visitors come from" rows={of('source')} names={{ direct: 'Unknown or typed address' }} />
         <List title="Clicks" rows={of('click')} names={CLICKS} />
@@ -170,7 +204,8 @@ export function OwnerPage({ account }: { account: Account }) {
       <p className="dim">
         Days start at midnight UTC. Somebody who visits on two days counts as two visitors. Your own visits do not count
         while you are signed in. Duels and accounts come from the game’s own records, so those also cover the time before
-        this page existed.
+        this page existed. Countries, languages, devices, browsers and first pages are counted since 24 December 2026.
+        Countries are a guess from the internet address, and most iPads count as computers.
       </p>
     </Page>
   );

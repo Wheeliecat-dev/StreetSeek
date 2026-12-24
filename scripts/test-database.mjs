@@ -892,6 +892,38 @@ await test('site numbers count visitors once a day, and leave out robots, the ow
   assert.equal(stats.players, real.n);
 });
 
+await test('site numbers describe each visitor once, and tell which first page led to an account', async () => {
+  // Undone at the end, because the later tests count visitors too.
+  await db.exec('begin');
+  const seen = async (user, detail, headers) => {
+    await db.query("select set_config('request.headers', $1, false)", [JSON.stringify(headers)]);
+    await call(user, 'tally', 'view', detail);
+  };
+  const phone = {
+    'cf-connecting-ip': '7.7.7.7', 'cf-ipcountry': 'NL', 'accept-language': 'nl-NL,nl;q=0.9,en;q=0.8',
+    'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+  };
+  const total = async (event, detail) => (await call(ann, 'site_stats', 30)).details
+    .find((d) => d.event === event && d.detail === detail)?.total ?? 0;
+  const before = await total('joined', 'flags');
+  await seen(null, 'flags', phone);
+  await seen(null, 'home', phone);
+  assert.equal(await total('joined', 'flags'), before);
+  await db.query("update public.profiles set created_at = now() - interval '3 days' where id = $1", [bob]);
+  await seen(bob, 'home', phone);
+  assert.equal(await total('joined', 'flags'), before, 'an older account is not new');
+  await db.query('update public.profiles set created_at = now() where id = $1', [bob]);
+  await seen(bob, 'home', phone);
+  await seen(bob, 'stats', phone);
+  assert.equal(await total('joined', 'flags'), before + 1);
+  for (const [event, detail] of [['country', 'nl'], ['language', 'nl'], ['device', 'phone'], ['browser', 'chrome'], ['entry', 'flags']]) {
+    assert.equal(await total(event, detail), 1, event);
+  }
+  await seen(null, 'home', { 'cf-connecting-ip': '7.7.7.8', 'cf-ipcountry': 'T1', 'accept-language': '*', 'user-agent': 'x' });
+  for (const event of ['country', 'language', 'device', 'browser']) assert(await total(event, 'unknown') >= 1, event);
+  await db.exec('rollback');
+});
+
 await test('nobody but the owner sees the site numbers or can become owner', async () => {
   assert.equal(await call(bob, 'site_stats', 30), null);
   await assert.rejects(call(null, 'site_stats', 30), /permission denied/);
