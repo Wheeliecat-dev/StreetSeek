@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { toProfile, type Account, type ServerProfile } from '../lib/account';
 import { TIER_NAMES, type Achievement, type Unlock } from '../lib/achievements';
 import { readCharacter } from '../lib/character';
+import { inkOn } from '../lib/format';
 import { modeInfo } from '../lib/gameEngine';
 import type { Profile } from '../lib/player';
 import { rpc } from '../lib/supabase';
@@ -28,12 +29,6 @@ interface Props {
   account: Account;
   achievements: Achievement[];
   countries: Map<string, Country>;
-}
-
-/** Text on a player's own colour stays readable on light and dark choices alike. */
-function inkOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? 'var(--night)' : 'var(--mist)';
 }
 
 export function ProfilePage({ username, account, achievements, countries }: Props) {

@@ -14,6 +14,7 @@ import { CharacterArt } from './CharacterArt';
 import { CoverageMap, LEGEND, RAMP, step, type Shade } from './CoverageMap';
 import { CountUp } from './Flair';
 import { Page } from './Page';
+import { Picks } from './Picks';
 import { ScoreTrend } from './ScoreTrend';
 import { SignInNote } from './SignInNote';
 import '../stats.css';
@@ -42,16 +43,6 @@ const SHADES: [Shade, string][] = [['average', 'Average score'], ['accuracy', 'R
 const FIRST_ROWS = 10;
 
 /** A row of buttons of which one is on. */
-function Picks<T extends string | number>({ label, options, value, onPick }: {
-  label: string; options: [T, string][]; value: T; onPick: (value: T) => void;
-}) {
-  return (
-    <div className="picks" role="group" aria-label={label}>
-      {options.map(([key, name]) => <button key={key} aria-pressed={key === value} onClick={() => onPick(key)}>{name}</button>)}
-    </div>
-  );
-}
-
 function Card({ title, picture, wide, children }: { title: string; picture: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <section className={`card stat-card${wide ? ' wide' : ''}`}>
