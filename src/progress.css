@@ -106,6 +106,7 @@ input[type=email], input[type=password], .form input:not([type]), textarea { wid
 textarea { border-radius: 20px; resize: vertical; }
 .form-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .form-error { padding: 12px 18px; border-radius: 20px; background: var(--night); color: #ff9ec4; font-weight: 600; }
+.name-options { margin: 10px 0 14px; }
 .form-note { padding: 12px 18px; border-radius: 20px; background: var(--night); color: var(--mint); font-weight: 600; }
 .colours { display: flex; flex-wrap: wrap; gap: 10px; border: 0; }
 .colours legend { padding: 0; margin-bottom: 8px; color: var(--haze); font-weight: 600; }
