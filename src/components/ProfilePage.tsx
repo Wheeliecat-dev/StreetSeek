@@ -8,6 +8,7 @@ import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, ModeId } from '../types/game';
 import { BadgeArt } from './Badge';
+import { BadgeShelf } from './BadgeShelf';
 import { CharacterArt } from './CharacterArt';
 import { CharacterCreator } from './CharacterCreator';
 import { Page } from './Page';
@@ -98,11 +99,10 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
         ))}
       {profile.bio && <p className="lede">{profile.bio}</p>}
 
-      {showcase.length > 0 && (
-        <ul className="showcase">
-          {showcase.map((a) => <li key={a.id}><BadgeArt achievement={a} tier={tiers.get(a.id) ?? 1} />{named(a)}</li>)}
-        </ul>
-      )}
+      <BadgeShelf
+        chosen={showcase} earned={achievements.filter((a) => tiers.has(a.id))} tiers={tiers} named={named}
+        onSave={mine ? (ids) => account.saveProfile({ showcase: ids }) : undefined}
+      />
 
       <section className="card">
         <dl className="figures four">

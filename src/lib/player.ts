@@ -3,6 +3,9 @@ import type { Unlock } from './achievements';
 
 export type Visibility = 'public' | 'private';
 
+/** How many badges a player shows off. The database allows a few more, from when this was five. */
+export const SHOWCASE_LIMIT = 3;
+
 export interface Profile {
   username: string;
   bio: string;

@@ -3,7 +3,7 @@ import { readCharacter } from '../lib/character';
 import {
   CATEGORIES, metricsOf, RARITIES, type Achievement, type Category, type Rarity, type World,
 } from '../lib/achievements';
-import type { Player } from '../lib/player';
+import { SHOWCASE_LIMIT, type Player } from '../lib/player';
 import type { Country } from '../types/game';
 import { CountrySelect } from './CountrySelect';
 import { BadgeArt, BadgeCard } from './Badge';
@@ -21,8 +21,6 @@ interface Props {
   onHome?: (code: string) => void;
   onShowcase?: (ids: string[]) => void;
 }
-
-export const SHOWCASE_LIMIT = 5;
 
 const named = (word: string) => word[0].toUpperCase() + word.slice(1);
 

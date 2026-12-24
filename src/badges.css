@@ -121,3 +121,33 @@
 @media (prefers-reduced-motion: reduce) {
   .badge-art, .badge-art *, .badge-stage::before, .badge-board button, .badges-guide *, .badge-card:hover .badge-stage .badge-art { animation: none !important; }
 }
+
+/* The shelf on a profile: a few badges in the spotlight. */
+.badge-shelf { position: relative; display: flex; justify-content: center; gap: 12px 36px; margin: 26px 0 40px; padding: 26px 24px 0; border-radius: 28px 28px 0 0; background: radial-gradient(ellipse at 50% 100%, rgb(185 157 255 / .32), transparent 70%); list-style: none; }
+.badge-shelf::after { content: ""; position: absolute; inset: auto 0 -14px; height: 18px; border-radius: 9px; background: #a0673a; box-shadow: inset 0 4px #c99a5b, 0 6px 0 #1c0d3d; }
+.badge-shelf li { flex: 0 1 200px; min-width: 0; animation: flair-up .5s backwards; }
+.badge-shelf li:nth-child(2) { animation-delay: .08s; }
+.badge-shelf li:nth-child(3) { animation-delay: .16s; }
+.shelf-spot { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 100%; padding: 8px 4px 10px; border: 0; background: none; font-weight: 800; line-height: 1.2; text-align: center; }
+.shelf-spot .badge-art, .shelf-spot i { width: min(132px, 100%); height: auto; aspect-ratio: 1; }
+.shelf-spot:hover .badge-art { rotate: -7deg; scale: 1.08; }
+button.shelf-spot { border-radius: 22px; cursor: pointer; }
+button.shelf-spot:disabled { cursor: default; opacity: .6; }
+.shelf-spot i { display: grid; place-items: center; border: 4px dashed #7c60c6; border-radius: 50%; color: var(--orchid); font-size: 3rem; font-style: normal; line-height: 1; transition: scale .25s cubic-bezier(.3, 1.8, .5, 1), background .15s; }
+.shelf-spot.empty:hover:enabled i { scale: 1.06; background: var(--plum); }
+.shelf-spot.empty span { color: var(--haze); font-weight: 600; }
+.shelf-spot[aria-expanded=true] :is(.badge-art, i) { filter: drop-shadow(0 0 10px var(--lamp)); scale: 1.06; }
+.page .shelf-editor > h2 { margin: 34px 0 6px; font-size: 1.7rem; }
+.shelf-tray { margin: 0 0 32px; animation: flair-up .3s backwards; }
+.shelf-tray ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 0 0 16px; list-style: none; }
+.shelf-tray li button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; height: 100%; padding: 12px 8px 10px; border: 0; border-radius: 20px; background: none; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background .15s; }
+.shelf-tray li button:hover:enabled { background: rgb(24 11 52 / .4); }
+.shelf-tray li button[aria-pressed=true] { background: rgb(24 11 52 / .4); box-shadow: inset 0 0 0 3px var(--lamp); }
+.shelf-tray li button:hover:enabled .badge-art { rotate: -9deg; scale: 1.08; }
+@media (max-width: 760px) {
+  .badge-shelf { gap: 8px; padding: 20px 10px 0; }
+  .shelf-spot { font-size: .95rem; }
+  .shelf-tray ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .shelf-tray li button { padding: 10px 2px 8px; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .badge-shelf li, .shelf-tray { animation: none; } }

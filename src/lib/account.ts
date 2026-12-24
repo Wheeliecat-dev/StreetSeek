@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameRecord } from '../types/game';
 import type { Unlock } from './achievements';
-import type { Player, Profile } from './player';
+import { SHOWCASE_LIMIT, type Player, type Profile } from './player';
 import { askGoogle, finishGoogle } from './google';
 import { clearGuest } from './storage';
 import { accountsEnabled, rpc, supabase } from './supabase';
@@ -22,7 +22,7 @@ export interface ServerProfile {
 
 export const toProfile = (p: ServerProfile): Profile => ({
   username: p.username, bio: p.bio, country: p.country, avatarColor: p.avatar_color, bannerColor: p.banner_color,
-  favouriteMode: p.favourite_mode, visibility: p.visibility, showcase: p.showcase, character: p.character, createdAt: p.created_at,
+  favouriteMode: p.favourite_mode, visibility: p.visibility, showcase: p.showcase.slice(0, SHOWCASE_LIMIT), character: p.character, createdAt: p.created_at,
 });
 
 const COLUMNS = {

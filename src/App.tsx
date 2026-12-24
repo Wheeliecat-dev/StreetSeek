@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhoContext } from './components/AccountMenu';
 import { AccountPage } from './components/AccountPage';
 import { AnthemPage } from './components/AnthemPage';
-import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
+import { BadgesPage } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
 import { CapitalsPage } from './components/CapitalsPage';
 import { ChallengePage } from './components/ChallengePage';
@@ -41,7 +41,7 @@ import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore
 import { HOME, landingFor } from './lib/landing';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
-import type { Player } from './lib/player';
+import { SHOWCASE_LIMIT, type Player } from './lib/player';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
 import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
