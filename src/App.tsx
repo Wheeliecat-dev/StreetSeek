@@ -39,12 +39,14 @@ import { loadGameData, loadVideoPlaces } from './lib/data';
 import { FriendsContext, takeInvitation, useFriends } from './lib/friends';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { HOME, landingFor } from './lib/landing';
+import { useMenuMusic } from './lib/music';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
 import { SHOWCASE_LIMIT, type Player } from './lib/player';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
-import { clearGuest, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
+import { setSoundOn } from './lib/sound';
+import { clearGuest, isMiniGame, loadGuest, loadSettings, loadSuggested, rememberSuggested, saveGuest, saveGuestDaily, saveSettings } from './lib/storage';
 import { accountsEnabled } from './lib/supabase';
 import { tally, tallyCrash, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
@@ -111,6 +113,9 @@ function Main({ data }: { data: GameData }) {
   const who = useMemo(() => ({ account, player }), [account, player]);
   // An invitation must not cover a game that is being played.
   const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked';
+  // A duel can start at any moment while its room is open. The page of a mini-game is the mini-game.
+  const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]);
+  useMenuMusic(settings.music, playing);
   const friends = useFriends(profile?.username, watching);
   useEffect(() => {
     if (account.status !== 'signed-in') return;
@@ -231,13 +236,15 @@ function Main({ data }: { data: GameData }) {
   const saveShowcase = (showcase: string[]) => void attempt(() => account.saveProfile({ showcase }));
 
   const changeSettings = (s: Settings) => {
+    // Whoever asks for music wants to hear it.
+    if (s.music && !settings.music) setSoundOn(true);
     setSettings(s);
     saveSettings(s);
   };
 
   const screen = () => {
     if (account.recovering && !game) {
-      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;
+      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} music={settings.music} onMusic={(music) => changeSettings({ ...settings, music })} />;
     }
     if (game?.finished) {
       return (
@@ -332,7 +339,7 @@ function Main({ data }: { data: GameData }) {
       return <LeaderboardPage profile={profile} countries={data.countries} units={settings.units} />;
     }
     if (accountsEnabled && route[0] === 'account') {
-      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} />;
+      return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} music={settings.music} onMusic={(music) => changeSettings({ ...settings, music })} />;
     }
     if (accountsEnabled && route[0] === 'u' && route[1]) {
       return <ProfilePage username={route[1]} account={account} achievements={achievements} countries={data.countries} />;

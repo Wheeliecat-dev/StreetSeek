@@ -6,6 +6,7 @@ import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
 import type { Player } from '../lib/player';
 import { isSliding } from '../lib/route';
+import { isMiniGame, type MiniGame } from '../lib/storage';
 import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, LatLng, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
@@ -42,10 +43,7 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
-/** These are pages of their own, without streets or a server. */
-const QUIZZES = ['outlines', 'flags', 'anthems', 'route', 'warmer', 'whoami', 'same', 'capitals', 'neighbours'] as const;
-type Choice = ModeId | (typeof QUIZZES)[number];
-const isQuiz = (choice: Choice): choice is (typeof QUIZZES)[number] => (QUIZZES as readonly string[]).includes(choice);
+type Choice = ModeId | MiniGame;
 
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
@@ -179,7 +177,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
   const start = () => {
     const open = () => {
-      if (isQuiz(mode)) location.hash = `#/${mode}`;
+      if (isMiniGame(mode)) location.hash = `#/${mode}`;
       else onPlay(mode === 'country' ? { mode, country } : { mode });
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return open();
@@ -250,6 +248,10 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
           <select aria-label="Distances in" value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
             <option value="km">Kilometres</option>
             <option value="mi">Miles</option>
+          </select>
+          <select aria-label="Music in the menus" value={settings.music ? 'on' : 'off'} onChange={(e) => onSettings({ ...settings, music: e.target.value === 'on' })}>
+            <option value="off">No music</option>
+            <option value="on">8-bit music</option>
           </select>
         </div>
       </div>

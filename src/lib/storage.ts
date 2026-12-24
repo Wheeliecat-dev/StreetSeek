@@ -12,7 +12,7 @@ const KEYS = {
 const RECENT_LIMIT = 300;
 const GAME_LIMIT = 5000;
 
-export const DEFAULT_SETTINGS: Settings = { timer: 0, units: 'km', home: '' };
+export const DEFAULT_SETTINGS: Settings = { timer: 0, units: 'km', music: false, home: '' };
 
 function readList<T>(key: string): T[] {
   try {
@@ -59,7 +59,10 @@ export function loadGuestDaily(day: string): number | null {
 export const saveGuestDaily = (day: string, score: number): void => write(KEYS.daily, [{ day, score }]);
 
 export type Quiz = 'outlines' | 'flags' | 'anthems';
-export type MiniGame = Quiz | 'route' | 'warmer' | 'whoami' | 'same' | 'capitals' | 'neighbours';
+/** These are pages of their own, without streets or a server. */
+export const MINI_GAMES = ['outlines', 'flags', 'anthems', 'route', 'warmer', 'whoami', 'same', 'capitals', 'neighbours'] as const;
+export type MiniGame = (typeof MINI_GAMES)[number];
+export const isMiniGame = (name: string): name is MiniGame => (MINI_GAMES as readonly string[]).includes(name);
 /** The best result of a mini-game on this device, or 0 when there is none. */
 export const loadBest = (quiz: MiniGame): number => readList<number>(KEYS[quiz])[0] ?? 0;
 export const saveBest = (quiz: MiniGame, score: number): void => write(KEYS[quiz], [score]);

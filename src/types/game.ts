@@ -103,6 +103,8 @@ export interface Settings {
   /** Seconds per round; 0 disables the timer. */
   timer: number;
   units: 'km' | 'mi';
+  /** Tunes in the menus. */
+  music: boolean;
   /** Country code of the guest's home, for one of the badges. */
   home: string;
 }

@@ -14,9 +14,11 @@ interface Noise { at?: number; frequency: number; q?: number; length: number; ga
 
 let context: AudioContext | null = null;
 let output: GainNode;
-let noiseBuffer: AudioBuffer;
+/** One second of noise. Exists after connect(). */
+export let noiseBuffer: AudioBuffer;
 
-function connect(): AudioContext {
+/** The one audio context of the page, made on first use. */
+export function connect(): AudioContext {
   if (context) return context;
   context = new AudioContext();
   output = context.createGain();
@@ -164,15 +166,12 @@ export function setSoundOn(on: boolean): void {
   listeners.forEach((listener) => listener());
 }
 
-export function useSoundOn(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    () => enabled,
-  );
+export const isSoundOn = (): boolean => enabled;
+export function onSoundChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
 }
+export const useSoundOn = (): boolean => useSyncExternalStore(onSoundChange, isSoundOn);
 
 /** Gives every button and link its click, including ones added later. */
 export function listenForClicks(): void {

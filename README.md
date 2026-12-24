@@ -40,6 +40,7 @@ npm run dev
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
+- **Music:** 8-bit tunes for the menus, off until you turn them on under the game modes or in Settings. They stop when a game starts.
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
 Finished streets earn XP and count towards 35 badges, most with several tiers. Levels are only for show.
@@ -293,7 +294,7 @@ API tells where a picture was taken, so this does not stop someone determined to
 
 ```
 src/
-  lib/                 game rules, scoring, geometry, storage, sounds, WebGL panorama renderer
+  lib/                 game rules, scoring, geometry, storage, sounds, music, WebGL panorama renderer
   providers/imagery/   imagery interface and its Panoramax and Mapillary implementations
   components/          screens, panorama viewer, maps
   data/                badge definitions

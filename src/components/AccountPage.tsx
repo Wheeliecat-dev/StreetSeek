@@ -32,9 +32,11 @@ interface Props {
   countries: Map<string, Country>;
   guestGames: GameRecord[];
   onImport: () => Promise<string>;
+  music: boolean;
+  onMusic: (on: boolean) => void;
 }
 
-export function AccountPage({ account, countries, guestGames, onImport }: Props) {
+export function AccountPage({ account, countries, guestGames, onImport, music, onMusic }: Props) {
   if (account.recovering) return <Page title="New password"><NewPassword account={account} /></Page>;
   if (account.status === 'loading') {
     return <Page title="Account"><p role="status">Loading your account</p></Page>;
@@ -56,6 +58,16 @@ export function AccountPage({ account, countries, guestGames, onImport }: Props)
     <Page title="Settings">
       <Transfer count={guestGames.length} onImport={onImport} />
       <ProfileForm key={profile.createdAt} profile={profile} account={account} countries={countries} />
+      <section className="card form">
+        <h2>Music</h2>
+        <p>Plays 8-bit tunes in the menus, and stops as soon as a game starts. This applies to this device only.</p>
+        <label className="field"><span>Music in the menus</span>
+          <select value={music ? 'on' : 'off'} onChange={(e) => onMusic(e.target.value === 'on')}>
+            <option value="off">Off</option>
+            <option value="on">On</option>
+          </select>
+        </label>
+      </section>
       <Login account={account} username={profile.username} />
     </Page>
   );
