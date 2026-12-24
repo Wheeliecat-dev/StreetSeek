@@ -1,0 +1,118 @@
+/* Statistics. Cards, bars and tables come from progress.css, the small pictures from badges.css. */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.picks button { min-height: 46px; padding: 9px 20px 6px; border: 0; border-radius: 23px; background: var(--plum); font-weight: 700; cursor: pointer; transition: background .15s, translate .15s; }
+.picks button:hover { background: var(--plum-up); translate: 0 -2px; }
+.picks button[aria-pressed=true] { background: var(--mist); color: var(--night); }
+.card .picks { margin: 0 0 16px; }
+.card .picks button:not([aria-pressed=true]) { background: var(--night); }
+
+.badge-art.picture { overflow: visible; }
+
+/* Four postcards with the headline numbers. */
+.postcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 62px 0 30px; list-style: none; }
+/* Tilted cards must not make a phone scroll sideways. */
+.page:has(> .postcards) { overflow-x: clip; }
+.postcards li { --card: var(--lamp); position: relative; display: flex; flex-direction: column; padding: 58px 18px 18px; border-radius: 24px; background: var(--card); box-shadow: 0 6px 0 #1c0d3d; color: var(--night); transition: rotate .25s cubic-bezier(.3, 1.8, .5, 1), translate .25s cubic-bezier(.3, 1.8, .5, 1); animation: stat-deal .55s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.postcards li:nth-child(1) { rotate: -1.200deg; }
+.postcards li:nth-child(2) { --card: #8fd3f0; rotate: .8deg; animation-delay: .08s; }
+.postcards li:nth-child(3) { --card: var(--mint); rotate: -.6deg; animation-delay: .16s; }
+.postcards li:nth-child(4) { --card: var(--pink, #ff9ec4); rotate: 1.200deg; animation-delay: .24s; }
+.postcards li:hover { rotate: 0deg; translate: 0 -6px; }
+.postcards .picture { position: absolute; top: -42px; left: 16px; width: 88px; height: 88px; border: 6px solid var(--card); border-radius: 50%; box-sizing: border-box; }
+.postcards li:hover .picture { rotate: -10deg; scale: 1.1; }
+.postcards h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0; }
+.postcards b { font-size: clamp(1.7rem, 3.1vw, 2.5rem); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.postcards p { line-height: 1.3; }
+.week { display: flex; gap: 4px; margin-top: 4px; list-style: none; }
+.postcards .week li { all: unset; display: grid; place-items: center; flex: 1; max-width: 30px; aspect-ratio: 1; padding-top: 2px; border-radius: 50%; background: rgb(24 11 52 / .14); font-size: .85rem; font-weight: 800; line-height: 1; box-sizing: border-box; }
+.postcards .week li.on { background: var(--night); color: var(--lamp); }
+.postcards .week li:last-child { box-shadow: 0 0 0 2px var(--night); }
+
+.stat-card h2 { display: flex; align-items: center; gap: 13px; }
+.stat-card h2 .picture { width: 46px; height: 46px; }
+.stat-card:hover h2 .picture { rotate: -10deg; scale: 1.14; }
+.page .stat-card h3 { margin: 18px 0 6px; color: var(--haze); font-size: 1rem; font-weight: 600; }
+.page .stat-card h2 + h3 { margin-top: 0; }
+.stat-card .figures dd.none { color: #a48ce0; font-size: 1.15rem; font-weight: 700; line-height: 1.6; }
+.stat-card > * + .figures { margin-top: 20px; }
+.stat-card > h2 + .figures { margin-top: 0; }
+
+.bars { display: grid; gap: 8px; list-style: none; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+.bars span { display: flex; align-items: center; gap: 10px; }
+.bars b { font-variant-numeric: tabular-nums; }
+.bars .xp-bar { grid-column: 1 / -1; margin: 4px 0; }
+.bars .xp-bar i { background: var(--lamp); }
+.stat-flag { flex: none; width: 27px; height: 18px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgb(24 11 52 / .4); }
+
+.trend-area { animation: appear .8s 1s backwards; }
+.trend-flag { animation: appear .4s 1.4s backwards; }
+.trend-flag path:first-child { stroke: var(--mist); stroke-width: 2.5; stroke-linecap: round; }
+.trend-flag path:last-child { fill: #ff6f6f; }
+
+.speed { display: flex; align-items: center; gap: 26px; margin-bottom: 18px; }
+.speed .figures { flex: 1; grid-template-columns: 1fr; }
+.dial { flex: none; width: 150px; }
+.dial-button { fill: none; stroke: var(--lamp); stroke-width: 7; stroke-linecap: round; }
+.dial-case { fill: var(--lamp); }
+.dial-face { fill: var(--mist); }
+.dial-time { fill: #ff9ec4; }
+.dial-mark { stroke: var(--night); stroke-width: 2.5; stroke-linecap: round; }
+.dial-hand { fill: var(--night); animation: stat-wind 1.2s .3s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.dial-hand path { stroke: var(--night); stroke-width: 4; stroke-linecap: round; }
+
+.road { padding-top: 34px; }
+.road-line { position: relative; height: 26px; margin: 0 14px 26px 8px; border-radius: 13px; background: linear-gradient(90deg, var(--mist) 55%, transparent 0) 0 50% / 26px 3px repeat-x var(--night); box-shadow: 0 0 0 8px var(--night); }
+.road-goal { position: absolute; top: 3px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--night); box-shadow: inset 0 0 0 5px var(--mint); }
+.road-stop { position: absolute; bottom: 10px; width: 0; }
+.road-stop i { position: absolute; bottom: 4px; left: -15px; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; background: radial-gradient(circle, var(--night) 0 5px, var(--lamp) 5.500px); rotate: -45deg; animation: stat-drop .6s .5s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.road-stop.far i { background: radial-gradient(circle, var(--night) 0 5px, #ff9ec4 5.500px); animation-delay: .7s; }
+.road-dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--lamp); }
+.road-dot.far { background: #ff9ec4; }
+
+.extremes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; list-style: none; }
+.extremes li { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: rgb(24 11 52 / .45); }
+.extremes svg { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #ff9ec4; }
+.extremes .strong svg { background: var(--mint); }
+.extremes path { fill: none; stroke: var(--night); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.extremes b { display: flex; align-items: center; gap: 9px; font-size: 1.2rem; font-weight: 900; line-height: 1.25; }
+
+.area-table th .stat-flag { margin-right: 12px; vertical-align: -3px; }
+.area-table tbody tr { transition: background .15s; }
+.area-table tbody tr:hover { background: rgb(24 11 52 / .3); }
+.meter { display: block; width: 76px; height: 5px; margin: 3px 0 3px auto; border-radius: 3px; background: var(--night); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; }
+.table-more { margin-top: 18px; }
+
+.stats-empty { display: flex; align-items: center; gap: 32px; margin: 32px 0; }
+.stats-empty .character { width: 150px; }
+.stats-empty .character-arm { animation: character-wave 8s ease-in-out infinite; }
+.stats-empty .character-head { animation: character-look 8s ease-in-out infinite; }
+.stats-empty p { margin-bottom: 18px; font-size: 1.3rem; font-weight: 700; }
+
+@keyframes stat-deal { from { opacity: 0; translate: 0 60px; rotate: 8deg; } }
+@keyframes stat-wind { from { rotate: 0deg; } }
+@keyframes stat-drop { from { opacity: 0; translate: 0 -40px; } }
+
+@media (max-width: 1000px) {
+  .postcards { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 62px; }
+  .postcards b { font-size: 2.2rem; }
+}
+@media (max-width: 760px) {
+  .postcards { gap: 56px 12px; }
+  .postcards li { padding: 48px 14px 14px; }
+  .postcards .picture { width: 76px; height: 76px; left: 12px; }
+  .postcards b { font-size: 1.55rem; }
+  .postcards p { font-size: .95rem; }
+  .week { gap: 2px; }
+  .postcards .week li { font-size: .7rem; }
+  .picks button { min-height: 44px; padding: 8px 15px 5px; }
+  .extremes { grid-template-columns: minmax(0, 1fr); }
+  .speed { gap: 18px; }
+  .dial { width: 118px; }
+  .stats-empty { gap: 18px; }
+  .stats-empty .character { width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcards li, .trend-area, .trend-flag, .dial-hand, .road-stop i, .stats-empty * { animation: none !important; }
+}

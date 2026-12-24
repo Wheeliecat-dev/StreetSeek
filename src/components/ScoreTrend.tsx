@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 export interface TrendPoint {
   label: string;
@@ -14,6 +14,9 @@ export function ScoreTrend({ points, max, format }: { points: TrendPoint[]; max:
   const [active, setActive] = useState<number | null>(null);
   const x = (i: number) => PAD.left + (points.length > 1 ? i / (points.length - 1) : 0.5) * (W - PAD.left - PAD.right);
   const y = (v: number) => H - PAD.bottom - (v / max) * (H - PAD.top - PAD.bottom);
+  const fill = useId();
+  const line = points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ');
+  const best = points.reduce((top, p, i) => (p.value > points[top].value ? i : top), 0);
   const shown = active ?? points.length - 1;
   const point = points[shown];
 
@@ -45,7 +48,15 @@ export function ScoreTrend({ points, max, format }: { points: TrendPoint[]; max:
         {points.length > 1 && <text x={PAD.left} y={H - 6}>{points[0].label}</text>}
         <text x={W - PAD.right} y={H - 6} textAnchor="end">{points.at(-1)!.label}</text>
         {active !== null && <line className="trend-cursor" x1={x(shown)} x2={x(shown)} y1={PAD.top} y2={H - PAD.bottom} />}
-        <polyline className="trend-line" pathLength={1} points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
+        <linearGradient id={fill} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffc145" stopOpacity=".38" /><stop offset="1" stopColor="#ffc145" stopOpacity="0" /></linearGradient>
+        {points.length > 1 && <polygon className="trend-area" fill={`url(#${fill})`} points={`${x(0)},${y(0)} ${line} ${x(points.length - 1)},${y(0)}`} />}
+        <polyline className="trend-line" pathLength={1} points={line} />
+        {/* A flag on the best game. */}
+        {points.length > 1 && (
+          <g className="trend-flag" transform={`translate(${x(best)} ${y(points[best].value)})`}>
+            <path d="M0 0V-24" /><path d={best > points.length / 2 ? 'M0-25-18-19 0-13Z' : 'M0-25 18-19 0-13Z'} />
+          </g>
+        )}
         <circle className="trend-dot" cx={x(shown)} cy={y(point.value)} r="5" />
       </svg>
     </figure>

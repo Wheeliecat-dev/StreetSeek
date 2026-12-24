@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
+import { readCharacter } from '../lib/character';
 import {
   CATEGORIES, metricsOf, RARITIES, type Achievement, type Category, type Rarity, type World,
 } from '../lib/achievements';
 import type { Player } from '../lib/player';
 import type { Country } from '../types/game';
 import { CountrySelect } from './CountrySelect';
-import { BadgeCard } from './Badge';
+import { BadgeArt, BadgeCard } from './Badge';
+import { CharacterArt } from './CharacterArt';
+import { CountUp } from './Flair';
 import { Page } from './Page';
 
 interface Props {
@@ -20,6 +23,16 @@ interface Props {
 }
 
 export const SHOWCASE_LIMIT = 5;
+
+const named = (word: string) => word[0].toUpperCase() + word.slice(1);
+
+/** Brings a card into view and gives it the focus, which also makes it light up. */
+function showCard(id: string) {
+  const card = document.getElementById(`badge-${id}`);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  card?.focus({ preventScroll: true });
+}
 
 export function BadgesPage({ player, achievements, world, home, countries, onHome, onShowcase }: Props) {
   const [category, setCategory] = useState<Category | ''>('');
@@ -49,6 +62,10 @@ export function BadgesPage({ player, achievements, world, home, countries, onHom
       return rank(b) - rank(a);
     });
   const earned = cards.filter((c) => c.tier).length;
+  // The badge the player is closest to, without spoiling a secret one.
+  const next = cards.filter((c) => c.progress < 1 && c.progress > 0 && !(c.achievement.secret && !c.tier))
+    .toSorted((a, b) => b.progress - a.progress)[0];
+  const nextGoal = next?.achievement.tiers[next.tier].goal;
   const showcase = player.profile?.showcase ?? [];
 
   const list = (items: typeof cards) => (
@@ -68,18 +85,46 @@ export function BadgesPage({ player, achievements, world, home, countries, onHom
 
   return (
     <Page title="Badges">
-      <p className="lede">{earned} of {cards.length} earned. {Math.round((earned / cards.length) * 100)}% of the collection.</p>
+      <div className="badges-hero">
+        <p className="badges-count"><b><CountUp to={earned} /></b><span>of {cards.length} earned</span></p>
+        <div className="badges-guide">
+          <p className="badges-bubble">
+            {next ? (
+              <>{next.progress > 0.6 ? 'Almost yours' : 'Next up'}: <button onClick={() => { setCategory(''); setRarity(''); setTimeout(showCard, 50, next.achievement.id); }}>{next.achievement.name}</button> {next.value.toLocaleString('en')} of {nextGoal!.toLocaleString('en')}</>
+            ) : earned === cards.length ? 'You have them all!' : 'Play a street and see what drops.'}
+          </p>
+          <CharacterArt character={readCharacter(player.profile?.character)} />
+        </div>
+      </div>
+      <ul className="badge-board" aria-label="The whole collection">
+        {cards.toSorted((a, b) => CATEGORIES.indexOf(a.achievement.category) - CATEGORIES.indexOf(b.achievement.category)).map((c) => {
+          const off = (category && c.achievement.category !== category) || (rarity && c.rarity !== rarity);
+          const title = `${c.achievement.secret && !c.tier ? 'Secret badge' : c.achievement.name}${c.tier ? '' : ', not earned yet'}`;
+          return (
+            <li key={c.achievement.id}>
+              <button disabled={!!off} title={title} aria-label={title} onClick={() => showCard(c.achievement.id)}>
+                <BadgeArt achievement={c.achievement} tier={c.tier} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="badge-chips" role="group" aria-label="Category">
+        {(['', ...CATEGORIES] as const).map((c) => {
+          const group = cards.filter((card) => !c || card.achievement.category === c);
+          return (
+            <button key={c} className={c ? `chip-${c}` : undefined} aria-pressed={category === c} onClick={() => setCategory(c)}>
+              {c ? named(c) : 'All'} <span>{group.filter((card) => card.tier).length}/{group.length}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="filters">
-        <label className="field"><span>Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value as Category | '')}>
-            <option value="">All categories</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}
-          </select>
-        </label>
         <label className="field"><span>Rarity</span>
           <select value={rarity} onChange={(e) => setRarity(e.target.value as Rarity | '')}>
             <option value="">Any rarity</option>
-            {RARITIES.map((r) => <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>)}
+            {RARITIES.map((r) => <option key={r} value={r}>{named(r)}</option>)}
           </select>
         </label>
         <label className="field"><span>Sort by</span>
