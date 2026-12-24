@@ -38,7 +38,7 @@ const GAMES: Record<string, string> = {
 };
 const PAGES: Record<string, string> = {
   ...Object.fromEntries(LANDINGS.map((l) => [l.route, l.name])),
-  anthems: 'Guess the anthem',  home: 'Home', stats: 'Statistics', badges: 'Badges', duel: 'Duel', join: 'Duel invitation', ranked: 'Ranked',
+  anthems: 'Guess the anthem',  home: 'Home', help: 'How to play', stats: 'Statistics', badges: 'Badges', duel: 'Duel', join: 'Duel invitation', ranked: 'Ranked',
   leaderboards: 'Leaderboards', account: 'Sign in and settings', u: 'Player profiles', play: 'Challenge from a friend',
 };
 const CLICKS: Record<string, string> = { share: 'Challenge a friend', 'ko-fi': 'Ko-fi', paypal: 'PayPal' };

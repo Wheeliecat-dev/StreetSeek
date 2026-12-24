@@ -17,6 +17,7 @@ export function Page({ title, children }: { title: string; children: React.React
         <nav aria-label="Pages">
           <a href="#/">Play</a>{accountsEnabled && <a href="#/daily">Daily</a>}<a href="#/stats">Statistics</a><a href="#/badges">Badges</a>
           {accountsEnabled && <><a href="#/friends">Friends</a><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
+          <a href="#/help">How to play</a>
         </nav>
         <AccountMenu />
       </header>

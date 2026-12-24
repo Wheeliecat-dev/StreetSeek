@@ -179,6 +179,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
         <a href="#/stats">Statistics</a>
         <a href="#/badges">Badges</a>
         {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
+        <a href="#/help">How to play</a>
       </nav>
       <AccountMenu guestLevel />
       <SoundButton />

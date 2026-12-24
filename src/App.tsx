@@ -13,6 +13,7 @@ import { FinalResults } from './components/FinalResults';
 import { FlagPage } from './components/FlagPage';
 import { FriendsPage } from './components/FriendsPage';
 import { GameScreen } from './components/GameScreen';
+import { HelpPage } from './components/HelpPage';
 import { InviteToast } from './components/InviteToast';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { ModePage } from './components/ModePage';
@@ -273,6 +274,7 @@ function Main({ data }: { data: GameData }) {
     }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'anthems') return <AnthemPage countries={data.countries} />;
+    if (route[0] === 'help') return <HelpPage units={settings.units} />;
     if (route[0] === 'stats') {
       return (
         <StatsPage

@@ -33,6 +33,7 @@
 .home-nav a:hover { text-decoration-color: var(--lamp); }
 /* This has a card in the side column, where there is room for one. */
 @media (min-width: 1181px) { .home-nav .beside { display: none; } }
+@media (min-width: 1181px) and (max-width: 1400px) { .home-nav { column-gap: 17px; } }
 .home > .account-menu { grid-area: player; }
 .home-choices { grid-area: choices; align-self: center; }
 .home-choices fieldset { min-width: 0; border: 0; display: grid; gap: 14px; }
