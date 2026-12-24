@@ -38,6 +38,8 @@ const melodyNote = (name: string) => LETTERS.indexOf(name.slice(0, -1)) + 12 * (
 const above = (lowest: number, letter: string) => lowest + (LETTERS.indexOf(letter) - lowest % 12 + 12) % 12;
 const ARPEGGIO_LOWEST = 55;
 const BASS_LOWEST = 40;
+/** Half steps from the root, by what follows its letter. */
+const CHORDS: Record<string, number[]> = { '': [0, 4, 7, 12], m: [0, 3, 7, 12], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11] };
 const BASS_STEPS: Record<string, number> = { 1: 0, 5: 7, 8: 12 };
 
 /** A A B A */
@@ -113,8 +115,8 @@ function planBar(context: AudioContext, output: AudioNode, melody: AudioNode, so
   const chords = readBar(barsOf(song, 'chords')[index]);
   const chordAt = (at: number) => {
     const { name } = chords.findLast((c) => c.at <= at + 1e-6)!;
-    const minor = name.endsWith('m');
-    return { root: minor ? name.slice(0, -1) : name, notes: [0, minor ? 3 : 4, 7, 12] };
+    const [, root, kind] = name.match(/^([A-G]#?)(.*)$/)!;
+    return { root, notes: CHORDS[kind] };
   };
   const soft: Voice = { wave: pulse(context, 0.5), gain: 0.085, fade: 0.3 };
   for (const { at, length, name } of readBar(song.arpeggio)) {
