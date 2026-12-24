@@ -1,0 +1,85 @@
+/* The look of the mini-games. Quizzes in a duel keep their own, darker look. */
+.page .quiz { gap: 0; align-items: stretch; border-radius: 32px; background: var(--plum); box-shadow: inset 0 2px rgb(255 255 255 / .1), 0 7px 0 #1c0d3d; }
+.page .quiz > :first-child { min-width: 0; }
+.page .quiz-side { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 28px 32px; }
+.page .quiz-side > * { min-width: 0; }
+.page .quiz-side > .btn { align-self: flex-start; }
+
+.page :is(.quiz-shape, .clues) { height: 100%; min-height: min(56vh, 480px); border-radius: 32px 0 0 32px; background: radial-gradient(rgb(24 11 52 / .22) 2px, transparent 2.500px) 0 0 / 22px 22px, linear-gradient(#7352c4, #4f3596); }
+.page .quiz-shape { height: min(56vh, 480px); }
+.page .quiz-map { height: min(56vh, 480px); border-radius: 32px 0 0 32px; }
+.page .quiz-shape img { filter: drop-shadow(0 7px 0 rgb(24 11 52 / .45)); animation: quiz-flag .5s cubic-bezier(.3, 1.4, .5, 1); }
+.page .quiz-shape .land-shape { filter: drop-shadow(0 7px 0 rgb(24 11 52 / .45)); }
+
+/* Where you are in the game. */
+.page .quiz-side > .dim:first-child, .page .quiz-side > :first-child > .dim:first-child, .page .quiz-count { align-self: flex-start; width: fit-content; margin: 0 0 4px; padding: 7px 16px 4px; border-radius: 18px; background: rgb(24 11 52 / .45); color: var(--haze); font-weight: 700; font-variant-numeric: tabular-nums; }
+.page .quiz-dots { display: flex; gap: 6px; margin: 0 0 12px; list-style: none; }
+.page .quiz-dots li { flex: 1; max-width: 30px; height: 10px; border-radius: 5px; background: rgb(24 11 52 / .55); }
+.page .quiz-dots .now { background: var(--mist); }
+.page .quiz-dots .right { background: var(--mint); }
+.page .quiz-dots .wrong { background: #ff9ec4; }
+.page .quiz-dots .latest { animation: quiz-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.page .quiz-verdict { display: flex; align-items: center; gap: 14px; }
+.page .quiz-mark { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #ff9ec4; animation: quiz-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.page .quiz-mark.right { background: var(--mint); }
+.page .quiz-mark path { fill: none; stroke: var(--night); stroke-width: 3.500; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The anthem is a record that turns while it plays. */
+.page .anthem-play { position: relative; background: var(--night); box-shadow: 0 8px 0 rgb(24 11 52 / .45); transition: scale .25s cubic-bezier(.3, 1.8, .5, 1); }
+.page .anthem-play:hover { scale: 1.05; }
+.page .anthem-play::before, .page .anthem-play::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--orchid); border-radius: 50%; opacity: 0; pointer-events: none; }
+.page .anthem-play.playing::before { animation: quiz-wave 2.4s ease-out infinite; }
+.page .anthem-play.playing::after { animation: quiz-wave 2.4s 1.2s ease-out infinite; }
+.page .anthem-track { stroke: #3b2670; }
+
+/* Clues are notes, pinned one under another. */
+.page .clues ol { gap: 14px; padding: 0; counter-reset: clue; list-style: none; font-size: 1.15rem; line-height: 1.35; }
+.page .clues li { position: relative; padding: 16px 20px 13px 62px; border-radius: 20px; background: var(--mist); color: var(--night); box-shadow: 0 5px 0 rgb(24 11 52 / .35); counter-increment: clue; animation: quiz-clue .45s cubic-bezier(.3, 1.5, .5, 1); }
+.page .clues li::before { content: counter(clue); position: absolute; top: 12px; left: 16px; display: grid; place-items: center; width: 32px; height: 32px; padding-top: 3px; border-radius: 50%; background: var(--lamp); font-weight: 900; line-height: 1; }
+
+.page .heat-key { padding: 0 24px 18px; }
+.page .quiz > div:has(> .heat-key) .quiz-map { border-radius: 32px 0 0 0; }
+.page .quiz-clock b { display: inline-block; min-width: 1.5em; color: var(--lamp); font-size: 2.4rem; font-weight: 900; line-height: 1; }
+.page .quiz-clock.urgent b { color: #ff9ec4; animation: quiz-tick 1s infinite; }
+.page .tries { max-height: 230px; }
+
+.page .same-views figure > div { box-shadow: 0 7px 0 #1c0d3d; }
+.page .same-views figcaption { margin-top: 16px; }
+.page .same-answer > .dim { padding: 7px 18px 4px; border-radius: 18px; background: var(--plum); font-weight: 700; }
+
+/* The end of a game. */
+.page .breakdown.challenge { padding: 10px 24px; border-radius: 24px; background: var(--plum); }
+.page .breakdown.challenge li { align-items: center; padding: 12px 0 9px; }
+.page .breakdown li > .quiz-mark { width: 30px; min-width: 0; height: 30px; animation: none; }
+.page .breakdown .stat-flag { margin-right: 14px; vertical-align: -3px; }
+
+/* All games together. */
+.page .quiz-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.page .quiz-list li { align-items: center; padding: 20px 22px 18px 16px; border-radius: 26px; background: var(--plum); box-shadow: inset 0 2px rgb(255 255 255 / .1), 0 6px 0 #1c0d3d; transition: translate .2s cubic-bezier(.3, 1.8, .5, 1), background .15s; }
+.page .quiz-list li:hover { background: var(--plum-up); translate: 0 -4px; }
+.page .quiz-list a { text-decoration: none; }
+.page .quiz-list a::after { inset: 0; border-radius: 26px; }
+.page .quiz-list h2 { font-size: 1.25rem; }
+.page .quiz-list p { font-size: .98rem; line-height: 1.4; }
+
+@keyframes quiz-pop { from { scale: 0; } }
+@keyframes quiz-flag { from { opacity: 0; scale: .92; rotate: -2deg; } }
+@keyframes quiz-clue { from { opacity: 0; translate: 0 18px; } }
+@keyframes quiz-wave { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 1.5; } }
+@keyframes quiz-tick { 50% { scale: 1.12; } }
+
+@media (max-width: 760px) {
+  .page .quiz { border-radius: 26px; }
+  .page .quiz-side { padding: 18px 18px 22px; }
+  .page .quiz-side h2 { margin-top: 12px; font-size: 1.7rem; }
+  .page :is(.quiz-shape, .clues, .quiz-map), .page .quiz > div:has(> .heat-key) .quiz-map { border-radius: 26px 26px 0 0; }
+  .page .quiz-shape { height: 34dvh; min-height: 0; }
+  .page .quiz-map { height: 38dvh; }
+  .page .clues { min-height: 0; }
+  .page .clues ol { font-size: 1.05rem; }
+  .page .heat-key { padding: 0 18px 4px; }
+  .page .breakdown.challenge { padding: 6px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .quiz-shape img, .page .clues li, .page .quiz-dots .latest, .page .quiz-mark, .page .quiz-clock.urgent b, .page .anthem-play.playing::before, .page .anthem-play.playing::after { animation: none; }
+}

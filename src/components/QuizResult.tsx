@@ -3,6 +3,7 @@ import { loadBest, saveBest, type MiniGame } from '../lib/storage';
 import { tally } from '../lib/tally';
 import { Confetti } from './Flair';
 import { Page } from './Page';
+import '../quiz.css';
 
 /** Keeps the personal best of a mini-game and counts its games. `fewest` is for games where less is better. */
 export function useBest(game: MiniGame, fewest = false) {

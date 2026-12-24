@@ -4,6 +4,7 @@ import { picturesAvailable } from '../lib/pictures';
 import { AnthemIcon, CapitalIcon, FlagIcon, GlobeIcon, NeighboursIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon, WhoIcon } from './HomeArt';
 import { Page } from './Page';
 import '../help.css';
+import '../quiz.css';
 
 const ICONS: Record<string, ReactNode> = {
   flags: <FlagIcon />, anthems: <AnthemIcon />, satellite: <SatelliteIcon />, route: <RouteIcon />, warmer: <ThermometerIcon />,

@@ -107,7 +107,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Flag quiz: guess the country',
     text: [
       'You see a flag and type the name of the country. Every game has ten random flags from almost 200 countries, from easy ones like Japan to hard ones like Kiribati.',
-      'The country names are suggested as you type, so spelling is no problem. Flags that look the same, such as Chad and Romania, count for both countries. Your best score is kept in your browser.',
+      'Spelling is no problem: small typos and other common names, such as Holland, are understood. Flags that look the same, such as Chad and Romania, count for both countries. Your best score is kept in your browser.',
       'Stuck on one? Ask for a hint. Hints tell you something about the country and do not cost points, so you also learn a little about places you have never heard of.',
       'Many flags come in families, and knowing them helps. A cross that sits left of the middle points to the Nordic countries. Red, green, yellow and black are common in Africa, and red, white, black and green in the Arab world. Stars, suns and birds are often what sets two similar flags apart.',
     ],
@@ -125,7 +125,7 @@ export const LANDINGS: Landing[] = [
       'You see the outline of a country, without a map around it, and type its name. Every game has ten random countries.',
       'North is always up, but the shapes are not to scale: a small country fills the screen just like a large one. Look for coastlines, straight borders and odd corners. Your best score is kept in your browser.',
       'Italy and Chile are easy to spot. Countries without a coast are harder, because their borders follow rivers and mountains that you do not see here. Long straight lines are often borders that were once drawn on a map, as in much of northern Africa. A ragged edge is usually a coast with bays and islands. Faraway islands are left out.',
-      'If you have no idea, ask for a hint. Hints are free. The names are suggested while you type, so you do not need to know how to spell them.',
+      'If you have no idea, ask for a hint. Hints are free. Small typos and other common names are understood, so you do not need to spell everything right.',
     ],
     faq: [
       ['Are the country shapes to scale?', 'No. Every country fills the same space, so size does not give it away. North is always up.'],
@@ -141,7 +141,7 @@ export const LANDINGS: Landing[] = [
       'You hear the first half minute of a national anthem and type the name of the country. Every game has ten random anthems, from the ones you know from football matches and the Olympics to ones you have probably never heard.',
       'Most recordings are played without singing, so the language does not give the answer away. Listen to the style instead. Many European anthems sound like a hymn or a march, and several in South America open like an opera, with a long introduction. Elsewhere you may hear local instruments or scales.',
       'Some countries share a melody. Finland and Estonia do, and so do the United Kingdom and Liechtenstein. In those cases both answers count.',
-      'You can pause and play the anthem again as often as you like. Hints are free, and the names of the countries are suggested as you type. Your best score is kept in your browser.',
+      'You can pause and play the anthem again as often as you like. Hints are free, and small typos in the names are no problem. Your best score is kept in your browser.',
     ],
     faq: [
       ['Which countries share the same anthem?', 'Cyprus uses the anthem of Greece. Finland and Estonia share a melody, as do the United Kingdom and Liechtenstein, and Tanzania and Zambia. Part of the South African anthem has that last melody too.'],
@@ -191,7 +191,7 @@ export const LANDINGS: Landing[] = [
       'It has a navy but no coast. Which country is it? In this quiz you name ten countries from facts about their history, nature, food and inventions.',
       'You start with one clue. A right answer is then worth four points. If you do not know it, ask for the next clue, which costs one point. The third clue tells you the part of the world and the number of neighbours, and the last one gives the capital.',
       'A wrong answer also costs a point and brings up the next clue, so a wild guess is not free. When you see the answer, all clues appear next to the shape of the country, so you can see what you missed.',
-      'The questions cover almost 200 countries, from the largest to the smallest. Country names are suggested while you type, and your best score is kept in your browser.',
+      'The questions cover almost 200 countries, from the largest to the smallest. Small typos are understood, and your best score is kept in your browser.',
     ],
     faq: [
       ['How many points can I get?', 'Forty: four for each of the ten countries, if you know them all from the first clue.'],

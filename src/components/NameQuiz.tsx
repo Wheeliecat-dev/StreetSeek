@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { hintsFor } from '../lib/hints';
-import { draw } from '../lib/quizzes';
+import { draw, flagUrl } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import { loadBest, saveBest, type Quiz } from '../lib/storage';
 import { tally } from '../lib/tally';
@@ -8,6 +8,8 @@ import type { Country } from '../types/game';
 import { Confetti } from './Flair';
 import { NameForm } from './NameForm';
 import { Page } from './Page';
+import { QuizMark } from './QuizMark';
+import '../quiz.css';
 
 interface Answer {
   country: Country;
@@ -89,9 +91,10 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
         <ol className="breakdown challenge">
           {answers.map((a) => (
             <li key={a.country.code}>
-              <span>{a.country.name}</span>
+              <span><img className="stat-flag" src={flagUrl(a.country.code)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />{a.country.name}</span>
               {a.guess && a.guess !== a.country && <span className="dim">{a.guess.name}</span>}
               <b>{isRight(a) ? 'Right' : a.guess ? 'Wrong' : 'Skipped'}</b>
+              <QuizMark right={isRight(a)} />
             </li>
           ))}
         </ol>
@@ -104,10 +107,16 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
       <div className="quiz">
         {children(country, shown)}
         <div className="quiz-side">
-          <p className="dim">{thing[0].toUpperCase() + thing.slice(1)} {index + 1} of {asked.length}, {right} right</p>
+          <ol className="quiz-dots" aria-hidden="true">
+            {asked.map((c, i) => {
+              const a = answers[i];
+              return <li key={c.code} className={a ? `${isRight(a) ? 'right' : 'wrong'}${a === last ? ' latest' : ''}` : i === index ? 'now' : undefined} />;
+            })}
+          </ol>
+          <p className="quiz-count">{thing[0].toUpperCase() + thing.slice(1)} {index + 1} of {asked.length}, {right} right</p>
           {shown ? (
             <div aria-live="polite">
-              <h2>{isRight(last) ? 'Right.' : `It’s ${country.name}.`}</h2>
+              <h2 className="quiz-verdict"><QuizMark right={isRight(last)} />{isRight(last) ? 'Right.' : `It’s ${country.name}.`}</h2>
               <p>{!last.guess ? 'You skipped this one.' : !isRight(last) ? `You said ${last.guess.name}.` : last.guess === country ? `This is ${country.name}.` : `This is ${country.name}. ${last.guess.name} has the same ${thing}, so that counts.`}</p>
               {about?.(country)}
               <button key={index} className="btn primary" autoFocus onClick={() => setShown(false)}>
