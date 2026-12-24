@@ -71,7 +71,7 @@ export default function App() {
 
 function Main({ data }: { data: GameData }) {
   const route = useRoute();
-  const landing = landingFor(route[0]);
+  const landing = landingFor(route);
   useEffect(() => { document.title = (landing ?? HOME).title; }, [landing]);
   useEffect(tallySource, []);
   useEffect(() => tally('view', route[0] || 'home'), [route[0]]);
@@ -268,9 +268,8 @@ function Main({ data }: { data: GameData }) {
       return <DailyPage account={account} countries={data.countries} units={settings.units} busy={busy} onPlay={(d) => void playDaily(d)} />;
     }
     if (route[0] === 'outlines') return <OutlinePage countries={data.countries} />;
-    if (landing && (route[0] === 'walks' || (route[0] === 'satellite' && picturesAvailable))) {
-      const mode = route[0] === 'walks' ? 'video' : 'satellite';
-      return <ModePage landing={landing} busy={busy} onPlay={() => void play({ mode })} />;
+    if (landing?.modes && (route[0] !== 'satellite' || picturesAvailable)) {
+      return <ModePage key={landing.path} landing={landing} modes={landing.modes} data={data} suggested={suggested} busy={busy} onPlay={(config) => void play(config)} />;
     }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'anthems') return <AnthemPage countries={data.countries} />;

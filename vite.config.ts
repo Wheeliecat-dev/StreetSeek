@@ -10,11 +10,33 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 /** Puts the words of one page into index.html. */
 function fill(html: string, page: Landing): string {
   const url = SITE + page.path;
+  const organization = { '@id': `${SITE}#organization` };
+  const website = { '@id': `${SITE}#website` };
   const game = {
-    '@context': 'https://schema.org', '@type': ['VideoGame', 'WebApplication'], name: page === HOME ? HOME.name : `${page.name} on ${HOME.name}`,
+    '@type': ['VideoGame', 'WebApplication'], name: page === HOME ? HOME.name : `${page.name} on ${HOME.name}`,
     url, description: page.description, image: `${SITE}preview.png`, genre: 'Geography', inLanguage: 'en',
     applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+    publisher: organization, isPartOf: website,
+  };
+  const guide = {
+    '@type': 'WebPage', name: page.title, url, description: page.description, inLanguage: 'en',
+    publisher: organization, isPartOf: website,
+  };
+  const facts = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        ...organization, '@type': 'Organization', name: HOME.name, url: SITE, logo: `${SITE}favicon.svg`,
+        email: 'contact@streetseek.app',
+      },
+      { ...website, '@type': 'WebSite', name: HOME.name, url: SITE, inLanguage: 'en', publisher: organization },
+      page.guide ? guide : game,
+      ...(page === HOME ? [] : [{
+        '@type': 'BreadcrumbList',
+        itemListElement: [HOME, page].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: SITE + p.path })),
+      }]),
+    ],
   };
   const head = `<title>${escape(page.title)}</title>
     <meta name="description" content="${escape(page.description)}" />
@@ -22,7 +44,7 @@ function fill(html: string, page: Landing): string {
     <meta property="og:title" content="${escape(page.title)}" />
     <meta property="og:description" content="${escape(page.description)}" />
     <meta property="og:url" content="${url}" />
-    <script type="application/ld+json">${JSON.stringify(game).replace(/</g, '\\u003c')}</script>`;
+    <script type="application/ld+json">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script>`;
   const links = [HOME, ...LANDINGS].filter((l) => l !== page)
     .map((l) => `<a href="/${l.path}">${escape(l === HOME ? 'Guess the street' : l.name)}</a>`).join('\n        ');
   const intro = `<h1>${escape(page.heading)}</h1>

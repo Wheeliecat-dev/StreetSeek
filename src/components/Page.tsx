@@ -9,7 +9,7 @@ import { Report } from './Report';
 
 /** Frame shared by every screen that is not the menu or a game. */
 export function Page({ title, children }: { title: string; children: React.ReactNode }) {
-  const landing = landingFor(useRoute()[0]);
+  const landing = landingFor(useRoute());
   return (
     <main className="page">
       <header className="page-header">
