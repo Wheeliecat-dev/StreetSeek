@@ -20,6 +20,10 @@ export interface Mark { color: string; label?: string }
 
 const NO_MARKS: ReadonlyMap<string, Mark> = new Map();
 
+/** Marks groups of countries, given by code. In more than one group, the last one counts. */
+export const lightUp = (countries: Map<string, Country>, groups: [Iterable<string>, string][]): Map<string, Mark> =>
+  new Map(groups.flatMap(([codes, color]) => [...codes].map((code) => [code, { color, label: countries.get(code)?.name }])));
+
 interface Props {
   countries: Map<string, Country>;
   marks?: ReadonlyMap<string, Mark>;

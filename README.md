@@ -28,15 +28,15 @@ npm run dev
 | Video walks | Five cities, each shown as a walking video. Also for duels |
 | Satellite view | Five places from above, about 10 km across. Also for duels |
 | Daily challenge | Five video walks, the same for everyone, once a day |
-| Outlines | Name ten countries by their shape |
-| Guess the flag | Name ten countries by their flag |
+| Outlines | Name ten countries by their shape. Also for duels |
+| Guess the flag | Name ten countries by their flag. Also for duels |
 | Guess the anthem | Name ten countries by the first half minute of their anthem |
-| Border route | Get from one country to another by naming the ones between, three times |
-| Warmer, colder | Find one hidden country from distances and directions |
-| Who am I? | Name ten countries from facts. Every further clue costs a point |
+| Border route | Get from one country to another by naming the ones between, three times. Also for duels |
+| Warmer, colder | Find one hidden country from distances and directions. Also for duels |
+| Who am I? | Name ten countries from facts. Every further clue costs a point. Also for duels |
 | Same country? | Two streets side by side, until the first miss |
-| Capitals | Pin five capitals on a map without names |
-| Neighbours | Name all neighbours of five countries against the clock |
+| Capitals | Pin five capitals on a map without names. Also for duels |
+| Neighbours | Name all neighbours of five countries against the clock. Also for duels |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.
@@ -152,12 +152,21 @@ three, with a rematch afterwards. The server decides everything:
 - Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
-The mini-games work in duels too. In Outlines and Guess the flag, a round is a country to name:
+Most mini-games work in duels too. Both players get the same question, worth 5,000 points at most:
 
-- A right answer is worth 5,000 points at once, going down to 2,500 when time is up. A wrong or skipped one scores zero.
-- A country name that is typed but not sent still counts when time is up.
+| Mini-game | Points |
+| --- | --- |
+| Outlines, Guess the flag | 5,000 for a right answer at once, down to 2,500 when time is up. One answer |
+| Who am I? | The same, with the clues spread over the round. One answer |
+| Warmer, colder | The same, for the moment you find the country. As many guesses as you like |
+| Capitals | By the distance of the pin, as for streets |
+| Neighbours | 4,000 shared between all neighbours, and up to 1,000 for speed if you name every one |
+| Border route | 4,500 for a shortest route, 500 less for each extra country, and up to 500 for speed |
+
+- What is typed or named but not handed in still counts when time is up.
 - Like the solo quizzes, these duels do not count for statistics, badges or XP.
-- `private.quiz_pool()` lists the countries. `npm run db:test` checks that it matches the lists in `src/lib`.
+- `private.quiz_pool()` lists the countries, and `private.capitals` and `private.borders` hold what the server needs to
+  check the answers. `npm run db:test` checks that they match the lists in `src/lib`.
 
 ### Ranked
 

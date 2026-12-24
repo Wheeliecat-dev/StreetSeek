@@ -240,6 +240,11 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .duel-shapes .quiz-shape { flex: 0 1 220px; height: 150px; padding: 18px; border-radius: 22px; }
 .duel-shapes.beside { padding: 150px 40px 40px min(500px, calc(100vw - 420px)); }
 .duel-shapes.beside .quiz-shape { flex: 1 1 100%; height: min(56vh, 480px); padding: 28px; }
+.duel-shapes.beside > div { flex: 1 1 100%; min-width: 0; }
+.duel-shapes .quiz-map { border-radius: 28px; }
+.duel-map { position: relative; display: grid; background: var(--night); }
+.duel-map .heat-key { position: absolute; z-index: 1; bottom: 16px; left: 50%; width: max-content; max-width: calc(100% - 32px); justify-content: center; margin: 0; padding: 8px 16px; border-radius: 20px; background: var(--night); translate: -50% 0; }
+.duel-rules { max-width: 34rem; color: var(--haze); }
 /* Messages stay clear of the question. */
 .duel-quiz-round.duel-status { top: auto; bottom: 20px; }
 @media (max-width: 760px) {
@@ -248,6 +253,8 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
   .duel-shapes.beside { padding: 84px 16px 48px; }
   .duel-shapes.beside .quiz-shape { height: 100%; }
 }
+@media (min-width: 761px) { .final .quiz-map { height: 100%; } }
+@media (max-width: 480px) { .duel-card .score { font-size: 2.1rem; } }
 
 /* Mini-games on a map without names */
 .quiz-map { height: min(56vh, 480px); border-radius: 28px; background: var(--night); }
@@ -274,8 +281,12 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .same-answer .row { justify-content: center; }
 @media (max-width: 760px) {
   .quiz-map { height: 38dvh; }
+  /* Leaves room for the clock, the points and the buttons. */
+  :is(.duel-quiz, .duel-shapes) .quiz-map { height: 29dvh; }
   .clues { min-height: 0; padding: 20px; }
   .clues ol { font-size: 1.1rem; }
+  .duel-shapes .clues ol { font-size: 1rem; }
+  .duel-shapes .clues .land-shape { display: none; }
   .same-views { grid-template-columns: 1fr; gap: 6px; margin-top: 16px; }
   .same-views figure > div { height: 27dvh; }
   .same-views .round-btn { width: 40px; height: 40px; }

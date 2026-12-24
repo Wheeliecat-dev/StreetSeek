@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
-import { neighboursOf } from '../lib/borders';
-import { capitalsOf } from '../lib/capitals';
-import { factsAbout } from '../lib/hints';
+import { cluesAbout } from '../lib/clues';
 import { draw, states } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import type { Country } from '../types/game';
@@ -15,17 +13,20 @@ const MAX_POINTS = 4;
 
 interface Result { country: Country; points: number }
 
-function whereabouts({ code, region }: Country): string {
-  const place = region.startsWith('Seven seas') ? 'an ocean, far from any continent'
-    : region === 'Australia and New Zealand' ? 'Oceania' : region === 'Caribbean' ? 'the Caribbean' : region;
-  const count = neighboursOf(code).size;
-  return `It lies in ${place} and ${count ? `has ${count} ${count === 1 ? 'neighbour' : 'neighbours'} on land` : 'has no neighbours on land'}.`;
+/** The clues so far, and the shape of the country once it is known. */
+export function Clues({ clues, country }: { clues: string[]; country?: Country }) {
+  const shape = useMemo(() => country && [country], [country]);
+  return (
+    <div className="clues">
+      <ol aria-live="polite">{clues.map((c) => <li key={c}>{c}</li>)}</ol>
+      {shape && <LandShape key={shape[0].code} countries={shape} detail={300} />}
+    </div>
+  );
 }
 
 /** Ten countries to name from facts, with fewer points for every fact needed. */
 export function WhoPage({ countries }: { countries: Map<string, Country> }) {
   const pool = useMemo(() => states(countries.values()), [countries]);
-  const capitals = useMemo(() => new Map(capitalsOf(countries).map((c) => [c.country.code, c.city])), [countries]);
   const [asked, setAsked] = useState(() => draw(pool));
   const [results, setResults] = useState<Result[]>([]);
   const [given, setGiven] = useState(1);
@@ -36,11 +37,7 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
   const index = results.length - (shown ? 1 : 0);
   const country: Country | undefined = asked[index];
   const total = results.reduce((sum, r) => sum + r.points, 0);
-  const clues = useMemo(() => {
-    if (!country) return [];
-    const capital = capitals.get(country.code);
-    return [...factsAbout(country.code), whereabouts(country), ...(capital ? [`Its capital is ${capital}.`] : [])];
-  }, [country, capitals]);
+  const clues = useMemo(() => (country ? cluesAbout(country) : []), [country]);
 
   const settle = (points: number) => {
     play(points ? 'good' : 'miss');
@@ -79,10 +76,7 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
   return (
     <Page title="Which country am I?">
       <div className="quiz">
-        <div className="clues">
-          <ol aria-live="polite">{clues.slice(0, shown ? clues.length : given).map((c) => <li key={c}>{c}</li>)}</ol>
-          {shown && <LandShape key={country.code} countries={[country]} detail={300} />}
-        </div>
+        <Clues clues={shown ? clues : clues.slice(0, given)} country={shown ? country : undefined} />
         <div className="quiz-side">
           <p className="dim">Country {index + 1} of {asked.length}, {total} points</p>
           {shown ? (

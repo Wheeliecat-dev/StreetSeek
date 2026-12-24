@@ -1,0 +1,349 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { isLinked, neighboursOf, routeBetween } from '../lib/borders';
+import { capitalsOf } from '../lib/capitals';
+import { cluesAbout } from '../lib/clues';
+import type { DuelRound, Quiz, Result } from '../lib/duel';
+import { placeName } from '../lib/format';
+import { COLORS } from '../lib/leaflet';
+import { cornersOf } from '../lib/mainland';
+import { states } from '../lib/quizzes';
+import { play } from '../lib/sound';
+import type { Country, LatLng, Settings } from '../types/game';
+import { Flag } from './FlagPage';
+import { NameForm } from './NameForm';
+import { notANeighbour } from './NeighboursPage';
+import { Outline } from './OutlinePage';
+import { lightUp, QuizMap } from './QuizMap';
+import { cornersOfRoute, notAStop, routeColors, several } from './RoutePage';
+import { HeatMap, Tries, TryHint, tryOf, type Try } from './WarmerPage';
+import { Clues } from './WhoPage';
+
+interface QuestionProps {
+  quiz: Quiz;
+  round: DuelRound;
+  countries: Map<string, Country>;
+  units: Settings['units'];
+  /** How long a round takes. */
+  seconds: number;
+  /** Seconds to go, or null before the start. */
+  left: number | null;
+  /** Whether an answer still counts. */
+  open: boolean;
+  /** Sends the one answer of this round, as a call to the server. */
+  onAnswer: (call: string, args: Record<string, unknown>) => void;
+  onReady: () => void;
+  onUnavailable: () => void;
+}
+
+/** A mini-game round that is being played. */
+export function DuelQuestion(props: QuestionProps) {
+  const { quiz, onReady } = props;
+  // Only flags have something to load.
+  useEffect(() => {
+    if (quiz.id !== 'flags') onReady();
+    // Once per question. The callbacks are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  switch (quiz.id) {
+    case 'capitals': return <CapitalQuestion {...props} />;
+    case 'warmer': return <HiddenQuestion {...props} />;
+    case 'neighbours': return <NeighbourQuestion {...props} />;
+    case 'route': return <RouteQuestion {...props} />;
+    default: return <NameQuestion {...props} />;
+  }
+}
+
+/** What to look at on one side, what to do on the other. */
+function Sides({ look, title, children }: { look: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <div className="duel-quiz">
+      <div className="quiz">
+        {look}
+        <div className="quiz-side"><h2>{title}</h2>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Hands in what is there when time is up. */
+function useTimeUp(left: number | null, send: () => void) {
+  useEffect(() => {
+    if (left === 0) send();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left]);
+}
+
+/** One name for an outline, a flag or a few clues. */
+function NameQuestion({ quiz, round, countries, seconds, left, open, onAnswer, onReady, onUnavailable }: QuestionProps) {
+  const country = countries.get(round.locationId)!;
+  const pool = useMemo(() => quiz.pool(countries), [quiz.id, countries]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clues = useMemo(() => (quiz.id === 'whoami' ? cluesAbout(country) : []), [quiz.id, country]);
+  const [typed, setTyped] = useState<Country>();
+  const name = (guess: Country | null) => onAnswer('duel_name', { p_country: guess?.code ?? null });
+  // A name that was never sent still counts.
+  useTimeUp(left, () => typed && name(typed));
+
+  const every = seconds / Math.max(1, clues.length);
+  const given = Math.min(clues.length, 1 + Math.floor((seconds - (left ?? seconds)) / every));
+  const look = quiz.id === 'whoami' ? <Clues clues={clues.slice(0, given)} />
+    : quiz.id === 'flags' ? <Flag country={country} shown={false} onLoad={onReady} onError={onUnavailable} />
+    : <Outline country={country} shown={false} />;
+  return (
+    <Sides look={look} title={quiz.title}>
+      {quiz.id === 'whoami' && (
+        <p>{given < clues.length ? `Next clue in ${Math.ceil(given * every - (seconds - (left ?? seconds)))} seconds.` : 'That was the last clue.'} You have one answer.</p>
+      )}
+      <NameForm countries={countries} pool={pool} disabled={!open} onAnswer={name} onTyping={setTyped} />
+    </Sides>
+  );
+}
+
+function CapitalQuestion({ round, countries, left, open, onAnswer }: QuestionProps) {
+  const [capital] = useMemo(() => capitalsOf(countries).filter((c) => c.country.code === round.locationId), [countries, round.locationId]);
+  const [pin, setPin] = useState<LatLng | null>(null);
+  const lock = () => { if (pin) onAnswer('duel_guess', { p_latitude: pin.lat, p_longitude: pin.lng }); };
+  // A pin that was never locked in still counts.
+  useTimeUp(left, lock);
+
+  const place = (at: LatLng) => {
+    play('pin');
+    setPin(at);
+  };
+  return (
+    <Sides
+      title={capital.city}
+      look={<QuizMap countries={countries} pin={pin} onPin={open ? place : undefined} label="Map of the world without names. Click to place your pin." />}
+    >
+      <p>{pin ? 'You can still move your pin.' : 'Click the map to place your pin. Zoom in to be more exact.'}</p>
+      <button className="btn primary" data-sound="lock" disabled={!pin || !open} onClick={lock}>{pin ? 'Lock in guess' : 'Mark the map'}</button>
+    </Sides>
+  );
+}
+
+/** The quizzes where a player goes on naming countries. `skip` hands in what there is. */
+function NameMore({ countries, open, said, skip, onName, onDone }: {
+  countries: Map<string, Country>; open: boolean; said: ReactNode; skip: string; onName: (guess: Country) => void; onDone: () => void;
+}) {
+  const [asked, setAsked] = useState(0);
+  const pool = useMemo(() => states(countries.values()), [countries]);
+  const answer = (guess: Country | null) => {
+    setAsked(asked + 1);
+    if (guess) onName(guess);
+    else onDone();
+  };
+  return (
+    <>
+      <NameForm key={asked} countries={countries} pool={pool} disabled={!open} onAnswer={answer} skip={skip} />
+      <p aria-live="polite">{said}</p>
+    </>
+  );
+}
+
+const codesOf = (tries: Try[]) => tries.map((t) => t.country.code);
+
+function HiddenQuestion({ round, countries, units, left, open, quiz, onAnswer }: QuestionProps) {
+  const secret = countries.get(round.locationId)!;
+  const [tries, setTries] = useState<Try[]>([]);
+  const [said, setSaid] = useState('');
+  const [found, setFound] = useState(false);
+  const last = tries.at(-1);
+  const send = (codes: string[]) => onAnswer('duel_list', { p_countries: codes });
+  useTimeUp(left, () => send(codesOf(tries)));
+
+  const guess = (country: Country) => {
+    if (country === secret) {
+      play('good');
+      setFound(true);
+      return send([...codesOf(tries), secret.code]);
+    }
+    if (tries.some((t) => t.country === country)) return setSaid(`You already tried ${country.name}.`);
+    play('pin');
+    setSaid('');
+    setTries([...tries, tryOf(country, secret)]);
+  };
+  return (
+    <Sides title={found ? `Yes, ${secret.name}.` : quiz.title} look={<HeatMap countries={countries} tries={tries} secret={found ? secret : undefined} units={units} />}>
+      <NameMore
+        countries={countries} open={open} skip="Give up" onName={guess} onDone={() => send(codesOf(tries))}
+        said={found ? `Found at guess ${tries.length + 1}.` : said || (last ? <TryHint last={last} /> : 'Start with any country.')}
+      />
+      <Tries tries={tries} units={units} />
+    </Sides>
+  );
+}
+
+const namesOf = (codes: Iterable<string>, countries: Map<string, Country>) => [...codes].map((c) => countries.get(c)?.name ?? c).join(', ');
+
+function NeighbourQuestion({ round, countries, left, open, onAnswer }: QuestionProps) {
+  const country = countries.get(round.locationId)!;
+  const [found, setFound] = useState<string[]>([]);
+  const [said, setSaid] = useState('');
+  const total = neighboursOf(country.code).size;
+  const send = (codes: string[]) => onAnswer('duel_list', { p_countries: codes });
+  useTimeUp(left, () => send(found));
+
+  const marks = useMemo(() => lightUp(countries, [[found, COLORS.caught], [[country.code], COLORS.actual]]), [countries, found, country]);
+  const view = useMemo(() => cornersOf([country]), [country]);
+  const name = (guess: Country) => {
+    const refusal = notANeighbour(guess, country, found);
+    if (refusal) return setSaid(refusal);
+    const next = [...found, guess.code];
+    setFound(next);
+    setSaid(`Yes, ${guess.name}.`);
+    if (next.length < total) return play('pin');
+    play('good');
+    send(next);
+  };
+  return (
+    <Sides title={country.name} look={<QuizMap countries={countries} marks={marks} view={view} label={`Map with ${country.name} lit up`} />}>
+      <p>{found.length} of {total} neighbours found</p>
+      <NameMore countries={countries} open={open} said={said} skip="Hand in" onName={name} onDone={() => send(found)} />
+      {found.length > 0 && <p className="dim">{namesOf(found, countries)}</p>}
+    </Sides>
+  );
+}
+
+function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps) {
+  const route = useMemo(() => routeBetween(round.locationId, round.to!)!, [round.locationId, round.to]);
+  const [named, setNamed] = useState<string[]>([]);
+  const [said, setSaid] = useState('');
+  const send = (codes: string[]) => onAnswer('duel_list', { p_countries: codes });
+  useTimeUp(left, () => send(named));
+
+  const marks = useMemo(() => lightUp(countries, routeColors(route, named)), [countries, route, named]);
+  const view = useMemo(() => cornersOfRoute(route, countries), [route, countries]);
+  const title = `${namesOf([route.from], countries)} to ${namesOf([route.to], countries)}`;
+  const name = (guess: Country) => {
+    const refusal = notAStop(guess, route, named);
+    if (refusal) return setSaid(refusal);
+    const next = [...named, guess.code];
+    setNamed(next);
+    if (isLinked(route.from, route.to, next)) {
+      play('good');
+      setSaid('You are there.');
+      return send(next);
+    }
+    play('pin');
+    setSaid(`${guess.name} is ${route.shortest.has(guess.code) ? '' : 'not '}on a shortest route.`);
+  };
+  return (
+    <Sides title={title} look={<QuizMap countries={countries} marks={marks} view={view} label={`Map with ${title.replace(' to ', ' and ')} lit up`} />}>
+      <p>Name the countries between them. The shortest route has {several(route.between, 'country', 'countries')}.</p>
+      <NameMore countries={countries} open={open} said={said} skip="Give up" onName={name} onDone={() => send(named)} />
+      {named.length > 0 && <p className="dim">Named so far: {namesOf(named, countries)}</p>}
+    </Sides>
+  );
+}
+
+/** What a finished round was about. */
+export function placeOf(round: DuelRound, quiz: Quiz | null, countries: Map<string, Country>): string {
+  const { country, place } = round.location!;
+  if (quiz?.id === 'capitals') return `${place}, ${namesOf([country], countries)}`;
+  if (quiz?.id === 'route') return `${namesOf([country], countries)} to ${namesOf([round.to!], countries)}`;
+  return placeName(round.location!, countries);
+}
+
+/** What one player did in a finished round, in a few words. Capitals are about distance instead. */
+export function describe(quiz: Quiz, round: DuelRound, result: Result | null, countries: Map<string, Country>): string {
+  const list = result?.list ?? [];
+  const { country } = round.location!;
+  const after = `after ${((result?.ms ?? 0) / 1000).toFixed(1)} seconds`;
+  if (quiz.id === 'neighbours') {
+    const all = neighboursOf(country);
+    const found = list.filter((c) => all.has(c)).length;
+    return found === all.size ? `All ${found}, ${after}` : `${found} of ${all.size} named`;
+  }
+  if (quiz.id === 'route') {
+    if (!result?.correct) return 'Did not get there';
+    const extra = list.length - routeBetween(country, round.to!)!.between;
+    return `${extra ? `${several(extra, 'country', 'countries')} more than needed` : 'Shortest route'}, ${after}`;
+  }
+  if (quiz.id === 'warmer' && list.length) {
+    return result?.correct ? `Found at guess ${list.length}, ${after}` : `Not found in ${several(list.length, 'guess', 'guesses')}`;
+  }
+  return result?.named ? `${namesOf([result.named], countries)} ${after}` : 'No answer';
+}
+
+interface AnswerProps {
+  quiz: Quiz;
+  countries: Map<string, Country>;
+  opponent: string;
+}
+
+/** What the colours on a map mean. */
+const Key = ({ colors }: { colors: [string, string][] }) => (
+  <ul className="heat-key">{colors.map(([color, text]) => <li key={text}><i style={{ background: color }} />{text}</li>)}</ul>
+);
+
+/** The answer to one question, next to the points. */
+export function QuizAnswer({ quiz, round, countries, units, opponent }: AnswerProps & { round: DuelRound; units: Settings['units'] }) {
+  const country = countries.get(round.location!.country)!;
+  switch (quiz.id) {
+    case 'flags': return <Flag country={country} shown />;
+    case 'whoami': return <Clues clues={cluesAbout(country)} country={country} />;
+    case 'warmer': return <HiddenAnswer round={round} secret={country} countries={countries} units={units} />;
+    case 'neighbours':
+    case 'route': return <NamedAnswer round={round} country={country} countries={countries} opponent={opponent} />;
+    default: return <Outline country={country} shown />;
+  }
+}
+
+function HiddenAnswer({ round, secret, countries, units }: { round: DuelRound; secret: Country; countries: Map<string, Country>; units: Settings['units'] }) {
+  const tries = useMemo(
+    () => (round.mine?.list ?? []).flatMap((c) => (c !== secret.code && countries.has(c) ? [tryOf(countries.get(c)!, secret)] : [])),
+    [round.n], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  return <HeatMap countries={countries} tries={tries} secret={secret} units={units} wide />;
+}
+
+/** Neighbours or stops on a route, in the colours of who named them. */
+function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound; country: Country; countries: Map<string, Country>; opponent: string }) {
+  const { marks, view, missed } = useMemo(() => {
+    const route = round.to ? routeBetween(country.code, round.to) : null;
+    const right = route ? route.example : [...neighboursOf(country.code)];
+    const [mine, theirs] = [round.mine?.list ?? [], round.theirs?.list ?? []];
+    return {
+      marks: lightUp(countries, [
+        [right, COLORS.line], [theirs, COLORS.rival], [mine, COLORS.guess], [mine.filter((c) => theirs.includes(c)), COLORS.caught],
+        [[country.code, ...(round.to ? [round.to] : [])], COLORS.actual],
+      ]),
+      view: route ? cornersOfRoute(route, countries) : cornersOf([country]),
+      missed: right.some((c) => !mine.includes(c) && !theirs.includes(c)),
+    };
+  }, [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div>
+      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries you both named" />
+      <Key colors={[[COLORS.caught, 'Both of you'], [COLORS.guess, 'Only you'], [COLORS.rival, `Only ${opponent}`], ...(missed ? [[COLORS.line, 'Neither of you'] as [string, string]] : [])]} />
+    </div>
+  );
+}
+
+/** Every question of a match that is over: the flags or shapes, or a map that shows who was better where. */
+export function QuizAnswers({ quiz, rounds, countries, opponent }: AnswerProps & { rounds: DuelRound[] }) {
+  const { marks, view } = useMemo(() => {
+    const places = (keep: (lead: number) => boolean) => rounds
+      .filter((r) => keep((r.mine?.score ?? 0) - (r.theirs?.score ?? 0)))
+      .flatMap((r) => [r.location!.country, ...(r.to ? [r.to] : [])]);
+    return {
+      marks: lightUp(countries, [[places((lead) => lead === 0), COLORS.actual], [places((lead) => lead > 0), COLORS.guess], [places((lead) => lead < 0), COLORS.rival]]),
+      view: cornersOf(places(() => true).flatMap((c) => countries.get(c) ?? [])),
+    };
+  }, [rounds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (quiz.id === 'flags' || quiz.id === 'outlines') {
+    return (
+      <div className="map duel-shapes">
+        {rounds.map((r) => {
+          const country = countries.get(r.location!.country)!;
+          return quiz.id === 'flags' ? <Flag key={r.n} country={country} shown /> : <Outline key={r.n} country={country} shown />;
+        })}
+      </div>
+    );
+  }
+  return (
+    <div className="duel-map">
+      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries in this match" />
+      <Key colors={[[COLORS.guess, 'You did better'], [COLORS.rival, `${opponent} did better`], [COLORS.actual, 'Even']]} />
+    </div>
+  );
+}

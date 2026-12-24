@@ -95,7 +95,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Geography duels: same places, same clock',
     text: [
       'In a duel two players get the same rounds at the same time, and the most points win. Open a room, send your friend the link or the code, and start as soon as you are both there. Duels are free, but both players need an account.',
-      'You choose what to play: real streets in the whole world or only in Europe, walking videos from cities, satellite pictures, flags or country outlines. You also set the time per round, from 30 seconds to five minutes, and whether you play one match or the best of three.',
+      'You choose what to play: real streets in the whole world or only in Europe, walking videos from cities, satellite pictures or one of seven quizzes, about flags, outlines, capitals, borders and hidden countries. You also set the time per round, from 30 seconds to five minutes, and whether you play one match or the best of three.',
       'After every round you see both guesses next to the right answer, so you find out who recognised the road signs and who was just lucky. Afterwards you can ask for a rematch.',
       'Nobody around to play with? In ranked you meet an opponent of about your own strength, win or lose rank points, and climb from Bronze to Diamond.',
     ],
@@ -157,7 +157,7 @@ export const LANDINGS: Landing[] = [
       'You get two countries and name the ones that lie between them, until you can travel from the first to the second without crossing the sea. From Portugal to Poland, for example, you can go through Spain, France and Germany.',
       'A game has three routes. The first needs two countries in between, the second three and the third five. Every route is worth ten points, and each country more than needed costs one.',
       'You can name the countries in any order. The map shows all borders but no names, and colours every country you add: green when it lies on a shortest route, purple when it does not. There is often more than one shortest route, and all of them count.',
-      'Large countries save steps. Russia, China, Brazil and the Democratic Republic of the Congo each have nine neighbours or more, so a route through one of them is often the quickest.',
+      'Large countries save steps. Russia, China, Brazil and the Democratic Republic of the Congo each have nine neighbours or more, so a route through one of them is often the quickest. In a duel you and a friend get the same two countries, and the shorter route wins.',
     ],
     faq: [
       ['Do I have to find the shortest route?', 'No. Any unbroken route over land gets you there, but every country more than needed costs a point.'],
@@ -174,7 +174,7 @@ export const LANDINGS: Landing[] = [
       'One country is hidden on the world map. Name any country to start. The map colours it from cold blue to hot red, and you read how far it is from the hidden country and in which direction to go.',
       'Use that for your next guess, and keep closing in until you have found it. There is no limit to the number of guesses, but the fewer you need, the better. Your best game is kept in your browser, and you can play as often as you like.',
       'A good first guess lies in the middle of things. A country such as Turkey or Egypt tells you quickly whether to look in Europe, Asia or Africa. After two guesses, compare the distances: the hidden country has to fit both.',
-      'Distances run from border to border, so a country right next to the hidden one lights up red. Small island states are the hardest to find, because there is often nothing but sea around them.',
+      'Distances run from border to border, so a country right next to the hidden one lights up red. Small island states are the hardest to find, because there is often nothing but sea around them. You can also play this game as a duel, where you and a friend look for the same country and the faster one gets more points.',
     ],
     faq: [
       ['How is the distance measured?', 'In a straight line between the nearest borders of the two countries. The arrow points from the middle of one country to the middle of the other.'],
@@ -191,7 +191,7 @@ export const LANDINGS: Landing[] = [
       'It has a navy but no coast. Which country is it? In this quiz you name ten countries from facts about their history, nature, food and inventions.',
       'You start with one clue. A right answer is then worth four points. If you do not know it, ask for the next clue, which costs one point. The third clue tells you the part of the world and the number of neighbours, and the last one gives the capital.',
       'A wrong answer also costs a point and brings up the next clue, so a wild guess is not free. When you see the answer, all clues appear next to the shape of the country, so you can see what you missed.',
-      'The questions cover almost 200 countries, from the largest to the smallest. Small typos are understood, and your best score is kept in your browser.',
+      'The questions cover almost 200 countries, from the largest to the smallest. Small typos are understood, and your best score is kept in your browser. In a duel with a friend the clues appear by themselves, and the sooner you answer, the more points you get.',
     ],
     faq: [
       ['How many points can I get?', 'Forty: four for each of the ten countries, if you know them all from the first clue.'],
@@ -223,7 +223,7 @@ export const LANDINGS: Landing[] = [
       'You see the name of a capital city, such as Ouagadougou or Wellington, and put a pin on the world map where you think it is. A game has five capitals from all over the world.',
       'The map shows borders but no names, so you need to know the country and find it too. The closer your pin, the more points you get, up to 5,000 per capital and 25,000 per game.',
       'A capital is not always the largest city, and rarely in the exact middle of the country. Many of them lie on a coast or a river. Several countries built a new capital inland, among them Brazil, Nigeria, Australia and Kazakhstan.',
-      'You can zoom in before you place the pin and move it until you lock in your guess. Afterwards you see the right spot and the country it belongs to.',
+      'You can zoom in before you place the pin and move it until you lock in your guess. Afterwards you see the right spot and the country it belongs to. You can also duel a friend: you both look for the same capital, and the closest pin gets the most points.',
     ],
     faq: [
       ['Which capitals are in the quiz?', 'Those of 194 countries. Countries whose capital is disputed or on the move are left out.'],
@@ -240,7 +240,7 @@ export const LANDINGS: Landing[] = [
       'One country lights up on the map and the clock starts. Name every country that shares a land border with it before time runs out. A game has five countries.',
       'The more neighbours a country has, the more time you get: 20 seconds, plus eight for each neighbour. The map shows the borders without names, and colours every neighbour you find.',
       'Work your way around the border in one direction, so you do not skip anybody. The small ones are easy to forget: Andorra between France and Spain, Liechtenstein between Austria and Switzerland, or Lesotho, which lies completely inside South Africa.',
-      'When time is up you see which ones you missed. Once you know who borders whom, try Border route, where you link two countries by naming the ones between them.',
+      'When time is up you see which ones you missed. Once you know who borders whom, try Border route, where you link two countries by naming the ones between them. Both games can be played as a duel against a friend too.',
     ],
     faq: [
       ['Which country has the most neighbours?', 'China and Russia both have fourteen. Brazil, Germany and the Democratic Republic of the Congo follow with nine in this quiz. Brazil also borders French Guiana, a part of France.'],

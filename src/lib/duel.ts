@@ -1,26 +1,68 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Country, GameLocation, Guess, ModeId, Round } from '../types/game';
+import { neighboursOf } from './borders';
+import { capitalsOf } from './capitals';
 import { modeInfo, newRound } from './gameEngine';
 import { outlineCountries } from './outlines';
 import { states } from './quizzes';
 import { rpc } from './supabase';
 
-/** Mini-games about naming a country. In a duel, a round is then a question instead of a place. */
+interface QuizInfo {
+  name: string;
+  /** What one round is about. */
+  thing: string;
+  title: string;
+  rules: string;
+  /** The countries that can come up. */
+  pool: (countries: Map<string, Country>) => Country[];
+}
+
+const QUICK = 'You have one answer, and the sooner it comes, the more points it is worth.';
+
+/** Mini-games. In a duel, a round is then a question instead of a place. The server keeps the same lists and scores. */
 const QUIZZES = {
-  outlines: { name: 'Outlines', thing: 'Outline', title: 'Which country is this?', pool: outlineCountries },
-  flags: { name: 'Guess the flag', thing: 'Flag', title: 'Whose flag is this?', pool: states },
-} satisfies Record<string, { name: string; thing: string; title: string; pool: (countries: Iterable<Country>) => Country[] }>;
+  outlines: {
+    name: 'Outlines', thing: 'Outline', title: 'Which country is this?', pool: (all) => outlineCountries(all.values()),
+    rules: `Name the country by its shape. ${QUICK}`,
+  },
+  flags: {
+    name: 'Guess the flag', thing: 'Flag', title: 'Whose flag is this?', pool: (all) => states(all.values()),
+    rules: `Name the country by its flag. ${QUICK}`,
+  },
+  capitals: {
+    name: 'Capitals', thing: 'Capital', title: 'Where is this capital?', pool: (all) => capitalsOf(all).map((c) => c.country),
+    rules: 'Pin the capital on a map without names. The closer your pin, the more points.',
+  },
+  whoami: {
+    name: 'Who am I?', thing: 'Country', title: 'Which country am I?', pool: (all) => states(all.values()),
+    rules: `Name the country from its clues. A new clue appears every so often. ${QUICK}`,
+  },
+  warmer: {
+    name: 'Warmer, colder', thing: 'Country', title: 'Which country is hidden?', pool: (all) => states(all.values()),
+    rules: 'Find the hidden country. Guess as often as you like. The sooner you find it, the more points.',
+  },
+  neighbours: {
+    name: 'Neighbours', thing: 'Country', title: 'Who are the neighbours?',
+    pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size >= 2),
+    rules: 'Name all countries that border this one. Every neighbour gives points, with a bonus for naming all of them quickly.',
+  },
+  route: {
+    name: 'Border route', thing: 'Route', title: 'Which way over land?', pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size),
+    rules: 'Name the countries between start and finish. The shorter your route, the more points. Time only decides between equal routes.',
+  },
+} satisfies Record<string, QuizInfo>;
 export type DuelQuiz = keyof typeof QUIZZES;
 export type DuelMode = ModeId | DuelQuiz;
 
 /** The first one is the default. */
 export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz'];
-export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'satellite'];
+export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'capitals', 'whoami', 'warmer', 'neighbours', 'route', 'satellite'];
 
 const isQuiz = (mode: DuelMode): mode is DuelQuiz => mode in QUIZZES;
-export const quizOf = (mode: DuelMode) => (isQuiz(mode) ? { id: mode, ...QUIZZES[mode] } : null);
+export interface Quiz extends QuizInfo { id: DuelQuiz }
+export const quizOf = (mode: DuelMode): Quiz | null => (isQuiz(mode) ? { id: mode, ...QUIZZES[mode] } : null);
 export const duelModeName = (mode: DuelMode): string => (isQuiz(mode) ? QUIZZES[mode] : modeInfo(mode)).name;
-/** What one round is about: a street, an outline or a flag. */
+/** What one round is about, such as a street or a flag. */
 export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? 'Street';
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
@@ -40,10 +82,12 @@ export interface DuelPlayer {
   ratingChange?: number | null;
 }
 
-interface Result {
+export interface Result {
   guess: Guess | null;
   /** The country somebody named. Only in quizzes. */
   named?: string | null;
+  /** Everything they named, in the quizzes that take more than one country. */
+  list?: string[] | null;
   km: number | null;
   score: number;
   correct: boolean;
@@ -53,8 +97,10 @@ interface Result {
 /** Times are server times in milliseconds. */
 export interface DuelRound {
   n: number;
-  /** In quizzes, the code of the country to name. */
+  /** In quizzes, the code of the country it is about. */
   locationId: string;
+  /** Where a border route ends. */
+  to?: string | null;
   heading: number;
   startsAt: number | null;
   endsAt: number | null;

@@ -18,7 +18,58 @@ const HEAT: [number, string, string][] = [
   [5000, '#e6d9a8', 'Lukewarm'], [9000, '#7fb2ea', 'Cold'], [Infinity, '#5674d8', 'Freezing'],
 ];
 
-interface Try { country: Country; km: number; direction: ReturnType<typeof directionTo> }
+const heat = (km: number) => HEAT.find(([upTo]) => km <= upTo)!;
+
+export interface Try { country: Country; km: number; direction: ReturnType<typeof directionTo> }
+
+export const tryOf = (guess: Country, secret: Country): Try => ({
+  country: guess,
+  // The borders are a little rough, so countries that touch are listed apart.
+  km: neighboursOf(guess.code).has(secret.code) ? 0 : Math.max(1, gapKm(guess, secret)),
+  direction: directionTo(guess, secret),
+});
+
+interface HeatProps { tries: Try[]; units: Settings['units'] }
+
+/** Every guess in the colour of its distance, and the secret once it is given. `wide` keeps the whole world in sight and points at the secret. */
+export function HeatMap({ countries, tries, secret, units, wide = false }: HeatProps & { countries: Map<string, Country>; secret?: Country; wide?: boolean }) {
+  const marks = useMemo(() => {
+    const found = new Map<string, Mark>(tries.map((t) => [t.country.code, { color: heat(t.km)[1], label: `${t.country.name}: ${t.km ? formatDistance(t.km, units) : 'next to it'}` }]));
+    if (secret) found.set(secret.code, { color: FOUND, label: secret.name });
+    return found;
+  }, [tries, secret, units]);
+  const view = useMemo(() => (secret && !wide ? cornersOf([secret, ...countries.values()].filter((c) => c === secret || neighboursOf(secret.code).has(c.code))) : null), [secret, countries, wide]);
+  const answer = useMemo(() => {
+    if (!secret || !wide) return null;
+    const [a, b] = cornersOf([secret]);
+    return { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+  }, [secret, wide]);
+  return (
+    <div>
+      <QuizMap countries={countries} marks={marks} view={view} answer={answer} label="Map of the world, coloured by how close your guesses are" />
+      <ul className="heat-key">{HEAT.map(([km, color, name]) => <li key={km}><i style={{ background: color }} />{name}</li>)}</ul>
+    </div>
+  );
+}
+
+/** Which way to go from the last guess. */
+export const TryHint = ({ last }: { last: Try }) => <><b>{heat(last.km)[2]}.</b> From {last.country.name}, go {last.direction.name}.</>;
+
+/** The guesses, the closest first. */
+export function Tries({ tries, units }: HeatProps) {
+  if (!tries.length) return null;
+  return (
+    <ol className="breakdown tries">
+      {tries.toSorted((a, b) => a.km - b.km).map((t) => (
+        <li key={t.country.code}>
+          <span><i style={{ background: heat(t.km)[1] }} />{t.country.name}</span>
+          <span className="dim">{t.km ? formatDistance(t.km, units) : 'Next to it'}</span>
+          <b><svg viewBox="0 0 24 24" role="img" aria-label={t.direction.name} style={{ rotate: `${t.direction.degrees}deg` }}><path d="M12 3l7 9h-4.500v9h-5v-9H5Z" /></svg></b>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /** One hidden country to close in on. */
 export function WarmerPage({ countries, units }: { countries: Map<string, Country>; units: Settings['units'] }) {
@@ -29,15 +80,6 @@ export function WarmerPage({ countries, units }: { countries: Map<string, Countr
   const [end, setEnd] = useState<'found' | 'given up' | null>(null);
   const { best, record, start, finish } = useBest('warmer', true);
 
-  const heat = (km: number) => HEAT.find(([upTo]) => km <= upTo)!;
-  const away = (t: Try) => (t.km ? formatDistance(t.km, units) : 'Next to it');
-  const marks = useMemo(() => {
-    const found = new Map<string, Mark>(tries.map((t) => [t.country.code, { color: heat(t.km)[1], label: `${t.country.name}: ${t.km ? formatDistance(t.km, units) : 'next to it'}` }]));
-    if (end) found.set(secret.code, { color: FOUND, label: secret.name });
-    return found;
-  }, [tries, end, secret, units]);
-  const view = useMemo(() => (end ? cornersOf([secret, ...countries.values()].filter((c) => c === secret || neighboursOf(secret.code).has(c.code))) : null), [end, secret, countries]);
-  const nearest = [...tries].sort((a, b) => a.km - b.km);
   const last = tries[tries.length - 1];
 
   const answer = (guess: Country | null) => {
@@ -54,9 +96,7 @@ export function WarmerPage({ countries, units }: { countries: Map<string, Countr
     if (tries.some((t) => t.country === guess)) return setSaid(`You already tried ${guess.name}.`);
     play('pin');
     setSaid('');
-    // The borders are a little rough, so countries that touch are listed apart.
-    const km = neighboursOf(guess.code).has(secret.code) ? 0 : Math.max(1, gapKm(guess, secret));
-    setTries([...tries, { country: guess, km, direction: directionTo(guess, secret) }]);
+    setTries([...tries, tryOf(guess, secret)]);
   };
 
   const again = () => {
@@ -71,10 +111,7 @@ export function WarmerPage({ countries, units }: { countries: Map<string, Countr
     <Page title="Warmer or colder?">
       {end === 'found' && record && <Confetti />}
       <div className="quiz">
-        <div>
-          <QuizMap countries={countries} marks={marks} view={view} label="Map of the world, coloured by how close your guesses are" />
-          <ul className="heat-key">{HEAT.map(([km, color, name]) => <li key={km}><i style={{ background: color }} />{name}</li>)}</ul>
-        </div>
+        <HeatMap countries={countries} tries={tries} secret={end ? secret : undefined} units={units} />
         <div className="quiz-side">
           {end ? (
             <div aria-live="polite">
@@ -87,20 +124,10 @@ export function WarmerPage({ countries, units }: { countries: Map<string, Countr
             <>
               <p>{tries.length ? <span className="dim">Guess {count}{best > 0 && `, your best is ${best}`}</span> : 'A country is hidden on this map. Start with any country.'}</p>
               <NameForm key={`${tries.length}-${said}`} countries={countries} pool={pool} onAnswer={answer} skip="Give up" />
-              <p aria-live="polite">{said || (last && <><b>{heat(last.km)[2]}.</b> From {last.country.name}, go {last.direction.name}.</>)}</p>
+              <p aria-live="polite">{said || (last && <TryHint last={last} />)}</p>
             </>
           )}
-          {nearest.length > 0 && (
-            <ol className="breakdown tries">
-              {nearest.map((t) => (
-                <li key={t.country.code}>
-                  <span><i style={{ background: heat(t.km)[1] }} />{t.country.name}</span>
-                  <span className="dim">{away(t)}</span>
-                  <b><svg viewBox="0 0 24 24" role="img" aria-label={t.direction.name} style={{ rotate: `${t.direction.degrees}deg` }}><path d="M12 3l7 9h-4.500v9h-5v-9H5Z" /></svg></b>
-                </li>
-              ))}
-            </ol>
-          )}
+          <Tries tries={tries} units={units} />
         </div>
       </div>
       <p className="dim challenge-note">Distances run from border to border, and arrows from middle to middle. Faraway overseas parts are left out. This game does not count for statistics or badges.</p>

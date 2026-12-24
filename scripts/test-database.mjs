@@ -593,6 +593,144 @@ await test('a duel can be a quiz, which stays out of history, badges and XP', as
   await assert.rejects(call(cat, 'start_game', 'flags', null), /check constraint/);
 });
 
+await test('the server knows the same capitals and borders as the browser', async () => {
+  const quizzes = await vite.ssrLoadModule('/src/lib/quizzes.ts');
+  const { capitalsOf } = await vite.ssrLoadModule('/src/lib/capitals.ts');
+  const borders = await vite.ssrLoadModule('/src/lib/borders.ts');
+  const states = quizzes.states(data.countries.values()).map((c) => c.code);
+  const known = capitalsOf(data.countries);
+  const { rows } = await db.query('select country, city, latitude, longitude from private.capitals order by country');
+  assert.deepEqual(rows, known.map((c) => ({ country: c.country.code, city: c.city, latitude: c.at.lat, longitude: c.at.lng }))
+    .sort((a, b) => (a.country < b.country ? -1 : 1)));
+
+  const { rows: pairs } = await db.query('select a, b, overseas from private.borders');
+  const near = (code, overseas) => pairs.filter((p) => p.a === code && p.overseas === overseas).map((p) => p.b).sort();
+  for (const code of data.countries.keys()) {
+    assert.deepEqual(near(code, false), [...borders.neighboursOf(code)].sort(), `neighbours of ${code}`);
+    for (const other of near(code, true)) assert(borders.meetOverseas(code, other), `${code} ${other}`);
+    assert.equal(pairs.some((p) => p.a === code), borders.hasBorders(code));
+  }
+  for (const [mode, codes] of [
+    ['whoami', states], ['warmer', states], ['capitals', known.map((c) => c.country.code)],
+    ['neighbours', states.filter((c) => borders.neighboursOf(c).size >= 2)], ['route', states.filter((c) => borders.neighboursOf(c).size)],
+  ]) {
+    const { rows: [{ pool }] } = await db.query('select private.quiz_pool($1) pool', [mode]);
+    assert.deepEqual([...pool].sort(), [...codes].sort(), mode);
+  }
+  for (const [from, to, named] of [['PT', 'DE', ['FR', 'ES']], ['PT', 'DE', ['ES']], ['ES', 'DZ', ['MA']], ['FR', 'BR', []], ['NL', 'JP', ['DE']], ['PT', 'IT', ['ES', 'FR', 'BR']]]) {
+    const { rows: [{ ok }] } = await db.query('select private.is_linked($1, $2, $3) ok', [from, to, named]);
+    assert.equal(ok, borders.isLinked(from, to, named), `${from} ${to}`);
+  }
+});
+
+await test('capitals, clues, a hidden country, neighbours and routes work as duels', async () => {
+  const borders = await vite.ssrLoadModule('/src/lib/borders.ts');
+  const { capitalsOf } = await vite.ssrLoadModule('/src/lib/capitals.ts');
+  const { distanceKm } = geo;
+  const { scoreFor } = await vite.ssrLoadModule('/src/lib/scoring.ts');
+  const capitals = new Map(capitalsOf(data.countries).map((c) => [c.country.code, c]));
+  const before = await call(cat, 'my_player');
+  /** Both have the question on screen, and the clock has been running for some time. */
+  const ask = async (id, seconds = 0) => {
+    const r = latest(await call(cat, 'duel_state', id));
+    for (const p of [cat, dan]) await call(p, 'duel_loaded', id, r.n, r.locationId);
+    await passes(id, `${3 + seconds} seconds`);
+    return r;
+  };
+  const close = (score, expected, about) => assert(Math.abs(score - expected) <= 25, `${about}: ${score} is not about ${expected}`);
+  /** Plays five rounds. Each move says what a player does with a question. */
+  const playAll = async (mode, cats, dans, check, seconds = 0) => {
+    const id = await opened(mode, 60, 1);
+    let state;
+    for (let n = 1; n <= 5; n++) {
+      const r = await ask(id, seconds);
+      assert.deepEqual([r.n, r.location, r.mine, r.theirs], [n, null, null, null]);
+      const waiting = latest(await call(cat, ...cats(id, r)));
+      assert.deepEqual([waiting.guessed, waiting.mine, waiting.location], [true, null, null], mode);
+      state = await call(dan, ...dans(id, r));
+      check(latest(state), r);
+      if (n < 5) await both(id, n);
+    }
+    assert.equal(state.status, 'finished');
+    assert.deepEqual([state.me.total, state.opponent.total], ['mine', 'theirs'].map((s) => state.rounds.reduce((sum, r) => sum + r[s].score, 0)));
+    assert.equal(new Set(state.rounds.map((r) => r.locationId)).size, 5);
+    assert.equal((await call(cat, 'my_duels')).recent[0].mode, mode);
+    return state;
+  };
+
+  // The closest pin wins, with the points of a street.
+  const pins = await playAll('capitals',
+    (id, r) => ['duel_guess', id, r.n, capitals.get(r.locationId).at.lat, capitals.get(r.locationId).at.lng],
+    (id, r) => ['duel_guess', id, r.n, 10, 20],
+    (done, r) => {
+      const { at, city } = capitals.get(r.locationId);
+      assert.deepEqual([done.location.place, done.location.latitude, done.location.longitude, done.location.country], [city, at.lat, at.lng, r.locationId]);
+      assert.deepEqual([done.theirs.score, done.theirs.km, done.theirs.guess.lat], [5000, 0, at.lat]);
+      assert.equal(done.mine.score, scoreFor(distanceKm({ lat: 10, lng: 20 }, at)));
+      assert.deepEqual([done.mine.guess.country, done.mine.named, done.mine.correct], [geo.countryAt({ lat: 10, lng: 20 }, data.countries.values()), null, r.locationId === 'TD']);
+    });
+  assert.equal(pins.result, 'lost');
+
+  await playAll('whoami', (id, r) => ['duel_name', id, r.n, r.locationId], (id, r) => ['duel_name', id, r.n, r.locationId === 'NL' ? 'BE' : 'NL'],
+    (done, r) => {
+      close(done.theirs.score, 3750, 'half the time');
+      assert.deepEqual([done.theirs.named, done.mine.score], [r.locationId, 0]);
+    }, 30);
+
+  // Only the last country is the answer, and those before it cost nothing.
+  await playAll('warmer', (id, r) => ['duel_list', id, r.n, ['EH', 'GL', r.locationId]], (id, r) => ['duel_list', id, r.n, [r.locationId, 'EH']],
+    (done, r) => {
+      close(done.theirs.score, 5000, 'found at once');
+      assert.deepEqual([done.theirs.list, done.theirs.correct], [['EH', 'GL', r.locationId], true]);
+      assert.deepEqual([done.mine.correct, done.mine.score], [false, 0]);
+    });
+
+  await playAll('neighbours', (id, r) => ['duel_list', id, r.n, [...borders.neighboursOf(r.locationId)]],
+    (id, r) => ['duel_list', id, r.n, ['AU', ...[...borders.neighboursOf(r.locationId)].slice(1), 'JP']],
+    (done, r) => {
+      const all = borders.neighboursOf(r.locationId).size;
+      close(done.theirs.score, 4500, 'all of them in half the time');
+      assert.deepEqual([done.theirs.correct, done.mine.correct, done.mine.score], [true, false, Math.round((4000 * (all - 1)) / all)]);
+    }, 30);
+
+  const routes = await playAll('route', (id, r) => ['duel_list', id, r.n, borders.routeBetween(r.locationId, r.to).example],
+    (id, r) => ['duel_list', id, r.n, r.n === 5 ? [] : [...borders.routeBetween(r.locationId, r.to).example, 'AU', 'JP', 'AU']],
+    (done, r) => {
+      assert.equal(borders.routeBetween(r.locationId, r.to).between, [2, 2, 3, 3, 4][r.n - 1]);
+      close(done.theirs.score, 5000, 'the shortest route at once');
+      close(done.mine.score, r.n === 5 ? 0 : 4000, 'two countries more');
+      assert.equal(done.mine.correct, r.n !== 5);
+    });
+  assert.equal(new Set(routes.rounds.flatMap((r) => [r.locationId, r.to])).size, 10, 'no country comes back');
+
+  // The time only ever breaks ties: a slow short route beats a quick longer one.
+  const slow = await opened('route', 60, 1);
+  const r = await ask(slow);
+  const { example } = borders.routeBetween(r.locationId, r.to);
+  await call(cat, 'duel_list', slow, 1, [...example, 'AU']);
+  await passes(slow, '59 seconds');
+  const tied = latest(await call(dan, 'duel_list', slow, 1, example));
+  assert(tied.mine.score > tied.theirs.score, `${tied.mine.score} beats ${tied.theirs.score}`);
+
+  // Wrong kinds of answers are ignored or refused, and so is a late one.
+  await both(slow, 1);
+  const second = await ask(slow);
+  await assert.rejects(call(cat, 'duel_list', slow, 2, ['QQ']), /Unknown country/);
+  await assert.rejects(call(cat, 'duel_list', slow, 2, [null]), /Unknown country/);
+  assert.equal(latest(await call(cat, 'duel_guess', slow, 2, 1, 1)).guessed, false);
+  await assert.rejects(call(eve, 'duel_list', slow, 2, []), /Duel not found/);
+  await assert.rejects(call(null, 'duel_list', slow, 2, []), /permission denied/);
+  await passes(slow, '64 seconds');
+  const late = latest(await call(cat, 'duel_list', slow, 2, borders.routeBetween(second.locationId, second.to).example));
+  assert.deepEqual([late.mine.score, late.mine.list, late.mine.ms], [0, null, 60_000]);
+  const flags = await opened('flags', 60, 1);
+  const flag = await ask(flags);
+  assert.equal(latest(await call(cat, 'duel_list', flags, 1, [flag.locationId])).guessed, false, 'a list does not answer a flag');
+
+  const after = await call(cat, 'my_player');
+  assert.deepEqual([after.games.length, after.xp], [before.games.length, before.xp]);
+});
+
 await test('best of three goes on until somebody has two wins', async () => {
   let id = await opened('world', 90, 3);
   assert.equal((await match(id, [1, 2, 3, 4, 5])).seriesOver, false);

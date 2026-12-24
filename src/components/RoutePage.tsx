@@ -7,7 +7,7 @@ import { play } from '../lib/sound';
 import type { Country } from '../types/game';
 import { NameForm } from './NameForm';
 import { Page } from './Page';
-import { QuizMap, type Mark } from './QuizMap';
+import { lightUp, QuizMap } from './QuizMap';
 import { QuizResult, useBest } from './QuizResult';
 
 /** How many countries lie between the start and the finish, per route. */
@@ -26,7 +26,22 @@ const drawGame = (): Route[] => {
   });
 };
 const pointsFor = ({ route, named, arrived }: Result) => (arrived ? Math.max(1, MAX_POINTS - (named - route.between)) : 0);
-const several = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+export const several = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+
+/** Why a country is no stop on a route, or null if it is. */
+export function notAStop({ code, name }: Country, route: Route, named: string[]): string | null {
+  if (code === route.from || code === route.to) return `${name} is already on the map.`;
+  if (named.includes(code)) return `You already named ${name}.`;
+  return hasBorders(code) ? null : `${name} has no land borders, so it does not count.`;
+}
+
+/** Stops on a shortest route and detours each have a colour. */
+export const routeColors = (route: Route, named: string[]): [string[], string][] => [
+  [named.filter((c) => !route.shortest.has(c)), COLORS.guess], [named.filter((c) => route.shortest.has(c)), COLORS.caught],
+  [[route.from, route.to], COLORS.actual],
+];
+export const cornersOfRoute = (route: Route, countries: Map<string, Country>) =>
+  cornersOf([route.from, ...route.example, route.to].flatMap((c) => countries.get(c) ?? []));
 
 /** Three routes from one country to another, by naming the countries between. */
 export function RoutePage({ countries }: { countries: Map<string, Country> }) {
@@ -44,20 +59,11 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
   const nameOf = (code: string) => countries.get(code)?.name ?? code;
   const total = results.reduce((sum, r) => sum + pointsFor(r), 0);
 
-  const marks = useMemo(() => {
-    const found = new Map<string, Mark>();
-    if (!route) return found;
-    const add = (code: string, color: string) => found.set(code, { color, label: countries.get(code)?.name });
-    if (shown) route.example.forEach((code) => add(code, COLORS.line));
-    named.forEach((code) => add(code, route.shortest.has(code) ? COLORS.caught : COLORS.guess));
-    add(route.from, COLORS.actual);
-    add(route.to, COLORS.actual);
-    return found;
-  }, [route, named, shown, countries]);
-  const view = useMemo(
-    () => (route ? cornersOf([route.from, ...route.example, route.to].flatMap((c) => countries.get(c) ?? [])) : null),
-    [route, countries],
+  const marks = useMemo(
+    () => lightUp(countries, route ? [[shown ? route.example : [], COLORS.line], ...routeColors(route, named)] : []),
+    [route, named, shown, countries],
   );
+  const view = useMemo(() => (route ? cornersOfRoute(route, countries) : null), [route, countries]);
 
   const settle = (count: number, arrived: boolean) => {
     const all = [...results, { route: route!, named: count, arrived }];
@@ -71,10 +77,9 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
     if (!route) return;
     if (!results.length && !named.length) start();
     if (!guess) return settle(named.length, false);
+    const refusal = notAStop(guess, route, named);
+    if (refusal) return setSaid(refusal);
     const { code, name } = guess;
-    if (code === route.from || code === route.to) return setSaid(`${name} is already on the map.`);
-    if (named.includes(code)) return setSaid(`You already named ${name}.`);
-    if (!hasBorders(code)) return setSaid(`${name} has no land borders, so it does not count.`);
     const next = [...named, code];
     setNamed(next);
     if (isLinked(route.from, route.to, next)) return settle(next.length, true);

@@ -7,7 +7,7 @@ import { play } from '../lib/sound';
 import type { Country } from '../types/game';
 import { NameForm } from './NameForm';
 import { Page } from './Page';
-import { QuizMap, type Mark } from './QuizMap';
+import { lightUp, QuizMap } from './QuizMap';
 import { QuizResult, useBest } from './QuizResult';
 
 const ROUNDS = 5;
@@ -15,6 +15,16 @@ const MISSED = '#ff9ec4';
 const secondsFor = (neighbours: number) => 20 + 8 * neighbours;
 
 interface Result { country: Country; found: number; of: number }
+
+/** Why a country does not count as another neighbour, or null if it does. */
+export function notANeighbour({ code, name }: Country, country: Country, found: string[]): string | null {
+  if (found.includes(code)) return `You already named ${name}.`;
+  if (code === country.code) return `${name} is the country in the middle.`;
+  if (neighboursOf(country.code).has(code)) return null;
+  return meetOverseas(code, country.code)
+    ? `${name} only touches an overseas part, so you do not need it here.`
+    : `${name} does not border ${country.name}.`;
+}
 
 /** Five countries, each with all its neighbours to name against the clock. */
 export function NeighboursPage({ countries }: { countries: Map<string, Country> }) {
@@ -36,15 +46,9 @@ export function NeighboursPage({ countries }: { countries: Map<string, Country> 
   const named = results.reduce((sum, r) => sum + r.found, 0);
   const total = results.reduce((sum, r) => sum + r.of, 0);
 
-  const marks = useMemo(() => {
-    const lit = new Map<string, Mark>();
-    if (!country) return lit;
-    const add = (code: string, color: string) => lit.set(code, { color, label: countries.get(code)?.name });
-    if (phase === 'shown') neighbours.forEach((code) => add(code, MISSED));
-    found.forEach((code) => add(code, COLORS.caught));
-    add(country.code, COLORS.actual);
-    return lit;
-  }, [country, neighbours, found, phase, countries]);
+  const marks = useMemo(() => lightUp(countries, [
+    [phase === 'shown' ? neighbours : [], MISSED], [found, COLORS.caught], [country ? [country.code] : [], COLORS.actual],
+  ]), [country, neighbours, found, phase, countries]);
   const view = useMemo(() => (country ? cornersOf([country]) : null), [country]);
 
   const settle = (count: number) => {
@@ -77,19 +81,13 @@ export function NeighboursPage({ countries }: { countries: Map<string, Country> 
   const answer = (guess: Country | null) => {
     if (!country) return;
     if (!guess) return settle(found.length);
-    const { code, name } = guess;
-    if (found.includes(code)) return setSaid(`You already named ${name}.`);
-    if (code === country.code) return setSaid(`${name} is the country in the middle.`);
-    if (!neighbours.includes(code)) {
-      return setSaid(meetOverseas(code, country.code)
-        ? `${name} only touches an overseas part, so you do not need it here.`
-        : `${name} does not border ${country.name}.`);
-    }
-    const next = [...found, code];
+    const refusal = notANeighbour(guess, country, found);
+    if (refusal) return setSaid(refusal);
+    const next = [...found, guess.code];
     setFound(next);
     if (next.length === neighbours.length) return settle(next.length);
     play('pin');
-    setSaid(`Yes, ${name}.`);
+    setSaid(`Yes, ${guess.name}.`);
   };
 
   const next = (to: 'playing' | 'ready') => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
-import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, type DuelMode, type DuelRecord } from '../lib/duel';
+import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, type DuelMode, type DuelRecord } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
@@ -100,6 +100,7 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
               </optgroup>
             </select>
           </label>
+          {quizOf(mode) && <p>{quizOf(mode)!.rules}</p>}
           <Pills legend="Time per round" value={seconds} onChange={setSeconds} options={DUEL_TIMES.map((s) => [s, shortTime(s), timeName(s)])} />
           <Pills legend="Length" value={bestOf} onChange={setBestOf} options={[[1, 'One match'], [3, 'Best of three']]} />
           {note('open')}
