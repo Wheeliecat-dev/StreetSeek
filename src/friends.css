@@ -1,0 +1,73 @@
+/* Friends: on the globe, on their own page and in the waiting room. */
+.friend-face { flex: none; display: block; width: 48px; height: 48px; padding: 5px 3px 0; border: 0; border-radius: 50%; background: #8468cc; overflow: hidden; }
+.friend-face .character * { animation: none; }
+
+.stage .home-character.friend { width: 68px; margin: -84px 0 0 -34px; padding: 0; border: 0; background: none; cursor: pointer; }
+.home-character.friend > span {
+  position: absolute; top: 100%; left: 50%; max-width: 92px; padding: 3px 8px 1px; border-radius: 10px; translate: -50% 0; overflow: hidden;
+  background: rgb(24 11 52 / .8); font-size: .75rem; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+}
+.home-character.friend:hover, .home-character.friend:focus-visible { z-index: 1; }
+.home-character.friend:hover > span { max-width: none; }
+
+.home-friends { grid-area: space; place-self: start center; z-index: 1; display: flex; align-items: center; gap: 8px; }
+.home-friends button { cursor: pointer; transition: scale .2s; }
+.home-friends button:hover { scale: 1.1; }
+.home-friends [aria-pressed=true] { background: #a48ce0; box-shadow: 0 0 0 3px var(--lamp); }
+.home-friends .btn { display: flex; align-items: center; min-height: 44px; padding: 6px 18px 4px; color: var(--mist); text-decoration: none; }
+
+.friend-card {
+  grid-area: side; align-self: center; position: relative; z-index: 2; display: grid; gap: 14px; padding: 22px 20px 20px; border-radius: 26px;
+  background: var(--mist); color: var(--night); box-shadow: 0 18px 44px rgb(10 3 30 / .5);
+}
+.visiting .home-side { visibility: hidden; }
+.friend-card header { display: flex; align-items: center; gap: 14px; padding-right: 30px; }
+.friend-card header .character { flex: none; width: 76px; }
+.friend-card header div { min-width: 0; }
+.friend-card h2 { font-size: 1.4rem; overflow-wrap: anywhere; }
+.friend-card header p, .friend-card .figures dt { color: #5a4690; }
+.friend-card .figures { gap: 10px 16px; }
+.friend-card .figures dd { font-size: 1.15rem; }
+.friend-card .btn { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.friend-card .btn:not(.primary) { background: #e2d7fa; color: var(--night); }
+.friend-card .btn:not(.primary):hover { background: #d5c5f7; }
+.friend-card :focus-visible { outline-color: var(--plum-up); }
+
+.friend-code { white-space: nowrap; }
+p.friend-code { font-size: clamp(1.7rem, 8vw, 2.6rem); letter-spacing: .1em; }
+.friend-list { list-style: none; display: grid; gap: 12px; margin-top: 18px; }
+.friend-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 20px; }
+.friend-list p { flex: 1 1 200px; min-width: 0; }
+.friend-list a:not(.btn) { color: var(--mist); }
+.friend-list p span { display: block; color: var(--haze); }
+.friend-list .row { gap: 8px 18px; }
+.friend-list .btn { min-height: 46px; padding-block: 8px; }
+.friend-list a.btn, .friend-invitation a.btn, .duel-active a.btn { display: grid; place-items: center; text-decoration: none; color: var(--mist); }
+.friend-invitation a.btn.primary { color: var(--night); }
+.friend-invitation a.btn.quiet { color: var(--orchid); text-decoration: underline; }
+.friend-invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 24px; }
+.friend-invitation > .character { width: 130px; }
+.friend-invitation > div { flex: 1 1 280px; display: grid; gap: 18px; }
+
+.friend-picks { list-style: none; display: grid; gap: 10px; }
+.friend-picks li { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.friend-picks b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.friend-picks li > span:last-child { color: var(--mint); font-weight: 700; }
+
+.invite-toast .row { align-items: center; margin-top: 10px; }
+.invite-toast .btn.primary { min-height: 44px; padding: 8px 24px 6px; }
+
+@media (max-width: 1180px) and (min-width: 761px) {
+  .friend-card { grid-area: space; justify-self: end; width: 290px; }
+}
+@media (max-width: 760px) {
+  .stage .home-character.friend { width: 54px; margin: -67px 0 0 -27px; }
+  .home-friends { position: absolute; top: 72px; left: 20px; }
+  .home-friends .friend-face { width: 44px; height: 44px; }
+  .home-friends .friend-face:nth-of-type(n + 4) { display: none; }
+  .home > .friend-card { position: fixed; z-index: 20; inset: auto 12px 12px; gap: 12px; }
+  .friend-card header .character { width: 56px; }
+  .friend-card .figures { grid-template-columns: repeat(3, 1fr); }
+  .friend-card .figures dt { font-size: .85rem; }
+  .friend-card .figures dd { font-size: 1rem; }
+}

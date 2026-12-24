@@ -75,6 +75,7 @@ function Menu({ player, username, signOut }: { player: Player; username: string;
         <p><b>{username}</b><span>Level {level}, {into} of {needed} XP</span></p>
         <ul onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}>
           <li><a href={`#/u/${username}`}>Profile</a></li>
+          <li><a href="#/friends">Friends</a></li>
           <li><a href="#/stats">Statistics</a></li>
           <li><a href="#/badges">Badges</a></li>
           <li><a href="#/account">Settings</a></li>

@@ -10,6 +10,7 @@ const RAD = Math.PI / 180;
 const MIN_POINTS = 8;
 const MAX_LIGHTS = 260;
 const SPIN = 5;
+const LINGER_MS = 5000;
 
 interface Ring {
   /** x, y, z per point, on a sphere of radius 1. */
@@ -25,8 +26,14 @@ export interface GlobeFocus {
   pin: boolean;
 }
 
-/** The player's character: an element of the page that rides along on the globe. */
-export interface GlobeHome { at: LatLng; country: string; element: HTMLElement }
+/** A character: an element of the page that rides along on the globe. */
+export interface GlobeResident {
+  at: LatLng;
+  country: string;
+  element: HTMLElement;
+  /** Pixels beside and above the spot, so that neighbours do not hide each other. */
+  shift: { x: number; y: number };
+}
 
 interface Star { x: number; y: number; depth: number; size: number; phase: number }
 
@@ -61,7 +68,9 @@ export class Globe {
   private frame: GlobeFrame = { width: 0, height: 0, x: 0, y: 0, radius: 1, targetY: 0 };
   private focus: GlobeFocus | null = null;
   private focusedAt = 0;
-  private home: GlobeHome | null = null;
+  private home: LatLng | null = null;
+  private residents: GlobeResident[] = [];
+  private draggedAt = -Infinity;
   private lng = -30;
   private lat = 0;
   private push = 0;
@@ -114,8 +123,13 @@ export class Globe {
   }
 
   /** With a home, the globe rests there instead of turning round and round. */
-  setHome(home: GlobeHome | null) {
+  setHome(home: LatLng | null) {
     this.home = home;
+    if (this.still) this.settle();
+  }
+
+  setResidents(residents: GlobeResident[]) {
+    this.residents = residents;
     if (this.still) this.settle();
   }
 
@@ -128,7 +142,12 @@ export class Globe {
   drag(pixels: number) {
     const degrees = (-pixels / this.frame.radius) * 60;
     this.lng += degrees;
+    if (this.still) {
+      this.draw(0);
+      return;
+    }
     this.push = degrees * 30;
+    this.draggedAt = performance.now();
   }
 
   /** The latitude in the middle of the disc that puts `lat` at the visible spot. */
@@ -138,7 +157,7 @@ export class Globe {
   }
 
   private settle() {
-    const target = this.focus?.target ?? this.home?.at;
+    const target = this.focus?.target ?? this.home;
     this.lng = target?.lng ?? 10;
     this.lat = this.tilt(target?.lat ?? 25);
     this.draw(0);
@@ -149,12 +168,14 @@ export class Globe {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     const ease = 1 - Math.exp(-dt * 3.2);
+    // Somebody looking around for friends gets a moment before the globe turns back.
+    const held = !this.focus && this.residents.length > 1 && now - this.draggedAt < LINGER_MS;
     this.push *= Math.exp(-dt * 2.2);
     this.lng += this.push * dt;
-    const target = this.focus?.target ?? this.home?.at;
+    const target = this.focus?.target ?? this.home;
     if (target) {
       const sway = this.focus ? Math.sin((now - this.focusedAt) / 2600) * 5 : Math.sin(now / 5200) * 14;
-      if (Math.abs(this.push) < 8) this.lng += turn(this.lng, target.lng + sway) * ease;
+      if (!held && Math.abs(this.push) < 8) this.lng += turn(this.lng, target.lng + sway) * ease;
     } else this.lng += SPIN * dt;
     this.lat += (this.tilt(target?.lat ?? 25) - this.lat) * ease;
     this.drift.x += (this.pointer.x - this.drift.x) * ease;
@@ -224,17 +245,17 @@ export class Globe {
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     ctx.restore();
 
-    if (this.home) this.placeHome(this.home);
+    for (const resident of this.residents) this.placeResident(resident);
     if (this.focus?.pin) this.drawPin(now);
   }
 
-  private placeHome({ at, country, element }: GlobeHome) {
+  private placeResident({ at, country, element, shift }: GlobeResident) {
     const p = this.place(onSphere(at.lat, at.lng));
     // It shrinks away towards the edge, and steps aside for the pin in its own country.
     const size = Math.max(0, Math.min(1, (p.z - 0.12) / 0.3));
-    const aside = this.focus?.pin && this.focus.codes.has(country) ? 52 : 0;
+    const aside = this.focus?.pin && this.focus.codes.has(country) && shift.x <= 0 ? 52 : 0;
     element.style.visibility = size ? 'visible' : 'hidden';
-    element.style.transform = `translate(${p.x - aside}px, ${p.y}px) scale(${size})`;
+    element.style.transform = `translate(${p.x + shift.x * size - aside}px, ${p.y + shift.y * size}px) scale(${size})`;
   }
 
   private place([px, py, pz]: [number, number, number]): { x: number; y: number; z: number } {

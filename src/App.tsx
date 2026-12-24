@@ -11,7 +11,9 @@ import { DuelLobby } from './components/DuelLobby';
 import { DuelScreen } from './components/DuelScreen';
 import { FinalResults } from './components/FinalResults';
 import { FlagPage } from './components/FlagPage';
+import { FriendsPage } from './components/FriendsPage';
 import { GameScreen } from './components/GameScreen';
+import { InviteToast } from './components/InviteToast';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { ModePage } from './components/ModePage';
 import { MainMenu } from './components/MainMenu';
@@ -26,6 +28,7 @@ import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './
 import type { Challenge } from './lib/challenge';
 import { dailyPlaces, type Daily } from './lib/daily';
 import { loadGameData, loadVideoPlaces } from './lib/data';
+import { FriendsContext, takeInvitation, useFriends } from './lib/friends';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { HOME, landingFor } from './lib/landing';
 import { OnlineSession } from './lib/onlineSession';
@@ -98,6 +101,14 @@ function Main({ data }: { data: GameData }) {
   const player = account.player ?? guestPlayer;
   const { profile } = player;
   const who = useMemo(() => ({ account, player }), [account, player]);
+  // An invitation must not cover a game that is being played.
+  const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked';
+  const friends = useFriends(profile?.username, watching);
+  useEffect(() => {
+    if (account.status !== 'signed-in') return;
+    const code = takeInvitation();
+    if (code) location.hash = `#/friend/${encodeURIComponent(code)}`;
+  }, [account.status]);
   const dismiss = useCallback(() => setToasts((q) => q.slice(1)), []);
 
   /** Runs one step of a game at a time and reports what went wrong. */
@@ -291,6 +302,12 @@ function Main({ data }: { data: GameData }) {
     if (accountsEnabled && (route[0] === 'duel' || route[0] === 'join')) {
       return <DuelLobby key={route[1]} account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
     }
+    if (accountsEnabled && route[0] === 'invite' && route[1]) {
+      return <DuelLobby key={route[1]} account={account} friend={route[1]} />;
+    }
+    if (accountsEnabled && (route[0] === 'friends' || route[0] === 'friend')) {
+      return <FriendsPage account={account} countries={data.countries} invitation={route[0] === 'friend' ? route[1] : undefined} />;
+    }
     if (accountsEnabled && route[0] === 'ranked') {
       return <RankedPage account={account} searching={route[1] === 'find'} />;
     }
@@ -333,13 +350,14 @@ function Main({ data }: { data: GameData }) {
   return (
     <WhoContext value={who}>
       {/* The key gives the next screen a fresh start after a crash. */}
-      <CrashScreen key={where} where={where}>{screen()}</CrashScreen>
+      <CrashScreen key={where} where={where}><FriendsContext value={friends}>{screen()}</FriendsContext></CrashScreen>
       {problem && (
         <div className="toast" role="alert">
           <div><h3>That did not work</h3><p>{problem}</p></div>
           <button className="toast-close" onClick={() => setProblem('')} aria-label="Dismiss">&times;</button>
         </div>
       )}
+      {!problem && watching && toasts.length === 0 && <InviteToast friends={friends} />}
       {!problem && <BadgeToasts queue={toasts} achievements={achievements} onDismiss={dismiss} onShowcase={addToShowcase} />}
     </WhoContext>
   );

@@ -10,8 +10,8 @@ const enter = (id: string) => { location.hash = `#/duel/${id}`; };
 
 export const timeName = (s: number) => (s < 120 ? `${s} seconds` : `${s / 60} minutes`);
 
-/** Where a duel is set up: open a room, or join one with a code or an invitation link. */
-export function DuelLobby({ account, invitation }: { account: Account; invitation?: string }) {
+/** Where a duel is set up: open a room, for a friend if one is named, or join one with a code or an invitation link. */
+export function DuelLobby({ account, invitation, friend }: { account: Account; invitation?: string; friend?: string }) {
   if (account.status === 'loading') return <Page title="Duel"><p role="status">Loading your account</p></Page>;
   if (!account.player) {
     return (
@@ -23,10 +23,10 @@ export function DuelLobby({ account, invitation }: { account: Account; invitatio
       </Page>
     );
   }
-  return <Rooms invitation={invitation} />;
+  return <Rooms invitation={invitation} friend={friend} />;
 }
 
-function Rooms({ invitation }: { invitation?: string }) {
+function Rooms({ invitation, friend }: { invitation?: string; friend?: string }) {
   const [mode, setMode] = useState<DuelMode>(DUEL_MODES[0]);
   const [seconds, setSeconds] = useState(90);
   const [bestOf, setBestOf] = useState(1);
@@ -70,7 +70,7 @@ function Rooms({ invitation }: { invitation?: string }) {
   );
 
   return (
-    <Page title="Duel a friend">
+    <Page title={friend ? `Invite ${friend}` : 'Duel a friend'}>
       <p className="lede">You both get the same five rounds and the same clock. The most points win.</p>
       {record?.active && (
         <p className="duel-active">Your duel is still going. <a className="btn primary" href={`#/duel/${record.active}`}>Return to it</a></p>
@@ -79,7 +79,11 @@ function Rooms({ invitation }: { invitation?: string }) {
         {invitation && join}
         <form
           className="card form"
-          onSubmit={go('open', () => rpc<string>('create_duel', { p_mode: mode, p_seconds: seconds, p_best_of: bestOf }))}
+          onSubmit={go('open', async () => {
+            const id = await rpc<string>('create_duel', { p_mode: mode, p_seconds: seconds, p_best_of: bestOf });
+            if (friend) await rpc('invite_friend', { p_duel: id, p_username: friend });
+            return id;
+          })}
         >
           <h2>Open a room</h2>
           <label className="field"><span>Game mode</span>
@@ -102,11 +106,11 @@ function Rooms({ invitation }: { invitation?: string }) {
             </select>
           </label>
           {note('open')}
-          <button className={invitation ? 'btn' : 'btn primary'} disabled={busy}>Open room</button>
+          <button className={invitation ? 'btn' : 'btn primary'} disabled={busy}>{friend ? `Open room and invite ${friend}` : 'Open room'}</button>
         </form>
-        {!invitation && join}
+        {!invitation && !friend && join}
       </div>
-      {record && record.recent.length > 0 && (
+      {!friend && record && record.recent.length > 0 && (
         <>
           <h2>{record.won} won, {record.lost} lost{record.drawn > 0 && `, ${record.drawn} drawn`}</h2>
           <div className="card table-scroll">

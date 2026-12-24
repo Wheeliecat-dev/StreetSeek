@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asRound, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelQuiz, type DuelRound } from '../lib/duel';
+import { useFriendList } from '../lib/friends';
 import { formatDistance, placeName } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { leagueOf, signed } from '../lib/league';
@@ -13,12 +14,15 @@ import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
 import { LeagueShield } from './LeagueShield';
 import { NameForm } from './NameForm';
+import { CharacterArt } from './CharacterArt';
+import { readCharacter } from '../lib/character';
 import { Outline } from './OutlinePage';
 import { Page } from './Page';
 import { StreetViewer } from './StreetViewer';
 import { SatelliteViewer } from './SatelliteViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
+import '../friends.css';
 import { VideoCredit, VideoViewer } from './VideoViewer';
 
 interface Props {
@@ -117,7 +121,49 @@ function WaitingRoom({ duel }: { duel: Duel }) {
         <p role="status">Waiting. Keep this page open.</p>
         <button className="btn quiet" onClick={close}>Close the room</button>
       </section>
+      {duel.code && <InviteFriends duel={duel.id} />}
     </Page>
+  );
+}
+
+const ANSWER_MS = 8000;
+
+/** Friends to ask into the room, with their answers. */
+function InviteFriends({ duel }: { duel: string }) {
+  const friends = useFriendList();
+  const [problem, setProblem] = useState('');
+  const { list, reload } = friends!;
+  const waiting = list?.some((f) => f.invited === 'waiting') ?? false;
+
+  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => void reload(), ANSWER_MS);
+    return () => clearInterval(timer);
+  }, [waiting, reload]);
+
+  if (!list?.length) return null;
+  const invite = (username: string) => {
+    setProblem('');
+    rpc('invite_friend', { p_duel: duel, p_username: username }).then(reload, (e: Error) => setProblem(e.message));
+  };
+  return (
+    <section className="card form">
+      <h2>Invite a friend</h2>
+      <p>Friends who have StreetSeek open see your invitation. Send the others the link.</p>
+      {problem && <p className="form-error" role="alert">{problem}</p>}
+      <ul className="friend-picks">
+        {list.toSorted((a, b) => Number(Boolean(b.invited)) - Number(Boolean(a.invited))).map((f) => (
+          <li key={f.username}>
+            <span className="friend-face"><CharacterArt character={readCharacter(f.character)} head /></span>
+            <b>{f.username}</b>
+            {f.invited
+              ? <span role="status">{f.invited === 'waiting' ? 'Invited' : 'Not now'}</span>
+              : <button className="btn" onClick={() => invite(f.username)} aria-label={`Invite ${f.username}`}>Invite</button>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

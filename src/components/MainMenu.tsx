@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { readCharacter } from '../lib/character';
+import { useFriendList } from '../lib/friends';
 import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
@@ -10,6 +12,8 @@ import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
 import { AnthemIcon, CalendarIcon, FlagIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
+import { CharacterArt } from './CharacterArt';
+import { FriendCard } from './FriendCard';
 import { HomeStage, type Resident } from './HomeStage';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
@@ -17,6 +21,7 @@ import { useIsGuest } from './SignInNote';
 import { Report } from './Report';
 import { SoundButton } from './SoundButton';
 import '../home.css';
+import '../friends.css';
 
 interface Props {
   data: GameData;
@@ -60,6 +65,9 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
 const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
 /** How long the globe rushes closer before the game opens. */
 const LAUNCH_MS = 480;
+/** More would crowd the globe. The page with friends shows them all. */
+const MAX_ON_GLOBE = 24;
+const MAX_FACES = 5;
 
 const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
 
@@ -105,13 +113,31 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     return found && [found];
   }, [data, country]);
 
+  const friends = useFriendList();
+  const list = friends?.list;
+  const reloadFriends = friends?.reload;
+  const signedIn = Boolean(player.profile);
+  useEffect(() => {
+    if (signedIn) void reloadFriends?.();
+  }, [signedIn, reloadFriends]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const friend = list?.find((f) => f.username === picked);
+  const closeFriend = useCallback(() => setPicked(null), []);
+  const residents = useMemo<Resident[]>(() => (list ?? []).flatMap(({ username, character, country: home }) => {
+    const at = home && middleOf(home, data);
+    return at ? [{ username, character, country: home, at }] : [];
+  }).slice(0, MAX_ON_GLOBE), [list, data]);
+  const friendCountry = friend?.country;
+
   const focus = useMemo<GlobeFocus | null>(() => {
+    const visited = friendCountry && middleOf(friendCountry, data);
+    if (visited) return { target: visited, codes: new Set([friendCountry]), pin: false };
     if (mode === 'europe' || mode === 'streak-europe') {
       return { target: { lat: 50, lng: 14 }, codes: new Set(europe.map((c) => c.code)), pin: false };
     }
     const target = mode === 'country' && country && middleOf(country, data);
     return target ? { target, codes: new Set([country]), pin: true } : null;
-  }, [mode, country, data, europe]);
+  }, [mode, country, data, europe, friendCountry]);
 
   const { profile } = player;
   const resident = useMemo<Resident | null>(() => {
@@ -145,8 +171,8 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   };
 
   return (
-    <main className={launching ? 'home launching' : 'home'}>
-      <HomeStage data={data} focus={focus} resident={resident} space={space} />
+    <main className={`home${launching ? ' launching' : ''}${friend ? ' visiting' : ''}`}>
+      <HomeStage data={data} focus={focus} resident={resident} friends={residents} onFriend={setPicked} space={space} />
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">
         {accountsEnabled && <a className="beside" href="#/daily">Daily</a>}
@@ -158,8 +184,19 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
       <SoundButton />
 
       <div className="home-space" ref={space} />
+      {accountsEnabled && (
+        <div className="home-friends">
+          {list?.slice(0, MAX_FACES).map((f) => (
+            <button key={f.username} className="friend-face" aria-pressed={f === friend} title={f.username} aria-label={f.username} onClick={() => setPicked(f === friend ? null : f.username)}>
+              <CharacterArt character={readCharacter(f.character)} head />
+            </button>
+          ))}
+          <a className="btn" href="#/friends">{list?.length ? list.length > MAX_FACES ? `All ${list.length} friends` : 'Friends' : 'Add friends'}</a>
+        </div>
+      )}
+      {friend && <FriendCard friend={friend} countries={data.countries} onClose={closeFriend} />}
 
-      <div className="home-choices">
+      <div className="home-choices" onChange={closeFriend}>
         <fieldset>
           <legend>Game mode</legend>
           {CHOICES.map(({ name, description, label, tiles, variants }) => {

@@ -923,6 +923,88 @@ await test('the next day erases the visitor codes and keeps the totals', async (
   await db.exec("select set_config('request.headers', '', false)");
 });
 
+// Friends.
+const ivy = await player(310);
+const jon = await player(311);
+const kim = await player(312);
+const nameOf = async (user) => (await call(user, 'my_player')).profile.username;
+
+await test('a friend code makes two players friends, and only once', async () => {
+  const { code, friends } = await call(ivy, 'my_friends');
+  assert.match(code, /^[A-HJKMNP-Z2-9]{8}$/);
+  assert.deepEqual(friends, []);
+  assert.equal((await call(ivy, 'my_friends')).code, code);
+  assert.deepEqual(await call(jon, 'friend_of_code', code), { username: await nameOf(ivy), character: null, own: false, already: false });
+  assert.equal((await call(ivy, 'friend_of_code', code)).own, true);
+  assert.equal(await call(jon, 'friend_of_code', 'NOTACODE'), null);
+  await assert.rejects(call(ivy, 'add_friend', code), /your own code/);
+  await assert.rejects(call(jon, 'add_friend', 'NOTACODE'), /no player/);
+  for (let i = 0; i < 2; i++) assert.equal(await call(jon, 'add_friend', ` ${code.toLowerCase()}`), await nameOf(ivy));
+  for (const [me, other] of [[ivy, jon], [jon, ivy]]) {
+    const list = (await call(me, 'my_friends')).friends;
+    assert.deepEqual(list.map((f) => [f.username, f.won, f.lost, f.invited]), [[await nameOf(other), 0, 0, null]]);
+  }
+});
+
+await test('a new code replaces the old one and keeps the friends', async () => {
+  const { code } = await call(ivy, 'my_friends');
+  const fresh = await call(ivy, 'renew_friend_code');
+  assert.notEqual(fresh, code);
+  await assert.rejects(call(kim, 'add_friend', code), /no player/);
+  assert.deepEqual([(await call(ivy, 'my_friends')).code, (await call(ivy, 'my_friends')).friends.length], [fresh, 1]);
+});
+
+await test('friends see a private profile, others do not', async () => {
+  await as(ivy, `update public.profiles set visibility = 'private'`);
+  const name = await nameOf(ivy);
+  assert.equal((await call(jon, 'get_profile', name)).profile.username, name);
+  assert.equal(await call(kim, 'get_profile', name), null);
+  assert.equal(await call(null, 'get_profile', name), null);
+});
+
+await test('friends can be invited to an open room, others cannot', async () => {
+  const room = await call(ivy, 'create_duel', 'world', 90, 1);
+  await assert.rejects(call(ivy, 'invite_friend', room, await nameOf(kim)), /not one of your friends/);
+  await assert.rejects(call(jon, 'invite_friend', room, await nameOf(ivy)), /Duel not found/);
+  await call(ivy, 'invite_friend', room, await nameOf(jon));
+  assert.equal((await call(ivy, 'my_friends')).friends[0].invited, 'waiting');
+  const { friends, invites } = await call(jon, 'my_invites');
+  assert.deepEqual([friends, invites.length, invites[0].duel, invites[0].from], [1, 1, room, await nameOf(ivy)]);
+  assert.deepEqual((await call(kim, 'my_invites')).invites, []);
+  await call(kim, 'decline_invite', room);
+  assert.equal((await call(jon, 'my_invites')).invites.length, 1);
+
+  await call(jon, 'decline_invite', room);
+  await call(ivy, 'invite_friend', room, await nameOf(jon));
+  assert.deepEqual((await call(jon, 'my_invites')).invites, [], 'a no is a no for this room');
+  assert.equal((await call(ivy, 'my_friends')).friends[0].invited, 'declined');
+
+  const second = await call(ivy, 'create_duel', 'world', 90, 1);
+  await call(ivy, 'invite_friend', second, await nameOf(jon));
+  await db.query("update private.duels set host_seen = now() - interval '1 minute' where id = $1", [second]);
+  assert.deepEqual((await call(jon, 'my_invites')).invites, [], 'nobody is waiting there any more');
+  await call(ivy, 'duel_state', second);
+  const [invite] = (await call(jon, 'my_invites')).invites;
+  assert.equal(await call(jon, 'join_duel', invite.code), second);
+  assert.deepEqual((await call(jon, 'my_invites')).invites, []);
+  await assert.rejects(call(ivy, 'invite_friend', second, await nameOf(jon)), /not open/);
+  await call(jon, 'leave_duel', second);
+  assert.deepEqual((await call(ivy, 'my_friends')).friends.map((f) => [f.won, f.lost]), [[1, 0]]);
+  assert.deepEqual((await call(jon, 'my_friends')).friends.map((f) => [f.won, f.lost]), [[0, 1]]);
+});
+
+await test('removing a friend works for both sides, and guests have no friends', async () => {
+  await call(kim, 'add_friend', (await call(ivy, 'my_friends')).code);
+  await call(jon, 'remove_friend', await nameOf(ivy));
+  assert.deepEqual((await call(jon, 'my_friends')).friends, []);
+  assert.deepEqual((await call(ivy, 'my_friends')).friends.map((f) => f.username), [await nameOf(kim)]);
+  assert.equal(await call(jon, 'get_profile', await nameOf(ivy)), null);
+  await call(kim, 'delete_account');
+  assert.deepEqual((await call(ivy, 'my_friends')).friends, []);
+  await assert.rejects(call(null, 'my_friends'), /permission denied/);
+  await assert.rejects(as(jon, 'select * from private.friends'), /permission denied/);
+});
+
 await test('starting games is rate limited', async () => {
   await assert.rejects((async () => { for (let i = 0; i < 61; i++) await call(bob, 'start_game', 'world', null); })(), /Too many games/);
 });

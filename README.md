@@ -91,6 +91,12 @@ the streets and by home of the player. The rules:
 - Averages need 25 streets, or 10 for today. Streets left open for an hour count as a miss.
 - Periods start at midnight UTC, weeks on Monday. A leaderboard is recalculated at most once a minute.
 
+### Friends
+
+Every player has a friend code and a link with that code. Using it makes both players friends at once, and a new code
+makes the old one useless. Friends stand on each other's globe in their home country, see each other's profile even if it is
+private, and can invite each other to a room. An open game asks for invitations every ten seconds, but not during a game.
+
 ### Daily challenge
 
 The server draws five video walks from different countries for each day, which starts at midnight UTC. Places of the last
