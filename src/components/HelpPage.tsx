@@ -15,6 +15,7 @@ import {
 import { CalendarIcon, FlagIcon, Flame, GlobeIcon, VideoIcon } from './HomeArt';
 import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
+import { QuizCards } from './QuizzesPage';
 import '../help.css';
 
 const points = (km: number) => scoreFor(km).toLocaleString('en');
@@ -49,14 +50,29 @@ const TIPS: [string, string, ReactNode][] = [
   ['Guess anyway', 'A mark in the right part of the world still earns points. No mark earns nothing.', <AnywayScene score={points(2000)} />],
 ];
 
+/** The rules of each mini-game, by the route of its page. */
+const QUIZ_RULES: Record<string, string> = {
+  flags: 'Type the name of the country that this flag belongs to. Ten flags per game.',
+  outlines: 'You see nothing but the shape of a country. Type its name. Ten countries per game.',
+  anthems: 'Listen to the first half minute of an anthem and type the name of the country. Ten anthems per game.',
+  route: 'Name the countries between two others, until you can travel over land. Three routes of ten points, minus one for every country more than needed.',
+  warmer: 'Name any country to start. Its colour shows how close you are to the hidden one, and an arrow shows the way. The fewer guesses, the better.',
+  whoami: 'Name the country from its clues. The first clue is worth four points, and every further clue or wrong answer costs one. Ten countries per game.',
+  same: 'Look around in two streets. Are they in the same country or not? One mistake ends the game.',
+  capitals: `Pin the capital on a map without names. The closer your pin, the more points, up to ${MAX_ROUND_SCORE.toLocaleString('en')}. Five capitals per game.`,
+  neighbours: 'Name every country that borders this one. You get 20 seconds, plus eight for each neighbour. Five countries per game.',
+  satellite: 'You see a place from above. Drag and zoom to look for clues, then put your pin on the map. Five places per game.',
+};
+
 const FAQ: [string, ReactNode][] = [
   ['Is StreetSeek free?', 'Yes. There are no ads, lives or paid features.'],
   ...(accountsEnabled ? [
     ['Do I need an account?', <>No. You need one for duels, ranked, friends and a place on the leaderboards. <a href="#/account">Signing in</a> also saves your results outside this browser, and you can move your earlier games to your account.</>],
   ] as [string, ReactNode][] : []),
-  ['What happens when time runs out?', 'Your mark on the map counts, even if you did not lock it in. Without a mark you score zero, and a streak ends.'],
+  ['What happens when time runs out?', 'Your mark on the map counts, even if you did not lock it in. Without a mark you score zero, and a streak ends. In a duel, a country name you typed counts too.'],
   ['How exact should my mark be in a video walk?', 'The right city is enough for almost all points. The distance is measured to the middle of the area where the video was filmed, not to the exact street.'],
   ['Do hints cost points?', 'No. Use as many as you like in Outlines, Flags and Anthems. Who am I? is the exception: every further clue costs a point.'],
+  ['Do the mini-games count for my statistics?', 'Only the satellite game does. Of the others, just your best score is kept, in this browser.'],
   ...(accountsEnabled ? [
     ['When does the next daily challenge start?', 'At midnight UTC. Your days in a row are counted in UTC too.'],
     ['Why am I not on a leaderboard?', 'Only games you play while signed in count, and your profile must be public. Averages need 25 streets, or 10 for today. Duels and the daily challenge do not count for the leaderboards, except for the ranking on the daily page.'],
@@ -153,10 +169,10 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
     [<VideoIcon />, 'Video walks', 'Watch somebody walk through a city. You cannot steer.'],
     [<GlobeIcon />, 'World, Europe, One country', 'Real streets. World can also be played without walking, or with a frozen view.'],
     [<Flame />, 'Streak', `Name the country or continent, or land within ${formatDistance(STREAK_DISTANCE_KM, units)}, until you miss.`],
-    [<FlagIcon />, 'Mini-games', 'Flags, outlines, anthems and capitals, routes across borders, a hidden country to close in on, and more.', '#/quizzes'],
+    [<FlagIcon />, 'Mini-games', 'Quizzes about flags, capitals, borders, anthems and more. The rules of each one are below.', '#/quizzes'],
     ...(accountsEnabled ? [
       [<CalendarIcon />, 'Daily challenge', 'Five video walks, the same for everybody. One attempt a day.', '#/daily'],
-      [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play a friend on the same places and the same clock.', '#/duel'],
+      [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play a friend on the same streets or quiz questions, and the same clock.', '#/duel'],
       [<LeagueShield league={LEAGUES[4]} />, 'Ranked', 'Play a stranger for rank points. Once one of you locks in, the other has 15 seconds.', '#/ranked'],
     ] as [ReactNode, string, ReactNode, string][] : []),
   ];
@@ -168,7 +184,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
           <div className="help-guide"><CharacterArt character={GUIDE} /></div>
           {/* Plain links would change the route, which lives in the hash. */}
           <nav className="help-signpost" aria-label="On this page">
-            {[['help-rules', 'Rules'], ['help-tips', 'Tips'], ['help-faq', 'FAQ']].map(([id, name]) => (
+            {[['help-rules', 'Rules'], ['help-quizzes', 'Mini-games'], ['help-tips', 'Tips'], ['help-faq', 'FAQ']].map(([id, name]) => (
               <button key={id} onClick={() => goTo(id)}>{name}</button>
             ))}
           </nav>
@@ -192,6 +208,16 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
           </li>
         ))}
       </ul>
+
+      <h2 id="help-quizzes">Mini-games</h2>
+      <p className="help-note">Where you type a name, small typos and other common names, such as Holland, are understood.</p>
+      <QuizCards heading="h3" about={(quiz) => QUIZ_RULES[quiz.route] ?? quiz.description} />
+      {accountsEnabled && (
+        <p className="help-note">
+          All of them except the anthems and Same country? can also be played as <a href={`${import.meta.env.BASE_URL}duels`}>a duel with a friend</a>.
+          You both get the same five questions and the same clock, and in most games a quick answer earns more points. The rules are shown before the first round.
+        </p>
+      )}
 
       <h2 id="help-tips">Tips</h2>
       <ul className="help-tips">

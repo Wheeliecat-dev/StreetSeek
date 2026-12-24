@@ -59,7 +59,7 @@
 .page .quiz-list li:hover { background: var(--plum-up); translate: 0 -4px; }
 .page .quiz-list a { text-decoration: none; }
 .page .quiz-list a::after { inset: 0; border-radius: 26px; }
-.page .quiz-list h2 { font-size: 1.25rem; }
+.page .quiz-list :is(h2, h3) { font-size: 1.25rem; }
 .page .quiz-list p { font-size: .98rem; line-height: 1.4; }
 
 @keyframes quiz-pop { from { scale: 0; } }

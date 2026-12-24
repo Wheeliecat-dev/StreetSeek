@@ -19,12 +19,14 @@
   animation: help-swing .6s .3s cubic-bezier(.3, 1.8, .5, 1) backwards;
 }
 .help-signpost button::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--lamp); clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%); }
-.help-signpost button:nth-child(2) { rotate: -3deg; padding: 6px 18px 3px 30px; text-align: right; animation-delay: .4s; }
-.help-signpost button:nth-child(2)::before { background: var(--mint); clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%); }
+.help-signpost button:nth-child(even) { rotate: -3deg; padding: 6px 18px 3px 30px; text-align: right; animation-delay: .4s; }
+.help-signpost button:nth-child(even)::before { background: var(--mint); clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%); }
 .help-signpost button:nth-child(3) { rotate: 2deg; animation-delay: .5s; }
 .help-signpost button:nth-child(3)::before { background: #ff9ec4; }
+.help-signpost button:nth-child(4) { rotate: -1deg; animation-delay: .6s; }
+.help-signpost button:nth-child(4)::before { background: var(--orchid); }
 .help-signpost button:hover { translate: 8px 0; }
-.help-signpost button:nth-child(2):hover { translate: -8px 0; }
+.help-signpost button:nth-child(even):hover { translate: -8px 0; }
 
 .help-art { display: block; width: 100%; height: 100%; }
 
@@ -82,7 +84,7 @@
 .help-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 26px 32px; list-style: none; }
 .quiz-list { margin-top: 32px; }
 .help-modes li { position: relative; display: flex; gap: 18px; }
-.help-modes h4, .help-modes h2 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+.help-modes :is(h2, h3, h4) { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
 .help-modes p { margin-top: 4px; color: var(--haze); }
 .help-modes a { color: var(--mist); text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .help-modes a::after { content: ""; position: absolute; inset: -8px; border-radius: 18px; }

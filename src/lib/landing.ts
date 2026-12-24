@@ -302,11 +302,13 @@ export const LANDINGS: Landing[] = [
   {
     path: 'how-to-play', route: 'help', name: 'How to play', guide: true,
     title: 'How to play StreetSeek: rules, points and tips',
-    description: 'How StreetSeek works: placing your pin, how points are counted, all game modes, tips for finding out where you are, and answers to common questions.',
+    description: 'How StreetSeek works: placing your pin, how points are counted, the rules of every game mode and mini-game, and tips for finding out where you are.',
     heading: 'How to play StreetSeek',
     text: [
       'You are somewhere in the world. Look around, find clues, and mark on the map where you think you are. You can move your mark until you lock in your guess. Most games have five places.',
-      'The closer your mark, the more points, up to 5,000 per place. In a streak you go on until you miss. The quizzes are about flags, capitals, borders, country shapes and more.',
+      'The closer your mark, the more points, up to 5,000 per place. In a streak you go on until you miss.',
+      'There are ten mini-games, each with its own rules. In the flag, outline and anthem quizzes you type the name of the country, and in Who am I? you do so from as few clues as possible. In the capital cities and satellite games you put a pin on the map.',
+      'Border route asks for the countries between two others, and the neighbours quiz for all countries around one. In Warmer, colder you close in on a hidden country, and in Same country? you compare two streets. Most mini-games can also be played as a duel with a friend.',
       'Drag to look around, click where you want to walk, and scroll or pinch to zoom. Signs, letters, road lines, the side of the road people drive on and the position of the sun all help.',
       'StreetSeek is free and has no ads. You do not need an account, except for duels, ranked, friends and the leaderboards.',
     ],
