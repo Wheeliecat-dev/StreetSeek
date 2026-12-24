@@ -56,7 +56,7 @@ const FAQ: [string, ReactNode][] = [
   ] as [string, ReactNode][] : []),
   ['What happens when time runs out?', 'Your mark on the map counts, even if you did not lock it in. Without a mark you score zero, and a streak ends.'],
   ['How exact should my mark be in a video walk?', 'The right city is enough for almost all points. The distance is measured to the middle of the area where the video was filmed, not to the exact street.'],
-  ['Do hints cost points?', 'No. Use as many as you like in the mini-games.'],
+  ['Do hints cost points?', 'No. Use as many as you like in Outlines, Flags and Anthems. Who am I? is the exception: every further clue costs a point.'],
   ...(accountsEnabled ? [
     ['When does the next daily challenge start?', 'At midnight UTC. Your days in a row are counted in UTC too.'],
     ['Why am I not on a leaderboard?', 'Only games you play while signed in count, and your profile must be public. Averages need 25 streets, or 10 for today. Duels and the daily challenge do not count for the leaderboards, except for the ranking on the daily page.'],
@@ -153,7 +153,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
     [<VideoIcon />, 'Video walks', 'Watch somebody walk through a city. You cannot steer.'],
     [<GlobeIcon />, 'World, Europe, One country', 'Real streets. World can also be played without walking, or with a frozen view.'],
     [<Flame />, 'Streak', `Name the country or continent, or land within ${formatDistance(STREAK_DISTANCE_KM, units)}, until you miss.`],
-    [<FlagIcon />, 'Mini-games', `Name countries by their outline, flag or anthem${accountsEnabled ? ', or find places on satellite pictures' : ''}.`],
+    [<FlagIcon />, 'Mini-games', 'Flags, outlines, anthems and capitals, routes across borders, a hidden country to close in on, and more.', '#/quizzes'],
     ...(accountsEnabled ? [
       [<CalendarIcon />, 'Daily challenge', 'Five video walks, the same for everybody. One attempt a day.', '#/daily'],
       [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play a friend on the same places and the same clock.', '#/duel'],

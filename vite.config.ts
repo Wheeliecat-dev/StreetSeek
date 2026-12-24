@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { HOME, LANDINGS, type Landing } from './src/lib/landing.ts';
+import { HOME, LANDINGS, QUIZ_LANDINGS, type Landing } from './src/lib/landing.ts';
 
 const SITE = 'https://streetseek.app/';
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -23,6 +23,14 @@ function fill(html: string, page: Landing): string {
     '@type': 'WebPage', name: page.title, url, description: page.description, inLanguage: 'en',
     publisher: organization, isPartOf: website,
   };
+  const collection = {
+    ...guide, '@type': 'CollectionPage',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: QUIZ_LANDINGS.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: l.name, url: SITE + l.path })),
+    },
+  };
+  const hub = page.quiz ? LANDINGS.filter((l) => l.hub) : [];
   const facts = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -31,11 +39,15 @@ function fill(html: string, page: Landing): string {
         email: 'contact@streetseek.app',
       },
       { ...website, '@type': 'WebSite', name: HOME.name, url: SITE, inLanguage: 'en', publisher: organization },
-      page.guide ? guide : game,
+      page.hub ? collection : page.guide ? guide : game,
       ...(page === HOME ? [] : [{
         '@type': 'BreadcrumbList',
-        itemListElement: [HOME, page].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: SITE + p.path })),
+        itemListElement: [HOME, ...hub, page].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: SITE + p.path })),
       }]),
+      ...(page.faq ? [{
+        '@type': 'FAQPage', url,
+        mainEntity: page.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+      }] : []),
     ],
   };
   const head = `<title>${escape(page.title)}</title>
@@ -49,6 +61,7 @@ function fill(html: string, page: Landing): string {
     .map((l) => `<a href="/${l.path}">${escape(l === HOME ? 'Guess the street' : l.name)}</a>`).join('\n        ');
   const intro = `<h1>${escape(page.heading)}</h1>
       ${page.text.map((t) => `<p>${escape(t)}</p>`).join('\n      ')}
+      ${(page.faq ?? []).map(([q, a]) => `<h2>${escape(q)}</h2>\n      <p>${escape(a)}</p>`).join('\n      ')}
       <nav aria-label="Games">
         ${links}
       </nav>`;

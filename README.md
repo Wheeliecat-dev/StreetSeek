@@ -31,6 +31,12 @@ npm run dev
 | Outlines | Name ten countries by their shape |
 | Guess the flag | Name ten countries by their flag |
 | Guess the anthem | Name ten countries by the first half minute of their anthem |
+| Border route | Get from one country to another by naming the ones between, three times |
+| Warmer, colder | Find one hidden country from distances and directions |
+| Who am I? | Name ten countries from facts. Every further clue costs a point |
+| Same country? | Two streets side by side, until the first miss |
+| Capitals | Pin five capitals on a map without names |
+| Neighbours | Name all neighbours of five countries against the clock |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.

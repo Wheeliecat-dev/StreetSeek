@@ -247,3 +247,36 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
   .duel-shapes.beside { padding: 84px 16px 48px; }
   .duel-shapes.beside .quiz-shape { height: 100%; }
 }
+
+/* Mini-games on a map without names */
+.quiz-map { height: min(56vh, 480px); border-radius: 28px; background: var(--night); }
+.quiz-map[data-pin] { cursor: crosshair; }
+.quiz-side .form { margin-top: 14px; }
+.heat-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; list-style: none; color: var(--haze); font-size: .9rem; }
+.heat-key i, .tries i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; }
+.tries { max-height: 260px; margin-top: 14px; overflow: auto; }
+.tries svg { display: block; width: 22px; height: 22px; fill: var(--lamp); }
+.quiz-clock b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.quiz-clock.urgent b { color: var(--lamp); }
+.clues { display: grid; gap: 20px; align-content: center; min-height: min(56vh, 480px); padding: 28px; border-radius: 28px; background: var(--night); }
+.clues ol { display: grid; gap: 12px; padding-left: 1.4em; font-size: 1.25rem; font-weight: 700; }
+.clues li::marker { color: var(--lamp); }
+.clues .land-shape { width: 100%; height: 150px; overflow: visible; }
+.same-views { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+.same-views figure { min-width: 0; margin: 0; }
+.same-views figure > div { position: relative; height: min(50vh, 440px); overflow: hidden; border-radius: 28px; background: var(--night); }
+.same-views figcaption { min-height: 1.5em; margin-top: 8px; font-weight: 700; text-align: center; }
+.same-views .compass { display: none; }
+.same-views .credit { max-width: 100%; }
+.same-views .view-controls { left: 12px; bottom: 40px; }
+.same-answer { display: grid; justify-items: center; gap: 12px; margin-top: 12px; text-align: center; }
+.same-answer .row { justify-content: center; }
+@media (max-width: 760px) {
+  .quiz-map { height: 38dvh; }
+  .clues { min-height: 0; padding: 20px; }
+  .clues ol { font-size: 1.1rem; }
+  .same-views { grid-template-columns: 1fr; gap: 6px; margin-top: 16px; }
+  .same-views figure > div { height: 27dvh; }
+  .same-views .round-btn { width: 40px; height: 40px; }
+  .same-views .view-controls { gap: 6px; bottom: 34px; }
+}

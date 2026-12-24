@@ -12,7 +12,10 @@ import { AccountMenu } from './AccountMenu';
 import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
-import { AnthemIcon, CalendarIcon, FlagIcon, Flame, GlobeIcon, LandShape, SatelliteIcon, VideoIcon } from './HomeArt';
+import {
+  AnthemIcon, CalendarIcon, CapitalIcon, FlagIcon, Flame, GlobeIcon, LandShape, NeighboursIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon,
+  VideoIcon, WhoIcon,
+} from './HomeArt';
 import { CharacterArt } from './CharacterArt';
 import { FriendCard } from './FriendCard';
 import { HomeStage, type Resident } from './HomeStage';
@@ -40,7 +43,7 @@ interface Props {
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
 /** These are pages of their own, without streets or a server. */
-const QUIZZES = ['outlines', 'flags', 'anthems'] as const;
+const QUIZZES = ['outlines', 'flags', 'anthems', 'route', 'warmer', 'whoami', 'same', 'capitals', 'neighbours'] as const;
 type Choice = ModeId | (typeof QUIZZES)[number];
 const isQuiz = (choice: Choice): choice is (typeof QUIZZES)[number] => (QUIZZES as readonly string[]).includes(choice);
 
@@ -59,7 +62,12 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
   },
   {
     name: 'Mini-games', description: 'Something different', label: 'Mini-game', tiles: true,
-    variants: [['outlines', 'Outlines'], ['flags', 'Flags'], ['anthems', 'Anthems'], ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : [])],
+    variants: [
+      ['outlines', 'Outlines'], ['flags', 'Flags'], ['anthems', 'Anthems'],
+      ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : []),
+      ['route', 'Border route'], ['warmer', 'Warmer, colder'], ['whoami', 'Who am I?'],
+      ['same', 'Same country?'], ['capitals', 'Capitals'], ['neighbours', 'Neighbours'],
+    ],
   },
 ];
 
@@ -161,6 +169,12 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     flags: <FlagIcon />,
     anthems: <AnthemIcon />,
     satellite: <SatelliteIcon />,
+    route: <RouteIcon />,
+    warmer: <ThermometerIcon />,
+    whoami: <WhoIcon />,
+    same: <SameIcon />,
+    capitals: <CapitalIcon />,
+    neighbours: <NeighboursIcon />,
   };
 
   const start = () => {

@@ -19,6 +19,12 @@ export interface Landing {
   modes?: ModeId[];
   /** Explains the game instead of being one. Its screen says more than the text here, which only shows until it has loaded. */
   guide?: boolean;
+  /** One of the mini-games, which the page with all quizzes lists. */
+  quiz?: boolean;
+  /** The page that lists the mini-games. */
+  hub?: boolean;
+  /** Common questions with their answers. */
+  faq?: [question: string, answer: string][];
 }
 
 export const HOME: Landing = {
@@ -29,6 +35,7 @@ export const HOME: Landing = {
   text: [
     'Look around a real street and guess where on Earth you are. The closer your pin, the more points you get.',
     'A free geography game in your browser. Play the world, Europe or one country, keep a streak going, or duel a friend on the same streets. You can start without an account.',
+    'There are also ten geography quizzes about flags, capitals, borders, country shapes, anthems and more.',
   ],
 };
 
@@ -94,7 +101,7 @@ export const LANDINGS: Landing[] = [
     ],
   },
   {
-    path: 'flag-quiz', route: 'flags', name: 'Flag quiz',
+    path: 'flag-quiz', route: 'flags', name: 'Flag quiz', quiz: true,
     title: 'Flag quiz: guess the country by its flag | StreetSeek',
     description: 'See a flag, type the country. Ten random flags of the world per game, free in your browser and without an account.',
     heading: 'Flag quiz: guess the country',
@@ -104,9 +111,13 @@ export const LANDINGS: Landing[] = [
       'Stuck on one? Ask for a hint. Hints tell you something about the country and do not cost points, so you also learn a little about places you have never heard of.',
       'Many flags come in families, and knowing them helps. A cross that sits left of the middle points to the Nordic countries. Red, green, yellow and black are common in Africa, and red, white, black and green in the Arab world. Stars, suns and birds are often what sets two similar flags apart.',
     ],
+    faq: [
+      ['How many flags are in the quiz?', 'Almost 200: those of all members of the United Nations, plus Kosovo, Palestine, Taiwan and Vatican City. Every game picks ten at random.'],
+      ['Which flags look the same?', 'Chad and Romania use almost the same blue, yellow and red. Indonesia and Monaco both have a red band above a white one. In this quiz either country counts.'],
+    ],
   },
   {
-    path: 'country-outline-quiz', route: 'outlines', name: 'Country outline quiz',
+    path: 'country-outline-quiz', route: 'outlines', name: 'Country outline quiz', quiz: true,
     title: 'Country outline quiz: guess the country by its shape | StreetSeek',
     description: 'See the outline of a country and guess which one it is. Ten random country shapes per game, free in your browser and without an account.',
     heading: 'Country outline quiz: guess the shape',
@@ -116,9 +127,13 @@ export const LANDINGS: Landing[] = [
       'Italy and Chile are easy to spot. Countries without a coast are harder, because their borders follow rivers and mountains that you do not see here. Long straight lines are often borders that were once drawn on a map, as in much of northern Africa. A ragged edge is usually a coast with bays and islands. Faraway islands are left out.',
       'If you have no idea, ask for a hint. Hints are free. The names are suggested while you type, so you do not need to know how to spell them.',
     ],
+    faq: [
+      ['Are the country shapes to scale?', 'No. Every country fills the same space, so size does not give it away. North is always up.'],
+      ['Are islands part of the outline?', 'Islands close to the coast are. Faraway ones are left out, because the rest of the country would become too small to see.'],
+    ],
   },
   {
-    path: 'anthem-quiz', route: 'anthems', name: 'National anthem quiz',
+    path: 'anthem-quiz', route: 'anthems', name: 'National anthem quiz', quiz: true,
     title: 'National anthem quiz: guess the country by its anthem | StreetSeek',
     description: 'Listen to a national anthem and guess the country. Ten random anthems from all over the world per game, free in your browser and without an account.',
     heading: 'National anthem quiz: guess the country',
@@ -128,9 +143,113 @@ export const LANDINGS: Landing[] = [
       'Some countries share a melody. Finland and Estonia do, and so do the United Kingdom and Liechtenstein. In those cases both answers count.',
       'You can pause and play the anthem again as often as you like. Hints are free, and the names of the countries are suggested as you type. Your best score is kept in your browser.',
     ],
+    faq: [
+      ['Which countries share the same anthem?', 'Cyprus uses the anthem of Greece. Finland and Estonia share a melody, as do the United Kingdom and Liechtenstein, and Tanzania and Zambia. Part of the South African anthem has that last melody too.'],
+      ['Do the anthems have singing?', 'Most recordings are played without singing, so you have to recognise the music.'],
+    ],
   },
   {
-    path: 'satellite-guesser', route: 'satellite', name: 'Satellite guesser', modes: ['satellite'],
+    path: 'border-route-game', route: 'route', name: 'Border route', quiz: true,
+    title: 'Border route: connect two countries by land | StreetSeek',
+    description: 'Travel from one country to another by naming the countries between them. Find the shortest route over land in this free geography game. No account needed.',
+    heading: 'Border route: connect the countries',
+    text: [
+      'You get two countries and name the ones that lie between them, until you can travel from the first to the second without crossing the sea. From Portugal to Poland, for example, you can go through Spain, France and Germany.',
+      'A game has three routes. The first needs two countries in between, the second three and the third five. Every route is worth ten points, and each country more than needed costs one.',
+      'You can name the countries in any order. The map shows all borders but no names, and colours every country you add: green when it lies on a shortest route, purple when it does not. There is often more than one shortest route, and all of them count.',
+      'Large countries save steps. Russia, China, Brazil and the Democratic Republic of the Congo each have nine neighbours or more, so a route through one of them is often the quickest.',
+    ],
+    faq: [
+      ['Do I have to find the shortest route?', 'No. Any unbroken route over land gets you there, but every country more than needed costs a point.'],
+      ['Do tunnels, bridges and ferries count?', 'No, only land borders do. The United Kingdom and France are not neighbours here, although a tunnel connects them.'],
+      ['Which two countries have the most neighbours?', 'China and Russia, with fourteen each.'],
+    ],
+  },
+  {
+    path: 'hot-and-cold-country-game', route: 'warmer', name: 'Warmer, colder', quiz: true,
+    title: 'Hot and cold country game: find the hidden country | StreetSeek',
+    description: 'Guess the mystery country. Every guess shows how far away you are and which way to go. A free hot and cold geography game, without an account.',
+    heading: 'Hot and cold: find the mystery country',
+    text: [
+      'One country is hidden on the world map. Name any country to start. The map colours it from cold blue to hot red, and you read how far it is from the hidden country and in which direction to go.',
+      'Use that for your next guess, and keep closing in until you have found it. There is no limit to the number of guesses, but the fewer you need, the better. Your best game is kept in your browser, and you can play as often as you like.',
+      'A good first guess lies in the middle of things. A country such as Turkey or Egypt tells you quickly whether to look in Europe, Asia or Africa. After two guesses, compare the distances: the hidden country has to fit both.',
+      'Distances run from border to border, so a country right next to the hidden one lights up red. Small island states are the hardest to find, because there is often nothing but sea around them.',
+    ],
+    faq: [
+      ['How is the distance measured?', 'In a straight line between the nearest borders of the two countries. The arrow points from the middle of one country to the middle of the other.'],
+      ['How many guesses do I get?', 'As many as you need. You can also give up to see the answer.'],
+      ['Can I play more than once a day?', 'Yes. Every game hides a new country, and you can start the next one right away.'],
+    ],
+  },
+  {
+    path: 'who-am-i-country-quiz', route: 'whoami', name: 'Who am I? Country quiz', quiz: true,
+    title: 'Who am I? Guess the country from clues | StreetSeek',
+    description: 'Read a surprising fact and name the country. The fewer clues you need, the more points you get. Ten countries per game, free and without an account.',
+    heading: 'Who am I? Guess the country from facts',
+    text: [
+      'It has a navy but no coast. Which country is it? In this quiz you name ten countries from facts about their history, nature, food and inventions.',
+      'You start with one clue. A right answer is then worth four points. If you do not know it, ask for the next clue, which costs one point. The third clue tells you the part of the world and the number of neighbours, and the last one gives the capital.',
+      'A wrong answer also costs a point and brings up the next clue, so a wild guess is not free. When you see the answer, all clues appear next to the shape of the country, so you can see what you missed.',
+      'The questions cover almost 200 countries, from the largest to the smallest. Country names are suggested while you type, and your best score is kept in your browser.',
+    ],
+    faq: [
+      ['How many points can I get?', 'Forty: four for each of the ten countries, if you know them all from the first clue.'],
+      ['Is this quiz suitable for a classroom?', 'Yes. It is free, runs in the browser and needs no account. Reading the clues aloud works well with a group.'],
+    ],
+  },
+  {
+    path: 'same-country-game', route: 'same', name: 'Same country?', quiz: true,
+    title: 'Same country or not? Compare two streets | StreetSeek',
+    description: 'Look around two real streets side by side. Are they in the same country or not? Keep going until you miss. Free in your browser, without an account.',
+    heading: 'Same country or not? Compare two streets',
+    text: [
+      'You see two real streets next to each other and can look around in both. Then you decide: are they in the same country, or in two different ones? One mistake ends the game.',
+      'You do not have to know which country it is, only whether both streets belong to it. That makes this a good way to train your eye for details before you play the world map.',
+      'Compare the same things on both sides: the lines on the road, the poles and wires, the number plates, the kerbs and the language on the signs. A different side of the road for driving settles it at once.',
+      'Do not trust the landscape alone. One country can have both beaches and snow, and two neighbours can share the same hills. When the streets are in different countries, they are often from the same part of the world.',
+    ],
+    faq: [
+      ['How often are both streets in the same country?', 'Half of the time, so guessing blindly does not get you far.'],
+      ['Where do the pictures come from?', 'From Panoramax, an open collection of street pictures made by volunteers and local governments. The maker is named under each picture.'],
+    ],
+  },
+  {
+    path: 'capital-cities-map-quiz', route: 'capitals', name: 'Capital cities map quiz', quiz: true,
+    title: 'Capital cities map quiz: pin the capital | StreetSeek',
+    description: 'See the name of a capital city and pin it on a map without names. The closer you are, the more points you get. Five capitals per game, free, no account.',
+    heading: 'Capital cities map quiz: where is it?',
+    text: [
+      'You see the name of a capital city, such as Ouagadougou or Wellington, and put a pin on the world map where you think it is. A game has five capitals from all over the world.',
+      'The map shows borders but no names, so you need to know the country and find it too. The closer your pin, the more points you get, up to 5,000 per capital and 25,000 per game.',
+      'A capital is not always the largest city, and rarely in the exact middle of the country. Many of them lie on a coast or a river. Several countries built a new capital inland, among them Brazil, Nigeria, Australia and Kazakhstan.',
+      'You can zoom in before you place the pin and move it until you lock in your guess. Afterwards you see the right spot and the country it belongs to.',
+    ],
+    faq: [
+      ['Which capitals are in the quiz?', 'Those of 194 countries. Countries whose capital is disputed or on the move are left out.'],
+      ['What if a country has more than one capital?', 'The quiz uses the official or best known one. For South Africa that is Pretoria, and for Bolivia it is Sucre.'],
+      ['How are the points counted?', 'By distance. A pin right on the city earns 5,000 points, one that is 500 km off still earns about 3,900.'],
+    ],
+  },
+  {
+    path: 'neighbouring-countries-quiz', route: 'neighbours', name: 'Neighbouring countries quiz', quiz: true,
+    title: 'Neighbouring countries quiz: name all borders | StreetSeek',
+    description: 'One country lights up on the map. Can you name every country that borders it before time runs out? Five countries per game, free and without an account.',
+    heading: 'Neighbouring countries quiz: who borders whom?',
+    text: [
+      'One country lights up on the map and the clock starts. Name every country that shares a land border with it before time runs out. A game has five countries.',
+      'The more neighbours a country has, the more time you get: 20 seconds, plus eight for each neighbour. The map shows the borders without names, and colours every neighbour you find.',
+      'Work your way around the border in one direction, so you do not skip anybody. The small ones are easy to forget: Andorra between France and Spain, Liechtenstein between Austria and Switzerland, or Lesotho, which lies completely inside South Africa.',
+      'When time is up you see which ones you missed. Once you know who borders whom, try Border route, where you link two countries by naming the ones between them.',
+    ],
+    faq: [
+      ['Which country has the most neighbours?', 'China and Russia both have fourteen. Brazil, Germany and the Democratic Republic of the Congo follow with nine in this quiz. Brazil also borders French Guiana, a part of France.'],
+      ['Do overseas parts of a country count?', 'No. France borders Brazil through French Guiana, for example, but you do not need to name Brazil.'],
+      ['Which countries have only one neighbour?', 'Portugal, Ireland, Monaco, Lesotho, South Korea and The Gambia, among others. This quiz only asks about countries with at least two.'],
+    ],
+  },
+  {
+    path: 'satellite-guesser', route: 'satellite', name: 'Satellite guesser', modes: ['satellite'], quiz: true,
     title: 'Satellite guesser: guess the place from above | StreetSeek',
     description: 'Look at a satellite picture, then put a pin on the map where you think it is. Five places per game, free and without an account.',
     heading: 'Satellite guesser',
@@ -166,18 +285,35 @@ export const LANDINGS: Landing[] = [
     ],
   },
   {
+    path: 'geography-quizzes', route: 'quizzes', name: 'Geography quizzes', hub: true,
+    title: 'Free geography quizzes: flags, capitals, borders | StreetSeek',
+    description: 'Ten free geography quizzes and map games: flags, capitals, country shapes, borders, anthems, satellite pictures and more. No account and no ads.',
+    heading: 'Free geography quizzes',
+    text: [
+      'All mini-games of StreetSeek in one place. Pick a quiz about flags, capital cities, country shapes, borders or national anthems, and play right away in your browser.',
+      'Every quiz can be played as often as you like, with new questions each time. They work on a phone, a tablet and a computer. Your best scores are kept in your browser.',
+      'New to geography games? Start with the flags or with Who am I?, where clues help you along. If you already know the map, try Border route or the capital cities, where you get no names to hold on to.',
+    ],
+    faq: [
+      ['Are the quizzes free?', 'Yes, all of them, without ads. You do not need an account either.'],
+      ['Do the quizzes count for my statistics?', 'Only the satellite game does. Of the others, just your best score is kept, in your own browser.'],
+    ],
+  },
+  {
     path: 'how-to-play', route: 'help', name: 'How to play', guide: true,
     title: 'How to play StreetSeek: rules, points and tips',
     description: 'How StreetSeek works: placing your pin, how points are counted, all game modes, tips for finding out where you are, and answers to common questions.',
     heading: 'How to play StreetSeek',
     text: [
       'You are somewhere in the world. Look around, find clues, and mark on the map where you think you are. You can move your mark until you lock in your guess. Most games have five places.',
-      'The closer your mark, the more points, up to 5,000 per place. In a streak you go on until you miss. In the quizzes you name ten countries by their flag, outline or anthem.',
+      'The closer your mark, the more points, up to 5,000 per place. In a streak you go on until you miss. The quizzes are about flags, capitals, borders, country shapes and more.',
       'Drag to look around, click where you want to walk, and scroll or pinch to zoom. Signs, letters, road lines, the side of the road people drive on and the position of the sun all help.',
       'StreetSeek is free and has no ads. You do not need an account, except for duels, ranked, friends and the leaderboards.',
     ],
   },
 ];
+
+export const QUIZ_LANDINGS = LANDINGS.filter((l) => l.quiz);
 
 /** The page for a route, such as ["flags"]. Screens below it, such as one duel, are not that page. */
 export const landingFor = ([route, ...rest]: string[]): Landing | undefined =>

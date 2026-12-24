@@ -4,6 +4,7 @@ import { AccountPage } from './components/AccountPage';
 import { AnthemPage } from './components/AnthemPage';
 import { BadgesPage, SHOWCASE_LIMIT } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
+import { CapitalsPage } from './components/CapitalsPage';
 import { ChallengePage } from './components/ChallengePage';
 import { CrashScreen } from './components/CrashScreen';
 import { DailyPage } from './components/DailyPage';
@@ -18,12 +19,18 @@ import { InviteToast } from './components/InviteToast';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { ModePage } from './components/ModePage';
 import { MainMenu } from './components/MainMenu';
+import { NeighboursPage } from './components/NeighboursPage';
 import { OutlinePage } from './components/OutlinePage';
 import { OwnerPage } from './components/OwnerPage';
+import { QuizzesPage } from './components/QuizzesPage';
 import { RankedPage } from './components/RankedPage';
 import { ProfilePage } from './components/ProfilePage';
 import { Report } from './components/Report';
+import { RoutePage } from './components/RoutePage';
+import { SamePage } from './components/SamePage';
 import { StatsPage } from './components/StatsPage';
+import { WarmerPage } from './components/WarmerPage';
+import { WhoPage } from './components/WhoPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
 import type { Challenge } from './lib/challenge';
@@ -273,6 +280,13 @@ function Main({ data }: { data: GameData }) {
     }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'anthems') return <AnthemPage countries={data.countries} />;
+    if (route[0] === 'route') return <RoutePage countries={data.countries} />;
+    if (route[0] === 'warmer') return <WarmerPage countries={data.countries} units={settings.units} />;
+    if (route[0] === 'whoami') return <WhoPage countries={data.countries} />;
+    if (route[0] === 'same') return <SamePage data={data} />;
+    if (route[0] === 'capitals') return <CapitalsPage countries={data.countries} units={settings.units} />;
+    if (route[0] === 'neighbours') return <NeighboursPage countries={data.countries} />;
+    if (route[0] === 'quizzes') return <QuizzesPage />;
     if (route[0] === 'help') return <HelpPage units={settings.units} />;
     if (route[0] === 'stats') {
       return (

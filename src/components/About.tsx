@@ -12,6 +12,12 @@ export function About({ landing }: { landing: Landing }) {
           {landing.text.map((t) => <p key={t}>{t}</p>)}
         </>
       )}
+      {landing.faq && (
+        <>
+          <h2>Common questions</h2>
+          {landing.faq.map(([question, answer]) => <div key={question}><h3>{question}</h3><p>{answer}</p></div>)}
+        </>
+      )}
       <h2>{landing.guide ? 'All geography games' : 'More geography games'}</h2>
       <ul>
         <li><a href={import.meta.env.BASE_URL}>Guess the street</a></li>

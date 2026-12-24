@@ -80,8 +80,9 @@
 
 .help-title { margin: 40px 0 18px; }
 .help-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 26px 32px; list-style: none; }
+.quiz-list { margin-top: 32px; }
 .help-modes li { position: relative; display: flex; gap: 18px; }
-.help-modes h4 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+.help-modes h4, .help-modes h2 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
 .help-modes p { margin-top: 4px; color: var(--haze); }
 .help-modes a { color: var(--mist); text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .help-modes a::after { content: ""; position: absolute; inset: -8px; border-radius: 18px; }

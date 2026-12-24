@@ -99,6 +99,70 @@ export function AnthemIcon() {
   );
 }
 
+export function RouteIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M18 60C44 62 14 30 40 36S60 34 62 22" fill="none" stroke="#5cb5a5" strokeWidth="8" strokeLinecap="round" strokeDasharray="2 14" />
+      <circle cx="18" cy="60" r="13" fill="#6a4bd0" />
+      <circle cx="62" cy="20" r="13" fill="#ffc145" />
+    </svg>
+  );
+}
+
+export function ThermometerIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M29 17a11 11 0 0 1 22 0v28a18 18 0 1 1-22 0Z" fill="#f5f1ff" />
+      <path d="M40 28v30" stroke="#ff6a3d" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="40" cy="59" r="11" fill="#ff6a3d" />
+      <path d="M58 18h10M58 30h10" stroke="#5cb5a5" strokeWidth="6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function WhoIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="34" fill="#6a4bd0" />
+      <path d="M28 31c0-17 25-16 25-1 0 11-13 10-13 20" fill="none" stroke="#ffc145" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="40" cy="62" r="5.500" fill="#ffc145" />
+    </svg>
+  );
+}
+
+export function SameIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect x="4" y="18" width="34" height="44" rx="9" fill="#5cb5a5" />
+      <rect x="42" y="18" width="34" height="44" rx="9" fill="#6a4bd0" />
+      <path d="M12 62l7-24h4l7 24ZM50 62l7-24h4l7 24Z" fill="#180b34" />
+      <circle cx="28" cy="28" r="5" fill="#ffc145" />
+      <circle cx="66" cy="28" r="5" fill="#ffc145" />
+    </svg>
+  );
+}
+
+export function CapitalIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M40 76C22 56 13 46 13 32a27 27 0 0 1 54 0c0 14-9 24-27 44Z" fill="#ffc145" />
+      <path d="M40 13l5.500 12 13 1.500-9.700 8.800 2.700 12.900L40 41.700l-11.500 6.500 2.700-12.900-9.700-8.800 13-1.500Z" fill="#180b34" />
+    </svg>
+  );
+}
+
+export function NeighboursIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true" strokeLinejoin="round" stroke="#180b34" strokeWidth="3">
+      <path d="M6 12l30-6 4 20-12 12L6 34Z" fill="#5cb5a5" />
+      <path d="M36 6l36 8-4 26-16 2-12-16Z" fill="#6a4bd0" />
+      <path d="M6 34l22 4 6 20-10 16L8 66Z" fill="#6a4bd0" />
+      <path d="M68 40l6 24-30 10H24l10-16 18-16Z" fill="#5cb5a5" />
+      <path d="M40 26l12 16-18 16-6-20Z" fill="#ffc145" />
+    </svg>
+  );
+}
+
 export function VideoIcon() {
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true">

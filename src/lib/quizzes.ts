@@ -47,9 +47,9 @@ export function loadRecordings(): Promise<Record<string, Recording>> {
 
 export const states = (countries: Iterable<Country>): Country[] => [...countries].filter((c) => STATES.has(c.code));
 
-/** Picks the countries of one game, without repeats. */
-export function draw(pool: Country[]): Country[] {
+/** Picks the questions of one game, without repeats. */
+export function draw<T>(pool: T[], count = QUESTIONS_PER_GAME): T[] {
   const left = [...pool];
-  return Array.from({ length: Math.min(QUESTIONS_PER_GAME, left.length) }, () =>
+  return Array.from({ length: Math.min(count, left.length) }, () =>
     left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }

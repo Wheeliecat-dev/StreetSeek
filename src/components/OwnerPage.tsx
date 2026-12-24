@@ -34,11 +34,12 @@ const MEASURES: Record<Measure, string> = {
 };
 const GAMES: Record<string, string> = {
   ...Object.fromEntries(MODES.map((m) => [m.id, m.name])),
-  outlines: 'Outlines', flags: 'Guess the flag', anthems: 'Guess the anthem', daily: 'Daily challenge', challenge: 'Challenge from a friend',
+  outlines: 'Outlines', flags: 'Guess the flag', anthems: 'Guess the anthem', route: 'Border route', warmer: 'Warmer, colder',
+  whoami: 'Who am I?', same: 'Same country?', capitals: 'Capitals', neighbours: 'Neighbours', daily: 'Daily challenge', challenge: 'Challenge from a friend',
 };
 const PAGES: Record<string, string> = {
   ...Object.fromEntries(LANDINGS.map((l) => [l.route, l.name])),
-  anthems: 'Guess the anthem',  home: 'Home', help: 'How to play', stats: 'Statistics', badges: 'Badges', duel: 'Duel', join: 'Duel invitation', ranked: 'Ranked',
+  home: 'Home', help: 'How to play', stats: 'Statistics', badges: 'Badges', duel: 'Duel', join: 'Duel invitation', ranked: 'Ranked',
   leaderboards: 'Leaderboards', account: 'Sign in and settings', u: 'Player profiles', play: 'Challenge from a friend',
 };
 const DEVICES: Record<string, string> = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer', unknown: 'Unknown' };

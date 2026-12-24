@@ -14,10 +14,12 @@ interface Props {
   /** Shown one at a time, when the player asks. */
   hints?: string[];
   disabled?: boolean;
+  /** What the button that passes null says. */
+  skip?: string;
 }
 
 /** Where a player types the name of a country. */
-export function NameForm({ countries, pool, onAnswer, onTyping, hints = [], disabled }: Props) {
+export function NameForm({ countries, pool, onAnswer, onTyping, hints = [], disabled, skip = 'Skip' }: Props) {
   const read = useMemo(() => nameReader(countries.values()), [countries]);
   const names = useMemo(() => pool.map((c) => c.name).sort((a, b) => a.localeCompare(b)), [pool]);
   const [typed, setTyped] = useState('');
@@ -26,7 +28,7 @@ export function NameForm({ countries, pool, onAnswer, onTyping, hints = [], disa
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!disabled) input.current?.focus();
+    if (!disabled) input.current?.focus({ preventScroll: true });
   }, [disabled]);
 
   const submit = (e: FormEvent) => {
@@ -48,7 +50,7 @@ export function NameForm({ countries, pool, onAnswer, onTyping, hints = [], disa
       <p id="quiz-hint" className={hint ? 'form-error' : undefined} role="alert">{hint}</p>
       <div className="row">
         <button className="btn primary" disabled={disabled}>Guess</button>
-        <button type="button" className="btn" disabled={disabled} onClick={() => onAnswer(null)}>Skip</button>
+        <button type="button" className="btn" disabled={disabled} onClick={() => onAnswer(null)}>{skip}</button>
         {hints.length > 0 && (
           <button type="button" className="btn" disabled={disabled || given >= hints.length} onClick={() => setGiven(given + 1)}>
             {given === 0 ? 'Hint' : given < hints.length ? 'Another hint' : 'No more hints'}

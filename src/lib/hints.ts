@@ -294,8 +294,11 @@ const facts = new Map(FACTS.trim().split('\n').map((line) => {
   return [code, rest] as const;
 }));
 
+/** What there is to tell about a country without naming it. */
+export const factsAbout = (code: string): string[] => facts.get(code) ?? [];
+
 /** The hints for a country, in the order they are given. */
 export function hintsFor(quiz: Quiz, code: string): string[] {
   const first = FIRST[quiz][code];
-  return [...(first ? [first] : []), ...(facts.get(code) ?? [])];
+  return [...(first ? [first] : []), ...factsAbout(code)];
 }

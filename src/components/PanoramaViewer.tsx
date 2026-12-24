@@ -257,8 +257,8 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
       if (!r || (e.target as Element).closest?.('.leaflet-container, input, select, dialog')) return;
       if (e.key === 'ArrowLeft') r.setView({ yaw: r.view.yaw - 12 });
       else if (e.key === 'ArrowRight') r.setView({ yaw: r.view.yaw + 12 });
-      else if (e.key === 'ArrowUp') walk(r.view.yaw);
-      else if (e.key === 'ArrowDown') walk(r.view.yaw + 180);
+      else if (e.key === 'ArrowUp' && canMove) walk(r.view.yaw);
+      else if (e.key === 'ArrowDown' && canMove) walk(r.view.yaw + 180);
       else if (e.key === '+' || e.key === '=') r.setView({ fov: r.view.fov * 0.85 });
       else if (e.key === '-') r.setView({ fov: r.view.fov / 0.85 });
       else return;
@@ -266,7 +266,7 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [canPan, walk]);
+  }, [canPan, canMove, walk]);
 
   const zoom = (factor: number) => {
     const r = renderer.current;
