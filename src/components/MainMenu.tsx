@@ -5,6 +5,7 @@ import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
 import type { Player } from '../lib/player';
+import { isSliding } from '../lib/route';
 import { accountsEnabled } from '../lib/supabase';
 import type { GameConfig, GameData, LatLng, ModeId, Settings } from '../types/game';
 import { AccountMenu } from './AccountMenu';
@@ -98,6 +99,8 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
   const isGuest = useIsGuest();
   const [launching, setLaunching] = useState(false);
+  /** Sliding in from ranked is entrance enough. */
+  const [settled] = useState(isSliding);
   const space = useRef<HTMLDivElement>(null);
 
   const europe = useMemo(
@@ -171,7 +174,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   };
 
   return (
-    <main className={`home${launching ? ' launching' : ''}${friend ? ' visiting' : ''}`}>
+    <main className={`home${launching ? ' launching' : ''}${friend ? ' visiting' : ''}${settled ? ' settled' : ''}`}>
       <HomeStage data={data} focus={focus} resident={resident} friends={residents} onFriend={setPicked} space={space} />
       <h1 className="home-logo"><Logo /></h1>
       <nav className="home-nav" aria-label="Pages">

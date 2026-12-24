@@ -161,6 +161,7 @@ A signed-in player looks for an opponent and plays one match of five streets wor
 - Rank points follow the Elo formula, with steps of at most 50, and never drop below zero.
 - Leagues start at 0 (Bronze), 250 (Silver), 500 (Gold), 750 (Platinum) and 1,000 (Diamond).
 - Walking out or being gone for 90 seconds loses the match. There are no rematches.
+- Before the first street, both players see each other's character, league, rank points and last five results.
 
 `supabase/migrations/20261223230000_ranked.sql` explains the matchmaking.
 

@@ -201,12 +201,9 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .ranked-ladder li .league-shield { width: 44px; margin-bottom: 8px; }
 .ranked-ladder li span { color: var(--haze); font-variant-numeric: tabular-nums; }
 .ranked-ladder li[aria-current] { background: var(--plum-up); }
-.ranked-search { align-items: center; text-align: center; }
-.ranked-search .loader { position: static; translate: none; }
-.ranked-change, .duel-versus { display: flex; align-items: center; gap: 14px; }
+.ranked-change { display: flex; align-items: center; gap: 14px; }
 .ranked-change { margin: 14px 0; }
 .ranked-change b { display: block; font-size: 1.3rem; }
-.duel-versus { font-size: 1.2rem; font-weight: 700; }
 @media (max-width: 520px) {
   .ranked-ladder { gap: 2px; }
   .ranked-ladder li { font-size: .85rem; }

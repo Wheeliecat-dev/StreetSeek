@@ -23,6 +23,7 @@ import { SatelliteViewer } from './SatelliteViewer';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import '../friends.css';
+import { Versus } from './Versus';
 import { VideoCredit, VideoViewer } from './VideoViewer';
 
 interface Props {
@@ -82,7 +83,8 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
         />
       ) : round
         ? <DuelStreet key={`${round.n}-${round.locationId}`} duel={duel} round={round} connection={connection} countries={countries} />
-        : <div className="loader" role="status"><i /><span>Loading</span></div>}
+        : !duel.ranked && <div className="loader" role="status"><i /><span>Loading</span></div>}
+      {duel.ranked && duel.rounds.length <= 1 && !showResult && <MatchIntro duel={duel} startsAt={round?.startsAt ?? null} now={connection.now} />}
       {(offline || duel.opponentAway) && (
         <p className="notice duel-notice" role="status">
           {offline ? 'Connection lost. Trying again.' : `${nameOf(duel.opponent)} lost connection. They have 90 seconds to return.`}
@@ -90,6 +92,10 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
       )}
     </div>
   );
+}
+
+function MatchIntro({ duel, startsAt, now }: { duel: Duel; startsAt: number | null; now: () => number }) {
+  return <Versus duel={duel} countdown={useSecondsTo(startsAt, now)} />;
 }
 
 function Avatar({ player }: { player: DuelPlayer | null }) {
@@ -200,6 +206,9 @@ function useSecondsTo(at: number | null, now: () => number): number | null {
   return at === null ? null : Math.max(0, Math.ceil((at - now()) / 1000));
 }
 
+/** A street can load faster than the players of a ranked match are introduced. */
+const INTRO_MS = 3200;
+
 interface StreetProps {
   duel: Duel;
   round: DuelRound;
@@ -234,6 +243,9 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   const countdown = useSecondsTo(round.startsAt, now);
   const left = useSecondsTo(round.endsAt, now);
   const at = { p_n: round.n, p_location: round.locationId };
+  /** The screen with both players covers the first street of a ranked match. */
+  const introduced = duel.ranked && round.n === 1;
+  const [openedAt] = useState(() => performance.now());
 
   const started = countdown === 0;
   const guessed = sent || round.guessed;
@@ -270,7 +282,8 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
   const opponent = nameOf(duel.opponent);
   const onReady = () => {
     setLoaded(true);
-    void act('duel_loaded', at);
+    const wait = introduced ? Math.max(0, INTRO_MS - (performance.now() - openedAt)) : 0;
+    setTimeout(() => void act('duel_loaded', at), wait);
   };
   const onUnavailable = () => void act('duel_replace', at);
   return (
@@ -304,11 +317,8 @@ function DuelStreet({ duel, round, connection, countries }: StreetProps) {
           />
         )}
       </div>
-      {!started && (
+      {!started && !introduced && (
         <div className="duel-cover" role="status">
-          {duel.ranked && round.n === 1 && duel.opponent && (
-            <p className="duel-versus"><LeagueShield league={leagueOf(duel.opponent.rating!)} />Against {opponent}, {leagueOf(duel.opponent.rating!).name}</p>
-          )}
           <h2>{thingOf(duel.mode)} {round.n}</h2>
           {countdown !== null
             ? <p className="score" key={countdown}>{countdown}</p>

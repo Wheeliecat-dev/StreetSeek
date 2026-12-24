@@ -1,3 +1,5 @@
+import type { Outcome } from './duel';
+
 export interface League {
   name: string;
   /** Rank points where the league starts. */
@@ -27,7 +29,7 @@ export interface RankedRecord {
   recent: {
     id: string;
     at: string;
-    result: 'won' | 'lost' | 'draw';
+    result: Outcome;
     ended: 'played' | 'forfeit' | 'abandoned' | null;
     change: number;
     opponent: string | null;

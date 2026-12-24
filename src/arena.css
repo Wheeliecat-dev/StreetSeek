@@ -1,0 +1,185 @@
+/* Ranked: the league, the search and the screen before a match share one sky. */
+.arena { position: fixed; inset: 0; overflow: hidden auto; isolation: isolate; display: flex; flex-direction: column; padding: 24px 40px 40px; background: var(--dusk); }
+.arena-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 52px; }
+.arena-header h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); text-align: center; }
+.arena-back { justify-self: start; gap: 8px; padding-left: 16px; }
+.arena-back svg { width: 22px; height: 22px; }
+.arena-header .account-menu { grid-column: 3; }
+.arena-body { width: 100%; max-width: 640px; margin: auto; padding: 24px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.arena-wait { margin: auto; }
+.arena-body > .card { width: 100%; text-align: left; }
+.arena-body > .form { margin-inline: auto; }
+
+/* The sky does not scroll along. */
+.arena-sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(80% 60% at 50% 105%, #6a45c4, transparent), linear-gradient(#160a31, #2b1853 75%); }
+.arena-sky i {
+  position: absolute; inset: 0 -620px 0 0; opacity: .7; animation: arena-drift 70s linear infinite;
+  background:
+    radial-gradient(circle, #f5f1ff 0 1.3px, transparent 1.9px) 20px 30px / 310px 210px,
+    radial-gradient(circle, #cbb9f5 0 1px, transparent 1.6px) 130px 120px / 155px 260px;
+}
+.arena-sky i + i { animation-duration: 38s; opacity: .5; background: radial-gradient(circle, #fff3cf 0 1.7px, transparent 2.3px) 70px 160px / 310px 290px; }
+.arena-sky b {
+  position: absolute; left: 50%; top: calc(100% - 130px); width: max(1500px, 130vw); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, #6a4bd0, #432b92 22%, #22114a 50%); box-shadow: 0 0 90px rgb(185 157 255 / .5), inset 0 4px rgb(255 255 255 / .14);
+}
+
+/* Your league */
+.arena-league { width: 100%; display: grid; justify-items: center; }
+.arena-league > .league-shield { width: 148px; margin-bottom: 14px; filter: drop-shadow(0 12px 26px rgb(10 3 30 / .55)); animation: arena-shield .6s cubic-bezier(.3, 1.6, .5, 1) backwards, arena-float 5s .6s ease-in-out infinite; }
+.arena-league h2 { font-size: 3.4rem; }
+.arena-league .xp-bar { width: min(380px, 100%); height: 14px; margin: 14px 0 0; border-radius: 7px; }
+.arena-league > p { margin-top: 6px; font-size: 1.1rem; }
+.arena-find { min-width: 270px; min-height: 72px; margin: 28px 0 20px; border-radius: 36px; box-shadow: inset 0 3px rgb(255 255 255 / .55), 0 7px 0 #b06f10; font-size: 1.5rem; font-weight: 900; transition: scale .2s, translate .12s, box-shadow .12s; }
+.arena-find:hover { scale: 1.04; }
+.arena-find:active { translate: 0 6px; box-shadow: inset 0 3px rgb(255 255 255 / .55), 0 1px 0 #b06f10; }
+.arena-league > .arena-record { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; font-size: 1rem; }
+.arena-rules { max-width: 34em; margin-top: 26px; color: var(--haze); text-wrap: balance; }
+.arena-body .ranked-ladder { width: 100%; }
+.arena-matches { width: 100%; margin-top: 36px; text-align: left; }
+.arena-matches > h2 { margin-bottom: 14px; font-size: 1.5rem; text-align: center; }
+.arena .page-footer { justify-content: center; margin-top: 36px; }
+
+.recent-form { display: inline-flex; gap: 6px; }
+.recent-form i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(245 241 255 / .28); font-size: .9rem; font-style: normal; font-weight: 900; line-height: 1; }
+.recent-form :is(.won, .lost, .draw) { box-shadow: none; color: var(--night); }
+.recent-form .won { background: var(--mint); }
+.recent-form .lost { background: #ff8f9c; }
+.recent-form .draw { background: var(--haze); }
+
+/* Searching: a lamp turns around the player, and others light up as it passes. */
+.arena-search { gap: 8px; animation: flair-pop .45s cubic-bezier(.2, 1.2, .4, 1); }
+.arena-search .score { margin-top: 26px; }
+.arena-search .btn { min-width: 150px; margin-top: 18px; background: var(--night); }
+.arena-search .btn:hover { background: var(--plum); }
+.radar { position: relative; width: min(340px, 78vw, 44vh); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(106 75 208 / .55), rgb(24 11 52 / .65) 70%); box-shadow: 0 0 0 3px var(--line), 0 0 70px rgb(142 108 240 / .35); }
+.radar::before, .radar::after { content: ""; position: absolute; border: 2px solid rgb(185 157 255 / .3); border-radius: 50%; inset: 16%; }
+.radar::after { inset: 0; border: 0; background: conic-gradient(rgb(255 193 69 / 0) 68%, rgb(255 193 69 / .65)); animation: spin 3s linear infinite; }
+.radar i { position: absolute; inset: 32%; border: 3px solid var(--lamp); border-radius: 50%; opacity: 0; animation: arena-wave 3s ease-out infinite; }
+.radar i:nth-of-type(2) { animation-delay: 1s; }
+.radar i:nth-of-type(3) { animation-delay: 2s; }
+.radar u { position: absolute; z-index: 1; top: 14%; left: 68%; width: 22px; height: 22px; border: 6px solid var(--mint); border-radius: 50% 50% 50% 0; background: var(--night); rotate: -45deg; opacity: 0; animation: arena-blip 3s linear infinite; }
+/* Each lights up when the lamp points at it: at 32, 122 and 236 degrees. */
+.radar u:nth-of-type(1) { animation-delay: .27s; }
+.radar u:nth-of-type(2) { top: 70%; left: 78%; border-color: #ff9ec4; animation-delay: 1.02s; }
+.radar u:nth-of-type(3) { top: 66%; left: 10%; border-color: var(--orchid); animation-delay: 1.97s; }
+.radar span { position: absolute; z-index: 2; inset: 33%; display: grid; place-items: center; border: 5px solid var(--lamp); border-radius: 50%; background: #7c60c6; overflow: hidden; }
+.radar .character { width: 88%; }
+
+/* Both players, just before the match. Covers the header of the game. */
+.versus { --seam: 7vw; position: absolute; z-index: 35; inset: 0; overflow: hidden; }
+.versus > .arena-sky { position: absolute; z-index: auto; }
+.versus-half { position: absolute; inset: 0; display: grid; align-items: center; animation: versus-left .42s cubic-bezier(.6, 0, .9, .6) backwards; }
+.versus-half.own { background: linear-gradient(120deg, #2f1b66, #6b45cf); clip-path: polygon(0 0, calc(50% + var(--seam)) 0, calc(50% - var(--seam)) 100%, 0 100%); }
+.versus-half.rival { background: linear-gradient(-60deg, #571a4c, #b8437f); clip-path: polygon(calc(50% + var(--seam)) 0, 100% 0, 100% 100%, calc(50% - var(--seam)) 100%); animation-name: versus-right; }
+.versus-lines { position: absolute; inset: 0 -400px; opacity: .13; background: repeating-linear-gradient(100deg, #fff 0 5px, transparent 5px 58px, #fff 58px 82px, transparent 82px 200px); animation: versus-rush 1.6s linear infinite; }
+.rival .versus-lines { animation-direction: reverse; }
+.versus-player { position: relative; width: 44%; display: grid; justify-items: center; gap: 18px; padding: 24px 24px 70px; text-align: center; }
+.rival .versus-player { justify-self: end; }
+.versus-character { width: min(210px, 26vh); animation: versus-jump .65s .36s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.versus-character .character { filter: drop-shadow(0 14px 18px rgb(10 3 30 / .45)); }
+.rival .versus-character .character { transform: scaleX(-1); }
+.versus-character .character-body { animation: character-hop 3.4s 1.2s ease-in-out infinite; }
+.versus-character .character-head { animation: character-look 5s 1s ease-in-out infinite; }
+.versus-character .character-arm { animation: character-wave 5s 1s ease-in-out infinite; }
+.rival .versus-character :is(.character-body, .character-head, .character-arm) { animation-delay: 1.9s; }
+.versus-card { min-width: 0; max-width: 100%; display: grid; justify-items: center; }
+.versus-card > * { animation: flair-up .4s .62s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+.versus-card h2 { max-width: 100%; font-size: clamp(1.5rem, 3.4vw, 3rem); overflow-wrap: anywhere; }
+.versus-level { color: rgb(245 241 255 / .85); font-weight: 600; }
+.versus-card > .versus-rank { display: flex; align-items: center; gap: 14px; margin-top: 14px; text-align: left; line-height: 1.25; animation-delay: .8s; }
+.versus-rank .league-shield { width: 60px; filter: drop-shadow(0 4px 8px rgb(10 3 30 / .4)); animation: arena-shield .5s .9s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.versus-rank span { display: block; font-variant-numeric: tabular-nums; }
+.versus-rank b { display: block; font-size: 1.5rem; font-weight: 900; }
+.versus-card > .versus-form { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 8px 10px 8px 18px; border-radius: 24px; background: rgb(24 11 52 / .5); font-weight: 700; animation-delay: 1s; }
+.versus-form .recent-form i { animation: flair-pop .4s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.versus-form i:nth-child(1) { animation-delay: 1.2s !important; }
+.versus-form i:nth-child(2) { animation-delay: 1.32s !important; }
+.versus-form i:nth-child(3) { animation-delay: 1.44s !important; }
+.versus-form i:nth-child(4) { animation-delay: 1.56s !important; }
+.versus-form i:nth-child(5) { animation-delay: 1.68s !important; }
+
+.versus-middle { position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; margin: -75px; display: grid; place-items: center; }
+.versus-middle > * { grid-area: 1 / 1; }
+.versus-middle b { position: relative; width: 100%; height: 100%; display: grid; place-items: center; padding-top: .1em; border: 11px solid var(--mist); border-radius: 50%; background: var(--night); color: var(--lamp); font-size: 3.6rem; font-weight: 900; line-height: 1; animation: versus-number .4s cubic-bezier(.3, 1.8, .5, 1); }
+.versus-middle i { width: 100%; height: 100%; border: 8px solid var(--lamp); border-radius: 50%; animation: versus-shock .9s .42s ease-out backwards; opacity: 0; }
+.versus-middle i + i { border-color: var(--mist); animation-delay: .54s; }
+.versus-middle { animation: versus-slam .3s .3s cubic-bezier(.5, 0, .9, .6) backwards; }
+.versus-status { position: absolute; bottom: 26px; left: 50%; translate: -50% 0; padding: 10px 22px 8px; border-radius: 22px; background: var(--night); font-weight: 700; white-space: nowrap; }
+
+/* The doors open and show the street. */
+.versus.leaving { pointer-events: none; }
+.versus.leaving .own { animation: versus-left .6s cubic-bezier(.6, 0, .8, .4) reverse forwards; }
+.versus.leaving .rival { animation: versus-right .6s cubic-bezier(.6, 0, .8, .4) reverse forwards; }
+.versus.leaving .versus-middle { scale: 1.8; opacity: 0; transition: scale .3s, opacity .3s; }
+.versus.leaving .versus-status { opacity: 0; }
+
+/* Home and ranked push each other aside. Set in lib/route.ts. */
+[data-slide]::view-transition-group(root) { animation-duration: .6s; }
+[data-slide]::view-transition-old(root), [data-slide]::view-transition-new(root) { animation: .6s cubic-bezier(.65, 0, .2, 1) both; mix-blend-mode: normal; }
+[data-slide="left"]::view-transition-old(root) { animation-name: slide-out-left; }
+[data-slide="left"]::view-transition-new(root) { animation-name: slide-in-right; }
+[data-slide="right"]::view-transition-old(root) { animation-name: slide-out-right; }
+[data-slide="right"]::view-transition-new(root) { animation-name: slide-in-left; }
+
+@keyframes slide-out-left { to { transform: translateX(-100%); } }
+@keyframes slide-in-right { from { transform: translateX(100%); } }
+@keyframes slide-out-right { to { transform: translateX(100%); } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } }
+@keyframes arena-drift { to { transform: translateX(-310px); } }
+@keyframes arena-shield { from { opacity: 0; scale: .3; rotate: -25deg; } }
+@keyframes arena-float { 50% { translate: 0 -9px; } }
+@keyframes arena-wave { from { scale: 1; opacity: .8; } to { scale: 2.7; opacity: 0; } }
+@keyframes arena-blip { 0% { opacity: 0; scale: .4; } 6% { opacity: 1; scale: 1.25; } 12% { scale: 1; } 60%, 100% { opacity: 0; scale: 1; } }
+@keyframes versus-left { from { transform: translateX(-62%); } }
+@keyframes versus-right { from { transform: translateX(62%); } }
+@keyframes versus-rush { to { transform: translateX(203.1px); } }
+@keyframes versus-jump { from { opacity: 0; translate: 0 90px; scale: .6; } }
+@keyframes versus-slam { from { opacity: 0; scale: 4; } }
+@keyframes versus-number { from { scale: 1.45; } }
+@keyframes versus-shock { from { scale: 1; opacity: .9; } to { scale: 4.5; opacity: 0; } }
+
+@media (max-width: 760px) {
+  .arena { padding: 12px 20px 28px; }
+  .arena-sky b { top: calc(100% - 70px); }
+  .arena-back { padding-right: 18px; }
+  .arena-league > .league-shield { width: 116px; }
+  .arena-league h2 { font-size: 2.6rem; }
+  .arena-find { align-self: stretch; }
+}
+/* Upright screens: the opponent above, the player below. */
+@media (max-aspect-ratio: 1/1) {
+  .versus { --seam: 5vh; }
+  .versus-half { animation-name: versus-down; }
+  .versus-half.rival { align-items: start; clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--seam)), 0 calc(50% + var(--seam))); animation-name: versus-up; }
+  .versus-half.own { align-items: end; clip-path: polygon(0 calc(50% + var(--seam)), 100% calc(50% - var(--seam)), 100% 100%, 0 100%); }
+  .versus-player, .rival .versus-player { width: 100%; height: 44vh; justify-self: stretch; grid-template-columns: minmax(90px, 32%) minmax(0, 1fr); align-items: center; padding: 20px; }
+  .own .versus-player { padding-bottom: 76px; }
+  .versus-character { width: 100%; max-width: 170px; }
+  .versus-middle { width: 96px; height: 96px; margin: -48px; }
+  .versus-middle b { border-width: 8px; font-size: 2.3rem; }
+  .versus-status { bottom: 18px; }
+  .versus.leaving .own { animation-name: versus-down; }
+  .versus.leaving .rival { animation-name: versus-up; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  .versus-card > .versus-form { flex-direction: column; gap: 6px; padding: 8px 14px 10px; border-radius: 20px; }
+}
+/* A phone on its side. */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .versus-player { grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 12px 56px; }
+  .versus-character { width: 100%; }
+  .versus-card h2 { font-size: 1.4rem; }
+  .versus-rank .league-shield { width: 42px; }
+  .versus-form > span:first-child { display: none; }
+  .versus-card > .versus-form { padding: 6px; }
+  .versus-middle { width: 84px; height: 84px; margin: -42px; }
+  .versus-middle b { border-width: 7px; font-size: 2rem; }
+  .versus-status { bottom: 10px; }
+}
+@keyframes versus-down { from { transform: translateY(62%); } }
+@keyframes versus-up { from { transform: translateY(-62%); } }
+@media (prefers-reduced-motion: reduce) {
+  .arena *, .versus, .versus * { animation: none !important; }
+  .radar u { opacity: 1; }
+}

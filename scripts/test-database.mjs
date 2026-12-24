@@ -703,6 +703,13 @@ await test('after 15 seconds a bot plays a whole match, and nothing says so', as
   const { duel: id } = await call(gus, 'find_ranked');
   let state = await call(gus, 'duel_state', id);
   assert(!/bot/i.test(JSON.stringify(state)));
+  const sides = await call(gus, 'duel_versus', id);
+  assert(!/bot/i.test(JSON.stringify(sides)));
+  assert.match(sides.opponent.character, /^[a-z]{8}$/);
+  assert.deepEqual(sides.me.recent, ['lost'], 'only real matches for a person');
+  assert.equal(sides.opponent.recent.length, 5);
+  assert.deepEqual(await call(gus, 'duel_versus', id), sides, 'a made-up past stays the same');
+  await assert.rejects(call(ann, 'duel_versus', id), /not found/);
   assert.equal(await call(gus, 'get_profile', state.opponent.username), null);
   for (let i = 0; i < 60 && state.status === 'playing'; i++) {
     const r = latest(state);
@@ -716,6 +723,9 @@ await test('after 15 seconds a bot plays a whole match, and nothing says so', as
   }
   assert.equal(state.ended, 'played');
   assert(state.rounds.every((r) => r.theirs.guess), 'the bot always guesses');
+  const after = (await call(gus, 'duel_versus', id)).opponent.recent;
+  const theirs = { won: 'lost', lost: 'won', draw: 'draw' }[state.result];
+  assert.deepEqual(after, [theirs, ...sides.opponent.recent.slice(0, 4)], 'the real match comes first');
 });
 
 await test('walking out on a bot costs the match', async () => {

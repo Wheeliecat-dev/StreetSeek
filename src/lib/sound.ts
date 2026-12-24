@@ -100,6 +100,12 @@ const SOUNDS = {
     tone({ from: 440, to: 660, length: 0.12, gain: 0.3 });
     tone({ at: 0.11, from: 660, to: 990, length: 0.16, gain: 0.3 });
   },
+  /** Two players meet: a rush of air, a thud and a bright chord. */
+  versus: () => {
+    noise({ frequency: 900, q: 0.7, length: 0.35, gain: 0.7 });
+    tone({ from: 150, to: 48, length: 0.5, gain: 0.9 });
+    [C5, G5, C6].forEach((note) => bell(note, 0.05, 0.9, 0.17));
+  },
   great: () => [C5, E5, G5, C6, E6].forEach((note, i) => bell(note, i * 0.085, i === 4 ? 0.9 : 0.4)),
   good: () => [C5, E5, G5].forEach((note, i) => bell(note, i * 0.1, i === 2 ? 0.6 : 0.35, 0.26)),
   miss: () => {

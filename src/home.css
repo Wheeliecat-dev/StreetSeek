@@ -198,3 +198,5 @@
 @media (prefers-reduced-motion: reduce) {
   .home, .home *, .home *::after { animation: none !important; }
 }
+/* Slid in from the side, with everything already in place. */
+.home.settled > *, .home.settled > .stage, .home.settled .choice { animation: none; }

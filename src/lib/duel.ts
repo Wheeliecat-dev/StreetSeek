@@ -24,6 +24,8 @@ export const duelModeName = (mode: DuelMode): string => (isQuiz(mode) ? QUIZZES[
 export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? 'Street';
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
+export type Outcome = 'won' | 'lost' | 'draw';
+
 export interface DuelPlayer {
   username: string;
   avatarColor: string;
@@ -79,7 +81,7 @@ export interface Duel {
   now: number;
   status: 'waiting' | 'playing' | 'finished';
   ended: 'played' | 'forfeit' | 'abandoned' | null;
-  result: 'won' | 'lost' | 'draw' | null;
+  result: Outcome | null;
   seriesOver: boolean;
   me: DuelPlayer;
   /** null while waiting, or when their account is gone. */
@@ -98,7 +100,7 @@ export interface DuelRecord {
     id: string;
     at: string;
     mode: DuelMode;
-    result: 'won' | 'lost' | 'draw';
+    result: Outcome;
     ended: Duel['ended'];
     opponent: string | null;
     mine: number;
