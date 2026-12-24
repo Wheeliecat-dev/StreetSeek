@@ -743,11 +743,34 @@ await test('bots play better in higher leagues', async () => {
   const averages = [];
   for (const rating of [100, 375, 625, 875, 1200]) {
     const { rows } = await db.query(`select avg(5000 * exp(-private.distance_km(l.latitude, l.longitude, g.latitude, g.longitude) / 2000))::int as a
-      from (select * from private.locations where video_by is null order by random() limit 300) l, lateral private.bot_guess(l.id, $1) g`, [rating]);
+      from (select * from private.locations where video_by is null order by random() limit 1000) l, lateral private.bot_guess(l.id, $1) g`, [rating]);
     averages.push(rows[0].a * 5);
   }
   console.log('    points per match, Bronze to Diamond:', averages.join(', '));
   assert.deepEqual(averages, averages.toSorted((a, b) => a - b));
+});
+
+await test('a bot that is wrong marks a country that looks alike', async () => {
+  const { rows: missing } = await db.query(`select distinct country from private.locations
+    where video_by is null and country not in (select country from private.lookalikes)`);
+  assert.deepEqual(missing, [], 'every country with streets has lookalikes');
+  const { rows: empty } = await db.query(`select country, other from private.lookalikes, unnest(others) other
+    where other = country or not exists (select 1 from private.locations l where l.country = other and l.video_by is null)`);
+  assert.deepEqual(empty, [], 'every lookalike has streets');
+  const { rows } = await db.query(`select x.*, x.europe and exists (select 1 from private.lookalikes m
+      join public.countries c on c.code = m.country where m.country = x.marked and m.tell < 0.35 and c.continent = 'Europe') as vague
+    from (select l.country, a.others, a.tell < 0.35 and c.continent = 'Europe' as europe,
+        private.country_at(g.latitude, g.longitude) as marked
+      from (select * from private.locations where video_by is null order by random() limit 600) l
+      join public.countries c on c.code = l.country join private.lookalikes a on a.country = l.country,
+      lateral private.bot_guess(l.id, 0) g) x`);
+  // A mark on a coast or border can fall just outside.
+  const odd = rows.filter((r) => r.marked !== r.country && !r.others.includes(r.marked) && !r.vague);
+  assert(odd.length <= rows.length * 0.02, JSON.stringify(odd));
+  assert(rows.some((r) => r.marked !== r.country), 'bots still make mistakes');
+  const { rows: chinese } = await db.query(`select private.country_at(g.latitude, g.longitude) as marked
+    from private.locations l, lateral private.bot_guess(l.id, 0) g where l.country = 'CN' and l.video_by is null`);
+  assert(chinese.every((r) => ['CN', 'TW', 'JP', null].includes(r.marked)), JSON.stringify(chinese));
 });
 
 await test('Google viewers are shared out, with the last ones kept for duels', async () => {
