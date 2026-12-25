@@ -1,0 +1,20 @@
+export const ANSWER = { lat: 1.2818, lng: 103.8437, country: 'SG', name: 'Singapore' };
+export const CLUES = [
+  { id: 'houses', wide: true, reach: 30, name: 'Shophouses', see: 'On the right, two and three floors in bright pastel, with shutters and tiles. Everything looks freshly painted.', tell: 'Old Chinese shophouses. The city protects them, so they are neater than elsewhere in the region.' },
+  { id: 'arcade', reach: 14, name: 'Covered walk', see: 'Columns carry the upper floors over the pavement.', tell: 'The five-foot way. Raffles put it into the town plan in 1822.' },
+  { id: 'hotel', city: true, reach: Infinity, name: 'Three towers', see: 'Three towers with one long roof across them, like a ship.', tell: 'Marina Bay Sands. The ship is a park with a swimming pool, 200 metres up.' },
+  { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'SAGO STREET, with 硕莪街 below. White on green.', tell: 'English first, with a Chinese name only in Chinatown. Sago is flour from palms, once made here.' },
+  { id: 'four', city: true, reach: 14, name: 'Warning', see: 'One message in English, Chinese, Malay and Tamil.', tell: 'The four official languages of Singapore.' },
+  { id: 'fine', city: true, reach: 14, name: 'Red sign', see: 'NO LITTERING, FINE $2000.', tell: 'Singapore is known as the fine city, in both senses.' },
+  { id: 'mrt', city: true, reach: 14, name: 'Station sign', see: 'MRT CHINATOWN, NE4 DT19.', tell: 'The metro of Singapore gives every station a code. NE is the North East Line.' },
+  { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'Three letters that begin with S, up to four digits and one more letter.', tell: 'S is for Singapore. The last letter is a check digit. Malaysian plates look the same but have no such letter.' },
+  { id: 'taxi', reach: 14, name: 'Taxi', see: 'Blue all over. The plate starts with SH.', tell: 'SH is for taxis.' },
+  { id: 'kopi', reach: 15, name: 'Coffee shop', see: 'KOPITIAM, with toast in the window.', tell: 'Kopi is Malay for coffee, tiam is Hokkien for shop.' },
+  { id: 'menu', city: true, reach: 8, name: 'Menu', see: 'KOPI O $1.40, KAYA TOAST $2.20 and TEH C PENG $2.30.', tell: 'Tea with evaporated milk and ice, ordered in three languages at once. In Singapore dollars.' },
+  { id: 'chicken', city: true, reach: 15, name: 'Restaurant', see: '海南鸡饭, with pale chicken and rice.', tell: 'Hainanese chicken rice, the national dish of Singapore. The characters are simplified, unlike in Hong Kong.' },
+  { id: 'laksa', reach: 15, name: 'Noodle shop', see: 'LAKSA 叻沙, orange bowls.', tell: 'Noodles in coconut curry, half Chinese and half Malay.' },
+  { id: 'bakkwa', reach: 15, name: 'Meat shop', see: '肉干, with dark red slices.', tell: 'Bak kwa, sweet grilled pork, a gift for Chinese New Year.' },
+  { id: 'flats', wide: true, city: true, reach: Infinity, name: 'Long flats', see: 'Long white blocks of fourteen floors, with bands of colour and washing outside.', tell: 'HDB flats, built by the state. About three in four people in Singapore live in one.' },
+  { id: 'hawker', city: true, reach: 40, name: 'Food hall', see: 'CHINATOWN COMPLEX, 牛车水熟食中心. A hall with open sides, full of small kitchens.', tell: 'A hawker centre. Singapore moved its street stalls into halls like this one, the largest of all.' },
+  { id: 'chess', reach: 15, name: 'Men at small tables', see: 'Older people play a board game with round pieces.', tell: 'Chinese chess, as every day on this square.' },
+];

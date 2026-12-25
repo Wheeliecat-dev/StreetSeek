@@ -21,7 +21,7 @@ type Box = [x0: number, x1: number, z0: number, z1: number];
 export interface World {
   ANSWER: { lat: number; lng: number; country: string; name: string };
   CLUES: Clue[];
-  SKY: { tex: Texture; top: number; below: string; clue: { id: string; az: [number, number]; el: [number, number] } };
+  SKY: { tex: Texture; top: number; below: string; fog?: [number, number, number]; clue: { id: string; az: [number, number]; el: [number, number] } };
   START: { x: number; z: number; yaw: number; pitch: number };
   /** Where you can walk, and what stands in the way there. */
   areas: Box[];
@@ -89,4 +89,38 @@ export const CITIES: City[] = [
   city('vilnius', 'Vilnius', 350, () => import('./vilnius/world.mjs')),
   city('riga', 'Riga', 225, () => import('./riga/world.mjs')),
   city('tallinn', 'Tallinn', 285, () => import('./tallinn/world.mjs')),
+  city('madrid', 'Madrid', 135, () => import('./madrid/world.mjs')),
+  city('barcelona', 'Barcelona', 45, () => import('./barcelona/world.mjs')),
+  city('porto', 'Porto', 265, () => import('./porto/world.mjs')),
+  city('copenhagen', 'Copenhagen', 220, () => import('./copenhagen/world.mjs')),
+  city('stockholm', 'Stockholm', 315, () => import('./stockholm/world.mjs')),
+  city('oslo', 'Oslo', 340, () => import('./oslo/world.mjs')),
+  city('helsinki', 'Helsinki', 355, () => import('./helsinki/world.mjs')),
+  city('thessaloniki', 'Thessaloniki', 310, () => import('./thessaloniki/world.mjs')),
+  city('tokyo', 'Tokyo', 115, () => import('./tokyo/world.mjs')),
+  city('osaka', 'Osaka', 0, () => import('./osaka/world.mjs')),
+  city('seoul', 'Seoul', 189, () => import('./seoul/world.mjs')),
+  city('busan', 'Busan', 262, () => import('./busan/world.mjs')),
+  city('beijing', 'Beijing', 290, () => import('./beijing/world.mjs')),
+  city('shanghai', 'Shanghai', 75, () => import('./shanghai/world.mjs')),
+  city('guangzhou', 'Guangzhou', 100, () => import('./guangzhou/world.mjs')),
+  city('shenzhen', 'Shenzhen', 330, () => import('./shenzhen/world.mjs')),
+  city('hongkong', 'Hong Kong', 278, () => import('./hongkong/world.mjs')),
+  city('taipei', 'Taipei', 80, () => import('./taipei/world.mjs')),
+  city('pyongyang', 'Pyongyang', 345, () => import('./pyongyang/world.mjs')),
+  city('bangkok', 'Bangkok', 0, () => import('./bangkok/world.mjs')),
+  city('hanoi', 'Hanoi', 20, () => import('./hanoi/world.mjs')),
+  city('saigon', 'Ho Chi Minh City', 75, () => import('./saigon/world.mjs')),
+  city('phnompenh', 'Phnom Penh', 170, () => import('./phnompenh/world.mjs')),
+  city('kualalumpur', 'Kuala Lumpur', 130, () => import('./kualalumpur/world.mjs')),
+  city('singapore', 'Singapore', 115, () => import('./singapore/world.mjs')),
+  city('jakarta', 'Jakarta', 5, () => import('./jakarta/world.mjs')),
+  city('manila', 'Manila', 0, () => import('./manila/world.mjs')),
+  city('cebu', 'Cebu', 330, () => import('./cebu/world.mjs')),
+  city('mumbai', 'Mumbai', 190, () => import('./mumbai/world.mjs')),
+  city('delhi', 'New Delhi', 90, () => import('./delhi/world.mjs')),
+  city('kolkata', 'Kolkata', 180, () => import('./kolkata/world.mjs')),
+  city('karachi', 'Karachi', 80, () => import('./karachi/world.mjs')),
+  city('dhaka', 'Dhaka', 255, () => import('./dhaka/world.mjs')),
+  city('riyadh', 'Riyadh', 350, () => import('./riyadh/world.mjs')),
 ];

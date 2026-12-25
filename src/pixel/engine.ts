@@ -49,14 +49,14 @@ const vertexShader = `#version 300 es
     vUv = uv; light = extra.x; far = length(d);
   }`;
 const fragmentShader = (soft: boolean) => `#version 300 es
-  precision highp float; uniform sampler2D tex; uniform float haze; in vec2 vUv; in float light, far; out vec4 c;
+  precision highp float; uniform sampler2D tex; uniform float haze; uniform vec3 fog; in vec2 vUv; in float light, far; out vec4 c;
   void main() {
     // Close by, the pixels of a picture stay square, with an edge of one screen pixel that is soft. Far away they blend.
     vec2 size = vec2(textureSize(tex, 0)), at = vUv * size, wide = clamp(fwidth(at), 1e-4, 1.), seam = floor(at + .5);
     c = textureGrad(tex, (seam + clamp((at - seam) / wide, -.5, .5)) / size, dFdx(vUv) * .85, dFdy(vUv) * .85);
     if (c.a < ${soft ? '.1' : '.5'}) discard; float cover = c.a; c.rgb /= c.a;
     c.rgb *= light * (light < .895 ? vec3(.95, .97, 1.1) : vec3(1));
-    c.rgb = mix(c.rgb, vec3(.84, .9, .93), haze * min(.42, max(0., far - 13.) * .01)); c.a = cover;
+    c.rgb = mix(c.rgb, fog, haze * min(.42, max(0., far - 13.) * .01)); c.a = cover;
   }`;
 
 /** Corners of one piece as two triangles. */
@@ -97,7 +97,7 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
   gl.linkProgram(program);
   gl.useProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const U = { eye: uniform('eye'), turn: uniform('turn'), focus: uniform('focus'), time: uniform('time'), haze: uniform('haze') };
+  const U = { eye: uniform('eye'), turn: uniform('turn'), focus: uniform('focus'), time: uniform('time'), haze: uniform('haze'), fog: uniform('fog') };
 
   const uploaded = new Map<Texture, WebGLTexture>();
   /** round: the picture repeats, across and down. If not, its edges must not mix with the other side. */
@@ -399,6 +399,7 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
     show(sky);
     gl.depthMask(true);
     gl.uniform1f(U.haze, 1);
+    gl.uniform3f(U.fog, ...(SKY.fog ?? [0.84, 0.9, 0.93] as const));
     gl.uniform3f(U.eye, me.x, me.y, me.z);
     still.forEach(show);
     gl.bindVertexArray(moving.vao);
