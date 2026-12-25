@@ -1,0 +1,73 @@
+import { cityCountry, citiesIn, PLACES } from '../pixel/regions';
+import { newUnlocks, type Achievement, type Icon, type Rarity, type Unlock } from './achievements';
+import { loadPixel, savePixelBadges, type PixelProgress } from './pixelProgress';
+
+/** The cities of every country that has more than one, by country. */
+const FAMILIES = [...Map.groupBy(PLACES.keys(), (id) => cityCountry(id)!).values()].filter((ids) => ids.length > 1);
+
+const badge = (
+  id: string, name: string, description: string, icon: Icon, metric: string, tiers: [goal: number, rarity: Rarity][], secret = false,
+): Achievement => ({
+  id: `pixel-${id}`, name, description, category: 'cities', icon, metric: `pixel_${metric}`, secret,
+  tiers: tiers.map(([goal, rarity]) => ({ goal, rarity })),
+});
+
+/**
+ * The badges of Pixel Cities. They are not in achievements.json, because the
+ * server does not know them: like the stamps, they stay in the browser. For the
+ * same reason they give no XP and cannot be shown on a profile.
+ */
+export const PIXEL_BADGES: Achievement[] = [
+  badge('stamps', 'Stamp Collector', 'Guess {goal} cities right in Pixel Cities', 'globe', 'cities',
+    [[1, 'common'], [10, 'uncommon'], [25, 'rare'], [50, 'epic'], [PLACES.size, 'legendary']]),
+  badge('europe', 'Grand Tour', 'Guess {goal} pixel cities in Europe right', 'globe', 'europe',
+    [[5, 'common'], [20, 'rare'], [citiesIn('europe'), 'epic']]),
+  badge('asia', 'Silk Road', 'Guess {goal} pixel cities in Asia right', 'globe', 'asia',
+    [[5, 'common'], [12, 'rare'], [citiesIn('asia'), 'epic']]),
+  badge('twins', 'Twin Cities', 'Get every city right in {goal} countries that have two or more pixel cities', 'peak', 'families',
+    [[1, 'uncommon'], [6, 'rare'], [FAMILIES.length, 'epic']]),
+  badge('clues', 'Sharp Eyes', 'Find {goal} different clues in Pixel Cities', 'star', 'clues',
+    [[10, 'common'], [100, 'uncommon'], [300, 'rare'], [600, 'epic']]),
+  badge('every-clue', 'No Stone Unturned', 'Find every clue in {goal} cities', 'star', 'complete',
+    [[1, 'uncommon'], [10, 'rare'], [30, 'epic']]),
+  badge('games', 'Pixel Pedestrian', 'Finish {goal} games of Pixel Cities', 'globe', 'games',
+    [[1, 'common'], [10, 'uncommon'], [50, 'rare']]),
+  badge('score', 'City Slicker', 'Score {goal} in a game of Pixel Cities', 'target', 'best',
+    [[10_000, 'common'], [15_000, 'uncommon'], [20_000, 'rare']]),
+  badge('perfect', 'Local Guide', 'Get all five cities right in a game of Pixel Cities', 'target', 'best', [[25_000, 'legendary']]),
+  badge('run', 'Street Smart', 'Guess {goal} pixel cities right in a row', 'flame', 'run',
+    [[2, 'common'], [4, 'uncommon'], [8, 'rare'], [15, 'epic']]),
+  badge('gut', 'Gut Feeling', 'Guess a pixel city right without finding a clue, {goal} times', 'bolt', 'blind',
+    [[1, 'uncommon'], [5, 'rare'], [20, 'epic']]),
+  badge('near', 'Wrong Stop', 'Pick the wrong city in the right country, {goal} times', 'star', 'near',
+    [[1, 'common'], [10, 'uncommon']]),
+  badge('vegas', 'Jackpot', 'Guess the pixel city of Las Vegas right', 'star', 'vegas', [[1, 'rare']], true),
+];
+
+export function pixelMetrics({ cities, games, best, bestRun, blind, near }: PixelProgress): Record<string, number> {
+  const visits = Object.entries(cities).filter(([id]) => PLACES.has(id));
+  const right = new Set(visits.filter(([, v]) => v.right).map(([id]) => id));
+  const inRegion = (region: string) => [...right].filter((id) => PLACES.get(id)!.region === region).length;
+  return {
+    pixel_cities: right.size,
+    pixel_europe: inRegion('europe'),
+    pixel_asia: inRegion('asia'),
+    pixel_families: FAMILIES.filter((ids) => ids.every((id) => right.has(id))).length,
+    pixel_clues: visits.reduce((sum, [, v]) => sum + v.clues, 0),
+    pixel_complete: visits.filter(([, v]) => v.of > 0 && v.clues >= v.of).length,
+    pixel_games: games,
+    pixel_best: best,
+    pixel_run: bestRun,
+    pixel_blind: blind,
+    pixel_near: near,
+    pixel_vegas: Number(right.has('vegas')),
+  };
+}
+
+/** Saves the badges that the progress in this browser has earned by now, and returns the new ones. */
+export function awardPixel(): Unlock[] {
+  const progress = loadPixel();
+  const fresh = newUnlocks(PIXEL_BADGES, pixelMetrics(progress), progress.badges);
+  if (fresh.length) savePixelBadges(fresh);
+  return fresh;
+}

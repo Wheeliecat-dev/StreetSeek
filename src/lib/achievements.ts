@@ -3,7 +3,7 @@ import type { GameData, GameRecord, ModeId } from '../types/game';
 import { modeInfo, ROUNDS_PER_GAME, streakLength, totalScore } from './gameEngine';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-export type Category = 'explorer' | 'accuracy' | 'speed' | 'streak' | 'mastery' | 'unusual';
+export type Category = 'explorer' | 'accuracy' | 'speed' | 'streak' | 'mastery' | 'unusual' | 'cities';
 export type Icon = 'globe' | 'target' | 'bolt' | 'flame' | 'peak' | 'star';
 
 interface Definition {
@@ -29,7 +29,7 @@ export interface Unlock {
 }
 
 export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
-export const CATEGORIES: Category[] = ['explorer', 'accuracy', 'speed', 'streak', 'mastery', 'unusual'];
+export const CATEGORIES: Category[] = ['explorer', 'accuracy', 'speed', 'streak', 'mastery', 'unusual', 'cities'];
 export const TIER_NAMES = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
 
 /** Facts about the location database that some achievements depend on. */
@@ -59,7 +59,8 @@ export function describe(a: Achievement, tier: number): string {
   const { goal } = a.tiers[Math.min(tier, a.tiers.length) - 1];
   if (goal > 1) return a.description.replace('{goal}', goal.toLocaleString('en'));
   return a.description
-    .replace(', {goal} times', '').replace('{goal} rounds', 'a round').replace('{goal} countries', 'one country');
+    .replace(', {goal} times', '').replace('{goal} rounds', 'a round').replace('{goal} countries', 'one country')
+    .replace('{goal} cities', 'a city').replace('{goal} games', 'a game').replace('one country that have', 'one country that has');
 }
 
 const DAY = 86_400_000;

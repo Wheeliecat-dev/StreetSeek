@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Unlock } from '../lib/achievements';
+import { PIXEL_BADGES } from '../lib/pixelBadges';
 import { loadPixel, savePixelRegion, type PixelProgress } from '../lib/pixelProgress';
 import { flagUrl } from '../lib/quizzes';
 import { CITIES, type City } from '../pixel/cities';
 import { openScenery, type Street } from '../pixel/engine';
 import { countryOf, isIn, REGIONS, type Region } from '../pixel/regions';
+import { BadgeArt } from './Badge';
 import { Page } from './Page';
 
 /** At least this many places for stamps, and always some that are still empty. */
@@ -11,7 +14,7 @@ const PLACES = 12;
 const EMPTY_PLACES = 4;
 
 /** The home screen of Pixel Cities: a living street, the choice of cities and the collection. */
-export function PixelHome({ onPlay }: { onPlay: (region: Region) => void }) {
+export function PixelHome({ onPlay, badges }: { onPlay: (region: Region) => void; badges: Unlock[] }) {
   const [progress] = useState(loadPixel);
   const [region, setRegion] = useState(progress.region);
   const found = CITIES.filter((c) => progress.cities[c.id]?.right);
@@ -39,7 +42,25 @@ export function PixelHome({ onPlay }: { onPlay: (region: Region) => void }) {
         <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part.</p>
       </section>
       <Collection progress={progress} found={found} clues={clues} />
+      <Badges unlocks={badges} />
     </Page>
+  );
+}
+
+function Badges({ unlocks }: { unlocks: Unlock[] }) {
+  const tierOf = (id: string) => Math.max(0, ...unlocks.filter((u) => u.id === id).map((u) => u.tier));
+  return (
+    <section className="pixel-badges">
+      <h2>Your badges</h2>
+      <p className="dim">{PIXEL_BADGES.filter((a) => tierOf(a.id)).length} of {PIXEL_BADGES.length} earned. <a href="#/badges">See how to earn them</a></p>
+      <ul>
+        {PIXEL_BADGES.map((a) => {
+          const tier = tierOf(a.id);
+          const label = tier ? a.name : `${a.secret ? 'Secret badge' : a.name}, not earned yet`;
+          return <li key={a.id} role="img" aria-label={label} title={label}><BadgeArt achievement={a} tier={tier} /></li>;
+        })}
+      </ul>
+    </section>
   );
 }
 

@@ -1,6 +1,6 @@
 # Pixel Cities, live version
 
-Shows at `/pixel-cities`, which has a card on the main page. Its home screen is `src/components/PixelHome.tsx`, and progress stays in the browser (`src/lib/pixelProgress.ts`).
+Shows at `/pixel-cities`, which has a card on the main page. Its home screen is `src/components/PixelHome.tsx`, and progress stays in the browser (`src/lib/pixelProgress.ts`). So do its badges, which are in `src/lib/pixelBadges.ts` and give no XP. Their goals follow the number of cities in `regions.ts`.
 
 New cities are made in `video.local/pixel`. To put a finished one live:
 

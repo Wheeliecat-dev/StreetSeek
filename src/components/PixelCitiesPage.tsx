@@ -11,6 +11,7 @@ import { openStreet, type Street } from '../pixel/engine';
 import { cityOf, loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
 import { isIn, type Region } from '../pixel/regions';
 import { judge, type Judged } from '../pixel/score.mjs';
+import type { Unlock } from '../lib/achievements';
 import type { Country, Settings } from '../types/game';
 import { Confetti, CountUp } from './Flair';
 import { GameHeader } from './GameScreen';
@@ -26,6 +27,9 @@ interface Props {
   units: Settings['units'];
   /** Tells whether a game is going on, or the home screen shows. */
   onPlaying: (playing: boolean) => void;
+  badges: Unlock[];
+  /** Called when a guess has been saved, which may have earned a badge. */
+  onProgress: () => void;
 }
 
 /** One city of a game. */
@@ -59,7 +63,7 @@ function pick(stops: Stop[], region: Region): City {
 }
 
 /** The home screen of Pixel Cities and its games. Results are saved in this browser only. */
-export default function PixelCitiesPage({ countries, units, onPlaying }: Props) {
+export default function PixelCitiesPage({ countries, units, onPlaying, badges, onProgress }: Props) {
   const [region, setRegion] = useState<Region>('all');
   const [stops, setStops] = useState<Stop[]>([]);
   const [upcoming, setUpcoming] = useState<City | null>(null);
@@ -84,9 +88,11 @@ export default function PixelCitiesPage({ countries, units, onPlaying }: Props) 
     setStops(done);
     if (done.length >= ROUNDS_PER_GAME) {
       savePixelGame(done.reduce((sum, s) => sum + (s.result?.judged.total ?? 0), 0));
+      onProgress();
       tally('finish', 'pixel-cities');
       return;
     }
+    onProgress();
     // The next city loads while the player reads the result.
     const next = pick(done, region);
     setUpcoming(next);
@@ -99,7 +105,7 @@ export default function PixelCitiesPage({ countries, units, onPlaying }: Props) 
 
   const stop = stops.at(-1);
   const results = useMemo(() => stops.flatMap((s) => s.result ?? []), [stops]);
-  if (!stop) return <PixelHome onPlay={start} />;
+  if (!stop) return <PixelHome onPlay={start} badges={badges} />;
   if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
@@ -200,7 +206,7 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
     const answer = cityOf(await loadWorld(countries), world.ANSWER);
     setNotice(null);
     const judged = judge(guess, answer);
-    const stamp = saveVisit(city.id, judged.right, found.length, world.CLUES.length);
+    const stamp = saveVisit(city.id, judged, found.length, world.CLUES.length);
     onFinish({ key: stop.key, guess, answer, judged, world, found, stamp });
   };
 

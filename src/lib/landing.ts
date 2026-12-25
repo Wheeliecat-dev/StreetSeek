@@ -324,11 +324,11 @@ export const LANDINGS: Landing[] = [
     text: [
       'You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.',
       'Look at the cars, the trams, the houses, the shops and the letters on the signs. Most clues narrow it down step by step, from the part of the world to the country and then the city. After your guess you read what every clue meant.',
-      'A game has five cities. The right city gives 5,000 points. The right country, a neighbour of it or a city close by gives a part. Every city you guess right adds a stamp to your collection.',
+      'A game has five cities. The right city gives 5,000 points. The right country, a neighbour of it or a city close by gives a part. Every city you guess right adds a stamp to your collection, and there are 13 badges to earn.',
     ],
     faq: [
       ['Which cities are in the game?', 'More than 70, most of them in Europe and Asia. You can play all of them, or only one of those two. You find out which ones by playing.'],
-      ['Is my progress saved?', 'Yes, in your own browser. Pixel Cities does not count for your statistics, badges or the leaderboards.'],
+      ['Is my progress saved?', 'Yes, in your own browser. That goes for your stamps, scores and badges. Pixel Cities does not count for your statistics, XP or the leaderboards.'],
       ['How do I walk?', 'Tap the ground to walk there, or use W, A, S and D. Drag to look around, and scroll or pinch to zoom.'],
     ],
   },

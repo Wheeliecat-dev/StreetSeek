@@ -1,4 +1,6 @@
 import type { Region } from '../pixel/regions';
+import type { Judged } from '../pixel/score.mjs';
+import type { Unlock } from './achievements';
 
 /** What this browser remembers of one city. */
 export interface Visit {
@@ -17,11 +19,18 @@ export interface PixelProgress {
   /** Finished games, and the best score of one. */
   games: number;
   best: number;
+  /** Right cities in a row until now, and the most ever. They go on from game to game. */
+  run: number;
+  bestRun: number;
+  /** Right guesses without a single clue, and wrong cities in the right country. */
+  blind: number;
+  near: number;
+  badges: Unlock[];
   region: Region;
 }
 
 const KEY = 'streetseek.pixel';
-const EMPTY: PixelProgress = { cities: {}, games: 0, best: 0, region: 'all' };
+const EMPTY: PixelProgress = { cities: {}, games: 0, best: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], region: 'all' };
 
 export function loadPixel(): PixelProgress {
   try {
@@ -42,15 +51,28 @@ function change(step: (old: PixelProgress) => Partial<PixelProgress>): void {
 }
 
 /** Saves a guess. Returns whether this is the first time the city was right. */
-export function saveVisit(id: string, right: boolean, clues: number, of: number): boolean {
+export function saveVisit(id: string, { right, near }: Judged, clues: number, of: number): boolean {
   const before = loadPixel().cities[id];
-  change(({ cities }) => ({
+  change(({ cities, run, bestRun, ...old }) => ({
     cities: { ...cities, [id]: { right: right || Boolean(before?.right), clues: Math.max(clues, before?.clues ?? 0), of, last: Date.now() } },
+    run: right ? run + 1 : 0,
+    bestRun: right ? Math.max(bestRun, run + 1) : bestRun,
+    blind: old.blind + Number(right && clues === 0),
+    near: old.near + Number(!right && near === 'same'),
   }));
   return right && !before?.right;
 }
 export const savePixelGame = (score: number): void => change(({ games, best }) => ({ games: games + 1, best: Math.max(best, score) }));
+export const savePixelBadges = (fresh: Unlock[]): void => change(({ badges }) => ({ badges: [...badges, ...fresh] }));
 export const savePixelRegion = (region: Region): void => change(() => ({ region }));
+
+export function clearPixel(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Blocked storage has nothing to erase.
+  }
+}
 
 /** How many of the longest unseen cities to choose from when none are new. */
 const OLDEST = 12;

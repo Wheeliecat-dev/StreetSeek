@@ -62,6 +62,10 @@
 .pixel-collection dl div { display: flex; flex-direction: column-reverse; }
 .pixel-collection dt { color: var(--haze); }
 .pixel-collection dd { color: var(--lamp); font-size: 1.9rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pixel-badges { margin-top: 56px; }
+.pixel-badges h2 { margin-bottom: 8px; font-size: 1.7rem; }
+.pixel-badges ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 14px; margin-top: 18px; list-style: none; }
+.pixel-badges .badge-art { display: block; width: 100%; height: auto; }
 .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-bottom: 16px; list-style: none; }
 .stamps li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 142px; padding: 14px 10px 10px; border: 4px dotted var(--dusk); background: var(--mist); color: var(--night); line-height: 1.2; text-align: center; }
 .stamps img { width: 72px; height: 48px; margin-bottom: 10px; object-fit: contain; }

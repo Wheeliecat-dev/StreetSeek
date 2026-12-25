@@ -42,6 +42,8 @@ import { HOME, landingFor } from './lib/landing';
 import { useMenuMusic } from './lib/music';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
+import { awardPixel, PIXEL_BADGES, pixelMetrics } from './lib/pixelBadges';
+import { clearPixel, loadPixel } from './lib/pixelProgress';
 import { SHOWCASE_LIMIT, type Player } from './lib/player';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
@@ -93,6 +95,7 @@ function Main({ data }: { data: GameData }) {
   const [record, setRecord] = useState(false);
   /** Whether a game of Pixel Cities is going on. */
   const [pixelGame, setPixelGame] = useState(false);
+  const [pixel, setPixel] = useState(loadPixel);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [toasts, setToasts] = useState<Unlock[]>([]);
@@ -127,6 +130,20 @@ function Main({ data }: { data: GameData }) {
     const code = takeInvitation();
     if (code) location.hash = `#/friend/${encodeURIComponent(code)}`;
   }, [account.status]);
+  const checkPixel = useCallback(() => {
+    const fresh = awardPixel();
+    setPixel(loadPixel());
+    // Older progress can earn several tiers of a badge at once. Only the highest is news.
+    const news = fresh.filter((u) => !fresh.some((other) => other.id === u.id && other.tier > u.tier));
+    if (news.length) setToasts((q) => [...q, ...news]);
+  }, []);
+  // Progress from before these badges existed counts too.
+  const showsPixel = route[0] === 'pixel-cities' || route[0] === 'badges';
+  useEffect(() => {
+    if (showsPixel) checkPixel();
+  }, [showsPixel, checkPixel]);
+  const allBadges = useMemo(() => [...achievements, ...PIXEL_BADGES], [achievements]);
+  const pixelNumbers = useMemo(() => pixelMetrics(pixel), [pixel]);
   const dismiss = useCallback(() => setToasts((q) => q.slice(1)), []);
 
   /** Runs one step of a game at a time and reports what went wrong. */
@@ -293,7 +310,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'pixel-cities') {
       return (
         <Suspense fallback={<div className="loader" role="status"><i />Loading Pixel Cities</div>}>
-          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} />
+          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} badges={pixel.badges} onProgress={checkPixel} />
         </Suspense>
       );
     }
@@ -313,16 +330,22 @@ function Main({ data }: { data: GameData }) {
           player={player}
           countries={data.countries}
           units={settings.units}
-          onErase={profile ? undefined : () => { clearGuest(); setGuest({ games: [], unlocks: [] }); }}
+          onErase={profile || !(guest.games.length || pixel.games || Object.keys(pixel.cities).length) ? undefined : () => {
+            clearGuest();
+            setGuest({ games: [], unlocks: [] });
+            clearPixel();
+            setPixel(loadPixel());
+          }}
         />
       );
     }
     if (route[0] === 'badges') {
       return (
         <BadgesPage
-          player={player}
-          achievements={achievements}
+          player={{ ...player, unlocks: [...player.unlocks, ...pixel.badges] }}
+          achievements={allBadges}
           world={world}
+          extra={pixelNumbers}
           home={profile ? profile.country ?? '' : settings.home}
           countries={data.countries}
           onHome={profile ? undefined : (home) => changeSettings({ ...settings, home })}
@@ -392,7 +415,7 @@ function Main({ data }: { data: GameData }) {
         </div>
       )}
       {!problem && watching && toasts.length === 0 && <InviteToast friends={friends} />}
-      {!problem && <BadgeToasts queue={toasts} achievements={achievements} onDismiss={dismiss} onShowcase={addToShowcase} />}
+      {!problem && <BadgeToasts queue={toasts} achievements={allBadges} onDismiss={dismiss} onShowcase={addToShowcase} />}
     </WhoContext>
   );
 }

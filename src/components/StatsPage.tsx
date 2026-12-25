@@ -265,7 +265,7 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
         </>
       )}
 
-      {onErase && player.games.length > 0 && (
+      {onErase && (
         <button
           className="btn quiet"
           onBlur={() => setConfirming(false)}

@@ -15,6 +15,8 @@ interface Props {
   player: Player;
   achievements: Achievement[];
   world: World;
+  /** Numbers of badges that do not follow from the games of the player. */
+  extra: Record<string, number>;
   home: string;
   countries: Map<string, Country>;
   /** Guests set their home here. Signed-in players use their profile. */
@@ -32,12 +34,12 @@ function showCard(id: string) {
   card?.focus({ preventScroll: true });
 }
 
-export function BadgesPage({ player, achievements, world, home, countries, onHome, onShowcase }: Props) {
+export function BadgesPage({ player, achievements, world, extra, home, countries, onHome, onShowcase }: Props) {
   const [category, setCategory] = useState<Category | ''>('');
   const [rarity, setRarity] = useState<Rarity | ''>('');
   const [sort, setSort] = useState<'closest' | 'newest' | 'rarity'>('closest');
 
-  const metrics = useMemo(() => metricsOf(player.games, world, home), [player.games, world, home]);
+  const metrics = useMemo(() => ({ ...metricsOf(player.games, world, home), ...extra }), [player.games, world, home, extra]);
   const cards = useMemo(() => achievements.map((achievement) => {
     const earned = player.unlocks.filter((u) => u.id === achievement.id).sort((a, b) => b.tier - a.tier);
     const tier = earned[0]?.tier ?? 0;
@@ -70,7 +72,8 @@ export function BadgesPage({ player, achievements, world, home, countries, onHom
     <ul className="badge-grid">
       {items.map((c) => (
         <BadgeCard key={c.achievement.id} {...c}>
-          {onShowcase && c.tier > 0 && (showcase.includes(c.achievement.id)
+          {onShowcase && c.achievement.category === 'cities' && c.tier > 0 && <p className="dim">Kept in this browser</p>}
+          {onShowcase && c.achievement.category !== 'cities' && c.tier > 0 && (showcase.includes(c.achievement.id)
             ? <button className="btn quiet" onClick={() => onShowcase(showcase.filter((id) => id !== c.achievement.id))}>Remove from profile</button>
             : showcase.length < SHOWCASE_LIMIT
               && <button className="btn quiet" onClick={() => onShowcase([...showcase, c.achievement.id])}>Show on profile</button>)}

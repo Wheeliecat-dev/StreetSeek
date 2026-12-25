@@ -20,9 +20,12 @@ const ASIA: Record<string, string> = {
 /** Too few for a choice of their own. */
 const ELSEWHERE: Record<string, string> = { US: 'vegas' };
 
-const PLACES = new Map(([['europe', EUROPE], ['asia', ASIA], ['all', ELSEWHERE]] as const).flatMap(([region, countries]) =>
+export const PLACES: ReadonlyMap<string, { country: string; region: Region }> = new Map(([['europe', EUROPE], ['asia', ASIA], ['all', ELSEWHERE]] as const).flatMap(([region, countries]) =>
   Object.entries(countries).flatMap(([country, ids]) => ids.split(' ').map((id) => [id, { country, region }] as const))));
 
 export const isIn = (city: City, region: Region): boolean => region === 'all' || PLACES.get(city.id)?.region === region;
+export const citiesIn = (region: Region): number => [...PLACES.values()].filter((p) => p.region === region).length;
+/** The country code of the city with this id. */
+export const cityCountry = (id: string): string | undefined => PLACES.get(id)?.country;
 /** The country code, for the flag. */
-export const countryOf = (city: City): string | undefined => PLACES.get(city.id)?.country;
+export const countryOf = (city: City): string | undefined => cityCountry(city.id);

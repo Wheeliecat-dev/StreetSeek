@@ -64,6 +64,7 @@
 .badge-chips .chip-streak { --chip: #f08a3c; }
 .badge-chips .chip-mastery { --chip: #a77dff; }
 .badge-chips .chip-unusual { --chip: #ff9ec4; }
+.badge-chips .chip-cities { --chip: #8fe3cb; }
 
 /* Cards: the pin on a stage, the story underneath. */
 .page .badge-grid { grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 18px; }
