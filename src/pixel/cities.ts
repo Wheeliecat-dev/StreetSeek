@@ -1,5 +1,3 @@
-import { spread } from './spread.mjs';
-
 /** What a world.mjs exports. x is right, y is up, z is away from you at the start, all in metres. */
 export type Point = [number, number, number];
 export interface Texture { levels: { w: number; h: number; d: Uint8Array | Uint8ClampedArray }[] }
@@ -46,7 +44,7 @@ export interface City {
 }
 
 const city = (id: string, name: string, north: number, load: () => Promise<unknown>): City =>
-  ({ id, name, north, load: async () => spread((await load()) as World) });
+  ({ id, name, north, load: load as () => Promise<World> });
 
 export const CITIES: City[] = [
   city('lisbon', 'Lisbon', 218, () => import('./lisbon/world.mjs')),
