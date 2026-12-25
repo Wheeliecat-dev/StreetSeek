@@ -3,7 +3,8 @@ import { INK, HAN, S, bowls, city, dress, goods, locals, motos, paintOn, lamps, 
 import { bend, washing } from '../layouts.mjs';
 import { make } from '../landmarks.mjs';
 import { G } from './letters.mjs';
-export { ANSWER, CLUES } from './clues.mjs';
+import { ANSWER, CLUES } from './clues.mjs';
+export { ANSWER, CLUES };
 const w = writer(G, 'vi'), plate2 = (a, b) => w.reg([[a, 14], [b, 14]], { w: 0.5, h: 0.4 }), SK = '#dcae84';
 // Tall and very narrow houses in yellow and pastel, with a balcony of thin bars
 const tube = (wall, dark, shut = '#4a7f6a') => (f) => paintOn(f.tex, 22, (s, W, h) => { const top = h - f.ground; s.rect(0, 0, W, h, wall); for (let i = 0; i < 9; i++) s.rect((i * 1.7) % W, (i * 2.3) % h, 0.6, 0.9, dark, 0.35); for (let y = top - 3.1; y > 0.3; y -= 3.1) { for (const x of [W * 0.27, W * 0.73]) { s.rect(x - 0.55, y + 0.5, 1.1, 2.1, '#5d5768'); s.rect(x - 0.6, y + 0.5, 0.56, 2.1, shut); s.rect(x + 0.04, y + 0.5, 0.56, 2.1, shut); for (let q = 0.7; q < 2.5; q += 0.2) s.rect(x - 0.55, y + 0.5 + q - 0.1, 1.1, 0.05, INK, 0.25); } s.rect(0.1, y + 1.7, W - 0.2, 0.07, '#4a4654'); for (let x = 0.15; x < W; x += 0.22) s.rect(x, y + 1.7, 0.05, 1.05, '#4a4654'); s.rect(0, y + 2.75, W, 0.16, dark); } s.rect(0, 0, W, 0.25, dark); });
@@ -16,4 +17,4 @@ export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY
   walkers: locals(SK, INK, [undefined, dress({ skin: SK, hair: INK, top: '#7a5a8a', low: '#6a4c7a', legs: INK, has: 'bag' }, 'cone', '#ecd9a4', '#cdb67e')]), walkOff: 0.7, sights: [[{ ...loco }, 0, 62, 'track', { y: 0.1 }]], tree: 'lime', treesR: [30, 56], treesL: [36, 66], treeH: 5.4, treeW: 3, lamps: [], air: 'grey', skins: [SK], birds: [], cats: [[-3.6, 2]], walk: ['#b5a59e', '#a99a94', '#8b7e7b', 0.3, 0.3],
   then({ K, X, walls }) { wires(K, 3.75, [-11, 16, 40], { n: 8 }); washing(K, X, [21, 31], { y: 5.6 }); for (const [x, z, c, q] of [[3.2, -1.6, '#d8343c', 'egg'], [3.2, 1.6, '#3f7fd0', 'egg'], [3.2, 12.4, '#d8343c', 'buncha'], [-3.2, 5.6, '#3f7fd0', 'beer'], [-3.2, 15, '#3f7fd0', 'beer']]) stools(K, x, z, { c, skin: SK, clue: q, n: 2 }); scooter(K, 3.3, 17.2, plate2('29-C1', '582.17'), '#3f6fa3'); scooter(K, -3.6, -3.4, plate2('30-F4', '316.40'), '#c8333b'); motos(K, -3.3, [9.6, 10.4], {}); motos(K, 3.3, [19, 19.9, 20.8], {}); for (const [x, z] of [[-3.9, 0.4], [3.95, 4.2], [-3.9, 18], [3.95, 15.6]]) { K.sprite(plant, x, 0.12, z, 0.7, 1.2); K.solid.push([x - 0.25, x + 0.25, z - 0.25, z + 0.25]); }
     lamps(K, 'R', X, -13, 8, { c: '#d8202f', gap: 0.8, y: 2.55, d: 0.5 }); onWall(K, walls.L[0].P, w.tag([['PHỐ PHÙNG HƯNG', 18]], { back: '#23509a' }), 0.6, 4.1, 'sign', 0.95); onWall(K, walls.R[1].P, w.tag([['NGÕ 5', 24]], { back: '#23509a' }), 0.2, 4.1, 'ngo'); stood(K, 2.05, 9.6, 1.9, w.tag([['CHÚ Ý TÀU HỎA', 20], ['KHU VỰC NGUY HIỂM', 14]], { back: '#ffd23c', ink: '#c8202f', ppm: 64 }), 'warn'); stood(K, -2.05, 2.6, 1.9, w.tag([['KHOAN CẮT BÊ TÔNG', 14], ['024.3928', 14]], { back: '#e9e6e0', ink: '#c8202f' }), 'phone'); },
-}, w), { from: 40, r: 70, dir: 1, turn: 60 });
+}, w), { from: 40, r: 70, dir: 1, turn: 60, clues: CLUES });

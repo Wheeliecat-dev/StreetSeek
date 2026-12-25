@@ -2,6 +2,7 @@
 import { INK, rnd } from './gfx.mjs';
 import { face, texture } from './common.mjs';
 import * as S from './street.mjs';
+import { settle, spread } from './spread.mjs';
 import { block, paintOn } from './town.mjs';
 
 const { flat } = S;
@@ -23,20 +24,24 @@ const remake = (w, quads, at) => {
   return { ...w, quads, tick, pigeons: w.pigeons.map((g) => { const [x, z, y] = at(...g.home); return Object.assign(g, { home: [x, z, y] }); }) };
 };
 /** A street that goes up and down. rise(z) is the height; houses stay level on a foot of stone, lift metres higher than the middle of their front. */
-export function hill(w, rise, { foot = '#a39a93', lift = 0 } = {}) {
+export function hill(w, rise, { foot = '#a39a93', lift = 0, clues } = {}) {
+  // On a slope things can no longer move along the street, so this comes first.
+  if (clues) spread({ ...w, CLUES: clues });
   const quads = [], houseAt = (side, x, z) => w.rows.find((r) => r.side === side && Math.abs(r.x - x) < 13 && z >= r.z - 0.02 && z <= r.z + r.w + 0.02);
   for (const q of w.quads) { const [x0, x1] = spanOf(q, 0), [z0, z1] = spanOf(q, 2), far = Math.max(-x0, x1), side = x0 + x1 > 0 ? 'R' : 'L', near = side === 'R' ? x1 : -x0, m = (z0 + z1) / 2, h = q.clue !== 'menu' && z1 - z0 < 14 && near > w.X - (spanOf(q, 1)[0] > 2.4 ? 1.7 : 0.31) && far < 80 && houseAt(side, near, m);
     if (h) { const d = rise(h.z + h.w / 2) + lift; quads.push({ ...q, p: q.p.map(([x, y, z]) => [x, y + d, z]) }); } else for (const c of cut(q)) quads.push({ ...c, p: c.p.map(([x, y, z]) => [x, y + rise(z), z]) }); }
   for (const r of w.rows) { const d = rise(r.z + r.w / 2) + lift, P = r.side === 'R' ? face.R(r.x, r.z, r.z + r.w) : face.L(-r.x, r.z); quads.push({ tex: flat(foot), light: r.side === 'R' ? 0.95 : 0.8, uv: [1, 1], sway: 0, p: [P(0, d, 0), P(r.w, d, 0), P(r.w, d - 1.6, 0), P(0, d - 1.6, 0)] }); }
-  const g = w.groundAt; return { ...remake(w, quads, (x, z, y = 0) => [x, z, y + rise(z)]), groundAt: (x, z) => g(x, z) + rise(z) };
+  const g = w.groundAt; return { ...remake(w, clues ? settle(quads) : quads, (x, z, y = 0) => [x, z, y + rise(z)]), groundAt: (x, z) => g(x, z) + rise(z) };
 }
 /** A smooth slope through points [z, height]. */
 export const slope = (pts) => (z) => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) { const [a, h] = pts[i - 1], [b, k] = pts[i], t = (z - a) / (b - a); return h + (k - h) * t * t * (3 - 2 * t); } return pts.at(-1)[1]; };
 /** Bends the street beyond a point: r is the radius, dir 1 to the right, turn how far in degrees. What lies past far stays where it is. */
-export function bend(w, { from = 40, r = 60, dir = 1, turn = 70, far = 152 } = {}) {
+export function bend(w, { from = 40, r = 60, dir = 1, turn = 70, far = 152, clues } = {}) {
+  // The walk ends where the bend begins, so the extra houses come from behind the start.
+  if (clues) spread({ ...w, CLUES: clues }, { ahead: false });
   const max = (turn * Math.PI) / 180, at = (x, z) => { const s = z - from; if (s <= 0 || z > far) return [x, z]; const a = Math.min(max, s / r), rest = s - a * r, X = x * dir; return [dir * (r * (1 - Math.cos(a)) + rest * Math.sin(a) + X * Math.cos(a)), from + r * Math.sin(a) + rest * Math.cos(a) - X * Math.sin(a)]; }, quads = [];
   for (const q of w.quads) { const [x0, x1] = spanOf(q, 0), [z0, z1] = spanOf(q, 2); if (z1 <= from || z0 > far || Math.max(-x0, x1) > r * 0.95) { quads.push(q); continue; } for (const c of cut(q)) quads.push({ ...c, p: c.p.map(([x, y, z]) => { const [X, Z] = at(x, Math.min(z, far)); return [X, y, Z]; }) }); }
-  return remake(w, quads, (x, z, y = 0) => [...at(x, z), y]);
+  return remake(w, clues ? settle(quads) : quads, (x, z, y = 0) => [...at(x, z), y]);
 }
 const dimmed = new Map(), dim = (t, [r, g, b]) => { const key = `${r}${g}${b}`; if (!dimmed.has(t)) dimmed.set(t, {}); const m = dimmed.get(t); if (m[key]) return m[key]; const l = t.levels[0], d = new l.d.constructor(l.d); for (let i = 0; i < d.length; i += 4) { const lit = d[i] > 235 && d[i + 1] > 200 && d[i + 2] < 215 && d[i + 2] > 120 && d[i] - d[i + 2] > 45; if (!lit) { d[i] *= r; d[i + 1] *= g; d[i + 2] *= b; } } return (m[key] = { ...t, levels: [{ ...l, d }] }); };
 /** After dark: only signs, shop windows and stalls keep their light. lit(q) says what does. */

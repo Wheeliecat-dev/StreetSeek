@@ -2,7 +2,8 @@
 import { S, THIN, balconies, bottles, face, paintOn, texture, things, town } from '../asia.mjs';
 import { hill, slope } from '../layouts.mjs';
 import * as M from '../sights2.mjs';
-export { ANSWER, CLUES } from './clues.mjs';
+import { ANSWER, CLUES } from './clues.mjs';
+export { ANSWER, CLUES };
 // Glazed tiles between the windows
 const azulejo = (a, b) => (f) => paintOn(f.tex, 22, (s, w, h) => { const top = h - f.ground, W = f.w / f.n; for (let y = 0.9; y < top - 0.2; y += 0.36) for (let x = 0.05; x < w - 0.2; x += 0.36) { const c = ((x + 0.15) % W) / W; if (c > 0.2 && c < 0.8) continue; s.rect(x, y, 0.32, 0.32, a); s.ell(x + 0.16, y + 0.16, 0.11, 0.11, b); s.ell(x + 0.16, y + 0.16, 0.04, 0.04, a); } });
 const drowned = (s, w) => { for (let r = 0; r < 2; r++) { s.rect(0.27, 1.25 + r * 0.8, w - 0.14, 0.06, '#8a5a34'); for (let i = 0; i < w * 1.3 - 1; i++) { const x = 0.7 + i * 0.75, y = 1.23 + r * 0.8; s.ell(x, y - 0.05, 0.33, 0.08, '#ffffff'); s.ell(x, y - 0.08, 0.28, 0.06, '#c9542c'); s.rrect(x - 0.19, y - 0.36, 0.38, 0.28, 0.04, '#f0a83c'); s.rect(x - 0.19, y - 0.22, 0.38, 0.05, '#a8542c'); s.ell(x, y - 0.38, 0.1, 0.05, '#ffffff'); s.ell(x, y - 0.39, 0.045, 0.03, '#ffb52e'); } } };
@@ -17,4 +18,4 @@ export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY
   tram: { body: '#f3e8c8', low: '#c98a2c', band: '#7a4326', head: '22 BATALHA', num: '22', z: 17, len: 9 }, plate: { land: 'P' }, cars: [['city', 'white', 'AS·47·KD'], ['van', 'white', 'BC·19·TN']], carsR: [33], carsL: [62],
   sights: [[M.clerigos, 1, 215, 'tower', { k: 0.95 }]], cobble: ['#9d989a', '#8f8a8e', '#77727a', 0.3, 0.3], air: 'clear', skins: ['#e2b08a'], walk: ['#c9c3bd', '#bdb6b1', '#a09a97', 0.3, 0.3], zebra: false,
   more({ K }) { const pole = S.sign(1.7, 0.85, 40, '#ffffff', '#23509a', [['STCP', 5, '#23509a', 1], ['CARMO 22', 19, '#23509a', 1]]); S.twoSided(K, pole, 5.55, 7.5, 2.2, 1.7, 0.85, 'stop', 1); for (const z of [1, 40]) { K.sprite(scarf, 6, 2.6, z, 1.6, 0.9, { clue: 'scarf' }); K.put(face.S(z + 0.02, 5.98, 6.04), S.flat('#6d6b7a'), 0, 0.12, 0.06, 3.4, 0); } },
-}), slope([[-60, 5.5], [-9, 0], [6, -1], [62, -8], [84, -8.5], [150, 0], [215, 9]]));
+}), slope([[-60, 5.5], [-9, 0], [6, -1], [62, -8], [84, -8.5], [150, 0], [215, 9]]), { clues: CLUES });

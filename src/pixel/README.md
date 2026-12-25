@@ -8,3 +8,5 @@ New cities are made in `video.local/pixel`. To put a finished one live:
 2. For a new map, copy `map.mjs`, `score.mjs` and their three JSON files. Then change `/src/lib/` in the imports to `../lib/`.
 3. Add a line for the city to `cities.ts`, with the compass bearing of its z direction, and add its id to `regions.ts`, by country.
 4. Open the city on the dev server with `/pixel-cities?city=<id>`, press Play and run in the console: `await (await import('/src/pixel/test.js')).run()`. Nothing may be missing.
+
+`spread.mjs` runs when a city loads. The worlds are built with their clues close to the start; it moves plain houses from further on in between them, so the walk is longer and the clues stand apart. Porto, Seoul, Delhi and Hanoi call it themselves, before the street is sloped or bent. It leaves open places (`quads.open`) and streets without a plain row of houses as they are.
