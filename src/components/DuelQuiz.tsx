@@ -3,7 +3,7 @@ import { isLinked, neighboursOf, routeBetween } from '../lib/borders';
 import { capitalsOf } from '../lib/capitals';
 import { cluesAbout } from '../lib/clues';
 import { bestRival, type DuelRound, type Quiz, type Result } from '../lib/duel';
-import { placeName } from '../lib/format';
+import { formatDistance, placeName } from '../lib/format';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { states } from '../lib/quizzes';
@@ -238,13 +238,16 @@ function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps
 /** What a finished round was about. */
 export function placeOf(round: DuelRound, quiz: Quiz | null, countries: Map<string, Country>): string {
   const { country, place } = round.location!;
-  if (quiz?.id === 'capitals') return `${place}, ${namesOf([country], countries)}`;
+  if (quiz?.id === 'capitals' || quiz?.id === 'pixel') return `${place}, ${namesOf([country], countries)}`;
   if (quiz?.id === 'route') return `${namesOf([country], countries)} to ${namesOf([round.to!], countries)}`;
   return placeName(round.location!, countries);
 }
 
 /** What one player did in a finished round, in a few words. Capitals are about distance instead. */
-export function describe(quiz: Quiz, round: DuelRound, result: Result | null, countries: Map<string, Country>): string {
+export function describe(quiz: Quiz, round: DuelRound, result: Result | null, countries: Map<string, Country>, units: Settings['units']): string {
+  if (quiz.id === 'pixel') {
+    return !result?.named ? 'No guess' : result.correct ? 'Right city' : `${result.named}, ${formatDistance(result.km ?? 0, units)} off`;
+  }
   const list = result?.list ?? [];
   const { country } = round.location!;
   const after = `after ${((result?.ms ?? 0) / 1000).toFixed(1)} seconds`;

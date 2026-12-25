@@ -23,7 +23,7 @@ export function connect(): AudioContext {
   if (context) return context;
   context = new AudioContext();
   output = context.createGain();
-  output.gain.value = VOLUME;
+  output.gain.value = isSoundOn() ? VOLUME : 0;
   // Keeps sounds that overlap from distorting.
   output.connect(context.createDynamicsCompressor()).connect(context.destination);
   noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
@@ -31,6 +31,9 @@ export function connect(): AudioContext {
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   return context;
 }
+
+/** Where other sounds of the game go in, so that the volume and the mute count for them too. Exists after connect(). */
+export const outlet = (): AudioNode => output;
 
 /** A quick attack and a natural fade. */
 function envelope(audio: AudioContext, start: number, length: number, gain: number): GainNode {

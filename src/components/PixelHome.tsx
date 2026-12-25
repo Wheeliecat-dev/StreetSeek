@@ -21,13 +21,15 @@ const EMPTY_PLACES = 4;
 
 interface Props {
   onPlay: (region: Region) => void;
+  /** Walks through a city from the collection again. */
+  onVisit: (city: City) => void;
   progress: PixelProgress;
   signedIn: boolean;
   countries: Map<string, Country>;
 }
 
 /** The home screen of Pixel Cities: a living street, the choice of cities and the collection. */
-export function PixelHome({ onPlay, progress, signedIn, countries }: Props) {
+export function PixelHome({ onPlay, onVisit, progress, signedIn, countries }: Props) {
   const [region, setRegion] = useState(loadRegion);
   const found = CITIES.filter((c) => progress.cities[c.id]?.right);
   const clues = Object.values(progress.cities).reduce((sum, v) => sum + v.clues, 0);
@@ -51,9 +53,9 @@ export function PixelHome({ onPlay, progress, signedIn, countries }: Props) {
           })}
         </div>
         <button className="btn primary pixel-play" onClick={() => onPlay(region)}>Play</button>
-        <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part.</p>
+        <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part. Every clue you find adds to a separate detective bonus.</p>
       </section>
-      <Collection progress={progress} found={found} clues={clues} signedIn={signedIn} />
+      <Collection progress={progress} found={found} clues={clues} signedIn={signedIn} onVisit={onVisit} />
       <Wardrobe progress={progress} countries={countries} />
       <Badges unlocks={progress.badges} />
     </Page>
@@ -109,7 +111,7 @@ function Badges({ unlocks }: { unlocks: Unlock[] }) {
   );
 }
 
-function Collection({ progress, found, clues, signedIn }: { progress: PixelProgress; found: City[]; clues: number; signedIn: boolean }) {
+function Collection({ progress, found, clues, signedIn, onVisit }: { progress: PixelProgress; found: City[]; clues: number; signedIn: boolean } & Pick<Props, 'onVisit'>) {
   const left = CITIES.length - found.length;
   const empty = Math.min(left, Math.max(EMPTY_PLACES, PLACES - found.length));
   return (
@@ -124,19 +126,23 @@ function Collection({ progress, found, clues, signedIn }: { progress: PixelProgr
       {progress.games > 0 && (
         <dl>
           <div><dt>Best score</dt><dd>{progress.best.toLocaleString('en')}</dd></div>
+          <div><dt>Best detective bonus</dt><dd>{(progress.bonus ?? 0).toLocaleString('en')}</dd></div>
           <div><dt>Games</dt><dd>{progress.games.toLocaleString('en')}</dd></div>
           <div><dt>Clues found</dt><dd>{clues.toLocaleString('en')}</dd></div>
         </dl>
       )}
+      {found.length > 0 && <p className="dim pixel-again">Tap a stamp to walk there again and look for the clues you missed.</p>}
       <ul className="stamps">
         {found.map((city) => {
           const { clues: seen, of } = progress.cities[city.id];
           const country = countryOf(city);
           return (
             <li key={city.id}>
-              {country && <img src={flagUrl(country)} alt="" loading="lazy" />}
-              <b>{city.name}</b>
-              <span>{seen}/{of} clues</span>
+              <button type="button" onClick={() => onVisit(city)} title={`Walk through ${city.name} again`}>
+                {country && <img src={flagUrl(country)} alt="" loading="lazy" />}
+                <b>{city.name}</b>
+                <span>{seen >= of ? 'All clues found' : `${seen}/${of} clues`}</span>
+              </button>
             </li>
           );
         })}

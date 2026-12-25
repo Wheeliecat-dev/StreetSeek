@@ -6,9 +6,11 @@ import type { Unlock } from './achievements';
 export interface Visit {
   /** Guessed right at least once. */
   right: boolean;
-  /** The most clues found in one visit. */
+  /** The clues found, in all visits together. */
   clues: number;
   of: number;
+  /** Which ones, by id. Visits from before this was kept only have a number, the most in one visit. */
+  seen?: string[];
   /** When the player was last there, in milliseconds. */
   last: number;
 }
@@ -18,6 +20,8 @@ export interface PixelProgress {
   /** Finished games, and the best score of one. */
   games: number;
   best: number;
+  /** The best detective bonus of one game. */
+  bonus?: number;
   /** Right cities in a row until now, and the most ever. They go on from game to game. */
   run: number;
   bestRun: number;
@@ -47,7 +51,7 @@ export interface Batch {
 const KEY = 'streetseek.pixel';
 const BATCH = 'streetseek.pixel.batch';
 const REGION = 'streetseek.pixel.region';
-const EMPTY: Part = { cities: {}, games: 0, best: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], lead: 0, missed: false };
+const EMPTY: Part = { cities: {}, games: 0, best: 0, bonus: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], lead: 0, missed: false };
 
 /** The progress in the account, or null for guests and until it has loaded. */
 let account: PixelProgress | null = null;
@@ -60,16 +64,18 @@ export function merge(a: Part, b: Part): Part {
   const cities = { ...a.cities };
   for (const [id, visit] of Object.entries(b.cities)) {
     const old = cities[id];
-    cities[id] = old ? {
-      right: old.right || visit.right, clues: Math.max(old.clues, visit.clues),
-      of: visit.last >= old.last ? visit.of : old.of, last: Math.max(old.last, visit.last),
-    } : visit;
+    const seen = [...new Set([...old?.seen ?? [], ...visit.seen ?? []])].sort();
+    cities[id] = {
+      right: visit.right || Boolean(old?.right), clues: Math.max(old?.clues ?? 0, visit.clues, seen.length),
+      of: old && visit.last < old.last ? old.of : visit.of, last: Math.max(old?.last ?? 0, visit.last), seen,
+    };
   }
   const have = new Set(a.badges.map((u) => `${u.id}:${u.tier}`));
   return {
     cities,
     games: a.games + b.games,
     best: Math.max(a.best, b.best),
+    bonus: Math.max(a.bonus ?? 0, b.bonus ?? 0),
     run: b.missed ? b.run : a.run + b.run,
     bestRun: Math.max(a.bestRun, b.bestRun, a.run + b.lead),
     lead: a.missed ? a.lead : a.lead + b.lead,
@@ -114,18 +120,21 @@ export function loadPixel(): PixelProgress {
 /** Reads again first, because another tab may have saved something. */
 const add = (part: Partial<Part>): boolean => write(KEY, merge(loadPart(), { ...EMPTY, ...part }));
 
-/** Saves a guess. Returns whether this is the first time the city was right. */
-export function saveVisit(id: string, { right, near }: Judged, clues: number, of: number): boolean {
+/** Saves a guess, with the ids of the clues that were found. Returns whether this is the first time the city was right. */
+export function saveVisit(id: string, { right, near }: Judged, seen: string[], of: number): boolean {
   const before = loadPixel().cities[id];
   const step = Number(right);
   add({
-    cities: { [id]: { right, clues, of, last: Date.now() } },
+    cities: { [id]: { right, clues: seen.length, of, last: Date.now(), seen } },
     run: step, bestRun: step, lead: step, missed: !right,
-    blind: Number(right && clues === 0), near: Number(!right && near === 'same'),
+    blind: Number(right && seen.length === 0), near: Number(!right && near === 'same'),
   });
   return right && !before?.right;
 }
-export const savePixelGame = (score: number): boolean => add({ games: 1, best: score });
+/** Saves clues that were found on a walk through a city from the collection. It is no guess, so the run goes on. */
+export const saveSeen = (id: string, seen: string[], of: number): boolean =>
+  add({ cities: { [id]: { right: false, clues: seen.length, of, last: Date.now(), seen } } });
+export const savePixelGame = (score: number, bonus: number): boolean => add({ games: 1, best: score, bonus });
 export const savePixelBadges = (badges: Unlock[]): boolean => add({ badges });
 
 /** What to send to the account: first what may not have arrived, then what came after it. Null when there is nothing. */

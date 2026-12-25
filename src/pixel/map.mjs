@@ -3,10 +3,11 @@
 import L from 'leaflet';
 import { COLORS } from '../lib/leaflet.ts';
 import { wrapLng } from '../lib/geo.ts';
+import { GRID, inside, measure, project } from './find.mjs';
 import { INK, Surf, THIN, rgb, rnd, textWidth } from './gfx.mjs';
 
 const TILE = 256, N = TILE / 2, PAD = 3; // blocks in a tile, and extra blocks on every side for the edges
-const GRID = 32768, TOWN = 255; // squares around the world for the ground of a city; the mark of a city in the sea
+const TOWN = 255; // the mark of a city in the sea
 const SEA = '#4a86c4', WAVE = '#6ba3d8', SHALLOW = '#79b7e0', SHORE = '#f2dfa8', BORDER = '#4c6b4f', SNOW = '#f1f5fa';
 const GREEN = ['#79b765', '#8bc470', '#6cab62', '#98ca7c', '#81b86f'], SAND = ['#e6cc8d', '#dcbf7c', '#eed79d'];
 const DRY = new Set('DZ LY EG EH MR ML NE TD SD SA YE OM AE QA KW BH IQ JO IR AF PK TM UZ KZ MN NA BW DJ ER SO AU IL PS SY TN'.split(' ')), ICE = new Set(['AQ', 'GL', 'SJ']);
@@ -24,8 +25,6 @@ const ART = {
 const finer = ([rows, colours]) => { const at = (x, y) => rows[y]?.[x] ?? '.', out = []; rows.forEach((row, y) => { let a = '', b = ''; [...row].forEach((p, x) => { const u = at(x, y - 1), r = at(x + 1, y), l = at(x - 1, y), d = at(x, y + 1); a += (l === u && l !== d && u !== r ? u : p) + (u === r && u !== l && r !== d ? r : p); b += (d === l && d !== r && l !== u ? l : p) + (r === d && r !== u && d !== l ? d : p); }); out.push(a, b); }); return [out, colours]; };
 for (const k in ART) ART[k] = finer(ART[k]);
 
-/** Place on the world square, both ways from 0 to 1. */
-const project = (lng, lat) => { const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180); return [lng / 360 + 0.5, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 const at = (pair) => { const [lat, lng] = pair.split(',').map(Number); return project(lng, lat); };
 const PLAIN = { Ø: 'O', Đ: 'D', Æ: 'AE', ß: 'SS', ı: 'I', Ł: 'L', Ə: 'A', Þ: 'TH', '-': ' ', '’': "'", '‘': "'" };
 const capitals = (name) => [...name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].map((ch) => PLAIN[ch] ?? PLAIN[ch.toUpperCase()] ?? ch.toUpperCase()).join('').split('').filter((ch) => THIN.g[ch]).join('');
@@ -57,7 +56,7 @@ const pairs = (flat) => { let x = 0, y = 0; return Array.from({ length: flat.len
 async function loadMap() {
   // Written out in full, so that Vite finds the files.
   const [cities, water, borders] = await Promise.all([new URL('./cities.json', import.meta.url), new URL('./water.json', import.meta.url), new URL('./borders.json', import.meta.url)].map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`The map needs ${u}: run build-map.mjs`); return r.json(); }));
-  for (const c of cities) { c.w = 0; for (let i = 0; i < c.r.length; i += 3) c.w = Math.max(c.w, c.r[i + 1] + c.r[i + 2]); c.h = c.r.at(-3) + 1; c.spot = project(c.at[1], c.at[0]); c.from = firstZoom(c); c.label = capitals(c.n); }
+  for (const c of cities) { measure(c); c.from = firstZoom(c); c.label = capitals(c.n); }
   return { cities, borders, rivers: water.rivers.map(({ z, l }) => { const line = pairs(l); return { z, line, box: boxOf(line) }; }), lakes: water.lakes.map(({ z, r }) => { const rings = r.map(pairs); return { z, rings, box: boxOf(rings[0]) }; }) };
 }
 
@@ -169,15 +168,11 @@ function painter(countries, { cities, borders, rivers, lakes }) {
   }
   return { paint, light, write, cityAt };
 }
-/** Is this place of the world square on the ground of the city? */
-function inside(c, px, py) { const x = Math.floor(px * GRID) - c.o[0], y = Math.floor(py * GRID) - c.o[1]; if (x < 0 || y < 0 || x >= c.w || y >= c.h) return false; for (let i = 0; i < c.r.length; i += 3) if (c.r[i] === y && x >= c.r[i + 1] && x < c.r[i + 1] + c.r[i + 2]) return true; return false; }
-
 const cache = new WeakMap();
 /** Loads and prepares the world once, however many maps use it. */
 export function loadWorld(countries) { if (!cache.has(countries)) { const p = loadMap().then((w) => ({ ...w, ...painter(countries, w) })); p.catch(() => cache.delete(countries)); cache.set(countries, p); } return cache.get(countries); }
 
-/** The city that a street belongs to. */
-export function cityOf(world, { lat, lng }) { const [x, y] = project(lng, lat), far = (c) => Math.hypot(c.spot[0] - x, c.spot[1] - y); return world.cities.find((c) => inside(c, x, y)) ?? world.cities.reduce((a, b) => (far(a) <= far(b) ? a : b)); }
+export { cityOf } from './find.mjs';
 
 /**
  * A map in a box, for guessing or for results. countries is the Map from loadGameData. Options: pick(city) runs for every click, with null
@@ -197,15 +192,15 @@ export async function pixelMap(container, countries, { pick, view = { center: [2
     map, mark,
     /** Lights up the city that is chosen now, or nothing. */
     choose: (city) => mark(city ? [{ city, colour: GUESS }] : []),
-    /** Shows one or more rounds, each { guess, answer } with cities; guess may be null. */
+    /** Shows one or more rounds, each { guess, answer } with cities; guess may be null. In a duel, colour is the one of the player. */
     results(rounds) {
       pins.clearLayers(); pick = null; map.off('click mousemove'); container.style.cursor = ''; map.invalidateSize({ animate: false }); const all = L.latLngBounds([]);
-      for (const { guess, answer } of rounds) {
+      for (const { guess, answer, colour } of rounds) {
         if (!guess || guess === answer) { all.extend(boundsOf(answer)); if (rounds.length > 1 || !guess) pin(answer.at, 'actual').addTo(pins); continue; }
         const from = [guess.at[0], guess.at[1] + Math.round((answer.at[1] - guess.at[1]) / 360) * 360]; // the short way around the world
-        const line = L.polyline([from, answer.at], { color: COLORS.line, weight: 4, lineCap: 'butt', dashArray: '4 8', className: 'guess-line', interactive: false }).addTo(pins); pin(from, 'guess').addTo(pins); pin(answer.at, 'actual').addTo(pins); all.extend(line.getBounds());
+        const line = L.polyline([from, answer.at], { color: COLORS.line, weight: 4, lineCap: 'butt', dashArray: '4 8', className: 'guess-line', interactive: false }).addTo(pins); pin(from, 'guess', colour).addTo(pins); pin(answer.at, 'actual').addTo(pins); all.extend(line.getBounds());
       }
-      mark([...rounds.filter((r) => r.guess && r.guess !== r.answer).map((r) => ({ city: r.guess, colour: GUESS })), ...rounds.map((r) => ({ city: r.answer, colour: ANSWER }))]);
+      mark([...rounds.filter((r) => r.guess && r.guess !== r.answer).map((r) => ({ city: r.guess, colour: r.colour ?? GUESS })), ...[...new Set(rounds.map((r) => r.answer))].map((city) => ({ city, colour: ANSWER }))]);
       if (all.isValid()) map.fitBounds(all, { padding: [50, 50], animate: false });
     },
     remove() { watch.disconnect(); map.remove(); },
@@ -217,8 +212,8 @@ function boundsOf(c) { const to = (x, y) => [(Math.atan(Math.sinh(Math.PI * (1 -
 
 const PIN = ['...ooooo...', '..oaaaaao..', '.oabaaaaao.', 'oabaoooaaao', 'oaaoooooaao', 'oaaoooooaao', 'oaaaoooaaco', '.oaaaaaaco.', '..oaaaaco..', '...oaaco...', '....oao....', '.....o.....'];
 /** Its point is on the place itself. */
-export function pin(position, kind) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), colour = { o: '#180b34', b: '#ffffff', ...(kind === 'guess' ? { a: '#b99dff', c: '#8a68dd' } : { a: '#ffc145', c: '#d9902c' }) }; c.width = 11; c.height = 12;
+export function pin(position, kind, own) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), colour = { o: '#180b34', b: '#ffffff', ...(kind === 'guess' ? { a: own ?? '#b99dff', c: own ?? '#8a68dd' } : { a: '#ffc145', c: '#d9902c' }) }; c.width = 11; c.height = 12;
   PIN.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = `rgb(${rgb(colour[ch])})`; g.fillRect(x, y, 1, 1); } }));
-  return L.marker(position, { icon: L.icon({ iconUrl: c.toDataURL(), iconSize: [44, 48], iconAnchor: [22, 46], className: 'pin' }), alt: kind === 'guess' ? 'Your guess' : 'The right city', interactive: false });
+  return L.marker(position, { icon: L.icon({ iconUrl: c.toDataURL(), iconSize: [44, 48], iconAnchor: [22, 46], className: 'pin' }), alt: kind === 'guess' ? (own ? 'A guess' : 'Your guess') : 'The right city', interactive: false });
 }

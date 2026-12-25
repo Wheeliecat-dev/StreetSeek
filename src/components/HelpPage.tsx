@@ -173,7 +173,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
     [<FlagIcon />, 'Mini-games', 'Quizzes about flags, capitals, borders, anthems and more. The rules of each one are below.', '#/quizzes'],
     ...(accountsEnabled ? [
       [<CalendarIcon />, 'Daily challenge', 'Five video walks, the same for everybody. One attempt a day.', '#/daily'],
-      [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play up to four friends on the same streets or quiz questions, and the same clock.', '#/duel'],
+      [<><CharacterArt character={GUIDE} head /><CharacterArt character={RIVAL} head /></>, 'Duel', 'Play up to four friends on the same streets, pixel cities or quiz questions, and the same clock.', '#/duel'],
       [<LeagueShield league={LEAGUES[4]} />, 'Ranked', 'Play a stranger for rank points. Once one of you locks in, the other has 15 seconds.', '#/ranked'],
     ] as [ReactNode, string, ReactNode, string][] : []),
   ];

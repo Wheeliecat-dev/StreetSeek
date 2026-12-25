@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Country, GameLocation, Guess, ModeId, Round } from '../types/game';
+import { PLACES } from '../pixel/regions';
 import { neighboursOf } from './borders';
 import { capitalsOf } from './capitals';
 import { modeInfo, newRound } from './gameEngine';
@@ -50,12 +51,18 @@ const QUIZZES = {
     name: 'Border route', thing: 'Route', title: 'Which way over land?', pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size),
     rules: 'Name the countries between start and finish. The shorter your route, the more points. Time only decides between equal routes.',
   },
+  // Walked through like a street, but judged like a question.
+  pixel: {
+    name: 'Pixel Cities', thing: 'City', title: 'Which city is this?',
+    pool: (all) => [...new Set([...PLACES.values()].map((p) => p.country))].flatMap((c) => all.get(c) ?? []),
+    rules: 'Walk through a small pixel city and pick it on the map. The right city gives 5,000 points, and the right country or a city close by gives a part. It does not count for your collection.',
+  },
 } satisfies Record<string, QuizInfo>;
 export type DuelQuiz = keyof typeof QUIZZES;
 export type DuelMode = ModeId | DuelQuiz;
 
 /** The first one is the default. */
-export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz'];
+export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz', 'pixel'];
 export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'capitals', 'whoami', 'warmer', 'neighbours', 'route', 'satellite'];
 
 const isQuiz = (mode: DuelMode): mode is DuelQuiz => mode in QUIZZES;
@@ -92,7 +99,7 @@ export interface DuelPlayer {
 
 export interface Result {
   guess: Guess | null;
-  /** The country somebody named. Only in quizzes. */
+  /** The country somebody named, or in Pixel Cities the city. Only in quizzes. */
   named?: string | null;
   /** Everything they named, in the quizzes that take more than one country. */
   list?: string[] | null;
@@ -113,7 +120,7 @@ export interface Rival {
 /** Times are server times in milliseconds. */
 export interface DuelRound {
   n: number;
-  /** In quizzes, the code of the country it is about. */
+  /** In quizzes, the code of the country it is about. In Pixel Cities, the id of the city. */
   locationId: string;
   /** Where a border route ends. */
   to?: string | null;

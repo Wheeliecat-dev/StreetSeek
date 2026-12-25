@@ -158,7 +158,7 @@ three, with a rematch afterwards. The server decides everything:
 - Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
-Most mini-games work in duels too. All players get the same question, worth 5,000 points at most:
+Pixel Cities and most mini-games work in duels too. All players get the same question, worth 5,000 points at most:
 
 | Mini-game | Points |
 | --- | --- |
@@ -166,6 +166,7 @@ Most mini-games work in duels too. All players get the same question, worth 5,00
 | Who am I? | The same, with the clues spread over the round. One answer |
 | Warmer, colder | The same, for the moment you find the country. As many guesses as you like |
 | Capitals | By the distance of the pin, as for streets |
+| Pixel Cities | 5,000 for the right city, and a part for the right country or a city close by, as in the solo game. No detective bonus |
 | Neighbours | 4,000 shared between all neighbours, and up to 1,000 for speed if you name every one |
 | Border route | 4,500 for a shortest route, 500 less for each extra country, and up to 500 for speed |
 
@@ -173,6 +174,8 @@ Most mini-games work in duels too. All players get the same question, worth 5,00
 - Like the solo quizzes, these duels do not count for statistics, badges or XP.
 - `private.quiz_pool()` lists the countries, and `private.capitals` and `private.borders` hold what the server needs to
   check the answers. `npm run db:test` checks that they match the lists in `src/lib`.
+- `private.pixel_places` and `private.map_cities` do that for Pixel Cities. `npm run db:seed` fills them from `src/pixel`,
+  so load the seed after every new city, or duels do not pick it.
 
 ### Ranked
 

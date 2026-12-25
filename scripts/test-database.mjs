@@ -278,17 +278,18 @@ await test('browser and database agree on every metric, badge and XP', async () 
 });
 
 await test('progress in Pixel Cities adds up in the account as in the browser', async () => {
-  const empty = { cities: {}, games: 0, best: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], lead: 0, missed: false };
+  const empty = { cities: {}, games: 0, best: 0, bonus: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], lead: 0, missed: false };
   const save = (user, n, part) => call(user, 'save_pixel', `30000000-0000-4000-8000-${String(n).padStart(12, '0')}`, JSON.stringify(part));
   const plain = ({ lead, missed, badges: _, ...rest }) => rest;
   const { xp } = await call(bob, 'my_player');
   const visit = () => {
     const right = random() < 0.7;
     const step = Number(right);
+    const seen = ['bus', 'arch-2', 'arch', 'tram', 'menu', 'sign', '7th'].filter(() => random() < 0.3).sort();
     return {
       ...empty, run: step, bestRun: step, lead: step, missed: !right, blind: Number(right && random() < 0.3), near: Number(!right && random() < 0.5),
-      games: Number(random() < 0.2), best: Math.floor(random() * 25001),
-      cities: { [pick(['lisbon', 'porto', 'rome', 'tokyo'])]: { right, clues: Math.floor(random() * 13), of: 12 + Math.floor(random() * 2), last: Math.floor(random() * 1e6) } },
+      games: Number(random() < 0.2), best: Math.floor(random() * 25001), bonus: Math.floor(random() * 5001),
+      cities: { [pick(['lisbon', 'porto', 'rome', 'tokyo'])]: { right, clues: seen.length || Math.floor(random() * 5), of: 12 + Math.floor(random() * 2), last: Math.floor(random() * 1e6), seen } },
     };
   };
   let whole = empty;
@@ -301,6 +302,11 @@ await test('progress in Pixel Cities adds up in the account as in the browser', 
     if (n % 5 === 0) assert.deepEqual(await save(bob, n, part), state);
   }
   assert(whole.bestRun > 2 && whole.near && whole.blind);
+  // Browsers from before the ids were kept only send a number, and made-up ids are left out.
+  const old = (await save(ann, 50, { ...empty, cities: { oslo: { right: true, clues: 9, of: 13, last: 5 } } })).cities.oslo;
+  assert.deepEqual([old.clues, old.seen], [9, []]);
+  const odd = (await save(ann, 51, { ...empty, cities: { oslo: { right: false, clues: 1, of: 13, last: 6, seen: ['tram', '<b>', 'tram', 7, null, 'x'.repeat(50)] } } })).cities.oslo;
+  assert.deepEqual([odd.right, odd.clues, odd.seen], [true, 9, ['7', 'tram']]);
 
   const at = '2026-01-01T00:00:00.000Z';
   const badge = (id, tier) => ({ id, tier, at });
@@ -316,8 +322,8 @@ await test('progress in Pixel Cities adds up in the account as in the browser', 
   await as(bob, `update public.profiles set showcase = '{pixel-stamps}'`);
   await as(bob, `update public.profiles set showcase = '{}'`);
 
-  const wild = await save(ann, 1, { ...empty, games: -5, best: 1e9, cities: { 'Bad Name': {}, rome: { right: true, clues: 1e6, of: null, last: 1e20 } } });
-  assert.deepEqual([wild.games, wild.best, Object.keys(wild.cities), wild.cities.rome.clues], [0, 25000, ['rome'], 100]);
+  const wild = await save(ann, 1, { ...empty, games: -5, best: 1e9, bonus: 1e9, cities: { 'Bad Name': {}, rome: { right: true, clues: 1e6, of: null, last: 1e20 } } });
+  assert.deepEqual([wild.games, wild.best, wild.bonus, Object.keys(wild.cities).sort(), wild.cities.rome.clues], [0, 25000, 5000, ['oslo', 'rome'], 100]);
   assert(wild.cities.rome.last <= Date.now() + 1000);
   await assert.rejects(save(ann, 2, []), /Invalid progress/);
   await assert.rejects(save(null, 3, empty), /permission denied/);
@@ -781,6 +787,83 @@ await test('capitals, clues, a hidden country, neighbours and routes work as due
 
   const after = await call(cat, 'my_player');
   assert.deepEqual([after.games.length, after.xp], [before.games.length, before.xp]);
+});
+
+await test('Pixel Cities work as duels, judged as in the browser', async () => {
+  const { judge } = await vite.ssrLoadModule('/src/pixel/score.mjs');
+  const { cityOf, measure } = await vite.ssrLoadModule('/src/pixel/find.mjs');
+  const { PLACES } = await vite.ssrLoadModule('/src/pixel/regions.ts');
+  const cities = JSON.parse(readFileSync('src/pixel/cities.json', 'utf8')).map(measure);
+  const named = (n) => cities.find((c) => c.n === n);
+  const answerOf = async (id) => cityOf({ cities }, (await vite.ssrLoadModule(`/src/pixel/${id}/clues.mjs`)).ANSWER);
+  const { rows: known } = await db.query('select id, latitude, longitude, name, country from private.pixel_places join private.map_cities using (latitude, longitude) order by id');
+  assert.equal(known.length, PLACES.size);
+  for (const k of known) {
+    const { at, n, c } = await answerOf(k.id);
+    assert.deepEqual([k.latitude, k.longitude, k.name, k.country], [...at, n, c], k.id);
+    assert.equal(c, PLACES.get(k.id).country, `${k.id} is in the same country on the map`);
+  }
+  const { rows: [{ count }] } = await db.query('select count(*)::int from private.map_cities');
+  assert.equal(count, cities.length);
+
+  // Every way in which two countries can relate, and many random pairs.
+  const pairs = [['Copenhagen', 'Malmö'], ['Paris', 'London'], ['Singapore', 'Kuala Lumpur'], ['Paris', 'Rome'], ['Lisbon', 'Porto'], ['Tokyo', 'Lima']]
+    .map((p) => p.map(named)).filter(([a, b]) => a && b);
+  assert(pairs.length >= 5);
+  for (let i = 0; i < 400; i++) pairs.push([pick(cities), pick(cities)]);
+  const { rows: scores } = await db.query(`select private.pixel_score(g, a) score from unnest($1::float8[], $2::float8[], $3::float8[], $4::float8[]) with ordinality x(a1, a2, b1, b2, i)
+    join private.map_cities g on (g.latitude, g.longitude) = (a1, a2) join private.map_cities a on (a.latitude, a.longitude) = (b1, b2) order by i`,
+    [pairs.map(([a]) => a.at[0]), pairs.map(([a]) => a.at[1]), pairs.map(([, b]) => b.at[0]), pairs.map(([, b]) => b.at[1])]);
+  assert.deepEqual(scores.map((s) => s.score), pairs.map(([a, b]) => judge(a, b).total));
+
+  const before = await call(cat, 'my_player');
+  let id = await opened('pixel', 60, 3);
+  const first = latest(await call(cat, 'duel_state', id)).locationId;
+  assert(PLACES.has(first));
+  assert.notEqual(latest(await call(cat, 'duel_replace', id, 1, first)).locationId, first);
+  const seen = [];
+  for (let match = 0; match < 2; match++) {
+    let state;
+    for (let n = 1; n <= 5; n++) {
+      const r = latest(await call(cat, 'duel_state', id));
+      seen.push(r.locationId);
+      for (const p of [cat, dan]) await call(p, 'duel_loaded', id, n, r.locationId);
+      assert.deepEqual([r.n, r.location, r.mine, r.theirs], [n, null, null, null]);
+      assert(!JSON.stringify(r).includes('latitude'));
+      await passes(id, '4 seconds');
+      const right = await answerOf(r.locationId);
+      const wrong = pick(cities.filter((c) => c !== right));
+      const waiting = latest(await call(cat, 'duel_guess', id, n, ...right.at));
+      assert.deepEqual([waiting.guessed, waiting.mine, waiting.location], [true, null, null]);
+      if (n === 5) {
+        await passes(id, '64 seconds');
+        state = await call(dan, 'duel_state', id);
+        assert.deepEqual([latest(state).mine.guess, latest(state).mine.named, latest(state).mine.score], [null, null, 0], 'no guess');
+      } else {
+        // Not exactly on a city: the nearest one counts, wherever a changed browser points.
+        state = await call(dan, 'duel_guess', id, n, wrong.at[0] + 1e-7, wrong.at[1]);
+        const { mine } = latest(state);
+        const { total, km } = judge(wrong, right);
+        assert.deepEqual([mine.score, mine.named, mine.guess, mine.correct], [total, wrong.n, { lat: wrong.at[0], lng: wrong.at[1], country: wrong.c }, false]);
+        assert(Math.abs(mine.km - km) < 0.01);
+      }
+      const { theirs, location } = latest(state);
+      assert.deepEqual([theirs.score, theirs.named, theirs.km, theirs.correct], [5000, right.n, 0, true]);
+      assert.deepEqual([location.place, location.country, location.latitude, location.longitude], [right.n, right.c, ...right.at]);
+      if (n < 5) await both(id, n);
+    }
+    assert.deepEqual([state.status, state.result, state.opponent.total], ['finished', 'lost', 25000]);
+    if (!match) {
+      const next = await call(cat, 'duel_again', id);
+      await call(dan, 'duel_again', id);
+      id = next;
+    }
+  }
+  assert.equal(new Set(seen).size, 10, 'no city comes back in a series');
+  const after = await call(cat, 'my_player');
+  assert.deepEqual([after.games.length, after.xp, after.pixel], [before.games.length, before.xp, before.pixel]);
+  await assert.rejects(call(cat, 'start_game', 'pixel', null), /check constraint/);
+  await assert.rejects(as(cat, 'select * from private.pixel_places'), /permission denied/);
 });
 
 await test('best of three goes on until somebody has two wins', async () => {

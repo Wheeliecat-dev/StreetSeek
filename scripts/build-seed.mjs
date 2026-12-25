@@ -25,6 +25,14 @@ const { features } = json('public/data/countries.json');
 const { locations } = json('public/data/locations.json');
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
 const { PIXEL_BADGES } = await vite.ssrLoadModule('/src/lib/pixelBadges.ts');
+const { PLACES } = await vite.ssrLoadModule('/src/pixel/regions.ts');
+// Which city on the map each pixel city is. The same search as in the browser.
+const { cityOf, measure } = await vite.ssrLoadModule('/src/pixel/find.mjs');
+const mapCities = json('src/pixel/cities.json').map(measure);
+const pixelPlaces = await Promise.all([...PLACES.keys()].map(async (id) => {
+  const { ANSWER } = await vite.ssrLoadModule(`/src/pixel/${id}/clues.mjs`);
+  return [id, ...cityOf({ cities: mapCities }, ANSWER).at];
+}));
 await vite.close();
 const achievements = [...json('src/data/achievements.json'), ...PIXEL_BADGES];
 const videos = json('data/videos.json').map((v) => ({
@@ -53,6 +61,11 @@ writeFileSync('supabase/seed.sql', [
   insert('private.locations', 'id, country, latitude, longitude, place, heading, difficulty, video_by, street_view',
     [...locations, ...videos].map((l) => [text(l.id), text(l.country), l.latitude, l.longitude, text(l.place), l.heading, text(l.difficulty), text(l.videoBy), !uncovered.has(l.id)]),
     update('id', ['country', 'latitude', 'longitude', 'place', 'heading', 'difficulty', 'video_by', 'street_view'])),
+  '-- The map of Pixel Cities and the cities to walk through. Only running duels use them.',
+  'delete from private.pixel_places;',
+  'delete from private.map_cities;',
+  insert('private.map_cities', 'latitude, longitude, name, country', mapCities.map((c) => [...c.at, text(c.n), text(c.c)]), ''),
+  insert('private.pixel_places', 'id, latitude, longitude', pixelPlaces.map(([id, ...at]) => [text(id), ...at]), ''),
   '-- Videos that left the list. Finished games keep their results.',
   `delete from private.locations where video_by is not null and id not in (${videos.map((v) => text(v.id)).join(', ')});`,
   insert('public.achievement_definitions', 'id, name, description, category, icon, metric, tiers, secret',
@@ -61,4 +74,4 @@ writeFileSync('supabase/seed.sql', [
   'commit;',
   '',
 ].join('\n'));
-console.log(`${features.length} countries, ${locations.length} places, ${videos.length} videos, ${achievements.length} badges`);
+console.log(`${features.length} countries, ${locations.length} places, ${videos.length} videos, ${achievements.length} badges, ${pixelPlaces.length} pixel cities`);

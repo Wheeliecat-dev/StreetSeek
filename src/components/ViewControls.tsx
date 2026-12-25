@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 interface Props {
   needle?: Ref<SVGSVGElement>;
@@ -9,9 +9,11 @@ interface Props {
   onZoomOut: () => void;
   /** Absent while the player is still at the start. */
   onReturn?: () => void;
+  /** More buttons, below the others. */
+  children?: ReactNode;
 }
 
-export function ViewControls({ needle, canPan, onNorth, onZoomIn, onZoomOut, onReturn }: Props) {
+export function ViewControls({ needle, canPan, onNorth, onZoomIn, onZoomOut, onReturn, children }: Props) {
   return (
     <div className="view-controls">
       {onNorth && (
@@ -38,6 +40,7 @@ export function ViewControls({ needle, canPan, onNorth, onZoomIn, onZoomOut, onR
           <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3" /></svg>
         </button>
       )}
+      {children}
     </div>
   );
 }

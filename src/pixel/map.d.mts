@@ -16,7 +16,7 @@ export interface PixelMap {
   /** Lights up the city that is chosen now, or nothing. */
   choose(city: MapCity | null): void;
   /** Shows one or more rounds. It ends choosing on this map. */
-  results(rounds: { guess: MapCity | null; answer: MapCity }[]): void;
+  results(rounds: { guess: MapCity | null; answer: MapCity; /** Of the player, in a duel. */ colour?: string }[]): void;
   remove(): void;
 }
 interface Options {

@@ -98,7 +98,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Geography duels: same places, same clock',
     text: [
       'In a duel two to five players get the same rounds at the same time, and the most points win. Open a room, send your friends the link or the code, and start as soon as everybody is there. Duels are free, but every player needs an account.',
-      'You choose what to play: real streets in the whole world or only in Europe, walking videos from cities, satellite pictures or one of seven quizzes, about flags, outlines, capitals, borders and hidden countries. You also set the time per round, from 30 seconds to five minutes, and whether you play one match or the best of three.',
+      'You choose what to play: real streets in the whole world or only in Europe, walking videos from cities, satellite pictures, Pixel Cities or one of seven quizzes, about flags, outlines, capitals, borders and hidden countries. You also set the time per round, from 30 seconds to five minutes, and whether you play one match or the best of three.',
       'After every round you see both guesses next to the right answer, so you find out who recognised the road signs and who was just lucky. Afterwards you can ask for a rematch.',
       'Nobody around to play with? In ranked you meet an opponent of about your own strength, win or lose rank points, and climb from Bronze to Diamond.',
     ],
@@ -323,12 +323,14 @@ export const LANDINGS: Landing[] = [
     heading: 'Pixel Cities',
     text: [
       'You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.',
-      'Look at the cars, the trams, the houses, the shops and the letters on the signs. Most clues narrow it down step by step, from the part of the world to the country and then the city. After your guess you read what every clue meant.',
+      'Look at the cars, the trams, the houses, the shops and the letters on the signs. Most clues narrow it down step by step, from the part of the world to the country and then the city. After your guess you read what every clue meant. Listen too: the bells, trams, trains and markets you hear fit the city.',
       'A game has five cities. The right city gives 5,000 points. The right country, a neighbour of it or a city close by gives a part. Every city you guess right adds a stamp to your collection, and there are 13 badges to earn.',
+      'Clues also give a detective bonus of up to 1,000 per city, which stays apart from your score. Did you miss some? Tap the stamp in your collection to walk through the city again. In a duel you and up to four friends get the same pixel cities on the same clock.',
     ],
     faq: [
       ['Which cities are in the game?', 'More than 120, on every continent but Antarctica. You can play all of them, or only one part of the world. You find out which ones by playing.'],
       ['Is my progress saved?', 'Yes. Your stamps, scores and badges are kept in your browser, or in your account when you sign in. Pixel Cities does not count for your statistics, XP or the leaderboards.'],
+      ['Can I turn the street sounds off?', 'Yes, with the bell on the left of the street. The button at the top silences the whole game.'],
       ['How do I walk?', 'Tap the ground to walk there, or use W, A, S and D. Drag to look around, and scroll or pinch to zoom.'],
     ],
   },

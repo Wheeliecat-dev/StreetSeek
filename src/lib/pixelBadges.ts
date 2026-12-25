@@ -29,7 +29,7 @@ export const PIXEL_BADGES: Achievement[] = [
     [[1, 'uncommon'], [6, 'rare'], [FAMILIES.length, 'epic']]),
   badge('clues', 'Sharp Eyes', 'Find {goal} different clues in Pixel Cities', 'star', 'clues',
     [[10, 'common'], [100, 'uncommon'], [300, 'rare'], [600, 'epic']]),
-  badge('every-clue', 'No Stone Unturned', 'Find every clue in {goal} cities', 'star', 'complete',
+  badge('every-clue', 'No Stone Unturned', 'Find every clue in {goal} cities, in one visit or more', 'star', 'complete',
     [[1, 'uncommon'], [10, 'rare'], [30, 'epic']]),
   badge('games', 'Pixel Pedestrian', 'Finish {goal} games of Pixel Cities', 'globe', 'games',
     [[1, 'common'], [10, 'uncommon'], [50, 'rare']]),

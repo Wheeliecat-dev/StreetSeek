@@ -20,6 +20,7 @@ import { readCharacter } from '../lib/character';
 import { Page } from './Page';
 import { StreetViewer } from './StreetViewer';
 import { SatelliteViewer } from './SatelliteViewer';
+import { PixelDuelMap, PixelDuelStreet } from './PixelDuel';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import '../friends.css';
@@ -314,7 +315,12 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
   return (
     <>
       <div inert={!started}>
-        {quiz ? (
+        {quiz?.id === 'pixel' ? (
+          <PixelDuelStreet
+            cityId={round.locationId} countries={countries} paused={!started} open={started && !guessed} left={left}
+            onAnswer={(args) => void answer('duel_guess', args)} onReady={onReady} onUnavailable={onUnavailable} onQuit={exit}
+          />
+        ) : quiz ? (
           <DuelQuestion
             quiz={quiz} round={round} countries={countries} units={units} seconds={duel.seconds!}
             left={started ? left : null} open={started && !guessed}
@@ -354,7 +360,7 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
       )}
       {!quiz && started && !guessed && <GuessMap countries={countries} guess={guess} onChange={setGuess} onSubmit={submit} />}
       {started && (guessed || lockedIn > 0) && (
-        <p className={`notice duel-status ${quiz ? 'duel-quiz-round' : ''}`} role="status">
+        <p className={`notice duel-status ${quiz && quiz.id !== 'pixel' ? 'duel-quiz-round' : ''}`} role="status">
           {guessed ? `Locked in. Waiting for ${waitingFor}.`
             : opponent ? `${opponent} has locked in.${duel.ranked ? ' Finish your guess.' : ''}`
             : `${lockedIn} of ${playing.length} others ${lockedIn === 1 ? 'has' : 'have'} locked in.`}
@@ -376,6 +382,7 @@ interface StreetResultProps {
 function StreetResult({ duel, round, countries, units, now, onContinue }: StreetResultProps) {
   const mine = useMemo(() => [asRound(round, round.mine)], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const theirs = useMemo(() => round.rivals.map((r) => [asRound(round, r.result)]), [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const thisRound = useMemo(() => [round], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const wait = useSecondsTo(duel.status === 'playing' ? round.nextAt : null, now);
   const [a, b] = [mine[0].score ?? 0, bestRival(round)];
   const last = duel.status === 'finished';
@@ -396,7 +403,8 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
 
   return (
     <div className="results">
-      {quiz && quiz.id !== 'capitals'
+      {quiz?.id === 'pixel' ? <PixelDuelMap rounds={thisRound} countries={countries} besidePanel />
+        : quiz && quiz.id !== 'capitals'
         ? <div className="map duel-shapes beside"><QuizAnswer quiz={quiz} round={round} countries={countries} units={units} opponent={soleRival(duel)} /></div>
         : <ResultMap rounds={mine} rivals={theirs} besidePanel />}
       {a > b && <Confetti />}
@@ -413,7 +421,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
                 <dt><i className="key" style={{ border: `4px solid ${color}` }} />{nameOf(player)}</dt>
                 <dd>{points(r.score ?? 0)}</dd>
                 <dd className="duel-detail">
-                  {quiz && quiz.id !== 'capitals' ? describe(quiz, round, result, countries)
+                  {quiz && quiz.id !== 'capitals' ? describe(quiz, round, result, countries, units)
                     : r.distanceKm === null ? 'No guess'
                     : `${formatDistance(r.distanceKm, units)}, ${(r.guess?.country && countries.get(r.guess.country)?.name) ?? 'out at sea'}`}
                 </dd>
@@ -446,7 +454,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
   const opponent = soleRival(duel);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
-  const over = duel.rounds.filter((r) => r.location);
+  const over = useMemo(() => duel.rounds.filter((r) => r.location), [duel.rounds.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const mine = useMemo(() => over.map((r) => asRound(r, r.mine)), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const theirs = useMemo(() => others.map((_, i) => over.map((r) => asRound(r, r.rivals[i].result))), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -467,7 +475,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
   const quiz = quizOf(duel.mode);
   /** For the points of one side: how far off, or what they named. */
   const detail = (round: DuelRound, result: Result | null) => {
-    if (quiz && quiz.id !== 'capitals') return describe(quiz, round, result, countries);
+    if (quiz && quiz.id !== 'capitals') return describe(quiz, round, result, countries, units);
     return result?.km == null ? 'No guess' : formatDistance(result.km, units);
   };
   const totalOf = (rounds: typeof mine) => rounds.reduce((sum, r) => sum + (r.score ?? 0), 0);
@@ -480,7 +488,8 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
 
   return (
     <div className="final">
-      {quiz && quiz.id !== 'capitals' ? <QuizAnswers quiz={quiz} rounds={over} countries={countries} opponent={opponent} />
+      {quiz?.id === 'pixel' ? <PixelDuelMap rounds={over} countries={countries} />
+        : quiz && quiz.id !== 'capitals' ? <QuizAnswers quiz={quiz} rounds={over} countries={countries} opponent={opponent} />
         : over.length > 0 ? <ResultMap rounds={mine} rivals={theirs} /> : <div className="map" />}
       {duel.result === 'won' && <Confetti />}
       <section className="final-panel">

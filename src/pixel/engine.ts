@@ -22,6 +22,12 @@ export interface StreetEvents {
   onLost: () => void;
 }
 
+interface StreetOptions {
+  scenery?: boolean;
+  /** The ids of clues that are in the notebook from the start. */
+  known?: string[];
+}
+
 const EYES = 1.65;
 const WALK_SPEED = 3.2;
 const TURN_SPEED = 1.7;
@@ -71,10 +77,10 @@ interface Hit { far: number; clue?: string; flat?: number | boolean; x: number; 
 
 const NOBODY: StreetEvents = { onFound: () => {}, onNotice: () => {}, onAway: () => {}, onLost: () => {} };
 /** A street to look at: it turns slowly from side to side, and nobody can walk in it. */
-export const openScenery = (container: HTMLElement, world: World): Street => openStreet(container, world, NOBODY, true);
+export const openScenery = (container: HTMLElement, world: World): Street => openStreet(container, world, NOBODY, { scenery: true });
 
 /** Fills the container with a canvas. Throws when the browser has no WebGL 2. */
-export function openStreet(container: HTMLElement, world: World, events: StreetEvents, scenery = false): Street {
+export function openStreet(container: HTMLElement, world: World, events: StreetEvents, { scenery = false, known = [] }: StreetOptions = {}): Street {
   const { CLUES, SKY, START, areas, groundAt, pigeons, quads, solid, sprites, tick } = world;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
@@ -159,7 +165,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     zoom: 1, wantZoom: 1, step: 0, to: null as [number, number] | null,
   };
   const keys = new Set<string>();
-  const found = new Set<string>();
+  const found = new Set<string>(known);
   let playing = true;
   let away = false;
   let turned = 0;
