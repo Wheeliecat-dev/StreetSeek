@@ -9,7 +9,7 @@ export const CLUES = [
   { id: 'bus', city: true, reach: 45, name: 'Bus', see: 'Blue and white. 3 ΣΤΑΘΜΟΣ on the front and ΟΑΣΘ on the side.', tell: 'OASTH is the bus company of Thessaloniki. Stathmos is the railway station.' },
   { id: 'stop', city: true, reach: 14, name: 'Bus stop', see: 'ΟΑΣΘ and ΛΕΥΚΟΣ ΠΥΡΓΟΣ.', tell: 'Lefkos Pyrgos means White Tower. Turn around.' },
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'Three letters and four digits, with GR in the blue band. The first letter is always an N.', tell: 'Greek plates begin with letters of the region. N is Thessaloniki.' },
-  { id: 'bougatsa', city: true, reach: 15, name: 'Pastry shop', see: 'ΜΠΟΥΓΑΤΣΑ. Flat pastry cut in squares, with sugar on top.', tell: 'Bougatsa came with refugees from Asia Minor, and Thessaloniki eats it for breakfast.' },
+  { id: 'bougatsa', city: true, reach: 15, name: 'Pastry shop', see: 'ΜΠΟΥΓΑΤΣΑ. Flat pastry cut in squares, with sugar on top.', tell: 'Refugees from Constantinople and Asia Minor made bougatsa popular here, and Thessaloniki eats it for breakfast.' },
   { id: 'koulouri', reach: 14, name: 'Cart', see: 'ΚΟΥΛΟΥΡΙ, with rings of bread and sesame.', tell: 'You find them all over Greece. The full name is koulouri Thessalonikis.' },
   { id: 'menu', reach: 8, name: 'Menu', see: 'ΜΠΟΥΓΑΤΣΑ ΚΡΕΜΑ 3,80 €, ΦΡΑΠΕ 3,00 € and ΤΡΙΓΩΝΑ ΠΑΝΟΡΑΜΑΤΟΣ 2,50 €.', tell: 'Iced frappé coffee was invented at the fair of Thessaloniki in 1957. Panorama is a suburb up the hill.' },
 ];

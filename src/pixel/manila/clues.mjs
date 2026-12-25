@@ -12,7 +12,7 @@ export const CLUES = [
   { id: 'garland', reach: 14, name: 'Flower stall', see: 'SAMPAGUITA. White and yellow flowers.', tell: 'Jasmine, the national flower. People hang the garlands on statues and car mirrors.' },
   { id: 'cue', reach: 14, name: 'Stall', see: 'BANANA CUE. Brown things on sticks.', tell: 'Bananas fried in brown sugar. The name is a joke on barbecue.' },
   { id: 'pawn', reach: 15, name: 'Pawnshop', see: 'PAWNSHOP, yellow on blue.', tell: 'Pawnshops also send money, so there is one in every Philippine street.' },
-  { id: 'plate', reach: 5, name: 'Licence plate', see: 'Three letters and three or four digits, blue on white.', tell: 'The Philippines.' },
+  { id: 'plate', reach: 5, name: 'Licence plate', see: 'Three letters and three or four digits, black on white.', tell: 'The Philippines.' },
   { id: 'station', city: true, reach: 35, name: 'Yellow sign', see: 'CARRIEDO STATION, LRT-1.', tell: 'Carriedo was a Spanish merchant. His gift gave Manila its first water pipes, in 1882.' },
   { id: 'cinema', city: true, reach: 30, name: 'Old front', see: 'A cream front with stripes and CINE in tall letters, half hidden by the railway.', tell: 'Rizal Avenue was the street of the big cinemas of Manila. They closed after the railway and the malls came.' },
 ];

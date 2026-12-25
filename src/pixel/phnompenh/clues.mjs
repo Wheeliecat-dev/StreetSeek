@@ -3,7 +3,7 @@ export const CLUES = [
   { id: 'houses', wide: true, reach: 30, name: 'Shophouses', see: 'Houses of three and four floors in yellow and cream, with shutters and deep balconies.', tell: 'Chinese shophouses with French details, from the time of the protectorate.' },
   { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'ព្រះស៊ីសុវត្ថិ, and PREAH SISOWATH QUAY.', tell: 'Named after King Sisowath, who reigned until 1927. The quay is where Phnom Penh walks in the evening.' },
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'ភ្នំពេញ above, PHNOM PENH below.', tell: 'Cambodian plates show the province in two scripts.' },
-  { id: 'tuktuk', reach: 14, name: 'Three-wheeler', see: 'A closed little cab with a black roof.', tell: 'These came from India and have pushed out the older carts behind a motorcycle.' },
+  { id: 'tuktuk', reach: 14, name: 'Three-wheeler', see: 'A closed little cab with a black roof.', tell: 'These come from India. The older tuk-tuk here is a cart behind a motorcycle.' },
   { id: 'cyclo', reach: 14, name: 'Cycle taxi', see: 'The passenger sits in front of the driver.', tell: 'A cyclo. The French brought it to Phnom Penh and Saigon in the 1930s.' },
   { id: 'gold', reach: 15, name: 'Gold shop', see: 'ហាងមាស, with rows of gold in the window.', tell: 'The letters are Khmer, with small hooks on top. Thai letters look rounder and simpler.' },
   { id: 'money', reach: 15, name: 'Exchange', see: 'ប្តូរប្រាក់, with banknotes in the window.', tell: 'Money changers are everywhere here, since two currencies are in use.' },

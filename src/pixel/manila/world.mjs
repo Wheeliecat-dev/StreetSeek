@@ -1,7 +1,7 @@
 // Rizal Avenue in Santa Cruz, below the LRT. z runs north.
 import { INK, S, block, bowls, city, flat, flats, goods, jeepney, locals, rider, rows, shophouse, stall, stood, texture, viaduct, writer } from '../asia.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
-const w = writer({}, 'en'), SK = '#c08a5c', reg = (t) => w.reg([[t, 14]], { ink: '#23407c', w: 1, h: 0.26 }), route = (a, b) => w.tag([[a, 14], [b, 8]], { back: '#ffffff', ink: '#c8202f', pad: 2 });
+const w = writer({}, 'en'), SK = '#c08a5c', reg = (t) => w.reg([[t, 14]], { ink: INK, w: 1, h: 0.26 }), route = (a, b) => w.tag([[a, 14], [b, 8]], { back: '#ffffff', ink: '#c8202f', pad: 2 });
 const sachets = (s, W, h) => { for (let r = 0; r < 3; r++) for (let i = 0; i < W * 5 - 1; i++) s.rect(0.12 + i * 0.19, 0.08 + r * h / 3.2, 0.15, h / 4.4, ['#e4323c', '#3f8fe0', '#ffd23c', '#4c9b57', '#d8528c'][(i + r * 2) % 5]); };
 export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = city({
   start: { x: 8.4, yaw: -0.3 }, road: 6.4, X: 11.4, base: { w: 8, n: 3, floors: 3, floor: 3.2, ground: 4.3, modern: true, trim: '#d9d6d0', roof: '#8d8790' }, houses: [{ wall: '#d9d0c0', low: '#c4bbaa', seed: 1, paint: flats({ wall: '#d9d0c0', dark: '#c2b8a6', bars: '#8d97a6', ac: 0.6 }) }, { wall: '#c9b48c', low: '#b49f78', seed: 2, floors: 2, paint: shophouse({ wall: '#b98a5c', shut: '#f0e6d0', trim: '#7a5234', tile: '#8a5a3a' }) }, { wall: '#b9c6cc', low: '#a4b1b7', seed: 3, floors: 4, paint: flats({ wall: '#b9c8ce', dark: '#a1b1b8', bars: '#e9e6e0', ac: 0.6 }) }, { wall: '#e3c0b0', low: '#ceab9b', seed: 4, paint: flats({ wall: '#e5c2b0', dark: '#cda997', bars: '#8d97a6', ac: 0.6 }) }],

@@ -6,7 +6,7 @@ export const CLUES = [
   { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'JANPATH in four scripts, white on green.', tell: 'Hindi, English, Punjabi and Urdu: the four languages on the street signs of Delhi.' },
   { id: 'metro', city: true, reach: 14, name: 'Metro sign', see: 'मेट्रो, RAJIV CHOWK.', tell: 'One of the busiest stations of the Delhi Metro. Rajiv Chowk is the official name of Connaught Place.' },
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'All begin with DL.', tell: 'DL is Delhi. The R after the number stands for a rickshaw.' },
-  { id: 'auto', reach: 14, name: 'Three-wheeler', see: 'Green, with a yellow roof.', tell: 'An autorickshaw. Green and yellow means that it runs on gas. Delhi banned the petrol ones to clean its air.' },
+  { id: 'auto', reach: 14, name: 'Three-wheeler', see: 'Green, with a yellow roof.', tell: 'An autorickshaw. Green and yellow means that it runs on gas. The Supreme Court made Delhi switch to gas, to clean its air.' },
   { id: 'bus', city: true, reach: 45, name: 'Bus', see: 'Green, with DTC CNG on the side.', tell: 'Delhi Transport Corporation. It put all its buses on gas around 2002, and now buys electric ones.' },
   { id: 'ndmc', city: true, reach: 14, name: 'Notice', see: 'N.D.M.C., 011-2336.', tell: 'New Delhi Municipal Council, and the area code 011.' },
   { id: 'chole', city: true, reach: 15, name: 'Restaurant', see: 'छोले भटूरे, CHOLE BHATURE.', tell: 'Chickpeas with puffed bread, the favourite breakfast of Delhi.' },

@@ -9,6 +9,6 @@ export const CLUES = [
   { id: 'phones', reach: 15, name: 'Phone repair', see: '手机维修, with rows of phones.', tell: 'Most phones in the world have parts from this corner of China.' },
   { id: 'migrants', reach: 15, name: 'Restaurants', see: '湖南米粉 and 东北饺子.', tell: 'Noodles from Hunan, dumplings from the north-east: food from home, for people from all over China.' },
   { id: 'rent', reach: 15, name: 'Rooms', see: '房屋出租, white on red.', tell: 'Rooms for rent.' },
-  { id: 'menu', reach: 8, name: 'Menu', see: '猪脚饭 18元, 椰子鸡 68元 and 肠粉 8元.', tell: 'Coconut chicken is a hotpot from Shenzhen. 元 is the yuan of the mainland.' },
+  { id: 'menu', reach: 8, name: 'Menu', see: '猪脚饭 18元, 椰子鸡 68元 and 肠粉 8元.', tell: 'Coconut chicken is a hotpot that Shenzhen made popular. 元 is the yuan of the mainland.' },
   { id: 'scooters', reach: 14, name: 'Scooters', see: 'A row of small electric scooters.', tell: 'Couriers bring meals on them all day long.' },
 ];

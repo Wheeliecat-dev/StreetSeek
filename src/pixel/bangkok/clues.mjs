@@ -13,5 +13,5 @@ export const CLUES = [
   { id: 'fruit', reach: 14, name: 'Fruit cart', see: 'ผลไม้, with mango and other tropical fruit.', tell: 'Fruit is cut for you and eaten on the street.' },
   { id: 'khlong', wide: true, city: true, reach: 30, name: 'Canal', see: 'A green canal between the houses, with a walk on both sides and people in kayaks.', tell: 'Bangkok grew along canals and had few roads until the 19th century. This one was cleaned up and opened to walkers in 2020.' },
   { id: 'mural', reach: 20, name: 'Painted walls', see: 'Jars and a dragon, painted on whole walls.', tell: 'The jars stand for the name of the canal. The dragon is Chinese, like many people here.' },
-  { id: 'mrt', city: true, reach: 14, name: 'Station sign', see: 'MRT สามยอด, Sam Yot.', tell: 'A station of the metro of Bangkok, the only metro in Thailand.' },
+  { id: 'mrt', city: true, reach: 14, name: 'Station sign', see: 'MRT สามยอด, Sam Yot.', tell: 'A station of the metro. Bangkok is the only city in Thailand that has one.' },
 ];

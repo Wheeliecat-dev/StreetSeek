@@ -7,7 +7,7 @@ export const CLUES = [
   { id: 'noodles', city: true, reach: 15, name: 'Restaurant', see: '평양랭면.', tell: 'Pyongyang cold noodles. In the South they write 냉면; the spelling with ㄹ is from the North.' },
   { id: 'slogan', reach: 40, name: 'Red banner', see: 'A long red banner with 위대한 우리 조국 만세!', tell: 'Long live our great homeland! Banners like this take the place of advertisements.' },
   { id: 'poster', reach: 25, name: 'Painted poster', see: 'A worker, a soldier and a woman before red rays, with 일심단결.', tell: 'Single-minded unity. Painted posters stand all over North Korea.' },
-  { id: 'police', city: true, reach: 30, name: 'Traffic officer', see: 'A woman in a blue uniform and white cap stands in the middle of the crossing.', tell: 'The traffic ladies of Pyongyang direct the few cars with sharp turns.' },
+  { id: 'police', city: true, reach: 30, name: 'Traffic officer', see: 'A woman in a blue uniform and white cap stands in the middle of the crossing.', tell: 'The traffic ladies of Pyongyang direct the cars with sharp turns. Traffic lights have replaced most of them.' },
   { id: 'bus', city: true, reach: 45, name: 'Trolleybus', see: 'Cream and red, under two wires. 평양역 on the front.', tell: 'Pyongyang Station. Trolleybuses have run in the city since 1962. They save petrol, which is scarce.' },
   { id: 'kiosk', reach: 14, name: 'Kiosk', see: 'Pale blue, with 청량음료 and coloured bottles.', tell: 'Soft drinks. Kiosks like this stand at the busy corners.' },
   { id: 'shop', reach: 18, name: 'Food shop', see: '식료품상점, in plain letters.', tell: 'Just food shop. State shops say what they sell and have no names of their own.' },

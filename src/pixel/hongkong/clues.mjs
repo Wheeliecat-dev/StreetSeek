@@ -4,7 +4,7 @@ export const CLUES = [
   { id: 'tram', city: true, reach: 45, name: 'Tram', see: 'A narrow green tram with two floors comes straight through the market. 北角 on the front.', tell: 'The ding ding. It has run along the north shore of Hong Kong Island since 1904. The sign says North Point.' },
   { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'CHUN YEUNG STREET, with 春秧街 below. Black on white.', tell: 'An English name with the Chinese one: Hong Kong. This spelling follows Cantonese; Mandarin would give Chunyang.' },
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'PE 382, black on white.', tell: 'Two letters and up to four digits, white at the front and yellow at the back: the British system. In mainland China plates begin with a character.' },
-  { id: 'bamboo', city: true, reach: 30, name: 'Scaffold', see: 'Poles of bamboo and green net cover the front of a building.', tell: 'Hong Kong is known for its scaffolds of bamboo, even around tall towers.' },
+  { id: 'bamboo', city: true, reach: 30, name: 'Scaffold', see: 'Poles of bamboo and green net cover the front of a building.', tell: 'Hong Kong is known for its scaffolds of bamboo, even around tall towers. Metal is slowly taking over.' },
   { id: 'cafe', city: true, reach: 15, name: 'Café', see: '茶餐廳, with yellow tarts in the window.', tell: 'A cha chaan teng, the Hong Kong mix of a Chinese and an English café.' },
   { id: 'menu', city: true, reach: 8, name: 'Menu', see: '絲襪奶茶 $24, 菠蘿油 $20 and 雲吞麵 $48.', tell: 'Silk stocking milk tea and a pineapple bun with butter. Prices in Hong Kong dollars.' },
   { id: 'pawn', reach: 20, name: 'Red sign', see: 'One big character: 押.', tell: 'A pawn shop. You see them in Hong Kong and Macau.' },

@@ -9,7 +9,7 @@ export const CLUES = [
   { id: 'kallio', city: true, reach: 15, name: 'Second-hand shop', see: 'KALLION KIRPPIS.', tell: 'Kirppis is a flea market. Kallio, the rock, is the neighbourhood.' },
   { id: 'sauna', reach: 25, name: 'Neon light', see: 'SAUNA, in red neon on a block of flats.', tell: 'The one Finnish word that everybody knows. Kallio still has public ones from the 1920s.' },
   { id: 'pies', reach: 15, name: 'Bakery', see: 'KARJALANPIIRAKAT. Small oval pies with a folded brown edge and pale filling.', tell: 'Karelian pies of rye with rice, from the east of Finland.' },
-  { id: 'post', reach: 14, name: 'Letter box', see: 'Yellow, with POSTI.', tell: 'Posti is the Finnish mail.' },
+  { id: 'post', reach: 14, name: 'Letter box', see: 'Orange, with POSTI.', tell: 'Posti is the Finnish mail.' },
   { id: 'menu', reach: 8, name: 'Menu', see: 'KARJALANPIIRAKKA 3,50 €, KORVAPUUSTI 4,90 €, LOHIKEITTO 14,50 € and LONKERO 8,00 €.', tell: 'Long words with double letters, and euros: Finland. The other Nordic countries have their own crowns.' },
   { id: 'plate', reach: 5, name: 'Licence plate', see: 'Three letters, a dash and three digits, with FIN in the blue band.', tell: 'FIN is Finland. The letters do not say which city.' },
   { id: 'market', city: true, reach: 45, name: 'Market', see: 'Orange tents on a wide square of stone, with berries and vegetables.', tell: 'The market of Hakaniemi. Helsinki has its other big market at the harbour.' },
