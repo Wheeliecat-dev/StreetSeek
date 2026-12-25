@@ -3,6 +3,7 @@ import { readCharacter } from '../lib/character';
 import { useFriendList } from '../lib/friends';
 import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
+import { LANGUAGE, t } from '../lib/language';
 import { picturesAvailable } from '../lib/pictures';
 import type { Player } from '../lib/player';
 import { isSliding } from '../lib/route';
@@ -20,6 +21,7 @@ import {
 import { CharacterArt } from './CharacterArt';
 import { FriendCard } from './FriendCard';
 import { HomeStage, type Resident } from './HomeStage';
+import { LanguageSelect } from './LanguageSelect';
 import { LeagueShield } from './LeagueShield';
 import { Logo } from './Logo';
 import { MusicPlayer } from './MusicPlayer';
@@ -41,31 +43,31 @@ interface Props {
   onPlay: (config: GameConfig) => void;
 }
 
-const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
+const TIMERS = [[0, t('No time limit')], [30, t('30 seconds')], [60, t('1 minute')], [120, t('2 minutes')], [300, t('5 minutes')]] as const;
 
 type Choice = ModeId | MiniGame | 'pixel-cities';
 
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
-  { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
-  { name: 'Pixel Cities', description: 'Walk and find clues', variants: [['pixel-cities', 'Pixel Cities']] },
+  { name: t('Video walks'), description: t('Five cities on video'), variants: [['video', t('Video walks')]] },
+  { name: t('Pixel Cities'), description: t('Walk and find clues'), variants: [['pixel-cities', t('Pixel Cities')]] },
   {
-    name: 'World', description: 'Five streets, anywhere', label: 'Movement',
-    variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
+    name: t('World'), description: t('Five streets, anywhere'), label: t('Movement'),
+    variants: [['world', t('Walk around')], ['no-move', t('Look, no walking')], ['nmpz', t('Frozen view')]],
   },
-  { name: 'Europe', description: 'One continent', variants: [['europe', 'Europe']] },
-  { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
+  { name: t('Europe'), description: t('One continent'), variants: [['europe', t('Europe')]] },
+  { name: t('One country'), description: t('Five streets, your pick'), variants: [['country', t('One country')]] },
   {
-    name: 'Streak', description: 'Until you miss', label: 'What to get right',
+    name: t('Streak'), description: t('Until you miss'), label: t('What to get right'),
     variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
   },
   {
-    name: 'Mini-games', description: 'Something different', label: 'Mini-game', tiles: true,
+    name: t('Mini-games'), description: t('Something different'), label: t('Mini-game'), tiles: true,
     variants: [
-      ['outlines', 'Outlines'], ['flags', 'Flags'], ['anthems', 'Anthems'],
-      ...(picturesAvailable ? [['satellite', 'Satellite'] as [Choice, string]] : []),
-      ['route', 'Border route'], ['warmer', 'Warmer, colder'], ['whoami', 'Who am I?'],
-      ['same', 'Same country?'], ['capitals', 'Capitals'], ['neighbours', 'Neighbours'],
+      ['outlines', t('Outlines')], ['flags', t('Flags')], ['anthems', t('Anthems')],
+      ...(picturesAvailable ? [['satellite', t('Satellite')] as [Choice, string]] : []),
+      ['route', t('Border route')], ['warmer', t('Warmer, colder')], ['whoami', t('Who am I?')],
+      ['same', t('Same country?')], ['capitals', t('Capitals')], ['neighbours', t('Neighbours')],
     ],
   },
 ];
@@ -97,7 +99,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   const playable = useMemo(
     () => playableCountries(data.locations)
       .map((code) => ({ code, name: data.countries.get(code)?.name ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+      .sort((a, b) => a.name.localeCompare(b.name, LANGUAGE)),
     [data],
   );
 
@@ -155,14 +157,14 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     return at ? { username: profile.username, character: profile.character, country: profile.country!, at } : null;
   }, [profile, data]);
 
-  const art: Record<string, ReactNode> = {
-    World: <GlobeIcon />,
-    Europe: <LandShape countries={europe} within={EUROPE} />,
-    'One country': chosen && <LandShape key={country} countries={chosen} />,
-    'Pixel Cities': <PixelIcon />,
-    Streak: <Flame />,
-    'Video walks': <VideoIcon />,
-    'Mini-games': italy && <LandShape countries={italy} />,
+  const art: Partial<Record<Choice, ReactNode>> = {
+    world: <GlobeIcon />,
+    europe: <LandShape countries={europe} within={EUROPE} />,
+    country: chosen && <LandShape key={country} countries={chosen} />,
+    'pixel-cities': <PixelIcon />,
+    [MODES.find((m) => m.streak)!.id]: <Flame />,
+    video: <VideoIcon />,
+    outlines: italy && <LandShape countries={italy} />,
   };
   const tileArt: Partial<Record<Choice, ReactNode>> = {
     outlines: italy && <LandShape countries={italy} />,
@@ -191,12 +193,12 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     <main className={`home${launching ? ' launching' : ''}${friend ? ' visiting' : ''}${settled ? ' settled' : ''}`}>
       <HomeStage data={data} focus={focus} resident={resident} friends={residents} onFriend={setPicked} space={space} />
       <h1 className="home-logo"><Logo /></h1>
-      <nav className="home-nav" aria-label="Pages">
-        {accountsEnabled && <a className="beside" href="#/daily">Daily</a>}
-        <a href="#/stats">Statistics</a>
-        <a href="#/badges">Badges</a>
-        {accountsEnabled && <><a href="#/duel">Duel</a><a href="#/ranked">Ranked</a><a href="#/leaderboards">Leaderboards</a></>}
-        <a href="#/help">How to play</a>
+      <nav className="home-nav" aria-label={t('Pages')}>
+        {accountsEnabled && <a className="beside" href="#/daily">{t('Daily')}</a>}
+        <a href="#/stats">{t('Statistics')}</a>
+        <a href="#/badges">{t('Badges')}</a>
+        {accountsEnabled && <><a href="#/duel">{t('Duel')}</a><a href="#/ranked">{t('Ranked')}</a><a href="#/leaderboards">{t('Leaderboards')}</a></>}
+        <a href="#/help">{t('How to play')}</a>
       </nav>
       <AccountMenu guestLevel />
       <MusicPlayer on={settings.music} onChange={(music) => onSettings({ ...settings, music })} />
@@ -206,16 +208,16 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
       <div className="home-choices" onChange={closeFriend}>
         <fieldset>
-          <legend>Game mode</legend>
+          <legend>{t('Game mode')}</legend>
           {CHOICES.map(({ name, description, label, tiles, variants }) => {
             const active = variants.some(([id]) => id === mode);
             return (
               <div key={name} className="choice">
                 <label>
                   <input type="radio" name="mode" checked={active} onChange={() => setMode(variants[0][0])} />
-                  <b>{name}{name === 'Pixel Cities' && <em>New</em>}</b>
+                  <b>{name}{variants[0][0] === 'pixel-cities' && <em>{t('New')}</em>}</b>
                   <span>{description}</span>
-                  <i className="art">{art[name]}</i>
+                  <i className="art">{art[variants[0][0]]}</i>
                 </label>
                 {active && tiles && (
                   <div className="tiles">
@@ -235,7 +237,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
                   </select>
                 )}
                 {active && mode === 'country' && (
-                  <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
+                  <select aria-label={t('Country')} value={country} onChange={(e) => setCountry(e.target.value)}>
                     {playable.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                   </select>
                 )}
@@ -244,13 +246,14 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
           })}
         </fieldset>
         <div className="home-settings">
-          <select aria-label="Time per street" value={settings.timer} onChange={(e) => onSettings({ ...settings, timer: Number(e.target.value) })}>
+          <select aria-label={t('Time per street')} value={settings.timer} onChange={(e) => onSettings({ ...settings, timer: Number(e.target.value) })}>
             {TIMERS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
           </select>
-          <select aria-label="Distances in" value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
-            <option value="km">Kilometres</option>
-            <option value="mi">Miles</option>
+          <select aria-label={t('Distances in')} value={settings.units} onChange={(e) => onSettings({ ...settings, units: e.target.value as Settings['units'] })}>
+            <option value="km">{t('Kilometres')}</option>
+            <option value="mi">{t('Miles')}</option>
           </select>
+          <LanguageSelect />
         </div>
       </div>
 
@@ -258,21 +261,21 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
         <DayStreak games={player.games} />
         {accountsEnabled && (
           <a className="home-duel" href="#/daily">
-            <b>Daily challenge</b>
-            <span>Five cities, once a day</span>
+            <b>{t('Daily challenge')}</b>
+            <span>{t('Five cities, once a day')}</span>
             <i className="art"><CalendarIcon /></i>
           </a>
         )}
         {accountsEnabled && (
           <>
             <a className="home-duel" href="#/duel">
-              <b>Duel a friend</b>
-              <span>{isGuest ? 'Sign in to play with your friends' : 'Same streets, same clock'}</span>
+              <b>{t('Duel a friend')}</b>
+              <span>{isGuest ? t('Sign in to play with your friends') : t('Same streets, same clock')}</span>
               <i className="art" aria-hidden="true"><i /><i /></i>
             </a>
             <a className="home-duel" href="#/ranked">
-              <b>Ranked</b>
-              <span>{isGuest ? 'Sign in to climb the leagues' : 'Climb from Bronze to Diamond'}</span>
+              <b>{t('Ranked')}</b>
+              <span>{isGuest ? t('Sign in to climb the leagues') : t('Climb from Bronze to Diamond')}</span>
               <LeagueShield league={LEAGUES[4]} />
             </a>
           </>
@@ -284,19 +287,19 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
                 <CharacterArt character={readCharacter(f.character)} head />
               </button>
             ))}
-            <a className="btn" href="#/friends">{list?.length ? list.length > MAX_FACES ? 'All friends' : 'Friends' : 'Add friends'}</a>
+            <a className="btn" href="#/friends">{list?.length ? list.length > MAX_FACES ? t('All friends') : t('Friends') : t('Add friends')}</a>
           </div>
         )}
       </aside>
 
       <button className="btn primary home-play" disabled={launching} onClick={start}>
-        Play
+        {t('Play')}
       </button>
       <div className="home-foot">
         {guestGames > 0 && (isGuest || player.profile) && (
           <p>
             <a href="#/account">
-              {isGuest ? 'Sign in to save your results' : `Move your ${guestGames === 1 ? 'guest game' : `${guestGames} guest games`} to your account`}
+              {isGuest ? t('Sign in to save your results') : guestGames === 1 ? t('Move your guest game to your account') : t('Move your {guestGames} guest {guestGames|game|games} to your account', { guestGames })}
             </a>
           </p>
         )}

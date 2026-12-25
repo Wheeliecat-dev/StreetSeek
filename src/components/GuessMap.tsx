@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { countryAt, wrapLng } from '../lib/geo';
+import { t } from '../lib/language';
 import { COLORS, createMap, marker } from '../lib/leaflet';
 import { play } from '../lib/sound';
 import type { Country, Guess } from '../types/game';
@@ -62,8 +63,8 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
 
   const ready = pick ? Boolean(picked) : Boolean(guess);
   const label = picked
-    ? `Lock in ${pick === 'continent' ? picked.continent : picked.name}`
-    : ready ? 'Lock in guess' : pick ? `Pick a ${pick}` : 'Mark the map';
+    ? t('Lock in {word}', { word: pick === 'continent' ? t(picked.continent) : picked.name })
+    : ready ? t('Lock in guess') : pick ? (pick === 'continent' ? t('Pick a continent') : t('Pick a country')) : t('Mark the map');
 
   return <GuessFrame container={container} ready={ready} label={label} onSubmit={onSubmit} />;
 }
@@ -93,14 +94,14 @@ export function GuessFrame({ container, ready, label, onSubmit }: FrameProps) {
   return (
     <section
       className={`guess-map ${open ? 'open' : ''}`}
-      aria-label="Guessing map"
+      aria-label={t('Guessing map')}
       onPointerEnter={hover(true)}
       onPointerLeave={hover(false)}
     >
       <div ref={container} className="map" />
       <div className="guess-actions">
         <button className="btn map-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? 'Hide map' : 'Open map'}
+          {open ? t('Hide map') : t('Open map')}
         </button>
         <button className="btn light" data-sound="lock" disabled={!ready} onClick={onSubmit}>{label}</button>
       </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { currentRound, gameScore, isLastRound, modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { LANGUAGE, t } from '../lib/language';
 import { play } from '../lib/sound';
 import { imagery } from '../providers/imagery';
 import { ImageryBusyError } from '../providers/imagery/http';
@@ -115,21 +116,21 @@ interface HeaderProps {
   onQuit: () => void;
 }
 
-export function GameHeader({ what = 'Street', round, streak, score, onQuit }: HeaderProps) {
+export function GameHeader({ what = t('Street'), round, streak, score, onQuit }: HeaderProps) {
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen().catch(() => {});
   };
   return (
     <header className="game-header">
-      <button className="btn" onClick={onQuit}>Quit</button>
+      <button className="btn" onClick={onQuit}>{t('Quit')}</button>
       <dl>
-        <div><dt>{what}</dt><dd>{round}{!streak && ` of ${ROUNDS_PER_GAME}`}</dd></div>
-        <div className="total"><dt>{streak ? 'Streak' : 'Score'}</dt><dd>{score.toLocaleString('en')}</dd></div>
+        <div><dt>{what}</dt><dd>{streak ? round : t('{value} of {goal}', { value: round, goal: ROUNDS_PER_GAME })}</dd></div>
+        <div className="total"><dt>{streak ? t('Streak') : t('Score')}</dt><dd>{score.toLocaleString(LANGUAGE)}</dd></div>
       </dl>
       <SoundButton />
       {document.fullscreenEnabled && (
-        <button className="round-btn" onClick={toggleFullscreen} aria-label="Toggle fullscreen" title="Fullscreen">
+        <button className="round-btn" onClick={toggleFullscreen} aria-label={t('Toggle fullscreen')} title={t('Fullscreen')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
         </button>
       )}
@@ -183,7 +184,7 @@ function PlayRound(props: PlayRoundProps) {
     const request = new AbortController();
     imagery
       .findNear({ lat: location.latitude, lng: location.longitude }, request.signal)
-      .then((id) => (id ? setPanoramaId(id) : unavailable(new Error('No imagery near this location'))))
+      .then((id) => (id ? setPanoramaId(id) : unavailable(new Error(t('No imagery near this location')))))
       .catch((reason: Error) => void (request.signal.aborted || unavailable(reason)));
     return () => request.abort();
     // Runs once per round: the component is remounted for every location.
@@ -215,11 +216,11 @@ function PlayRound(props: PlayRoundProps) {
   if (error) {
     return (
       <div className="message">
-        <h2>The street imagery is not loading</h2>
-        <p>{error}. The service may be busy, or you may be offline.</p>
+        <h2>{t('The street imagery is not loading')}</h2>
+        <p>{t('{error}. The service may be busy, or you may be offline.', { error })}</p>
         <div className="row">
-          <button className="btn primary" onClick={async () => { failuresInARow = 0; if (!(await onReplace())) onQuit(); }}>Try another place</button>
-          <button className="btn" onClick={onQuit}>Back to menu</button>
+          <button className="btn primary" onClick={async () => { failuresInARow = 0; if (!(await onReplace())) onQuit(); }}>{t('Try another place')}</button>
+          <button className="btn" onClick={onQuit}>{t('Back to menu')}</button>
         </div>
       </div>
     );

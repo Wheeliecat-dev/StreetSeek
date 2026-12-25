@@ -1,4 +1,5 @@
 import type { LatLng } from '../types/game';
+import { LANGUAGE, t } from './language';
 import { rpc } from './supabase';
 
 /**
@@ -49,7 +50,7 @@ function load(): Promise<google.maps.StreetViewLibrary> {
     window.gm_authFailure = refuse;
     window.streetViewLoaded = resolve;
     const script = document.createElement('script');
-    const query = new URLSearchParams({ key: KEY!, v: 'quarterly', loading: 'async', language: 'en', callback: 'streetViewLoaded' });
+    const query = new URLSearchParams({ key: KEY!, v: 'quarterly', loading: 'async', language: LANGUAGE, callback: 'streetViewLoaded' });
     script.src = `https://maps.googleapis.com/maps/api/js?${query}`;
     script.onerror = () => {
       script.remove();
@@ -92,7 +93,7 @@ export async function findStreetView(at: LatLng): Promise<StreetViewStart> {
   });
   try {
     const data = await Promise.race([find(at), late]);
-    if (!data.location?.pano) throw new Error('No Street View here');
+    if (!data.location?.pano) throw new Error(t('No Street View here'));
     return {
       pano: data.location.pano,
       roads: (data.links ?? []).flatMap((link) => link?.heading ?? []),

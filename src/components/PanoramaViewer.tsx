@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { angleBetween } from '../lib/geo';
+import { t } from '../lib/language';
 import { PanoramaRenderer } from '../lib/panoramaRenderer';
 import { savedPanorama } from '../lib/pictures';
 import { imagery, type Panorama, type PanoramaLink } from '../providers/imagery';
@@ -136,7 +137,7 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
       busy.current = false;
       setLoading(false);
       if (startYaw !== undefined) callbacks.current.onUnavailable(error as Error);
-      else setNotice('That spot did not load. Try another direction.');
+      else setNotice(t('That spot did not load. Try another direction.'));
     }
   }, [canMove]);
 
@@ -274,7 +275,7 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
   };
 
   return (
-    <div ref={container} className={`panorama ${canPan ? 'can-pan' : ''}`} aria-label="Street-level panorama" role="application">
+    <div ref={container} className={`panorama ${canPan ? 'can-pan' : ''}`} aria-label={t('Street-level panorama')} role="application">
       {!loading && links.map((link) => (
         <button
           key={link.id}
@@ -284,7 +285,7 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
             if (el) layoutOverlay();
           }}
           className="step-arrow"
-          aria-label={`Move ${Math.round(link.distance)} metres`}
+          aria-label={t('Move {distance} metres', { distance: Math.round(link.distance) })}
           onClick={() => void open(link.id)}
         >
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 44 34 24 26 4 34Z" /></svg>
@@ -302,11 +303,11 @@ export function PanoramaViewer({ panoramaId, heading, canMove, canPan, onReady, 
         onReturn={canMove && panorama && panorama.id !== panoramaId ? () => void open(panoramaId) : undefined}
       />
 
-      {loading && <div className={panorama ? 'loader small' : 'loader'} role="status"><i /><span>Loading panorama</span></div>}
+      {loading && <div className={panorama ? 'loader small' : 'loader'} role="status"><i /><span>{t('Loading panorama')}</span></div>}
       {notice && <p className="notice" role="alert">{notice}</p>}
       {panorama && (
         <p className="credit">
-          &copy; {panorama.attribution.author}, {panorama.attribution.license}, via {imagery.name}
+          {t('© {author}, {license}, via {imagery}', { author: panorama.attribution.author, license: panorama.attribution.license, imagery: imagery.name })}
         </p>
       )}
     </div>

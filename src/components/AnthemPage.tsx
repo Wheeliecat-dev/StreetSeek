@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { rich, t } from '../lib/language';
 import { anthemUrl, loadRecordings, sameTune, states, type Recording } from '../lib/quizzes';
 import { useSoundOn } from '../lib/sound';
 import type { Country } from '../types/game';
@@ -45,14 +46,14 @@ function Player({ code, shown }: { code: string; shown: boolean }) {
         onTimeUpdate={(e) => setShare(e.currentTarget.currentTime / (e.currentTarget.duration || Infinity))}
         onError={() => { setFailed(true); setPlaying(false); }}
       />
-      <button type="button" className={playing ? 'anthem-play playing' : 'anthem-play'} data-sound="none" aria-label={playing ? 'Pause the anthem' : 'Play the anthem'} onClick={toggle}>
+      <button type="button" className={playing ? 'anthem-play playing' : 'anthem-play'} data-sound="none" aria-label={playing ? t('Pause the anthem') : t('Play the anthem')} onClick={toggle}>
         <svg viewBox="0 0 80 80" aria-hidden="true">
           <circle className="anthem-track" cx="40" cy="40" r="36" />
           <circle className="anthem-share" cx="40" cy="40" r="36" pathLength="1" strokeDasharray={`${share} 1`} />
           <path d={playing ? 'M29 26h8v28h-8ZM43 26h8v28h-8Z' : 'M32 24v32l26-16Z'} />
         </svg>
       </button>
-      {failed && <p role="alert">This recording did not load. Press play to try again.</p>}
+      {failed && <p role="alert">{t('This recording did not load. Press play to try again.')}</p>}
     </div>
   );
 }
@@ -68,19 +69,19 @@ export function AnthemPage({ countries }: { countries: Map<string, Country> }) {
 
   if (!recordings) {
     return (
-      <Page title="Whose anthem is this?">
-        {problem ? <p role="alert">{problem}. Reload the page to try again.</p> : <p role="status">Loading</p>}
+      <Page title={t('Whose anthem is this?')}>
+        {problem ? <p role="alert">{t('{problem}. Reload the page to try again.', { problem })}</p> : <p role="status">{t('Loading')}</p>}
       </Page>
     );
   }
   return (
     <NameQuiz
-      quiz="anthems" thing="anthem" title="Whose anthem is this?" countries={countries} pool={pool} accepts={sameTune}
+      quiz="anthems" thing={t('Anthem')} title={t('Whose anthem is this?')} countries={countries} pool={pool} accepts={sameTune}
       about={({ code }) => {
         const { by, license, url } = recordings[code];
-        return <p className="dim">Recording: <a href={url} target="_blank" rel="noreferrer">{by}</a>, {license}, shortened</p>;
+        return <p className="dim">{rich('Recording: <0>{by}</0>, {license}, shortened', { by, license }, <a href={url} target="_blank" rel="noreferrer" />)}</p>;
       }}
-      note="You hear the first half minute. Where countries share a melody, each of them counts."
+      note={t('You hear the first half minute. Where countries share a melody, each of them counts.')}
     >
       {(country, shown) => <Player key={country.code} code={country.code} shown={shown} />}
     </NameQuiz>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { modeInfo, playableCountries } from '../lib/gameEngine';
 import type { Landing } from '../lib/landing';
+import { LANGUAGE, t } from '../lib/language';
 import type { GameConfig, GameData, ModeId } from '../types/game';
 import { Page } from './Page';
 
@@ -21,24 +22,24 @@ export function ModePage({ landing, modes, data, suggested, busy, onPlay }: Prop
   const countries = useMemo(
     () => playableCountries(data.locations)
       .map((code) => ({ code, name: data.countries.get(code)?.name ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+      .sort((a, b) => a.name.localeCompare(b.name, LANGUAGE)),
     [data],
   );
   const asksCountry = mode === 'country';
   return (
-    <Page title={landing.name}>
-      <p className="lede">{landing.description}</p>
+    <Page title={t(landing.name)}>
+      <p className="lede">{t(landing.description)}</p>
       {(modes.length > 1 || asksCountry) && (
         <div className="filters mode-choice">
           {modes.length > 1 && (
-            <label className="field"><span>Game mode</span>
+            <label className="field"><span>{t('Game mode')}</span>
               <select value={mode} onChange={(e) => setMode(e.target.value as ModeId)}>
                 {modes.map((id) => <option key={id} value={id}>{modeInfo(id).name}: {modeInfo(id).description}</option>)}
               </select>
             </label>
           )}
           {asksCountry && (
-            <label className="field"><span>Country</span>
+            <label className="field"><span>{t('Country')}</span>
               <select value={country} onChange={(e) => setCountry(e.target.value)}>
                 {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
               </select>
@@ -46,7 +47,7 @@ export function ModePage({ landing, modes, data, suggested, busy, onPlay }: Prop
           )}
         </div>
       )}
-      <button className="btn primary challenge-play" disabled={busy} onClick={() => onPlay(asksCountry ? { mode, country } : { mode })}>Play</button>
+      <button className="btn primary challenge-play" disabled={busy} onClick={() => onPlay(asksCountry ? { mode, country } : { mode })}>{t('Play')}</button>
     </Page>
   );
 }

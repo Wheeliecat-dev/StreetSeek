@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { hintsFor } from '../lib/hints';
+import { lower, t } from '../lib/language';
 import { draw, flagUrl } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import { loadBest, saveBest, type Quiz } from '../lib/storage';
@@ -19,7 +20,7 @@ interface Answer {
 
 interface Props {
   quiz: Quiz;
-  /** What one question shows, such as "outline". */
+  /** What one question shows, such as "Outline". */
   thing: string;
   title: string;
   /** All countries, so that any of them is understood as an answer. */
@@ -79,21 +80,21 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
 
   if (!country) {
     return (
-      <Page title="That’s your ten.">
+      <Page title={t('That’s your ten.')}>
         {record && <Confetti />}
         <section className="score-card challenge">
           <p className="score">{right}</p>
-          <p>of {asked.length} countries named.</p>
-          <p className="mode-name">{record ? <mark>New personal best</mark> : `Your best is ${best}.`}</p>
+          <p>{t('of {asked} countries named.', { asked: asked.length })}</p>
+          <p className="mode-name">{record ? <mark>{t('New personal best')}</mark> : t('Your best is {best}.', { best })}</p>
         </section>
-        <button className="btn primary" autoFocus onClick={again}>Play again</button>
-        <h2>Your answers</h2>
+        <button className="btn primary" autoFocus onClick={again}>{t('Play again')}</button>
+        <h2>{t('Your answers')}</h2>
         <ol className="breakdown challenge">
           {answers.map((a) => (
             <li key={a.country.code}>
               <span><img className="stat-flag" src={flagUrl(a.country.code)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />{a.country.name}</span>
               {a.guess && a.guess !== a.country && <span className="dim">{a.guess.name}</span>}
-              <b>{isRight(a) ? 'Right' : a.guess ? 'Wrong' : 'Skipped'}</b>
+              <b>{isRight(a) ? t('Right') : a.guess ? t('Wrong') : t('Skipped')}</b>
               <QuizMark right={isRight(a)} />
             </li>
           ))}
@@ -113,14 +114,14 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
               return <li key={c.code} className={a ? `${isRight(a) ? 'right' : 'wrong'}${a === last ? ' latest' : ''}` : i === index ? 'now' : undefined} />;
             })}
           </ol>
-          <p className="quiz-count">{thing[0].toUpperCase() + thing.slice(1)} {index + 1} of {asked.length}, {right} right</p>
+          <p className="quiz-count">{t('{thing} {index} of {asked}, {right} right', { thing, index: index + 1, asked: asked.length, right })}</p>
           {shown ? (
             <div aria-live="polite">
-              <h2 className="quiz-verdict"><QuizMark right={isRight(last)} />{isRight(last) ? 'Right.' : `It’s ${country.name}.`}</h2>
-              <p>{!last.guess ? 'You skipped this one.' : !isRight(last) ? `You said ${last.guess.name}.` : last.guess === country ? `This is ${country.name}.` : `This is ${country.name}. ${last.guess.name} has the same ${thing}, so that counts.`}</p>
+              <h2 className="quiz-verdict"><QuizMark right={isRight(last)} />{isRight(last) ? t('Right.') : t('It’s {country}.', { country: country.name })}</h2>
+              <p>{!last.guess ? t('You skipped this one.') : !isRight(last) ? t('You said {guess}.', { guess: last.guess.name }) : last.guess === country ? t('This is {country}.', { country: country.name }) : t('This is {country}. {guess} has the same {thing}, so that counts.', { country: country.name, guess: last.guess.name, thing: lower(thing) })}</p>
               {about?.(country)}
               <button key={index} className="btn primary" autoFocus onClick={() => setShown(false)}>
-                {answers.length === asked.length ? 'See results' : `Next ${thing}`}
+                {answers.length === asked.length ? t('See results') : t('Next {thing}', { thing: lower(thing) })}
               </button>
             </div>
           ) : (
@@ -128,7 +129,7 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
           )}
         </div>
       </div>
-      <p className="dim challenge-note">{note} This quiz does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('{note} This quiz does not count for statistics or badges.', { note })}</p>
     </Page>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { readCharacter } from '../lib/character';
 import { duelModeName } from '../lib/duel';
 import type { Friends } from '../lib/friends';
+import { t } from '../lib/language';
 import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { CharacterArt } from './CharacterArt';
@@ -38,12 +39,12 @@ export function InviteToast({ friends }: { friends: Friends }) {
     <div className="toast invite-toast" role="alert" key={invite.duel}>
       <span className="friend-face"><CharacterArt character={readCharacter(invite.character)} head /></span>
       <div>
-        <h3>{invite.from} invites you to a duel</h3>
-        <p>{duelModeName(invite.mode)}, {timeName(invite.seconds)} per round{invite.bestOf === 3 && ', best of three'}</p>
+        <h3>{t('{from} invites you to a duel', { from: invite.from })}</h3>
+        <p>{t('{mode}, {seconds} per round{bestOf}', { mode: duelModeName(invite.mode), seconds: timeName(invite.seconds), bestOf: invite.bestOf === 3 && t(', best of three') })}</p>
         {problem && <p>{problem}</p>}
         <div className="row">
-          <button className="btn primary" disabled={busy} onClick={() => void join()}>Join</button>
-          <button className="btn quiet" onClick={() => friends.dismiss(invite, true)}>Not now</button>
+          <button className="btn primary" disabled={busy} onClick={() => void join()}>{t('Join')}</button>
+          <button className="btn quiet" onClick={() => friends.dismiss(invite, true)}>{t('Not now')}</button>
         </div>
       </div>
     </div>

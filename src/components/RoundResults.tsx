@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { formatDistance, placeName } from '../lib/format';
 import { STREAK_DISTANCE_KM, type ModeInfo } from '../lib/gameEngine';
+import { rich, t } from '../lib/language';
 import { MAX_ROUND_SCORE } from '../lib/scoring';
 import { play } from '../lib/sound';
 import type { Country, Round, Settings } from '../types/game';
@@ -22,7 +23,7 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
   const { streak } = mode;
   const actual = countries.get(round.location!.country);
   const guessedCountry = round.guess?.country ? countries.get(round.guess.country) : undefined;
-  const guessed = streak === 'continent' ? guessedCountry?.continent : guessedCountry?.name;
+  const guessed = streak === 'continent' ? guessedCountry && t(guessedCountry.continent) : guessedCountry?.name;
   const highlight = useMemo(() => {
     if (!actual) return undefined;
     if (streak === 'country') return [actual];
@@ -40,10 +41,10 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
   const distance = round.distanceKm === null ? null : formatDistance(round.distanceKm, units);
 
   let headline: string;
-  if (streak) headline = round.correct ? 'Caught it.' : round.guess ? 'Not this time.' : 'Time’s up.';
-  else if (round.distanceKm === null) headline = 'Time’s up.';
-  else if (round.distanceKm < 25) headline = 'Right there.';
-  else headline = round.countryCorrect ? 'Right country.' : `${distance} off.`;
+  if (streak) headline = round.correct ? t('Caught it.') : round.guess ? t('Not this time.') : t('Time’s up.');
+  else if (round.distanceKm === null) headline = t('Time’s up.');
+  else if (round.distanceKm < 25) headline = t('Right there.');
+  else headline = round.countryCorrect ? t('Right country.') : t('{distance} off.', { distance });
 
   return (
     <div className="results">
@@ -55,20 +56,22 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
           {!streak && <p className="score"><CountUp to={round.score ?? 0} /></p>}
           {streak
             ? <p>
-                {streak === 'distance' && distance && `${distance} away, ${round.correct ? 'inside' : 'outside'} the ${STREAK_DISTANCE_KM} km limit. `}
-                {round.correct ? 'The streak goes on.' : 'The streak ends here.'}
+                {streak === 'distance' && distance && (round.correct
+                  ? t('{distance} away, inside the {limit} km limit. ', { distance, limit: STREAK_DISTANCE_KM })
+                  : t('{distance} away, outside the {limit} km limit. ', { distance, limit: STREAK_DISTANCE_KM }))}
+                {round.correct ? t('The streak goes on.') : t('The streak ends here.')}
               </p>
             : distance === null
-              ? <p>No mark on the map, no points.</p>
-              : !headline.includes(distance) && <p>Your guess was {distance} away.</p>}
+              ? <p>{t('No mark on the map, no points.')}</p>
+              : !headline.includes(distance) && <p>{t('Your guess was {distance} away.', { distance })}</p>}
         </div>
         <div className="reveal-body">
           <dl>
-            <div><dt><i className="key key-actual" />{mode.video ? 'The city' : mode.satellite ? 'The place' : 'The street'}</dt><dd>{place}{streak === 'continent' && ` (${actual?.continent})`}</dd></div>
-            {round.guess && <div><dt><i className="key key-guess" />Your guess</dt><dd>{guessed ?? 'Out at sea'}</dd></div>}
-            {mode.video && <div><dt>Video by</dt><dd><VideoCredit place={round.location!} /></dd></div>}
+            <div><dt><i className="key key-actual" />{mode.video ? t('The city') : mode.satellite ? t('The place') : t('The street')}</dt><dd>{place}{streak === 'continent' && actual && ` (${t(actual.continent)})`}</dd></div>
+            {round.guess && <div><dt>{rich('<0/>Your guess', {}, <i className="key key-guess" />)}</dt><dd>{guessed ?? t('Out at sea')}</dd></div>}
+            {mode.video && <div><dt>{t('Video by')}</dt><dd><VideoCredit place={round.location!} /></dd></div>}
           </dl>
-          <button className="btn primary" autoFocus onClick={onNext}>{last ? 'See results' : 'Next street'}</button>
+          <button className="btn primary" autoFocus onClick={onNext}>{last ? t('See results') : t('Next street')}</button>
         </div>
       </section>
     </div>

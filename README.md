@@ -300,6 +300,24 @@ Coordinates never appear in the interface during a round. For signed-in players 
 them back until the guess is in. The picture's id still has to reach the browser, and Panoramax's public
 API tells where a picture was taken, so this does not stop someone determined to cheat.
 
+## Languages
+
+The game is in English, Ukrainian, German, Spanish, French and Dutch. A new visitor gets the first language of their
+device that the game speaks, or else English. The language menu on the home screen and at the bottom of other pages
+changes it, and the browser remembers the choice.
+
+English text in the code is also the key of its translation: `t('Play again')` looks up "Play again" in
+`src/languages/<language>.json`. Text without a translation shows in English. `src/lib/language.ts` explains values and
+plurals. After you change text, see what the translations miss:
+
+```bash
+node scripts/check-languages.mjs        # a summary for every language
+node scripts/check-languages.mjs uk     # also the texts that Ukrainian misses
+```
+
+To add a language, add it to `LANGUAGES` in `src/lib/language.ts` and make its JSON file. The clues in Pixel Cities, the
+privacy page and the longer texts for search engines are only in English.
+
 ## Structure
 
 ```
@@ -308,6 +326,7 @@ src/
   providers/imagery/   imagery interface and its Panoramax and Mapillary implementations
   components/          screens, panorama viewer, maps
   data/                badge definitions
+  languages/           translations of the texts in the code
   types/               shared types
 scripts/               location and seed builders, database tests
 supabase/              database schema, server rules and seed data

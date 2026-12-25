@@ -2,25 +2,26 @@ import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
 import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, ROOM_SIZE, type DuelMode, type DuelRecord } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
+import { rich, t } from '../lib/language';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
 import { Arena, ArenaFoot, FaceOff, RecentForm } from './Arena';
 
-export const RESULTS = { won: 'Won', lost: 'Lost', draw: 'Draw' };
+export const RESULTS = { won: t('Won'), lost: t('Lost'), draw: t('Draw') };
 const enter = (id: string) => { location.hash = `#/duel/${id}`; };
 
-const shortTime = (s: number) => (s < 120 ? `${s} s` : `${s / 60} min`);
-export const timeName = (s: number) => (s < 120 ? `${s} seconds` : `${s / 60} minutes`);
+const shortTime = (s: number) => (s < 120 ? t('{s} s', { s }) : t('{s} min', { s: s / 60 }));
+export const timeName = (s: number) => (s < 120 ? t('{s} seconds', { s }) : t('{s} minutes', { s: s / 60 }));
 
 /** Where a duel is set up: open a room, for a friend if one is named, or join one with a code or an invitation link. */
 export function DuelLobby({ account, invitation, friend }: { account: Account; invitation?: string; friend?: string }) {
-  if (account.status === 'loading') return <Arena title="Duel a friend"><p className="arena-wait" role="status">Loading your account</p></Arena>;
+  if (account.status === 'loading') return <Arena title={t('Duel a friend')}><p className="arena-wait" role="status">{t('Loading your account')}</p></Arena>;
   if (!account.player) {
     return (
-      <Arena title="Duel a friend">
+      <Arena title={t('Duel a friend')}>
         <div className="arena-body">
           <p className="lede">
-            {invitation ? 'You are invited to a duel. Sign in or create an account to accept.' : 'Duels need an account, so everybody knows who they are up against.'}
+            {invitation ? t('You are invited to a duel. Sign in or create an account to accept.') : t('Duels need an account, so everybody knows who they are up against.')}
           </p>
           <SignIn />
           <ArenaFoot />
@@ -63,25 +64,25 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
 
   const join = (
     <form className="card form duel-join" onSubmit={go('join', () => rpc<string>('join_duel', { p_code: code }))}>
-      <h2>{invitation ? 'You are invited' : 'Got a code?'}</h2>
+      <h2>{invitation ? t('You are invited') : t('Got a code?')}</h2>
       <div>
         <input
           className="room-code" required maxLength={8} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-          aria-label="Room code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
+          aria-label={t('Room code')} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
         />
-        <button className={invitation ? 'btn primary' : 'btn'} disabled={busy}>{invitation ? 'Accept the duel' : 'Join'}</button>
+        <button className={invitation ? 'btn primary' : 'btn'} disabled={busy}>{invitation ? t('Accept the duel') : t('Join')}</button>
       </div>
       {note('join')}
     </form>
   );
 
   return (
-    <Arena title={friend ? `Invite ${friend}` : 'Duel a friend'}>
+    <Arena title={friend ? t('Invite {friend}', { friend }) : t('Duel a friend')}>
       <div className="arena-body duel-lobby">
         <FaceOff rival={friend && (friends?.list?.find((f) => f.username === friend)?.character ?? null)} />
-        <p className="lede">Play with up to {ROOM_SIZE} people. Everybody gets the same five rounds and the same clock, and the most points win.</p>
+        <p className="lede">{t('Play with up to {roomSize} people. Everybody gets the same five rounds and the same clock, and the most points win.', { roomSize: ROOM_SIZE })}</p>
         {record?.active && (
-          <p className="duel-active">Your duel is still going. <a className="btn primary" href={`#/duel/${record.active}`}>Return to it</a></p>
+          <p className="duel-active">{rich('Your duel is still going. <0>Return to it</0>', {}, <a className="btn primary" href={`#/duel/${record.active}`} />)}</p>
         )}
         {invitation && join}
         <form
@@ -92,40 +93,40 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
             return id;
           })}
         >
-          <label className="field"><span>Game mode</span>
+          <label className="field"><span>{t('Game mode')}</span>
             <select value={mode} onChange={(e) => setMode(e.target.value as DuelMode)}>
               {DUEL_MODES.map((m) => <option key={m} value={m}>{duelModeName(m)}</option>)}
-              <optgroup label="Mini-games">
+              <optgroup label={t('Mini-games')}>
                 {DUEL_MINI_GAMES.map((m) => <option key={m} value={m}>{duelModeName(m)}</option>)}
               </optgroup>
             </select>
           </label>
           {quizOf(mode) && <p>{quizOf(mode)!.rules}</p>}
-          <Pills legend="Time per round" value={seconds} onChange={setSeconds} options={DUEL_TIMES.map((s) => [s, shortTime(s), timeName(s)])} />
-          <Pills legend="Length" value={bestOf} onChange={setBestOf} options={[[1, 'One match'], [3, 'Best of three']]} />
+          <Pills legend={t('Time per round')} value={seconds} onChange={setSeconds} options={DUEL_TIMES.map((s) => [s, shortTime(s), timeName(s)])} />
+          <Pills legend={t('Length')} value={bestOf} onChange={setBestOf} options={[[1, t('One match')], [3, t('Best of three')]]} />
           {note('open')}
-          <button className={invitation ? 'btn' : 'btn primary arena-find'} disabled={busy}>{friend ? `Invite ${friend}` : 'Open a room'}</button>
+          <button className={invitation ? 'btn' : 'btn primary arena-find'} disabled={busy}>{friend ? t('Invite {friend}', { friend }) : t('Open a room')}</button>
         </form>
         {!invitation && !friend && join}
         {!friend && record && record.recent.length > 0 && (
           <section className="arena-matches">
-            <h2>Last duels</h2>
+            <h2>{t('Last duels')}</h2>
             <p className="arena-record">
               <RecentForm results={record.recent.map((d) => d.result)} />
-              <span>{record.won} won, {record.lost} lost{record.drawn > 0 && `, ${record.drawn} drawn`}</span>
+              <span>{t('{won} won, {lost} lost{drawn}', { won: record.won, lost: record.lost, drawn: record.drawn > 0 && t(', {drawn} drawn', { drawn: record.drawn }) })}</span>
             </p>
             <div className="card table-scroll">
               <table>
                 <thead>
-                  <tr><th scope="col">Opponent</th><th scope="col" className="board-extra">Mode</th><th scope="col">Result</th><th scope="col">Points</th></tr>
+                  <tr><th scope="col">{t('Opponent')}</th><th scope="col" className="board-extra">{t('Mode')}</th><th scope="col">{t('Result')}</th><th scope="col">{t('Points')}</th></tr>
                 </thead>
                 <tbody>
                   {record.recent.map((d) => (
                     <tr key={d.id}>
-                      <th scope="row"><a href={`#/duel/${d.id}`}>{d.opponent ?? 'Deleted player'}</a>{d.more > 0 && ` and ${d.more} more`}</th>
+                      <th scope="row"><a href={`#/duel/${d.id}`}>{d.opponent ?? t('Deleted player')}</a>{d.more > 0 && t(' and {more} more', { more: d.more })}</th>
                       <td className="board-extra">{duelModeName(d.mode)}</td>
-                      <td>{RESULTS[d.result]}{d.ended === 'forfeit' && ', left early'}</td>
-                      <td><b>{d.mine.toLocaleString('en')}</b> to {d.theirs.toLocaleString('en')}</td>
+                      <td>{RESULTS[d.result]}{d.ended === 'forfeit' && t(', left early')}</td>
+                      <td>{rich('<0>{mine}</0> to {theirs}', { mine: d.mine, theirs: d.theirs }, <b />)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { t } from '../lib/language';
 import { loadBest, saveBest, type MiniGame } from '../lib/storage';
 import { tally } from '../lib/tally';
 import { Confetti } from './Flair';
@@ -47,10 +48,10 @@ export function QuizResult({ title, score, text, best, record, onAgain, children
       <section className="score-card challenge">
         <p className="score">{score}</p>
         <p>{text}</p>
-        <p className="mode-name">{record ? <mark>New personal best</mark> : best}</p>
+        <p className="mode-name">{record ? <mark>{t('New personal best')}</mark> : best}</p>
       </section>
-      <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>
-      <h2>Your answers</h2>
+      <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>
+      <h2>{t('Your answers')}</h2>
       <ol className="breakdown challenge">{children}</ol>
     </Page>
   );

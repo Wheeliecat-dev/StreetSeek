@@ -2,6 +2,7 @@ import type {
   Country, Game, GameConfig, GameData, GameLocation, GameRecord, Guess, ModeId, Round,
 } from '../types/game';
 import { distanceKm } from './geo';
+import { t } from './language';
 import { scoreFor } from './scoring';
 
 export const ROUNDS_PER_GAME = 5;
@@ -23,17 +24,17 @@ export interface ModeInfo {
 
 const free = { canMove: true, canPan: true };
 export const MODES: ModeInfo[] = [
-  { id: 'world', name: 'World', description: 'Anywhere on Earth', ...free },
-  { id: 'europe', name: 'Europe', description: 'One continent, many road signs', ...free },
-  { id: 'country', name: 'One country', description: 'Pick a country and know it well', ...free },
-  { id: 'no-move', name: 'No moving', description: 'Look around from one spot', canMove: false, canPan: true },
-  { id: 'nmpz', name: 'Frozen view', description: 'No move, no pan, no zoom', canMove: false, canPan: false },
-  { id: 'streak', name: 'Country streak', description: 'Name the country', ...free, streak: 'country' },
-  { id: 'streak-europe', name: 'Europe streak', description: 'Name the country, Europe only', ...free, streak: 'country' },
-  { id: 'streak-continent', name: 'Continent streak', description: 'Name the continent', ...free, streak: 'continent' },
-  { id: 'streak-distance', name: 'Distance streak', description: `Land within ${STREAK_DISTANCE_KM} km`, ...free, streak: 'distance' },
-  { id: 'video', name: 'Video walks', description: 'Watch somebody walk through a city', canMove: false, canPan: false, video: true },
-  { id: 'satellite', name: 'Satellite view', description: 'See the place from above', canMove: false, canPan: true, satellite: true },
+  { id: 'world', name: t('World'), description: t('Anywhere on Earth'), ...free },
+  { id: 'europe', name: t('Europe'), description: t('One continent, many road signs'), ...free },
+  { id: 'country', name: t('One country'), description: t('Pick a country and know it well'), ...free },
+  { id: 'no-move', name: t('No moving'), description: t('Look around from one spot'), canMove: false, canPan: true },
+  { id: 'nmpz', name: t('Frozen view'), description: t('No move, no pan, no zoom'), canMove: false, canPan: false },
+  { id: 'streak', name: t('Country streak'), description: t('Name the country'), ...free, streak: 'country' },
+  { id: 'streak-europe', name: t('Europe streak'), description: t('Name the country, Europe only'), ...free, streak: 'country' },
+  { id: 'streak-continent', name: t('Continent streak'), description: t('Name the continent'), ...free, streak: 'continent' },
+  { id: 'streak-distance', name: t('Distance streak'), description: t('Land within {streakDistanceKm} km', { streakDistanceKm: STREAK_DISTANCE_KM }), ...free, streak: 'distance' },
+  { id: 'video', name: t('Video walks'), description: t('Watch somebody walk through a city'), canMove: false, canPan: false, video: true },
+  { id: 'satellite', name: t('Satellite view'), description: t('See the place from above'), canMove: false, canPan: true, satellite: true },
 ];
 
 export const modeInfo = (id: ModeId): ModeInfo => MODES.find((m) => m.id === id) ?? MODES[0];

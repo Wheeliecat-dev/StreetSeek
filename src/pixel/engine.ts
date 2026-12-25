@@ -1,6 +1,7 @@
 import type { Clue, Point, Quad, Sprite, Texture, World } from './cities';
 import { pigeon, pigeonFly } from './common.mjs';
 import { rgb } from './gfx.mjs';
+import { t } from '../lib/language';
 
 /** Draws one city with WebGL, and lets you walk, look around and tap clues. */
 export interface Street {
@@ -84,7 +85,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   const { CLUES, SKY, START, areas, groundAt, movers = [], pigeons, quads, solid, sprites, tick } = world;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
-  if (!context) throw new Error('This browser has no WebGL 2');
+  if (!context) throw new Error(t('This browser has no WebGL 2'));
   const gl = context;
   container.append(canvas);
   const end = new AbortController();
@@ -98,7 +99,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, text);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'The shader does not compile');
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? t('The shader does not compile'));
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
@@ -256,11 +257,11 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
         events.onFound(clue, px, py);
         return;
       }
-      if (!near.flat) return events.onNotice('', 'Something is there, but it is too far away. Walk closer or zoom in.');
+      if (!near.flat) return events.onNotice('', t('Something is there, but it is too far away. Walk closer or zoom in.'));
     }
     if (hit?.flat) me.to = [hit.x, hit.z];
-    else if (clue) events.onNotice(clue.name, `Already in your notebook. ${clue.see}`);
-    else events.onNotice('', 'Nothing special here.', 1400);
+    else if (clue) events.onNotice(clue.name, t('Already in your notebook. {see}', { see: clue.see }));
+    else events.onNotice('', t('Nothing special here.'), 1400);
   }
 
   // Input

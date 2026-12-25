@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { positionOf } from '../lib/data';
 import { angleBetween } from '../lib/geo';
+import { t } from '../lib/language';
 import { claimStreetView, findStreetView, mountStreetView, onStreetViewRefused, unmountStreetView } from '../lib/streetView';
 import { imagery } from '../providers/imagery';
 import { faceRoad } from '../providers/imagery/links';
@@ -189,7 +190,7 @@ export function StreetViewViewer({ panoramaId, duelId, heading, canMove, canPan,
   }, [canMove, canPan]);
 
   return (
-    <div ref={container} className="panorama google" onClickCapture={blockMapLinks} aria-label="Street-level panorama" role="application">
+    <div ref={container} className="panorama google" onClickCapture={blockMapLinks} aria-label={t('Street-level panorama')} role="application">
       {/* Holds the view still, but leaves Google's credits at the bottom clickable. */}
       {!canPan && <div className="view-lock" />}
       {!loading && <Compass ref={compass} />}
@@ -201,7 +202,7 @@ export function StreetViewViewer({ panoramaId, duelId, heading, canMove, canPan,
         onZoomOut={() => zoom(-0.5)}
         onReturn={canMove && away ? () => view.current?.setPano(start.current) : undefined}
       />
-      {loading && <div className="loader" role="status"><i /><span>Loading panorama</span></div>}
+      {loading && <div className="loader" role="status"><i /><span>{t('Loading panorama')}</span></div>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Country, GameRecord, RoundRecord } from '../types/game';
 import { dayStreaks } from './achievements';
 import { modeInfo, streakLength, totalScore } from './gameEngine';
+import { t } from './language';
 
 /** Rounds needed before a country or region counts as strong or weak. */
 export const MIN_SAMPLE = 10;
@@ -16,8 +17,8 @@ const least = (values: number[]) => (values.length ? Math.min(...values) : null)
 const most = (values: number[]) => (values.length ? Math.max(...values) : null);
 
 export const PERIODS = [
-  { days: 7, name: 'Last 7 days' }, { days: 30, name: 'Last 30 days' }, { days: 90, name: 'Last 90 days' },
-  { days: 365, name: 'Last 12 months' }, { days: 0, name: 'All time' },
+  { days: 7, name: t('Last 7 days') }, { days: 30, name: t('Last 30 days') }, { days: 90, name: t('Last 90 days') },
+  { days: 365, name: t('Last 12 months') }, { days: 0, name: t('All time') },
 ];
 
 export function inPeriod(games: GameRecord[], days: number): GameRecord[] {

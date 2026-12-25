@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { readCharacter } from '../lib/character';
 import type { Duel, DuelPlayer, Outcome } from '../lib/duel';
+import { rich, t } from '../lib/language';
 import { leagueOf } from '../lib/league';
 import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
@@ -47,7 +48,7 @@ export function Versus({ duel, countdown }: { duel: Duel; countdown: number | nu
 
   if (gone) return null;
   return (
-    <section className={`versus${started ? ' leaving' : ''}`} aria-label="Match found">
+    <section className={`versus${started ? ' leaving' : ''}`} aria-label={t('Match found')}>
       {!started && <ArenaSky />}
       {sides && (
         <>
@@ -55,11 +56,11 @@ export function Versus({ duel, countdown }: { duel: Duel; countdown: number | nu
           <Half player={duel.others[0]} side={sides.opponent} rival />
           <div className="versus-middle" aria-hidden="true">
             <i /><i />
-            <b key={countdown}>{countdown === null ? 'VS' : countdown || 'Go'}</b>
+            <b key={countdown}>{countdown === null ? 'VS' : countdown || t('Go')}</b>
           </div>
         </>
       )}
-      <p className="versus-status" role="status">{countdown === null ? 'Loading the first street' : 'Get ready'}</p>
+      <p className="versus-status" role="status">{countdown === null ? t('Loading the first street') : t('Get ready')}</p>
     </section>
   );
 }
@@ -73,13 +74,13 @@ function Half({ player, side, rival = false }: { player: DuelPlayer | null; side
       <div className="versus-player">
         <div className="versus-character"><CharacterArt character={readCharacter(side?.character)} /></div>
         <div className="versus-card">
-          <h2>{player?.username ?? 'Deleted player'}</h2>
-          {player && <p className="versus-level">Level {levelOf(player.xp).level}</p>}
+          <h2>{player?.username ?? t('Deleted player')}</h2>
+          {player && <p className="versus-level">{t('Level {level}', { level: levelOf(player.xp).level })}</p>}
           <p className="versus-rank">
             <LeagueShield league={league} />
-            <span><b>{league.name}</b><span><CountUp to={rating} ms={1300} /> rank points</span></span>
+            <span><b>{t(league.name)}</b><span>{rich('<0/> rank points', {}, <CountUp to={rating} ms={1300} />)}</span></span>
           </p>
-          {side && <p className="versus-form"><span>Last 5</span><RecentForm results={side.recent} /></p>}
+          {side && <p className="versus-form"><span>{t('Last 5')}</span><RecentForm results={side.recent} /></p>}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { formatDistance } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME, totalScore } from '../lib/gameEngine';
+import { LANGUAGE, rich, t } from '../lib/language';
 import type { Player } from '../lib/player';
 import { MAX_ROUND_SCORE } from '../lib/scoring';
 import {
@@ -27,19 +28,20 @@ interface Props {
   onErase?: () => void;
 }
 
-const NONE = 'None yet';
-const whole = (n: number | null) => (n === null ? NONE : Math.round(n).toLocaleString('en'));
-const seconds = (ms: number | null) => (ms === null ? NONE : `${(ms / 1000).toFixed(1)} s`);
+const NONE = t('None yet');
+const whole = (n: number | null) => (n === null ? NONE : Math.round(n).toLocaleString(LANGUAGE));
+const tenths = (n: number) => n.toLocaleString(LANGUAGE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const seconds = (ms: number | null) => (ms === null ? NONE : t('{s} s', { s: tenths(ms / 1000) }));
 const percent = (n: number | null) => (n === null ? NONE : `${Math.round(n * 100)}%`);
 const duration = (ms: number) => {
   const minutes = Math.round(ms / 60_000);
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return minutes < 60 ? t('{minutes} min', { minutes }) : t('{minutes} h {minutes2} min', { minutes: Math.floor(minutes / 60), minutes2: minutes % 60 });
 };
 
 const DAY = 86_400_000;
 const EARTH_KM = 40_075;
 const FULL_GAME = ROUNDS_PER_GAME * MAX_ROUND_SCORE;
-const SHADES: [Shade, string][] = [['average', 'Average score'], ['accuracy', 'Right country'], ['rounds', 'Streets played']];
+const SHADES: [Shade, string][] = [['average', t('Average score')], ['accuracy', t('Right country')], ['rounds', t('Streets played')]];
 const FIRST_ROWS = 10;
 
 /** A row of buttons of which one is on. */
@@ -75,7 +77,7 @@ function Dial({ ms }: { ms: number }) {
   const angle = (seconds / 60) * 2 * Math.PI;
   const [x, y] = [Math.sin(angle), -Math.cos(angle)];
   return (
-    <svg className="dial" viewBox="-60 -74 120 136" role="img" aria-label={`Average guess ${(ms / 1000).toFixed(1)} seconds`}>
+    <svg className="dial" viewBox="-60 -74 120 136" role="img" aria-label={t('Average guess {value} seconds', { value: tenths(ms / 1000) })}>
       <path className="dial-button" d="M0-56V-68M-9-70H9M41-43 47-49" />
       <circle className="dial-case" r="56" /><circle className="dial-face" r="47" />
       <path className="dial-time" d={`M0 0V-47A47 47 0 ${seconds > 30 ? 1 : 0} 1 ${x * 47} ${y * 47}Z`} />
@@ -97,8 +99,8 @@ function Road({ closest, average, km }: { closest: number; average: number; km: 
         <span className="road-stop far" style={{ left: place(average) }}><i /></span>
       </div>
       <dl className="figures">
-        <div><dt><i className="road-dot" />Closest guess</dt><dd>{km(closest)}</dd></div>
-        <div><dt><i className="road-dot far" />Average distance</dt><dd>{km(average)}</dd></div>
+        <div><dt>{rich('<0/>Closest guess', {}, <i className="road-dot" />)}</dt><dd>{km(closest)}</dd></div>
+        <div><dt>{rich('<0/>Average distance', {}, <i className="road-dot far" />)}</dt><dd>{km(average)}</dd></div>
       </dl>
     </div>
   );
@@ -109,12 +111,12 @@ function Week({ games }: { games: Player['games'] }) {
   const today = Math.floor(Date.now() / DAY);
   const played = new Set(games.filter((g) => g.finished).map((g) => Math.floor(Date.parse(g.at) / DAY)));
   return (
-    <ul className="week" aria-label="The last seven days">
+    <ul className="week" aria-label={t('The last seven days')}>
       {Array.from({ length: 7 }, (_, i) => today - 6 + i).map((day) => {
         const date = new Date(day * DAY);
-        const name = date.toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' });
+        const name = date.toLocaleDateString(LANGUAGE, { weekday: 'long', timeZone: 'UTC' });
         const on = played.has(day);
-        return <li key={day} className={on ? 'on' : undefined} title={`${name}: ${on ? 'played' : 'not played'}`} aria-label={`${name}: ${on ? 'played' : 'not played'}`}>{name[0]}</li>;
+        return <li key={day} className={on ? 'on' : undefined} title={`${name}: ${on ? t('played') : t('not played')}`} aria-label={`${name}: ${on ? t('played') : t('not played')}`}>{name[0]}</li>;
       })}
     </ul>
   );
@@ -132,12 +134,13 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
   const missed = useMemo(() => mostMissed(games).slice(0, 5), [games]);
   const trend = useMemo(() => games
     .filter((g) => g.finished && !modeInfo(g.mode).streak)
-    .map((g) => ({ label: new Date(g.at).toLocaleDateString(), value: totalScore(g) })), [games]);
+    .map((g) => ({ label: new Date(g.at).toLocaleDateString(LANGUAGE), value: totalScore(g) })), [games]);
 
   const km = useCallback((n: number | null) => (n === null ? NONE : formatDistance(n, units)), [units]);
   const describe = useCallback((a: AreaStats) => {
-    const streets = `${a.rounds} ${a.rounds === 1 ? 'street' : 'streets'}`;
-    return `${streets}, ${a.average === null ? '' : `${whole(a.average)} average, `}${percent(a.accuracy)} right`;
+    const streets = t('{n} {n|street|streets}', { n: a.rounds });
+    const right = t('{share} right', { share: percent(a.accuracy) });
+    return [streets, a.average !== null && t('{average} average', { average: whole(a.average) }), right].filter(Boolean).join(', ');
   }, []);
   const laps = s.totalKm / EARTH_KM;
   const name = (code: string) => nameOfCountry(countries, code);
@@ -145,20 +148,20 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
   const best = strongestAndWeakest(areas);
 
   return (
-    <Page title="Statistics">
+    <Page title={t('Statistics')}>
       {player.games.length > 0 && (
-        <SignInNote action="Sign in to save your results">These numbers are only kept in this browser.</SignInNote>
+        <SignInNote action={t('Sign in to save your results')}>{t('These numbers are only kept in this browser.')}</SignInNote>
       )}
       {player.games.length > 0 && (
-        <Picks label="Period" options={PERIODS.map((p) => [p.days, p.name])} value={days} onPick={setDays} />
+        <Picks label={t('Period')} options={PERIODS.map((p) => [p.days, p.name])} value={days} onPick={setDays} />
       )}
 
       {s.rounds === 0 ? (
         <div className="stats-empty">
           <CharacterArt character={readCharacter(player.profile?.character)} />
           <div>
-            <p>{player.games.length ? 'You did not play in this period. Pick a longer one.' : 'Play a street and your numbers appear here.'}</p>
-            <a className="btn primary" href="#/">Play</a>
+            <p>{player.games.length ? t('You did not play in this period. Pick a longer one.') : t('Play a street and your numbers appear here.')}</p>
+            <a className="btn primary" href="#/">{t('Play')}</a>
           </div>
         </div>
       ) : (
@@ -166,101 +169,101 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
         <ul className="postcards">
           <li>
             <Picture id="perfectionist" />
-            <h2>Best game</h2>
+            <h2>{t('Best game')}</h2>
             <b>{s.bestGame === null ? NONE : <CountUp to={s.bestGame} />}</b>
-            <p>{s.bestGame === null ? 'Finish a game of five streets' : `of ${FULL_GAME.toLocaleString('en')} points`}</p>
+            <p>{s.bestGame === null ? t('Finish a game of five streets') : t('of {max} points', { max: FULL_GAME })}</p>
           </li>
           <li>
             <Picture id="around-the-world" />
-            <h2>Total distance</h2>
+            <h2>{t('Total distance')}</h2>
             <b>{km(s.totalKm)}</b>
-            <p>{laps < 1 ? `Your misses go ${Math.round(laps * 100)}% of the way around the Earth` : `Your misses go ${Number(laps.toFixed(1))} times around the Earth`}</p>
+            <p>{laps < 1 ? t('Your misses go {laps}% of the way around the Earth', { laps: Math.round(laps * 100) }) : t('Your misses go {value} times around the Earth', { value: Number(laps.toFixed(1)) })}</p>
           </li>
           <li>
             <Picture id="world-traveller" />
-            <h2>Streets</h2>
+            <h2>{t('Streets')}</h2>
             <b><CountUp to={s.rounds} /></b>
-            <p>in {areas.length} {areas.length === 1 ? 'country' : 'countries'}, {duration(s.totalMs)} of play</p>
+            <p>{t('in {areas} {areas|country|countries}, {totalMs} of play', { areas: areas.length, totalMs: duration(s.totalMs) })}</p>
           </li>
           <li>
             <Picture id="on-fire" />
-            <h2>Days in a row</h2>
+            <h2>{t('Days in a row')}</h2>
             <b><CountUp to={s.days.current} /></b>
             <Week games={player.games} />
           </li>
         </ul>
         <div className="stats-grid">
           {trend.length > 0 && (
-            <Card title="Score per game" picture="country-master" wide>
-              <ScoreTrend points={trend} max={FULL_GAME} format={(v) => Math.round(v).toLocaleString('en')} />
+            <Card title={t('Score per game')} picture="country-master" wide>
+              <ScoreTrend points={trend} max={FULL_GAME} format={(v) => Math.round(v).toLocaleString(LANGUAGE)} />
             </Card>
           )}
 
-          <Card title="Around the world" picture="around-the-world" wide>
-            <Picks label="Colour countries by" options={SHADES} value={shade} onPick={setShade} />
+          <Card title={t('Around the world')} picture="around-the-world" wide>
+            <Picks label={t('Colour countries by')} options={SHADES} value={shade} onPick={setShade} />
             <CoverageMap areas={areas} shade={shade} countries={countries} describe={describe} />
             <ul className="legend">
               {LEGEND[shade].map((label, i) => <li key={label}><i style={{ background: RAMP[i] }} />{label}</li>)}
             </ul>
           </Card>
 
-          <Card title="Strong and weak areas" picture="europe-specialist" wide>
+          <Card title={t('Strong and weak areas')} picture="europe-specialist" wide>
             {extremes || best ? (
               <ul className="extremes">
-                {extremes && <Extreme strong title="Strongest region" area={extremes.strongest} name={extremes.strongest.key} />}
-                {extremes && <Extreme title="Weakest region" area={extremes.weakest} name={extremes.weakest.key} />}
-                {best && <Extreme strong title="Strongest country" area={best.strongest} name={name(best.strongest.key)} flag />}
-                {best && <Extreme title="Weakest country" area={best.weakest} name={name(best.weakest.key)} flag />}
+                {extremes && <Extreme strong title={t('Strongest region')} area={extremes.strongest} name={t(extremes.strongest.key)} />}
+                {extremes && <Extreme title={t('Weakest region')} area={extremes.weakest} name={t(extremes.weakest.key)} />}
+                {best && <Extreme strong title={t('Strongest country')} area={best.strongest} name={name(best.strongest.key)} flag />}
+                {best && <Extreme title={t('Weakest country')} area={best.weakest} name={name(best.weakest.key)} flag />}
               </ul>
             ) : (
-              <p className="dim">This needs {MIN_SAMPLE} scored streets in at least two regions, so one lucky guess does not decide it.</p>
+              <p className="dim">{t('This needs {minSample} scored streets in at least two regions, so one lucky guess does not decide it.', { minSample: MIN_SAMPLE })}</p>
             )}
           </Card>
 
-          <Card title="Scores" picture="bullseye">
-            <h3>Games</h3>
+          <Card title={t('Scores')} picture="bullseye">
+            <h3>{t('Games')}</h3>
             <Bars max={FULL_GAME} rows={[
-              ['Best', s.bestGame, whole(s.bestGame)], ['Average', s.averageGame, whole(s.averageGame)],
-              ['Median', s.medianGame, whole(s.medianGame)], ['Lowest', s.worstGame, whole(s.worstGame)],
+              [t('Best'), s.bestGame, whole(s.bestGame)], [t('Average'), s.averageGame, whole(s.averageGame)],
+              [t('Median'), s.medianGame, whole(s.medianGame)], [t('Lowest'), s.worstGame, whole(s.worstGame)],
             ]} />
-            <h3>Streets</h3>
-            <Bars max={MAX_ROUND_SCORE} rows={[['Best', s.bestRound, whole(s.bestRound)], ['Average', s.averageRound, whole(s.averageRound)]]} />
-            <Figures rows={[['Perfect streets', String(s.perfectRounds)], ['Right country', percent(s.countryAccuracy)]]} />
+            <h3>{t('Streets')}</h3>
+            <Bars max={MAX_ROUND_SCORE} rows={[[t('Best'), s.bestRound, whole(s.bestRound)], [t('Average'), s.averageRound, whole(s.averageRound)]]} />
+            <Figures rows={[[t('Perfect streets'), String(s.perfectRounds)], [t('Right country'), percent(s.countryAccuracy)]]} />
           </Card>
-          <Card title="Speed" picture="speed-demon">
+          <Card title={t('Speed')} picture="speed-demon">
             <div className="speed">
               {s.averageMs !== null && <Dial ms={s.averageMs} />}
-              <Figures rows={[['Average guess', seconds(s.averageMs)], ['Fastest guess', seconds(s.fastest)]]} />
+              <Figures rows={[[t('Average guess'), seconds(s.averageMs)], [t('Fastest guess'), seconds(s.fastest)]]} />
             </div>
             <Bars max={s.rounds} rows={[
-              ['Under 5 seconds', s.under5, `${s.under5} of ${s.rounds}`], ['Under 10 seconds', s.under10, `${s.under10} of ${s.rounds}`],
-              ['Under 30 seconds', s.under30, `${s.under30} of ${s.rounds}`],
+              [t('Under 5 seconds'), s.under5, t('{value} of {goal}', { value: s.under5, goal: s.rounds })], [t('Under 10 seconds'), s.under10, t('{value} of {goal}', { value: s.under10, goal: s.rounds })],
+              [t('Under 30 seconds'), s.under30, t('{value} of {goal}', { value: s.under30, goal: s.rounds })],
             ]} />
             <Figures rows={[
-              ['Fastest right country', seconds(s.fastestCorrect)], ['Fastest above 4,000', seconds(s.fastestGood)],
-              ['Points per second', whole(s.pointsPerSecond)],
+              [t('Fastest right country'), seconds(s.fastestCorrect)], [t('Fastest above 4,000'), seconds(s.fastestGood)],
+              [t('Points per second'), whole(s.pointsPerSecond)],
             ]} />
           </Card>
           {s.closestKm !== null && s.averageKm !== null && (
-            <Card title="Distance" picture="close-enough"><Road closest={s.closestKm} average={s.averageKm} km={km} /></Card>
+            <Card title={t('Distance')} picture="close-enough"><Road closest={s.closestKm} average={s.averageKm} km={km} /></Card>
           )}
-          <Card title="Games" picture="high-roller">
-            <Bars max={s.games} rows={[['Finished', s.completed, String(s.completed)], ['Left early', s.abandoned, String(s.abandoned)]]} />
+          <Card title={t('Games')} picture="high-roller">
+            <Bars max={s.games} rows={[[t('Finished'), s.completed, String(s.completed)], [t('Left early'), s.abandoned, String(s.abandoned)]]} />
           </Card>
-          <Card title="Streaks" picture="on-fire">
+          <Card title={t('Streaks')} picture="on-fire">
             <Figures rows={[
-              ['Best streak', String(s.bestStreak ?? 0)], ['Average streak', s.averageStreak === null ? NONE : s.averageStreak.toFixed(1)],
-              ['Right in streaks', String(s.streakHits)], ['Most days in a row', String(s.days.best)],
+              [t('Best streak'), String(s.bestStreak ?? 0)], [t('Average streak'), s.averageStreak === null ? NONE : tenths(s.averageStreak)],
+              [t('Right in streaks'), String(s.streakHits)], [t('Most days in a row'), String(s.days.best)],
             ]} />
           </Card>
           {missed.length > 0 && (
-            <Card title="Most missed" picture="lost-tourist">
-              <Bars max={missed[0].missed} rows={missed.map((m) => [<><Flag code={m.country} />{name(m.country)}</>, m.missed, `${m.missed} missed`])} />
+            <Card title={t('Most missed')} picture="lost-tourist">
+              <Bars max={missed[0].missed} rows={missed.map((m) => [<><Flag code={m.country} />{name(m.country)}</>, m.missed, t('{n} missed', { n: m.missed })])} />
             </Card>
           )}
 
-          <AreaTable title="Regions" label="Region" picture="continental-drift" areas={regions} name={(k) => k} km={km} />
-          <AreaTable title="Countries" label="Country" picture="european-explorer" areas={areas} name={name} km={km} flags />
+          <AreaTable title={t('Regions')} label={t('Region')} picture="continental-drift" areas={regions} name={(k) => t(k)} km={km} />
+          <AreaTable title={t('Countries')} label={t('Country')} picture="european-explorer" areas={areas} name={name} km={km} flags />
         </div>
         </>
       )}
@@ -271,7 +274,7 @@ export function StatsPage({ player, countries, units, onErase }: Props) {
           onBlur={() => setConfirming(false)}
           onClick={() => { if (confirming) onErase(); setConfirming(!confirming); }}
         >
-          {confirming ? 'Click again to erase all games and badges' : 'Erase my history'}
+          {confirming ? t('Click again to erase all games and badges') : t('Erase my history')}
         </button>
       )}
     </Page>
@@ -282,7 +285,7 @@ function Extreme({ title, area, name, strong, flag }: { title: string; area: Are
   return (
     <li className={strong ? 'strong' : undefined}>
       <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d={strong ? 'M0 7V-7M-6-1 0-7 6-1' : 'M0-7V7M-6 1 0 7 6 1'} /></svg>
-      <div><p className="dim">{title}</p><b>{flag && <Flag code={area.key} />}{name}</b><p className="dim">{whole(area.average)} average</p></div>
+      <div><p className="dim">{title}</p><b>{flag && <Flag code={area.key} />}{name}</b><p className="dim">{t('{average} average', { average: whole(area.average) })}</p></div>
     </li>
   );
 }
@@ -296,7 +299,7 @@ function AreaTable({ title, label, picture, areas, name, km, flags }: {
       <div className="table-scroll">
         <table className="area-table">
           <thead>
-            <tr><th>{label}</th><th>Streets</th><th>Average</th><th>Best</th><th>Lowest</th><th>Distance</th><th>Time</th><th>Right</th></tr>
+            <tr><th>{label}</th><th>{t('Streets')}</th><th>{t('Average')}</th><th>{t('Best')}</th><th>{t('Lowest')}</th><th>{t('Distance')}</th><th>{t('Time')}</th><th>{t('Right')}</th></tr>
           </thead>
           <tbody>
             {(all ? areas : areas.slice(0, FIRST_ROWS)).map((a) => (
@@ -311,7 +314,7 @@ function AreaTable({ title, label, picture, areas, name, km, flags }: {
           </tbody>
         </table>
       </div>
-      {areas.length > FIRST_ROWS && <button className="btn table-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${areas.length}`}</button>}
+      {areas.length > FIRST_ROWS && <button className="btn table-more" onClick={() => setAll(!all)}>{all ? t('Show fewer') : t('Show all {areas}', { areas: areas.length })}</button>}
     </Card>
   );
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Achievement } from '../lib/achievements';
+import { t } from '../lib/language';
 import { SHOWCASE_LIMIT } from '../lib/player';
 import { BadgeArt } from './Badge';
 
@@ -23,7 +24,7 @@ export function BadgeShelf({ chosen, earned, tiers, named, onSave }: Props) {
 
   if (!onSave) {
     if (!chosen.length) return null;
-    return <ul className="badge-shelf" aria-label="Favourite badges">{chosen.map((a) => <li key={a.id}><div className="shelf-spot">{art(a)}<span>{named(a)}</span></div></li>)}</ul>;
+    return <ul className="badge-shelf" aria-label={t('Favourite badges')}>{chosen.map((a) => <li key={a.id}><div className="shelf-spot">{art(a)}<span>{named(a)}</span></div></li>)}</ul>;
   }
 
   const ids = chosen.map((a) => a.id);
@@ -44,7 +45,7 @@ export function BadgeShelf({ chosen, earned, tiers, named, onSave }: Props) {
       await onSave(next);
       close(spot);
     } catch {
-      setProblem('Your choice could not be saved. Try again in a moment.');
+      setProblem(t('Your choice could not be saved. Try again in a moment.'));
     } finally {
       setBusy(false);
     }
@@ -52,8 +53,8 @@ export function BadgeShelf({ chosen, earned, tiers, named, onSave }: Props) {
 
   return (
     <section className="shelf-editor" onKeyDown={(e) => { if (e.key === 'Escape' && open !== null) close(open); }}>
-      <h2>Your favourite badges</h2>
-      <p className="dim">{earned.length ? `Choose up to ${SHOWCASE_LIMIT} to show off. Everyone who visits your profile sees them.` : 'Earn a badge first, then show it off here.'}</p>
+      <h2>{t('Your favourite badges')}</h2>
+      <p className="dim">{earned.length ? t('Choose up to {showcaseLimit} to show off. Everyone who visits your profile sees them.', { showcaseLimit: SHOWCASE_LIMIT }) : t('Earn a badge first, then show it off here.')}</p>
       <ul className="badge-shelf">
         {Array.from({ length: SHOWCASE_LIMIT }, (_, i) => {
           const a = chosen[i];
@@ -61,17 +62,17 @@ export function BadgeShelf({ chosen, earned, tiers, named, onSave }: Props) {
             <li key={i}>
               <button
                 ref={(el) => { spots.current[i] = el; }} className={`shelf-spot${a ? '' : ' empty'}`} disabled={!earned.length}
-                aria-expanded={open === i} aria-label={a ? `Change ${named(a)}` : 'Choose a badge'} onClick={() => setOpen(open === i ? null : i)}
+                aria-expanded={open === i} aria-label={a ? t('Change {a}', { a: named(a) }) : t('Choose a badge')} onClick={() => setOpen(open === i ? null : i)}
               >
                 {a ? art(a) : <i aria-hidden="true">+</i>}
-                <span>{a ? named(a) : 'Choose a badge'}</span>
+                <span>{a ? named(a) : t('Choose a badge')}</span>
               </button>
             </li>
           );
         })}
       </ul>
       {open !== null && (
-        <div className="shelf-tray card" role="group" aria-label="Your earned badges">
+        <div className="shelf-tray card" role="group" aria-label={t('Your earned badges')}>
           <ul>
             {earned.map((a) => (
               <li key={a.id}>
@@ -83,8 +84,8 @@ export function BadgeShelf({ chosen, earned, tiers, named, onSave }: Props) {
           </ul>
           {problem && <p className="form-error" role="alert">{problem}</p>}
           <div className="row">
-            {chosen[open] && <button className="btn" disabled={busy} onClick={() => void change(open, null)}>Take {chosen[open].name} off</button>}
-            <button className="btn quiet" onClick={() => close(open)}>Cancel</button>
+            {chosen[open] && <button className="btn" disabled={busy} onClick={() => void change(open, null)}>{t('Take {value} off', { value: t(chosen[open].name) })}</button>}
+            <button className="btn quiet" onClick={() => close(open)}>{t('Cancel')}</button>
           </div>
         </div>
       )}

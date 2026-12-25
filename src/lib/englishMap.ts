@@ -3,6 +3,7 @@ import { setWorkerUrl, type ExpressionSpecification, type StyleSpecification } f
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import { LANGUAGE } from './language';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/bright';
 const ATTRIBUTION =
@@ -10,9 +11,9 @@ const ATTRIBUTION =
   '&copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> ' +
   'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
 
-/** English where it exists, then the local name in Latin letters, then whatever there is. */
-const ENGLISH: ExpressionSpecification = [
-  'coalesce', ['get', 'name_en'], ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name'],
+/** The player's language where it exists, then English, then the local name in Latin letters, then whatever there is. */
+const NAMES: ExpressionSpecification = [
+  'coalesce', ...(LANGUAGE === 'en' ? [] : [['get', `name:${LANGUAGE}`] as ExpressionSpecification]), ['get', 'name_en'], ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name'],
 ];
 
 let ready: Promise<StyleSpecification> | null = null;
@@ -35,7 +36,7 @@ async function loadStyle(): Promise<StyleSpecification> {
   for (const layer of loaded.layers) {
     if (layer.type !== 'symbol' || !layer.layout?.['text-field']) continue;
     // Road numbers keep their own text.
-    if (JSON.stringify(layer.layout['text-field']).includes('name')) layer.layout['text-field'] = ENGLISH;
+    if (JSON.stringify(layer.layout['text-field']).includes('name')) layer.layout['text-field'] = NAMES;
   }
   return loaded;
 }
@@ -51,7 +52,7 @@ export function prepare(): Promise<StyleSpecification> {
   return ready;
 }
 
-/** The regular street map, drawn in the browser so that its names can be in English. */
+/** The regular street map, drawn in the browser so that its names can be in the player's language. */
 export async function englishLayer(): Promise<Layer> {
   return maplibreGL({ style: await prepare(), attributionControl: { customAttribution: ATTRIBUTION } });
 }

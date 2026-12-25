@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import '../pixel.css';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { LANGUAGE, listed, rich, t } from '../lib/language';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
 import { freshest, loadPixel, savePixelGame, saveSeen, saveVisit, type PixelProgress } from '../lib/pixelProgress';
 import { readCharacter } from '../lib/character';
@@ -124,7 +125,7 @@ export default function PixelCitiesPage({ countries, units, onPlaying, progress,
   if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
-      <GameHeader what="City" round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} onQuit={quit} />
+      <GameHeader what={t('City')} round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} onQuit={quit} />
       <PixelRound
         key={stop.key}
         stop={stop}
@@ -153,7 +154,7 @@ interface RoundProps {
   onQuit: () => void;
 }
 
-const WELCOME = { title: 'Where are you?', text: 'Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.' };
+const WELCOME = { title: t('Where are you?'), text: t('Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.') };
 
 function PixelRound({ stop, first, last, countries, units, onProgress, onFinish, onNext, onQuit }: RoundProps) {
   const { city, result } = stop;
@@ -192,7 +193,7 @@ function PixelRound({ stop, first, last, countries, units, onProgress, onFinish,
       }}
       onQuit={onQuit}
     >
-      {result && looking && <button className="btn light pixel-return" onClick={() => setLooking(false)}>Back to the result</button>}
+      {result && looking && <button className="btn light pixel-return" onClick={() => setLooking(false)}>{t('Back to the result')}</button>}
       {result && !looking && (
         <PixelResults result={result} last={last} countries={countries} units={units} onLook={() => setLooking(true)} onNext={onNext} />
       )}
@@ -206,16 +207,16 @@ function PixelVisit({ city, progress, countries, onProgress, onQuit }: { city: C
   const country = countries.get(countryOf(city) ?? '')?.name;
   const missing = of - seen.length;
   const hint = {
-    title: `Back in ${city.name}`,
-    text: !missing ? 'You found every clue here. Enjoy the walk.'
-      : seen.length ? `${missing} ${missing === 1 ? 'clue' : 'clues'} left to find.`
-      : clues ? 'Your notebook starts empty here, because it did not keep earlier clues. From now on it does.'
-      : `There are ${of} clues to find.`,
+    title: t('Back in {city}', { city: city.name }),
+    text: !missing ? t('You found every clue here. Enjoy the walk.')
+      : seen.length ? t('{missing} {missing|clue|clues} left to find.', { missing })
+      : clues ? t('Your notebook starts empty here, because it did not keep earlier clues. From now on it does.')
+      : t('There are {of} clues to find.', { of }),
   };
   return (
     <div className="game pixel-game">
       <header className="game-header">
-        <button className="btn" onClick={onQuit}>Back</button>
+        <button className="btn" onClick={onQuit}>{t('Back')}</button>
         <dl><div><dt>{country}</dt><dd>{city.name}</dd></div></dl>
         <SoundButton />
       </header>
@@ -243,15 +244,13 @@ interface ResultsProps {
 /** Ready for the Enter key. The list of clues makes the page long, so it must not scroll there. */
 const focusFirst = (button: HTMLButtonElement | null) => button?.focus({ preventScroll: true });
 
-const listed = (words: string[]) => (words.length < 2 ? words.join() : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
-
 function PixelResults({ result, last, countries, units, onLook, onNext }: ResultsProps) {
   const { city, guess, answer, judged, world, found, bonus, stamp, garments } = result;
   const model = readCharacter(useContext(WhoContext)?.player.profile?.character);
   const { right, near, total, land, close } = judged;
   const rounds = useMemo(() => [result], [result]);
   const distance = formatDistance(judged.km ?? 0, units);
-  const headline = right ? 'Right city.' : near === 'same' ? 'Right country.' : near === 'neighbour' ? 'One country off.' : `${distance} off.`;
+  const headline = right ? t('Right city.') : near === 'same' ? t('Right country.') : near === 'neighbour' ? t('One country off.') : t('{distance} off.', { distance });
   const place = (city: MapCity) => `${city.n}, ${countries.get(city.c)?.name ?? city.c}`;
 
   useEffect(() => play(right ? 'great' : near !== 'none' ? 'good' : 'miss'), [right, near]);
@@ -264,38 +263,42 @@ function PixelResults({ result, last, countries, units, onLook, onNext }: Result
         <div className="reveal-score">
           <h2>{headline}</h2>
           <p className="score"><CountUp to={total} /></p>
-          {stamp && <p>New stamp for your collection.</p>}
-          {!right && <p>{land > 0 && `${land.toLocaleString('en')} for ${near === 'same' ? 'the right country' : 'a neighbouring country'}, `}{close.toLocaleString('en')} for being {distance} away.</p>}
-          <p className="pixel-bonus"><b>+{bonus.toLocaleString('en')}</b> detective bonus, for {found.length} of {world.CLUES.length} clues</p>
+          {stamp && <p>{t('New stamp for your collection.')}</p>}
+          {!right && <p>{land > 0
+            ? near === 'same'
+              ? t('{land} for the right country, {close} for being {distance} away.', { land, close, distance })
+              : t('{land} for a neighbouring country, {close} for being {distance} away.', { land, close, distance })
+            : t('{close} for being {distance} away.', { close, distance })}</p>}
+          <p className="pixel-bonus">{rich('<0>+{bonus}</0> detective bonus, for {found} of {clues} clues', { bonus, found: found.length, clues: world.CLUES.length }, <b />)}</p>
         </div>
         <div className="reveal-body">
           <dl>
-            <div><dt><i className="key key-actual" />The city</dt><dd>{place(answer)}</dd></div>
-            <div><dt><i className="key key-guess" />Your guess</dt><dd>{place(guess)}</dd></div>
+            <div><dt>{rich('<0/>The city', {}, <i className="key key-actual" />)}</dt><dd>{place(answer)}</dd></div>
+            <div><dt>{rich('<0/>Your guess', {}, <i className="key key-guess" />)}</dt><dd>{place(guess)}</dd></div>
           </dl>
           <div className="row">
-            <button className="btn primary" ref={focusFirst} onClick={onNext}>{last ? 'See results' : 'Next city'}</button>
-            <button className="btn" onClick={onLook}>Look around</button>
+            <button className="btn primary" ref={focusFirst} onClick={onNext}>{last ? t('See results') : t('Next city')}</button>
+            <button className="btn" onClick={onLook}>{t('Look around')}</button>
           </div>
           {garments.length > 0 && (
             <section className="new-garments">
-              <h3>New for your wardrobe</h3>
+              <h3>{t('New for your wardrobe')}</h3>
               <ul>
-                {garments.map((g) => <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{g.name}</b></li>)}
+                {garments.map((g) => <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{t(g.name)}</b></li>)}
               </ul>
             </section>
           )}
           <section className="clue-list">
-            <h3>What the clues meant</h3>
-            <p className="dim">You found {found.length} of {world.CLUES.length}. All of them give a bonus of {MAX_BONUS.toLocaleString('en')}, which stays apart from your score.</p>
+            <h3>{t('What the clues meant')}</h3>
+            <p className="dim">{t('You found {found} of {clues}. All of them give a bonus of {maxBonus}, which stays apart from your score.', { found: found.length, clues: world.CLUES.length, maxBonus: MAX_BONUS })}</p>
             <ul>
               {world.CLUES.map((c) => (
                 <li key={c.id} className={found.includes(c.id) ? undefined : 'missed'}>
-                  <b>{c.name}{!found.includes(c.id) && <small> missed</small>}</b>{c.tell}
+                  <b>{c.name}{!found.includes(c.id) && <small>{t(' missed')}</small>}</b>{c.tell}
                 </li>
               ))}
             </ul>
-            <p className="dim">You could also hear {listed(heardIn(city.id))}.</p>
+            <p className="dim">{t('You could also hear {sounds}.', { sounds: listed(heardIn(city.id).map((sound) => t(sound))) })}</p>
           </section>
         </div>
       </section>
@@ -325,27 +328,27 @@ function PixelFinal({ results, countries, units, onAgain, onMenu }: FinalProps) 
       <CityResultMap rounds={results} countries={countries} />
       {celebrate && <Confetti />}
       <section className="final-panel">
-        <h1>That’s your five.</h1>
+        <h1>{t('That’s your five.')}</h1>
         <div className="score-card">
           <Logo />
           <p className="score"><CountUp to={score} ms={1100} /></p>
-          <RoundRings rounds={results.map((r) => ({ locationId: r.key, countryCorrect: r.judged.right }))} goal="city" />
-          <p>of {max.toLocaleString('en')}. {rating(score, max)}.</p>
-          <p className="pixel-bonus"><b>+{bonus.toLocaleString('en')}</b> detective bonus, for {found} of {all} clues</p>
-          <p className="mode-name">Pixel Cities</p>
+          <RoundRings rounds={results.map((r) => ({ locationId: r.key, countryCorrect: r.judged.right }))} />
+          <p>{t('of {max}. {score}.', { max, score: rating(score, max) })}</p>
+          <p className="pixel-bonus">{rich('<0>+{bonus}</0> detective bonus, for {found} of {all} clues', { bonus, found, all }, <b />)}</p>
+          <p className="mode-name">{t('Pixel Cities')}</p>
         </div>
         <ol className="breakdown">
           {results.map(({ key, answer, judged }) => (
             <li key={key}>
               <span>{answer.n}</span>
-              <span className="dim">{judged.right ? 'Right city' : formatDistance(judged.km ?? 0, units)}</span>
-              <b>{judged.total.toLocaleString('en')}</b>
+              <span className="dim">{judged.right ? t('Right city') : formatDistance(judged.km ?? 0, units)}</span>
+              <b>{judged.total.toLocaleString(LANGUAGE)}</b>
             </li>
           ))}
         </ol>
         <div className="row">
-          <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>
-          <button className="btn" onClick={onMenu}>Back</button>
+          <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>
+          <button className="btn" onClick={onMenu}>{t('Back')}</button>
         </div>
         <Report />
       </section>

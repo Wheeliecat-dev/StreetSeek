@@ -1,6 +1,7 @@
 import type { Game, GameConfig, GameData, GameLocation } from '../types/game';
-import { MODES, ROUNDS_PER_GAME, gameScore, locationsFor, modeInfo } from './gameEngine';
+import { MODES, ROUNDS_PER_GAME, gameScore, locationsFor, modeInfo, type ModeInfo } from './gameEngine';
 import { dayName } from './daily';
+import { LANGUAGE, t } from './language';
 import { MAX_ROUND_SCORE } from './scoring';
 
 /** The start of an id is enough to find a place, and keeps links short. */
@@ -43,12 +44,20 @@ const square = (score: number) => {
   return share >= 0.8 ? '🟩' : share >= 0.5 ? '🟨' : share >= 0.2 ? '🟧' : '🟥';
 };
 
+/** What a streak counts, to go after its number. */
+export const inARow = (streak: NonNullable<ModeInfo['streak']>, n: number): string => ({
+  country: t('{n|country|countries} in a row', { n }),
+  continent: t('{n|continent|continents} in a row', { n }),
+  distance: t('{n|street|streets} in a row', { n }),
+})[streak];
+
 /** The result without the answers, so it is safe to post. The link is separate. */
-export function shareText(game: Game, modeName: string, streakUnit: string): string {
+export function shareText(game: Game, modeName: string): string {
   const score = gameScore(game);
-  const result = modeInfo(game.config.mode).streak
-    ? `${score} ${streakUnit} in a row`
-    : `${score.toLocaleString('en')} of ${MAX_SCORE.toLocaleString('en')}\n${game.rounds.map((r) => square(r.score ?? 0)).join('')}`;
-  const title = game.daily ? `daily challenge, ${dayName(game.daily)}` : modeName;
-  return `StreetSeek: ${title}\n${result}\nCan you beat me on the same places?`;
+  const { streak } = modeInfo(game.config.mode);
+  const result = streak
+    ? `${score.toLocaleString(LANGUAGE)} ${inARow(streak, score)}`
+    : `${t('{value} of {goal}', { value: score, goal: MAX_SCORE })}\n${game.rounds.map((r) => square(r.score ?? 0)).join('')}`;
+  const title = game.daily ? t('daily challenge, {daily}', { daily: dayName(game.daily) }) : modeName;
+  return t('StreetSeek: {title}\n{result}\nCan you beat me on the same places?', { title, result });
 }

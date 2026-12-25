@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { placeName } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { playableCountries } from '../lib/gameEngine';
+import { t } from '../lib/language';
 import { draw } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import type { GameData, GameLocation } from '../types/game';
@@ -76,7 +77,7 @@ export function SamePage({ data }: { data: GameData }) {
   };
 
   return (
-    <Page title="Same country, or not?">
+    <Page title={t('Same country, or not?')}>
       {verdict === false && record && <Confetti />}
       <div className="same-views">
         {pair.map((l) => (
@@ -96,27 +97,27 @@ export function SamePage({ data }: { data: GameData }) {
       <div className="same-answer" aria-live="polite">
         {failed ? (
           <>
-            <p role="alert">These streets did not load. Wait a moment, then try again.</p>
-            <button className="btn primary" onClick={() => { setSwaps(0); show(drawPair(data, codes)); }}>Try again</button>
+            <p role="alert">{t('These streets did not load. Wait a moment, then try again.')}</p>
+            <button className="btn primary" onClick={() => { setSwaps(0); show(drawPair(data, codes)); }}>{t('Try again')}</button>
           </>
         ) : verdict === null ? (
           <>
-            <p className="dim">{streak} in a row{best > 0 && `, your best is ${best}`}</p>
+            <p className="dim">{t('{streak} in a row{best}', { streak, best: best > 0 && t(', your best is {best}', { best }) })}</p>
             <div className="row">
-              <button className="btn primary" data-sound="none" disabled={!loaded} onClick={() => answer(true)}>Same country</button>
-              <button className="btn light" data-sound="none" disabled={!loaded} onClick={() => answer(false)}>Different countries</button>
+              <button className="btn primary" data-sound="none" disabled={!loaded} onClick={() => answer(true)}>{t('Same country')}</button>
+              <button className="btn light" data-sound="none" disabled={!loaded} onClick={() => answer(false)}>{t('Different countries')}</button>
             </div>
           </>
         ) : (
           <>
-            <h2>{verdict ? 'Right.' : `Wrong, they are ${same ? 'in the same country' : 'in different countries'}.`}</h2>
-            <p>{verdict ? `That makes ${streak} in a row.` : `You had ${streak} in a row.`}</p>
-            {!verdict && (record ? <p className="mode-name"><mark>New personal best</mark></p> : best > 0 && <p>Your best is {best}.</p>)}
-            <button className="btn primary" autoFocus onClick={next}>{verdict ? 'Next pair' : 'Play again'}</button>
+            <h2>{verdict ? t('Right.') : t('Wrong, they are {word}.', { word: same ? t('in the same country') : t('in different countries') })}</h2>
+            <p>{verdict ? t('That makes {streak} in a row.', { streak }) : t('You had {streak} in a row.', { streak })}</p>
+            {!verdict && (record ? <p className="mode-name"><mark>{t('New personal best')}</mark></p> : best > 0 && <p>{t('Your best is {best}.', { best })}</p>)}
+            <button className="btn primary" autoFocus onClick={next}>{verdict ? t('Next pair') : t('Play again')}</button>
           </>
         )}
       </div>
-      <p className="dim challenge-note">Drag to look around, and scroll or pinch to zoom. The arrow keys turn both views at once. This game does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('Drag to look around, and scroll or pinch to zoom. The arrow keys turn both views at once. This game does not count for statistics or badges.')}</p>
     </Page>
   );
 }

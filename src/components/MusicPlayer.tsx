@@ -1,3 +1,4 @@
+import { t } from '../lib/language';
 import { nextTune, useTuneName } from '../lib/music';
 import { play, setMuted, setSoundOn, useGameSounds, useMuted } from '../lib/sound';
 import { SpeakerIcon } from './SoundButton';
@@ -13,19 +14,19 @@ export function MusicPlayer({ on, onChange }: { on: boolean; onChange: (on: bool
   /** Lets the player hear that it is on. */
   const click = (audible: boolean) => { if (audible) play('click'); };
   return (
-    <div className="music-player" role="group" aria-label="Music and sounds">
-      <span className={on && !muted ? 'playing' : undefined} title={on ? name : undefined}>{muted ? 'Muted' : on ? name : 'Music off'}</span>
-      <button type="button" className="round-btn" disabled={!on || muted} aria-label="Next tune" title="Next tune" onClick={nextTune}>
+    <div className="music-player" role="group" aria-label={t('Music and sounds')}>
+      <span className={on && !muted ? 'playing' : undefined} title={on ? name : undefined}>{muted ? t('Muted') : on ? name : t('Music off')}</span>
+      <button type="button" className="round-btn" disabled={!on || muted} aria-label={t('Next tune')} title={t('Next tune')} onClick={nextTune}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M6 6v12l9-6ZM18.5 6v12" /></svg>
       </button>
-      <button type="button" className="round-btn" data-off={on ? undefined : ''} aria-pressed={on} aria-label="Music" title={on ? 'Turn music off' : 'Turn music on'} onClick={() => onChange(!on)}>
+      <button type="button" className="round-btn" data-off={on ? undefined : ''} aria-pressed={on} aria-label={t('Music')} title={on ? t('Turn music off') : t('Turn music on')} onClick={() => onChange(!on)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path className="line" d={`M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0${on ? '' : SLASH}`} />
         </svg>
       </button>
       <button
         type="button" className="round-btn" data-sound="none" data-off={sounds ? undefined : ''} aria-pressed={sounds}
-        aria-label="Game sounds" title={sounds ? 'Turn game sounds off' : 'Turn game sounds on'}
+        aria-label={t('Game sounds')} title={sounds ? t('Turn game sounds off') : t('Turn game sounds on')}
         onClick={() => { setSoundOn(!sounds); click(!sounds); }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -34,7 +35,7 @@ export function MusicPlayer({ on, onChange }: { on: boolean; onChange: (on: bool
       </button>
       <button
         type="button" className="round-btn" data-sound="none" data-off={muted ? '' : undefined} aria-pressed={muted}
-        aria-label="Mute" title={muted ? 'Unmute' : 'Mute everything'}
+        aria-label={t('Mute')} title={muted ? t('Unmute') : t('Mute everything')}
         onClick={() => { setMuted(!muted); click(muted); }}
       >
         <SpeakerIcon on={!muted} />

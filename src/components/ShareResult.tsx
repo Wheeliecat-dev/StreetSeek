@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../lib/language';
 import { tally } from '../lib/tally';
 
 /** Opens the share sheet on phones and copies to the clipboard elsewhere. */
@@ -21,13 +22,13 @@ export function ShareResult({ text, url }: { text: string; url: string }) {
 
   return (
     <div className="share">
-      <button className="btn" onClick={() => void share()}>Challenge a friend</button>
+      <button className="btn" onClick={() => void share()}>{t('Challenge a friend')}</button>
       <p className="dim" role="status">
-        {state === 'copied' ? 'Copied. Paste it in a chat.'
-          : state === 'failed' ? 'Copying is blocked here. Copy this text yourself:'
-            : 'Share your result with a link to the same places.'}
+        {state === 'copied' ? t('Copied. Paste it in a chat.')
+          : state === 'failed' ? t('Copying is blocked here. Copy this text yourself:')
+            : t('Share your result with a link to the same places.')}
       </p>
-      {state === 'failed' && <textarea readOnly rows={5} aria-label="Your result" value={message} onFocus={(e) => e.target.select()} />}
+      {state === 'failed' && <textarea readOnly rows={5} aria-label={t('Your result')} value={message} onFocus={(e) => e.target.select()} />}
     </div>
   );
 }

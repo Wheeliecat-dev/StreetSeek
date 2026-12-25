@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameRecord } from '../types/game';
 import type { Unlock } from './achievements';
+import { t } from './language';
 import { SHOWCASE_LIMIT, type Player, type Profile } from './player';
 import { askGoogle, finishGoogle } from './google';
 import { dropBatch, takeBatch, type PixelProgress } from './pixelProgress';
@@ -54,7 +55,7 @@ export interface Account {
 
 const fetchPlayer = async (): Promise<Player> => {
   const p = await rpc<Omit<Player, 'profile'> & { profile: ServerProfile } | null>('my_player');
-  if (!p) throw new Error('This account has no profile');
+  if (!p) throw new Error(t('This account has no profile'));
   return { ...p, profile: toProfile(p.profile) };
 };
 
@@ -141,7 +142,7 @@ export function useAccount(): Account {
       const row = Object.fromEntries(
         Object.entries(changes).map(([k, v]) => [COLUMNS[k as keyof typeof COLUMNS], v]));
       const { error } = await (await supabase()).from('profiles').update(row).eq('id', user!.id);
-      if (error?.code === '23505') throw new Error('That username is taken');
+      if (error?.code === '23505') throw new Error(t('That username is taken'));
       if (error) throw new Error(error.message);
       setPlayer((p) => p && { ...p, profile: { ...p.profile!, ...changes } });
     },
@@ -182,17 +183,17 @@ export const signIn = {
       email, password, options: { emailRedirectTo: home() },
     });
     if (error) throw new Error(error.message);
-    return data.session ? '' : 'Check your inbox and follow the link to confirm your address.';
+    return data.session ? '' : t('Check your inbox and follow the link to confirm your address.');
   },
   link: async (email: string) => {
     const { error } = await (await supabase()).auth.signInWithOtp({ email, options: { emailRedirectTo: home() } });
     if (error) throw new Error(error.message);
-    return 'Check your inbox for a sign-in link.';
+    return t('Check your inbox for a sign-in link.');
   },
   forgot: async (email: string) => {
     const { error } = await (await supabase()).auth.resetPasswordForEmail(email, { redirectTo: home() });
     if (error) throw new Error(error.message);
-    return 'If this address has an account, a reset link is on its way.';
+    return t('If this address has an account, a reset link is on its way.');
   },
   google: async () => {
     await askGoogle();

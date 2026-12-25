@@ -3,6 +3,7 @@ import type { Unlock } from './achievements';
 import {
   addRound, createGame, currentRound, isLastRound, locationsFor, newRound, pickLocation, replaceRound, scoreGuess,
 } from './gameEngine';
+import { t } from './language';
 import { loadRecent, rememberLocation } from './storage';
 
 export interface Submitted {
@@ -49,7 +50,7 @@ export class LocalSession implements GameSession {
 
   async start(config: GameConfig) {
     const first = this.pick(config, [], this.fixed[0]);
-    if (!first) throw new Error('There are no playable places for this mode');
+    if (!first) throw new Error(t('There are no playable places for this mode'));
     return createGame(config, first);
   }
 

@@ -4,6 +4,7 @@ import { capitalsOf } from '../lib/capitals';
 import { cluesAbout } from '../lib/clues';
 import { bestRival, type DuelRound, type Quiz, type Result } from '../lib/duel';
 import { formatDistance, placeName } from '../lib/format';
+import { LANGUAGE, t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { states } from '../lib/quizzes';
@@ -14,7 +15,7 @@ import { NameForm } from './NameForm';
 import { notANeighbour } from './NeighboursPage';
 import { Outline } from './OutlinePage';
 import { lightUp, QuizMap } from './QuizMap';
-import { cornersOfRoute, notAStop, routeColors, several } from './RoutePage';
+import { cornersOfRoute, notAStop, onRoute, routeColors } from './RoutePage';
 import { HeatMap, Tries, TryHint, tryOf, type Try } from './WarmerPage';
 import { Clues } from './WhoPage';
 
@@ -91,7 +92,9 @@ function NameQuestion({ quiz, round, countries, seconds, left, open, onAnswer, o
   return (
     <Sides look={look} title={quiz.title}>
       {quiz.id === 'whoami' && (
-        <p>{given < clues.length ? `Next clue in ${Math.ceil(given * every - (seconds - (left ?? seconds)))} seconds.` : 'That was the last clue.'} You have one answer.</p>
+        <p>{given < clues.length
+          ? t('Next clue in {given} {given|second|seconds}. You have one answer.', { given: Math.ceil(given * every - (seconds - (left ?? seconds))) })
+          : t('That was the last clue. You have one answer.')}</p>
       )}
       <NameForm countries={countries} pool={pool} disabled={!open} onAnswer={name} onTyping={setTyped} />
     </Sides>
@@ -111,11 +114,11 @@ function CapitalQuestion({ round, countries, left, open, onAnswer }: QuestionPro
   };
   return (
     <Sides
-      title={capital.city}
-      look={<QuizMap countries={countries} pin={pin} onPin={open ? place : undefined} label="Map of the world without names. Click to place your pin." />}
+      title={t(capital.city)}
+      look={<QuizMap countries={countries} pin={pin} onPin={open ? place : undefined} label={t('Map of the world without names. Click to place your pin.')} />}
     >
-      <p>{pin ? 'You can still move your pin.' : 'Click the map to place your pin. Zoom in to be more exact.'}</p>
-      <button className="btn primary" data-sound="lock" disabled={!pin || !open} onClick={lock}>{pin ? 'Lock in guess' : 'Mark the map'}</button>
+      <p>{pin ? t('You can still move your pin.') : t('Click the map to place your pin. Zoom in to be more exact.')}</p>
+      <button className="btn primary" data-sound="lock" disabled={!pin || !open} onClick={lock}>{pin ? t('Lock in guess') : t('Mark the map')}</button>
     </Sides>
   );
 }
@@ -139,7 +142,7 @@ function NameMore({ countries, open, said, skip, onName, onDone }: {
   );
 }
 
-const codesOf = (tries: Try[]) => tries.map((t) => t.country.code);
+const codesOf = (tries: Try[]) => tries.map((x) => x.country.code);
 
 function HiddenQuestion({ round, countries, units, left, open, quiz, onAnswer }: QuestionProps) {
   const secret = countries.get(round.locationId)!;
@@ -156,16 +159,16 @@ function HiddenQuestion({ round, countries, units, left, open, quiz, onAnswer }:
       setFound(true);
       return send([...codesOf(tries), secret.code]);
     }
-    if (tries.some((t) => t.country === country)) return setSaid(`You already tried ${country.name}.`);
+    if (tries.some((x) => x.country === country)) return setSaid(t('You already tried {country}.', { country: country.name }));
     play('pin');
     setSaid('');
     setTries([...tries, tryOf(country, secret)]);
   };
   return (
-    <Sides title={found ? `Yes, ${secret.name}.` : quiz.title} look={<HeatMap countries={countries} tries={tries} secret={found ? secret : undefined} units={units} />}>
+    <Sides title={found ? t('Yes, {secret}.', { secret: secret.name }) : quiz.title} look={<HeatMap countries={countries} tries={tries} secret={found ? secret : undefined} units={units} />}>
       <NameMore
-        countries={countries} open={open} skip="Give up" onName={guess} onDone={() => send(codesOf(tries))}
-        said={found ? `Found at guess ${tries.length + 1}.` : said || (last ? <TryHint last={last} /> : 'Start with any country.')}
+        countries={countries} open={open} skip={t('Give up')} onName={guess} onDone={() => send(codesOf(tries))}
+        said={found ? t('Found at guess {tries}.', { tries: tries.length + 1 }) : said || (last ? <TryHint last={last} /> : t('Start with any country.'))}
       />
       <Tries tries={tries} units={units} />
     </Sides>
@@ -189,15 +192,15 @@ function NeighbourQuestion({ round, countries, left, open, onAnswer }: QuestionP
     if (refusal) return setSaid(refusal);
     const next = [...found, guess.code];
     setFound(next);
-    setSaid(`Yes, ${guess.name}.`);
+    setSaid(t('Yes, {guess}.', { guess: guess.name }));
     if (next.length < total) return play('pin');
     play('good');
     send(next);
   };
   return (
-    <Sides title={country.name} look={<QuizMap countries={countries} marks={marks} view={view} label={`Map with ${country.name} lit up`} />}>
-      <p>{found.length} of {total} neighbours found</p>
-      <NameMore countries={countries} open={open} said={said} skip="Hand in" onName={name} onDone={() => send(found)} />
+    <Sides title={country.name} look={<QuizMap countries={countries} marks={marks} view={view} label={t('Map with {country} lit up', { country: country.name })} />}>
+      <p>{t('{found} of {total} neighbours found', { found: found.length, total })}</p>
+      <NameMore countries={countries} open={open} said={said} skip={t('Hand in')} onName={name} onDone={() => send(found)} />
       {found.length > 0 && <p className="dim">{namesOf(found, countries)}</p>}
     </Sides>
   );
@@ -212,7 +215,7 @@ function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps
 
   const marks = useMemo(() => lightUp(countries, routeColors(route, named)), [countries, route, named]);
   const view = useMemo(() => cornersOfRoute(route, countries), [route, countries]);
-  const title = `${namesOf([route.from], countries)} to ${namesOf([route.to], countries)}`;
+  const ends = { from: namesOf([route.from], countries), to: namesOf([route.to], countries) };
   const name = (guess: Country) => {
     const refusal = notAStop(guess, route, named);
     if (refusal) return setSaid(refusal);
@@ -220,17 +223,17 @@ function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps
     setNamed(next);
     if (isLinked(route.from, route.to, next)) {
       play('good');
-      setSaid('You are there.');
+      setSaid(t('You are there.'));
       return send(next);
     }
     play('pin');
-    setSaid(`${guess.name} is ${route.shortest.has(guess.code) ? '' : 'not '}on a shortest route.`);
+    setSaid(onRoute(guess, route));
   };
   return (
-    <Sides title={title} look={<QuizMap countries={countries} marks={marks} view={view} label={`Map with ${title.replace(' to ', ' and ')} lit up`} />}>
-      <p>Name the countries between them. The shortest route has {several(route.between, 'country', 'countries')}.</p>
-      <NameMore countries={countries} open={open} said={said} skip="Give up" onName={name} onDone={() => send(named)} />
-      {named.length > 0 && <p className="dim">Named so far: {namesOf(named, countries)}</p>}
+    <Sides title={t('{from} to {to}', ends)} look={<QuizMap countries={countries} marks={marks} view={view} label={t('Map with {from} and {to} lit up', ends)} />}>
+      <p>{t('Name the countries between them. The shortest route has {between} {between|country|countries}.', { between: route.between })}</p>
+      <NameMore countries={countries} open={open} said={said} skip={t('Give up')} onName={name} onDone={() => send(named)} />
+      {named.length > 0 && <p className="dim">{t('Named so far: {named}', { named: namesOf(named, countries) })}</p>}
     </Sides>
   );
 }
@@ -239,32 +242,33 @@ function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps
 export function placeOf(round: DuelRound, quiz: Quiz | null, countries: Map<string, Country>): string {
   const { country, place } = round.location!;
   if (quiz?.id === 'capitals' || quiz?.id === 'pixel') return `${place}, ${namesOf([country], countries)}`;
-  if (quiz?.id === 'route') return `${namesOf([country], countries)} to ${namesOf([round.to!], countries)}`;
+  if (quiz?.id === 'route') return t('{from} to {to}', { from: namesOf([country], countries), to: namesOf([round.to!], countries) });
   return placeName(round.location!, countries);
 }
 
 /** What one player did in a finished round, in a few words. Capitals are about distance instead. */
 export function describe(quiz: Quiz, round: DuelRound, result: Result | null, countries: Map<string, Country>, units: Settings['units']): string {
   if (quiz.id === 'pixel') {
-    return !result?.named ? 'No guess' : result.correct ? 'Right city' : `${result.named}, ${formatDistance(result.km ?? 0, units)} off`;
+    return !result?.named ? t('No guess') : result.correct ? t('Right city') : t('{city}, {distance} off', { city: result.named, distance: formatDistance(result.km ?? 0, units) });
   }
   const list = result?.list ?? [];
   const { country } = round.location!;
-  const after = `after ${((result?.ms ?? 0) / 1000).toFixed(1)} seconds`;
+  const seconds = ((result?.ms ?? 0) / 1000).toLocaleString(LANGUAGE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const after = t('after {seconds} seconds', { seconds });
   if (quiz.id === 'neighbours') {
     const all = neighboursOf(country);
     const found = list.filter((c) => all.has(c)).length;
-    return found === all.size ? `All ${found}, ${after}` : `${found} of ${all.size} named`;
+    return found === all.size ? t('All {found}, {after}', { found, after }) : t('{found} of {total} named', { found, total: all.size });
   }
   if (quiz.id === 'route') {
-    if (!result?.correct) return 'Did not get there';
+    if (!result?.correct) return t('Did not get there');
     const extra = list.length - routeBetween(country, round.to!)!.between;
-    return `${extra ? `${several(extra, 'country', 'countries')} more than needed` : 'Shortest route'}, ${after}`;
+    return `${extra ? t('{extra} {extra|country|countries} more than needed', { extra }) : t('Shortest route')}, ${after}`;
   }
   if (quiz.id === 'warmer' && list.length) {
-    return result?.correct ? `Found at guess ${list.length}, ${after}` : `Not found in ${several(list.length, 'guess', 'guesses')}`;
+    return result?.correct ? t('Found at guess {list}, {after}', { list: list.length, after }) : t('Not found in {list} {list|guess|guesses}', { list: list.length });
   }
-  return result?.named ? `${namesOf([result.named], countries)} ${after}` : 'No answer';
+  return result?.named ? t('{country} {after}', { country: namesOf([result.named], countries), after }) : t('No answer');
 }
 
 interface AnswerProps {
@@ -317,10 +321,10 @@ function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound
   }, [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div>
-      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries you all named" />
+      <QuizMap countries={countries} marks={marks} view={view} label={t('Map of the countries you all named')} />
       <Key colors={[
-        [COLORS.caught, opponent ? 'Both of you' : 'You and others'], [COLORS.guess, 'Only you'], [COLORS.rival, `Only ${opponent ?? 'others'}`],
-        ...(missed ? [[COLORS.line, opponent ? 'Neither of you' : 'Nobody'] as [string, string]] : []),
+        [COLORS.caught, opponent ? t('Both of you') : t('You and others')], [COLORS.guess, t('Only you')], [COLORS.rival, opponent ? t('Only {opponent}', { opponent }) : t('Only others')],
+        ...(missed ? [[COLORS.line, opponent ? t('Neither of you') : t('Nobody')] as [string, string]] : []),
       ]} />
     </div>
   );
@@ -349,8 +353,8 @@ export function QuizAnswers({ quiz, rounds, countries, opponent }: AnswerProps &
   }
   return (
     <div className="duel-map">
-      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries in this match" />
-      <Key colors={[[COLORS.guess, opponent ? 'You did better' : 'You did best'], [COLORS.rival, `${opponent ?? 'Somebody else'} did better`], [COLORS.actual, 'Even']]} />
+      <QuizMap countries={countries} marks={marks} view={view} label={t('Map of the countries in this match')} />
+      <Key colors={[[COLORS.guess, opponent ? t('You did better') : t('You did best')], [COLORS.rival, opponent ? t('{opponent} did better', { opponent }) : t('Somebody else did better')], [COLORS.actual, t('Even')]]} />
     </div>
   );
 }

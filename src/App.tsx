@@ -39,6 +39,7 @@ import { loadGameData, loadVideoPlaces } from './lib/data';
 import { FriendsContext, takeInvitation, useFriends } from './lib/friends';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { HOME, landingFor } from './lib/landing';
+import { LANGUAGE, rich, t } from './lib/language';
 import { useMenuMusic } from './lib/music';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
@@ -71,9 +72,9 @@ export default function App() {
   if (error) {
     return (
       <div className="message">
-        <h2>StreetSeek could not start</h2>
+        <h2>{t('StreetSeek could not start')}</h2>
         <p>{error}</p>
-        <button className="btn primary" onClick={() => location.reload()}>Reload</button>
+        <button className="btn primary" onClick={() => location.reload()}>{t('Reload')}</button>
         <Report />
       </div>
     );
@@ -86,7 +87,7 @@ export default function App() {
 function Main({ data }: { data: GameData }) {
   const route = useRoute();
   const landing = landingFor(route);
-  useEffect(() => { document.title = (landing ?? HOME).title; }, [landing]);
+  useEffect(() => { document.title = landing && LANGUAGE !== 'en' ? `${t(landing.name)} | StreetSeek` : t((landing ?? HOME).title); }, [landing]);
   useEffect(tallySource, []);
   useEffect(() => tally('view', route[0] || 'home'), [route[0]]);
   const [settings, setSettings] = useState(loadSettings);
@@ -196,7 +197,7 @@ function Main({ data }: { data: GameData }) {
       if (!mine) tally('start', 'daily');
       return;
     }
-    if (!places) throw new Error('Reload the page to play as a guest.');
+    if (!places) throw new Error(t('Reload the page to play as a guest.'));
     const today = await dailyPlaces(places, data);
     const chosen = new LocalSession(today.from, today.places);
     setSession(chosen);
@@ -250,7 +251,7 @@ function Main({ data }: { data: GameData }) {
     // Badges the guest already saw are not news.
     const seen = new Set(guest.unlocks.map((u) => `${u.id}:${u.tier}`));
     setToasts(unlocked.filter((u) => !seen.has(`${u.id}:${u.tier}`)));
-    return `Moved ${added} ${added === 1 ? 'game' : 'games'} to your account.`;
+    return t('Moved {added} {added|game|games} to your account.', { added });
   };
 
   /** The server awarded badges during the duel. Show the ones that are new. */
@@ -314,7 +315,7 @@ function Main({ data }: { data: GameData }) {
     }
     if (route[0] === 'pixel-cities') {
       return (
-        <Suspense fallback={<div className="loader" role="status"><i />Loading Pixel Cities</div>}>
+        <Suspense fallback={<div className="loader" role="status">{rich('<0/>Loading Pixel Cities', {}, <i />)}</div>}>
           <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} progress={pixel} signedIn={Boolean(profile)} onProgress={checkPixel} />
         </Suspense>
       );
@@ -415,8 +416,8 @@ function Main({ data }: { data: GameData }) {
       <CrashScreen key={where} where={where}><FriendsContext value={friends}>{screen()}</FriendsContext></CrashScreen>
       {problem && (
         <div className="toast" role="alert">
-          <div><h3>That did not work</h3><p>{problem}</p></div>
-          <button className="toast-close" onClick={() => setProblem('')} aria-label="Dismiss">&times;</button>
+          <div><h3>{t('That did not work')}</h3><p>{problem}</p></div>
+          <button className="toast-close" onClick={() => setProblem('')} aria-label={t('Dismiss')}>&times;</button>
         </div>
       )}
       {!problem && watching && toasts.length === 0 && <InviteToast friends={friends} />}

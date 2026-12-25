@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { readCharacter } from '../lib/character';
 import type { Friend } from '../lib/friends';
+import { LANGUAGE, t } from '../lib/language';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country } from '../types/game';
@@ -35,31 +36,31 @@ export function FriendCard({ friend, countries, onClose }: { friend: Friend; cou
   }, [onClose]);
 
   const stats = found && found !== 'loading' ? found.stats : null;
-  const whole = (n: number | null | undefined) => (stats ? n == null ? 'None yet' : Math.round(n).toLocaleString('en') : '…');
+  const whole = (n: number | null | undefined) => (stats ? n == null ? t('None yet') : Math.round(n).toLocaleString(LANGUAGE) : '…');
   const nameOf = (code: string) => countries.get(code)?.name ?? code;
 
   return (
     <aside className="friend-card" aria-label={username}>
-      <button ref={close} className="toast-close" onClick={onClose} aria-label="Close">&times;</button>
+      <button ref={close} className="toast-close" onClick={onClose} aria-label={t('Close')}>&times;</button>
       <header>
         <CharacterArt character={readCharacter(friend.character)} />
         <div>
           <h2>{username}</h2>
-          <p>Level {levelOf(xp).level}{country && `, ${nameOf(country)}`}</p>
+          <p>{t('Level {level}{country}', { level: levelOf(xp).level, country: country && `, ${nameOf(country)}` })}</p>
         </div>
       </header>
-      {found === null ? <p className="form-error">The statistics could not be loaded.</p> : (
+      {found === null ? <p className="form-error">{t('The statistics could not be loaded.')}</p> : (
         <dl className="figures">
-          <div><dt>Games</dt><dd>{whole(stats?.games)}</dd></div>
-          <div><dt>Best game</dt><dd>{whole(stats?.bestGame)}</dd></div>
-          <div><dt>Average street</dt><dd>{whole(stats?.averageRound)}</dd></div>
-          <div><dt>Best streak</dt><dd>{whole(stats?.bestStreak)}</dd></div>
-          <div><dt>Badges</dt><dd>{found === 'loading' ? '…' : new Set(found.unlocks.map((u) => u.id)).size}</dd></div>
-          <div><dt>Your duels</dt><dd>{won + lost ? `${won} won, ${lost} lost` : 'None yet'}</dd></div>
+          <div><dt>{t('Games')}</dt><dd>{whole(stats?.games)}</dd></div>
+          <div><dt>{t('Best game')}</dt><dd>{whole(stats?.bestGame)}</dd></div>
+          <div><dt>{t('Average street')}</dt><dd>{whole(stats?.averageRound)}</dd></div>
+          <div><dt>{t('Best streak')}</dt><dd>{whole(stats?.bestStreak)}</dd></div>
+          <div><dt>{t('Badges')}</dt><dd>{found === 'loading' ? '…' : new Set(found.unlocks.map((u) => u.id)).size}</dd></div>
+          <div><dt>{t('Your duels')}</dt><dd>{won + lost ? t('{won} won, {lost} lost', { won, lost }) : t('None yet')}</dd></div>
         </dl>
       )}
-      <a className="btn primary" href={`#/invite/${username}`}>Invite to a room</a>
-      <a className="btn" href={`#/u/${username}`}>Full profile</a>
+      <a className="btn primary" href={`#/invite/${username}`}>{t('Invite to a room')}</a>
+      <a className="btn" href={`#/u/${username}`}>{t('Full profile')}</a>
     </aside>
   );
 }

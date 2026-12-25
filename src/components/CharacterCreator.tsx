@@ -3,6 +3,7 @@ import type { Account } from '../lib/account';
 import {
   CLOTHES_COLOURS, HAIR_COLOURS, PARTS, randomCharacter, readCharacter, SKINS, writeCharacter, type Character, type Part,
 } from '../lib/character';
+import { rich, t } from '../lib/language';
 import { loadPixel } from '../lib/pixelProgress';
 import type { Profile } from '../lib/player';
 import { earnedGarments, garmentOf, howToEarn, placeOf } from '../lib/wardrobe';
@@ -12,16 +13,16 @@ import { FIXED_COLOURS } from './Costumes';
 import { CountrySelect } from './CountrySelect';
 
 const TABS: { name: string; parts: Part[] }[] = [
-  { name: 'Skin', parts: ['skin'] },
-  { name: 'Hair', parts: ['hair', 'hairColour'] },
-  { name: 'Face', parts: ['face'] },
-  { name: 'Clothes', parts: ['clothes', 'clothesColour'] },
-  { name: 'Hat', parts: ['hat'] },
-  { name: 'Glasses', parts: ['glasses'] },
+  { name: t('Skin'), parts: ['skin'] },
+  { name: t('Hair'), parts: ['hair', 'hairColour'] },
+  { name: t('Face'), parts: ['face'] },
+  { name: t('Clothes'), parts: ['clothes', 'clothesColour'] },
+  { name: t('Hat'), parts: ['hat'] },
+  { name: t('Glasses'), parts: ['glasses'] },
 ];
 const LABELS: Record<Part, string> = {
-  skin: 'Skin', hair: 'Hair', hairColour: 'Hair colour', face: 'Face',
-  clothes: 'Clothes', clothesColour: 'Clothes colour', hat: 'Hat', glasses: 'Glasses',
+  skin: t('Skin'), hair: t('Hair'), hairColour: t('Hair colour'), face: t('Face'),
+  clothes: t('Clothes'), clothesColour: t('Clothes colour'), hat: t('Hat'), glasses: t('Glasses'),
 };
 const SWATCHES: Partial<Record<Part, string[]>> = { skin: SKINS, hairColour: HAIR_COLOURS, clothesColour: CLOTHES_COLOURS };
 
@@ -58,27 +59,27 @@ export function CharacterCreator({ profile, account, countries, onClose }: Props
   };
 
   return (
-    <section className="card creator" aria-label="Your character">
+    <section className="card creator" aria-label={t('Your character')}>
       <div className="creator-stage">
         {/* A new key replays the little jump on every change. */}
-        <div key={writeCharacter(character)}><CharacterArt character={character} label="Your character" /></div>
-        <button type="button" className="btn" onClick={() => setCharacter(randomCharacter(allowed))}>Surprise me</button>
+        <div key={writeCharacter(character)}><CharacterArt character={character} label={t('Your character')} /></div>
+        <button type="button" className="btn" onClick={() => setCharacter(randomCharacter(allowed))}>{t('Surprise me')}</button>
       </div>
       <div className="creator-options">
-        <div className="creator-tabs" role="group" aria-label="Part to change">
-          {TABS.map((t) => <button type="button" key={t.name} aria-pressed={t === tab} onClick={() => setTab(t)}>{t.name}</button>)}
+        <div className="creator-tabs" role="group" aria-label={t('Part to change')}>
+          {TABS.map((to) => <button type="button" key={to.name} aria-pressed={to === tab} onClick={() => setTab(to)}>{to.name}</button>)}
         </div>
         {tab.parts.filter((part) => part !== 'clothesColour' || !FIXED_COLOURS.has(PARTS.clothes[character.clothes])).map((part) => (
           <fieldset key={part} className={SWATCHES[part] ? 'colours' : 'looks'}>
             <legend>{LABELS[part]}</legend>
             {/* What can be worn comes first. */}
-            {PARTS[part].map((name, i) => ({ name, i, locked: !allowed(part, i) })).toSorted((a, b) => Number(a.locked) - Number(b.locked)).map(({ name, i, locked }) => {
+            {PARTS[part].map((name, i) => ({ name: t(name), i, locked: !allowed(part, i) })).toSorted((a, b) => Number(a.locked) - Number(b.locked)).map(({ name, i, locked }) => {
               const garment = garmentOf(part, i);
               const how = locked && garment ? howToEarn(garment, countries) : '';
               return (
                 <label key={name} className={locked ? 'locked' : undefined} title={how ? `${name}: ${how}` : name} style={SWATCHES[part] && { background: SWATCHES[part][i] }}>
                   <input
-                    type="radio" name={part} aria-label={how ? `${name}, locked: ${how}` : name}
+                    type="radio" name={part} aria-label={how ? t('{name}, locked: {how}', { name, how }) : name}
                     disabled={locked} checked={character[part] === i} onChange={() => setCharacter({ ...character, [part]: i })}
                   />
                   {!SWATCHES[part] && <CharacterArt character={{ ...character, ...(part === 'hair' && { hat: 0 }), [part]: i }} head={part !== 'clothes'} />}
@@ -89,15 +90,15 @@ export function CharacterCreator({ profile, account, countries, onClose }: Props
           </fieldset>
         ))}
         {tab.parts.some((part) => part === 'clothes' || part === 'hat') && (
-          <p className="dim">Earn the faded ones by guessing their place right in <a href="#/pixel-cities">Pixel Cities</a>.</p>
+          <p className="dim">{rich('Earn the faded ones by guessing their place right in <0>Pixel Cities</0>.', {}, <a href="#/pixel-cities" />)}</p>
         )}
       </div>
       <div className="creator-foot">
-        <CountrySelect label="Home country, where your character stands on the globe" countries={countries} value={country} onChange={setCountry} />
+        <CountrySelect label={t('Home country, where your character stands on the globe')} countries={countries} value={country} onChange={setCountry} />
         {problem && <p className="form-error" role="alert">{problem}</p>}
         <div className="row">
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>Save character</button>
-          <button type="button" className="btn quiet" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>{t('Save character')}</button>
+          <button type="button" className="btn quiet" onClick={onClose}>{t('Cancel')}</button>
         </div>
       </div>
     </section>

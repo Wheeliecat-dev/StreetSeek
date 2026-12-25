@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { LANGUAGE, t } from '../lib/language';
 import type { AreaStats } from '../lib/statistics';
 import type { Country } from '../types/game';
 
@@ -16,9 +17,9 @@ export function step(area: AreaStats, shade: Shade): number | null {
 }
 
 export const LEGEND: Record<Shade, string[]> = {
-  average: ['Under 1,000', '1,000', '2,000', '3,000', '4,000 and up'],
-  accuracy: ['Under 20%', '20%', '40%', '60%', '80% and up'],
-  rounds: ['1', '2', '5', '10', '25 and up'],
+  average: [t('Under {n}', { n: 1000 }), ...[1000, 2000, 3000].map((n) => n.toLocaleString(LANGUAGE)), t('{n} and up', { n: 4000 })],
+  accuracy: [t('Under {n}', { n: '20%' }), '20%', '40%', '60%', t('{n} and up', { n: '80%' })],
+  rounds: ['1', '2', '5', '10', t('{n} and up', { n: 25 })],
 };
 
 interface Props {
@@ -45,7 +46,7 @@ export function CoverageMap({ areas, shade, countries, describe }: Props) {
         style: { color: '#2b1853', weight: 1, fillColor: level === null ? LAND : RAMP[level], fillOpacity: 1 },
       }).addTo(map);
       const text = document.createElement('span');
-      text.textContent = area ? `${name}: ${describe(area)}` : `${name}: not played`;
+      text.textContent = area ? `${name}: ${describe(area)}` : t('{name}: not played', { name });
       layer.bindTooltip(text, { sticky: true });
     }
     const observer = new ResizeObserver(() => map.invalidateSize());

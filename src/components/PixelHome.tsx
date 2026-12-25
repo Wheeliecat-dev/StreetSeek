@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { Unlock } from '../lib/achievements';
 import { readCharacter } from '../lib/character';
+import { LANGUAGE, rich, t } from '../lib/language';
 import { PIXEL_BADGES } from '../lib/pixelBadges';
 import { loadRegion, saveRegion, type PixelProgress } from '../lib/pixelProgress';
 import { flagUrl } from '../lib/quizzes';
@@ -38,22 +39,22 @@ export function PixelHome({ onPlay, onVisit, progress, signedIn, countries }: Pr
     saveRegion(next);
   };
   return (
-    <Page title="Pixel Cities">
+    <Page title={t('Pixel Cities')}>
       <Scenery found={found} />
-      <p className="lede pixel-lede">Walk through a small pixel city, find the clues, and pick the city on the map.</p>
-      <section className="pixel-start" aria-label="New game">
-        <div className="picks" role="group" aria-label="Cities">
+      <p className="lede pixel-lede">{t('Walk through a small pixel city, find the clues, and pick the city on the map.')}</p>
+      <section className="pixel-start" aria-label={t('New game')}>
+        <div className="picks" role="group" aria-label={t('Cities')}>
           {REGIONS.map(([id, name]) => {
             const cities = CITIES.filter((c) => isIn(c, id));
             return (
               <button key={id} aria-pressed={id === region} onClick={() => choose(id)}>
-                {name} <small>{cities.filter((c) => found.includes(c)).length}/{cities.length}</small>
+                {t(name)} <small>{cities.filter((c) => found.includes(c)).length}/{cities.length}</small>
               </button>
             );
           })}
         </div>
-        <button className="btn primary pixel-play" onClick={() => onPlay(region)}>Play</button>
-        <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part. Every clue you find adds to a separate detective bonus.</p>
+        <button className="btn primary pixel-play" onClick={() => onPlay(region)}>{t('Play')}</button>
+        <p>{t('Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part. Every clue you find adds to a separate detective bonus.')}</p>
       </section>
       <Collection progress={progress} found={found} clues={clues} signedIn={signedIn} onVisit={onVisit} />
       <Wardrobe progress={progress} countries={countries} />
@@ -69,21 +70,21 @@ function Wardrobe({ progress, countries }: { progress: PixelProgress; countries:
   const earned = earnedGarments(progress);
   return (
     <section className="pixel-wardrobe">
-      <h2>Your clothes</h2>
+      <h2>{t('Your clothes')}</h2>
       <p className="dim">
-        {earned.size} of {GARMENTS.length} earned. Guess the place under a piece right to get it.
-        {accountsEnabled && <>{' '}<a href={profile ? `#/u/${profile.username}` : '#/account'}>{profile ? 'Wear them on your profile' : 'Sign in to wear them'}</a></>}
+        {t('{earned} of {garments} earned. Guess the place under a piece right to get it.', { earned: earned.size, garments: GARMENTS.length })}
+        {accountsEnabled && <>{' '}<a href={profile ? `#/u/${profile.username}` : '#/account'}>{profile ? t('Wear them on your profile') : t('Sign in to wear them')}</a></>}
       </p>
       <div>
         {WARDROBE.map(([region, garments]) => (
           <section key={region}>
-            <h3>{region}</h3>
+            <h3>{t(region)}</h3>
             <ul>
               {garments.map((g) => (
                 <li key={g.name} className={earned.has(g) ? undefined : 'locked'}>
                   <CharacterArt character={wearing(model, g)} head={g.part === 'hat'} />
-                  <b>{g.name}</b>
-                  <span>{placeOf(g, countries)}{!earned.has(g) && <i>, not earned yet</i>}</span>
+                  <b>{t(g.name)}</b>
+                  <span>{placeOf(g, countries)}{!earned.has(g) && <i>{t(', not earned yet')}</i>}</span>
                 </li>
               ))}
             </ul>
@@ -98,12 +99,12 @@ function Badges({ unlocks }: { unlocks: Unlock[] }) {
   const tierOf = (id: string) => Math.max(0, ...unlocks.filter((u) => u.id === id).map((u) => u.tier));
   return (
     <section className="pixel-badges">
-      <h2>Your badges</h2>
-      <p className="dim">{PIXEL_BADGES.filter((a) => tierOf(a.id)).length} of {PIXEL_BADGES.length} earned. <a href="#/badges">See how to earn them</a></p>
+      <h2>{t('Your badges')}</h2>
+      <p className="dim">{rich('{pixelBadges} of {pixelBadges2} earned. <0>See how to earn them</0>', { pixelBadges: PIXEL_BADGES.filter((a) => tierOf(a.id)).length, pixelBadges2: PIXEL_BADGES.length }, <a href="#/badges" />)}</p>
       <ul>
         {PIXEL_BADGES.map((a) => {
           const tier = tierOf(a.id);
-          const label = tier ? a.name : `${a.secret ? 'Secret badge' : a.name}, not earned yet`;
+          const label = tier ? t(a.name) : t('{word}, not earned yet', { word: a.secret ? t('Secret badge') : t(a.name) });
           return <li key={a.id} role="img" aria-label={label} title={label}><BadgeArt achievement={a} tier={tier} /></li>;
         })}
       </ul>
@@ -116,39 +117,39 @@ function Collection({ progress, found, clues, signedIn, onVisit }: { progress: P
   const empty = Math.min(left, Math.max(EMPTY_PLACES, PLACES - found.length));
   return (
     <section className="pixel-collection">
-      <h2>Your cities</h2>
+      <h2>{t('Your cities')}</h2>
       <p className="dim">
-        {found.length ? `You found ${found.length} of ${CITIES.length} cities.` : `Guess a city right to get its stamp. There are ${CITIES.length} to find.`}
-        {' '}{signedIn ? 'Your progress is kept in your account.'
-          : accountsEnabled ? <>Your progress is kept in this browser. <a href="#/account">Sign in</a> to keep it in an account.</> : 'Your progress is kept in this browser.'}
+        {found.length ? t('You found {found} of {cities} cities.', { found: found.length, cities: CITIES.length }) : t('Guess a city right to get its stamp. There are {cities} to find.', { cities: CITIES.length })}
+        {' '}{signedIn ? t('Your progress is kept in your account.')
+          : accountsEnabled ? <>{rich('Your progress is kept in this browser. <0>Sign in</0> to keep it in an account.', {}, <a href="#/account" />)}</> : t('Your progress is kept in this browser.')}
       </p>
-      <progress value={found.length} max={CITIES.length} aria-label="Cities found" />
+      <progress value={found.length} max={CITIES.length} aria-label={t('Cities found')} />
       {progress.games > 0 && (
         <dl>
-          <div><dt>Best score</dt><dd>{progress.best.toLocaleString('en')}</dd></div>
-          <div><dt>Best detective bonus</dt><dd>{(progress.bonus ?? 0).toLocaleString('en')}</dd></div>
-          <div><dt>Games</dt><dd>{progress.games.toLocaleString('en')}</dd></div>
-          <div><dt>Clues found</dt><dd>{clues.toLocaleString('en')}</dd></div>
+          <div><dt>{t('Best score')}</dt><dd>{progress.best.toLocaleString(LANGUAGE)}</dd></div>
+          <div><dt>{t('Best detective bonus')}</dt><dd>{(progress.bonus ?? 0).toLocaleString(LANGUAGE)}</dd></div>
+          <div><dt>{t('Games')}</dt><dd>{progress.games.toLocaleString(LANGUAGE)}</dd></div>
+          <div><dt>{t('Clues found')}</dt><dd>{clues.toLocaleString(LANGUAGE)}</dd></div>
         </dl>
       )}
-      {found.length > 0 && <p className="dim pixel-again">Tap a stamp to walk there again and look for the clues you missed.</p>}
+      {found.length > 0 && <p className="dim pixel-again">{t('Tap a stamp to walk there again and look for the clues you missed.')}</p>}
       <ul className="stamps">
         {found.map((city) => {
           const { clues: seen, of } = progress.cities[city.id];
           const country = countryOf(city);
           return (
             <li key={city.id}>
-              <button type="button" onClick={() => onVisit(city)} title={`Walk through ${city.name} again`}>
+              <button type="button" onClick={() => onVisit(city)} title={t('Walk through {city} again', { city: city.name })}>
                 {country && <img src={flagUrl(country)} alt="" loading="lazy" />}
                 <b>{city.name}</b>
-                <span>{seen >= of ? 'All clues found' : `${seen}/${of} clues`}</span>
+                <span>{seen >= of ? t('All clues found') : t('{seen}/{of} clues', { seen, of })}</span>
               </button>
             </li>
           );
         })}
         {Array.from({ length: empty }, (_, i) => <li key={i} className="empty" aria-hidden="true">?</li>)}
       </ul>
-      {left > empty && <p className="dim">And {left - empty} more.</p>}
+      {left > empty && <p className="dim">{t('And {left} more.', { left: left - empty })}</p>}
     </section>
   );
 }

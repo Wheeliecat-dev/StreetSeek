@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { t } from '../lib/language';
 import { play } from '../lib/sound';
 import { loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
 import type { Country } from '../types/game';
@@ -44,15 +45,15 @@ interface CityMapProps {
 export function CityMap({ countries, guess, onChange, onHint, onSubmit }: CityMapProps) {
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => mountMap(container.current!, countries, {
-    onFail: () => onHint('', 'The map could not be loaded. Reload the page to try again.'),
+    onFail: () => onHint('', t('The map could not be loaded. Reload the page to try again.')),
     onPick: (city, map) => {
-      if (!city) return onHint('', 'No city there. Zoom in to see more cities.');
+      if (!city) return onHint('', t('No city there. Zoom in to see more cities.'));
       play('pin');
       map.choose(city);
       onChange(city);
     },
   }), [countries, onChange, onHint]);
-  return <GuessFrame container={container} ready={Boolean(guess)} label={guess ? `Lock in ${guess.n}` : 'Pick a city'} onSubmit={onSubmit} />;
+  return <GuessFrame container={container} ready={Boolean(guess)} label={guess ? t('Lock in {n}', { n: guess.n }) : t('Pick a city')} onSubmit={onSubmit} />;
 }
 
 /** One guess and the right city. In a duel, colour is the one of the player. */

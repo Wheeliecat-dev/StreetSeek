@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import type { DuelRound } from '../lib/duel';
 import { readCharacter } from '../lib/character';
+import { rich, t } from '../lib/language';
 import { COLORS, RIVALS } from '../lib/leaflet';
 import { cluesIn, saveGuessed, saveWalk, type Award } from '../lib/pixelDuel';
 import { GARMENTS, wearing } from '../lib/wardrobe';
@@ -94,8 +95,8 @@ export function PixelDuelBonus({ awards }: { awards: Award[] }) {
   const stamps = awards.filter((a) => a.stamp).length;
   return (
     <>
-      {stamps > 0 && <p>{stamps === 1 ? 'New stamp' : `${stamps} new stamps`} for your collection.</p>}
-      <p className="pixel-bonus"><b>+{sum((a) => a.bonus).toLocaleString('en')}</b> detective bonus, for {sum((a) => a.found)} of {sum((a) => a.of)} clues</p>
+      {stamps > 0 && <p>{stamps === 1 ? t('New stamp for your collection.') : t('{stamps} new {stamps|stamp|stamps} for your collection.', { stamps })}</p>}
+      <p className="pixel-bonus">{rich('<0>+{bonus}</0> detective bonus, for {found} of {clues} clues', { bonus: sum((a) => a.bonus), found: sum((a) => a.found), clues: sum((a) => a.of) }, <b />)}</p>
     </>
   );
 }
@@ -105,10 +106,10 @@ export function PixelDuelGarments({ names }: { names: string[] }) {
   const model = readCharacter(useContext(WhoContext)?.player.profile?.character);
   return (
     <section className="new-garments">
-      <h3>New for your wardrobe</h3>
+      <h3>{t('New for your wardrobe')}</h3>
       <ul>
         {GARMENTS.filter((g) => names.includes(g.name)).map((g) => (
-          <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{g.name}</b></li>
+          <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{t(g.name)}</b></li>
         ))}
       </ul>
     </section>

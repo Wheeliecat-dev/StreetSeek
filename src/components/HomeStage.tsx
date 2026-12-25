@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Globe, type GlobeFocus } from '../lib/globe';
 import { readCharacter } from '../lib/character';
+import { t } from '../lib/language';
 import type { GameData, LatLng } from '../types/game';
 import { CharacterArt } from './CharacterArt';
 import { PlanetTown } from './PlanetTown';
@@ -105,7 +106,7 @@ export function HomeStage({ data, focus, resident, friends, onFriend, space }: P
       />
       {/* Whoever stands further back comes first, so that the front row covers it. */}
       {everybody.toSorted((a, b) => a.shift.y - b.shift.y).map(({ username, character }) => (username === own ? (
-        <a key={username} ref={keep(username)} className="home-character" href={`#/u/${username}`} aria-label="Your character" draggable={false}>
+        <a key={username} ref={keep(username)} className="home-character" href={`#/u/${username}`} aria-label={t('Your character')} draggable={false}>
           <CharacterArt character={readCharacter(character)} />
         </a>
       ) : (

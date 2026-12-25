@@ -1,3 +1,4 @@
+import { t } from '../lib/language';
 import { play, setSoundOn, useSoundOn } from '../lib/sound';
 
 export const SpeakerIcon = ({ on }: { on: boolean }) => (
@@ -14,7 +15,7 @@ export function SoundButton() {
     if (!on) play('click');
   };
   return (
-    <button type="button" className="round-btn" data-sound="none" aria-pressed={on} aria-label="Sound" title={on ? 'Turn sound off' : 'Turn sound on'} onClick={toggle}>
+    <button type="button" className="round-btn" data-sound="none" aria-pressed={on} aria-label={t('Sound')} title={on ? t('Turn sound off') : t('Turn sound on')} onClick={toggle}>
       <SpeakerIcon on={on} />
     </button>
   );

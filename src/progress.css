@@ -14,6 +14,7 @@ a.btn.primary, a.btn.light { color: var(--night); }
 .page-header nav a:hover { text-decoration-color: var(--lamp); }
 .google-mark { width: 20px; margin-right: 12px; vertical-align: -4px; }
 .page-footer { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 56px; }
+.page-footer .language { width: auto; min-height: 44px; }
 .page > h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); overflow-wrap: anywhere; }
 .page > h2 { margin: 40px 0 16px; font-size: 1.7rem; }
 .page > .lede { margin-bottom: 0; }

@@ -1,3 +1,4 @@
+import { t } from './language';
 import type { Quiz } from './storage';
 
 /** Facts per country, one per line. They never name the country itself. */
@@ -295,10 +296,10 @@ const facts = new Map(FACTS.trim().split('\n').map((line) => {
 }));
 
 /** What there is to tell about a country without naming it. */
-export const factsAbout = (code: string): string[] => facts.get(code) ?? [];
+export const factsAbout = (code: string): string[] => (facts.get(code) ?? []).map((fact) => t(fact));
 
 /** The hints for a country, in the order they are given. */
 export function hintsFor(quiz: Quiz, code: string): string[] {
   const first = FIRST[quiz][code];
-  return [...(first ? [first] : []), ...factsAbout(code)];
+  return [...(first ? [t(first)] : []), ...factsAbout(code)];
 }

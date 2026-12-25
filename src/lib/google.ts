@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { t } from './language';
 
 /**
  * Signing in with Google, straight from this site. Google names the site it
@@ -46,16 +47,16 @@ async function finish(client: SupabaseClient): Promise<void> {
   if (answer.get('error') === 'access_denied') return;
   const token = answer.get('id_token');
   if (!token || asked?.state !== answer.get('state')) {
-    problem = 'Signing in with Google did not work. Please try again.';
+    problem = t('Signing in with Google did not work. Please try again.');
     return;
   }
   const { error } = await client.auth.signInWithIdToken({ provider: 'google', token, nonce: asked.nonce });
-  if (error) problem = `Signing in with Google did not work: ${error.message}`;
+  if (error) problem = t('Signing in with Google did not work: {message}', { message: error.message });
   else window.location.hash = '#/';
 }
 
 let finished: Promise<void> | undefined;
 /** Turns Google's answer, if there is one, into a session. Safe to call twice. */
 export const finishGoogle = (client: SupabaseClient) => (finished ??= finish(client).catch(() => {
-  problem = 'Signing in with Google did not work. Please try again.';
+  problem = t('Signing in with Google did not work. Please try again.');
 }));

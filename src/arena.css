@@ -261,3 +261,15 @@
   .arena *, .versus, .versus * { animation: none !important; }
   .radar u { opacity: 1; }
 }
+/* Most languages need more room than English. The word Home stays there for screen readers. */
+@media (max-width: 520px) {
+  html:not([lang=en]) .arena-header { gap: 10px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  html:not([lang=en]) .arena-back { gap: 0; padding-inline: 14px; font-size: 0; }
+  html:not([lang=en]) .arena-header h1 { font-size: 1.05rem; hyphens: auto; overflow-wrap: anywhere; }
+}
+@media (max-width: 480px) {
+  html:not([lang=en]) .game-header { gap: 6px; }
+  html:not([lang=en]) .game-header > .btn { padding-inline: 12px; font-size: .85rem; }
+  html:not([lang=en]) .game-header dl { min-width: 0; padding-inline: 10px; font-size: .85rem; }
+  html:not([lang=en]) .game-header .round-btn { flex: none; }
+}

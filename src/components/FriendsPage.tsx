@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
 import { readCharacter } from '../lib/character';
 import { friendLink, keepInvitation, spaced, takeInvitation, useFriendList } from '../lib/friends';
+import { rich, t } from '../lib/language';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country } from '../types/game';
@@ -24,12 +25,12 @@ export function FriendsPage({ account, countries, invitation }: Props) {
     if (invitation && guest) keepInvitation(invitation);
   }, [invitation, guest]);
 
-  if (account.status === 'loading') return <Page title="Friends"><p role="status">Loading your account</p></Page>;
+  if (account.status === 'loading') return <Page title={t('Friends')}><p role="status">{t('Loading your account')}</p></Page>;
   if (!account.player) {
     return (
-      <Page title={invitation ? 'A friend invites you' : 'Friends'}>
+      <Page title={invitation ? t('A friend invites you') : t('Friends')}>
         <p className="lede">
-          {invitation ? 'Sign in or create an account to become friends.' : 'Sign in to add friends, see them on your globe and invite them to duels.'}
+          {invitation ? t('Sign in or create an account to become friends.') : t('Sign in to add friends, see them on your globe and invite them to duels.')}
         </p>
         <SignIn />
       </Page>
@@ -58,13 +59,13 @@ function Invitation({ code }: { code: string }) {
     return () => { current = false; };
   }, [code]);
 
-  if (inviter === 'loading') return <Page title="Friends"><p role="status">Loading the invitation</p></Page>;
-  if (inviter === 'error') return <Page title="Friends"><p>The invitation could not be loaded. Try again in a moment.</p></Page>;
+  if (inviter === 'loading') return <Page title={t('Friends')}><p role="status">{t('Loading the invitation')}</p></Page>;
+  if (inviter === 'error') return <Page title={t('Friends')}><p>{t('The invitation could not be loaded. Try again in a moment.')}</p></Page>;
   if (!inviter) {
-    return <Page title="This link no longer works"><p>Ask your friend for a new one. <a href="#/friends">Your friends</a></p></Page>;
+    return <Page title={t('This link no longer works')}><p>{rich('Ask your friend for a new one. <0>Your friends</0>', {}, <a href="#/friends" />)}</p></Page>;
   }
   if (inviter.own) {
-    return <Page title="This is your own link"><p>Send it to a friend. <a href="#/friends">Your friends</a></p></Page>;
+    return <Page title={t('This is your own link')}><p>{rich('Send it to a friend. <0>Your friends</0>', {}, <a href="#/friends" />)}</p></Page>;
   }
 
   const add = async () => {
@@ -81,20 +82,20 @@ function Invitation({ code }: { code: string }) {
   };
 
   return (
-    <Page title={inviter.already ? `You and ${inviter.username} are friends` : `Become friends with ${inviter.username}?`}>
+    <Page title={inviter.already ? t('You and {username} are friends', { username: inviter.username }) : t('Become friends with {username}?', { username: inviter.username })}>
       <section className="card friend-invitation">
         <CharacterArt character={readCharacter(inviter.character)} />
         <div>
           <p>
             {inviter.already
-              ? 'You can find each other on the globe and invite each other to duels.'
-              : 'You will see each other on the globe, with your home country, statistics and badges, also if your profile is private.'}
+              ? t('You can find each other on the globe and invite each other to duels.')
+              : t('You will see each other on the globe, with your home country, statistics and badges, also if your profile is private.')}
           </p>
           {problem && <p className="form-error" role="alert">{problem}</p>}
           <div className="row">
             {inviter.already
-              ? <><a className="btn primary" href="#/">See the globe</a><a className="btn" href="#/friends">All friends</a></>
-              : <><button className="btn primary" disabled={busy} onClick={() => void add()}>Add friend</button><a className="btn quiet" href="#/">Not now</a></>}
+              ? <><a className="btn primary" href="#/">{t('See the globe')}</a><a className="btn" href="#/friends">{t('All friends')}</a></>
+              : <><button className="btn primary" disabled={busy} onClick={() => void add()}>{t('Add friend')}</button><a className="btn quiet" href="#/">{t('Not now')}</a></>}
           </div>
         </div>
       </section>
@@ -132,26 +133,26 @@ function Overview({ countries, country, username }: { countries: Map<string, Cou
     void change(async () => {
       const name = await rpc<string>('add_friend', { p_code: typed });
       setTyped('');
-      return `You and ${name} are friends now.`;
+      return t('You and {name} are friends now.', { name });
     });
   };
   const renew = () => void change(async () => {
     await rpc('renew_friend_code');
     setCopied(false);
-    return 'You have a new code. The old code and link no longer work.';
+    return t('You have a new code. The old code and link no longer work.');
   });
   const remove = (name: string) => void change(async () => {
     await rpc('remove_friend', { p_username: name });
     setLeaving('');
-    return `${name} is no longer your friend.`;
+    return t('{name} is no longer your friend.', { name });
   });
 
   if (!list || !code) {
     return (
-      <Page title="Friends">
+      <Page title={t('Friends')}>
         {failed
-          ? <><p>Your friends could not be loaded.</p><button className="btn" onClick={() => void reload()}>Try again</button></>
-          : <p role="status">Loading your friends</p>}
+          ? <><p>{t('Your friends could not be loaded.')}</p><button className="btn" onClick={() => void reload()}>{t('Try again')}</button></>
+          : <p role="status">{t('Loading your friends')}</p>}
       </Page>
     );
   }
@@ -159,53 +160,53 @@ function Overview({ countries, country, username }: { countries: Map<string, Cou
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
 
   return (
-    <Page title="Friends">
-      <p className="lede">Friends stand on your globe. Press one to see how they are doing or to invite them to a duel.</p>
+    <Page title={t('Friends')}>
+      <p className="lede">{t('Friends stand on your globe. Press one to see how they are doing or to invite them to a duel.')}</p>
       {note && <p className={note.good ? 'form-note' : 'form-error'} role={note.good ? 'status' : 'alert'}>{note.text}</p>}
       <div className="duel-setup">
         <section className="card form">
-          <h2>Invite a friend</h2>
-          <p className="room-code friend-code" aria-label={`Your friend code ${[...code].join(' ')}`}>{spaced(code)}</p>
-          <label className="field"><span>Your invitation link</span>
+          <h2>{t('Invite a friend')}</h2>
+          <p className="room-code friend-code" aria-label={t('Your friend code {value}', { value: [...code].join(' ') })}>{spaced(code)}</p>
+          <label className="field"><span>{t('Your invitation link')}</span>
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
-          <button className="btn primary" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
-          <p className="dim">Anyone with this code or link can become your friend. Friends see your profile, even if it is private.</p>
-          <button className="btn quiet" disabled={busy} onClick={renew}>Make a new code</button>
+          <button className="btn primary" onClick={copy}>{copied ? t('Link copied') : t('Copy link')}</button>
+          <p className="dim">{t('Anyone with this code or link can become your friend. Friends see your profile, even if it is private.')}</p>
+          <button className="btn quiet" disabled={busy} onClick={renew}>{t('Make a new code')}</button>
         </section>
         <form className="card form" onSubmit={add}>
-          <h2>Add with a code</h2>
-          <label className="field"><span>Friend code</span>
+          <h2>{t('Add with a code')}</h2>
+          <label className="field"><span>{t('Friend code')}</span>
             <input
               className="room-code" required maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false}
               value={typed} onChange={(e) => setTyped(e.target.value.toUpperCase())}
             />
           </label>
-          <button className="btn primary" disabled={busy}>Add friend</button>
+          <button className="btn primary" disabled={busy}>{t('Add friend')}</button>
         </form>
       </div>
       {!country && (
-        <p className="duel-active">Pick a home country, so your friends can find you on their globe. <a className="btn" href={`#/u/${username}`}>Go to your profile</a></p>
+        <p className="duel-active">{rich('Pick a home country, so your friends can find you on their globe. <0>Go to your profile</0>', {}, <a className="btn" href={`#/u/${username}`} />)}</p>
       )}
-      <h2>{list.length ? `${list.length} ${list.length === 1 ? 'friend' : 'friends'}` : 'No friends yet'}</h2>
-      {list.length === 0 && <p>Send your link to somebody you know. They appear here as soon as they accept.</p>}
+      <h2>{list.length ? t('{n} {n|friend|friends}', { n: list.length }) : t('No friends yet')}</h2>
+      {list.length === 0 && <p>{t('Send your link to somebody you know. They appear here as soon as they accept.')}</p>}
       <ul className="friend-list">
         {list.map((f) => (
           <li key={f.username} className="card">
             <span className="friend-face"><CharacterArt character={readCharacter(f.character)} head /></span>
             <p>
               <a href={`#/u/${f.username}`}><b>{f.username}</b></a>
-              <span>Level {levelOf(f.xp).level}, {f.country ? countries.get(f.country)?.name ?? f.country : 'not on the globe without a home country'}</span>
+              <span>{t('Level {level}, {word}', { level: levelOf(f.xp).level, word: f.country ? countries.get(f.country)?.name ?? f.country : t('not on the globe without a home country') })}</span>
             </p>
             {leaving === f.username ? (
               <div className="row">
-                <button className="btn light" disabled={busy} onClick={() => remove(f.username)}>Remove friend</button>
-                <button className="btn" autoFocus onClick={() => setLeaving('')}>Keep</button>
+                <button className="btn light" disabled={busy} onClick={() => remove(f.username)}>{t('Remove friend')}</button>
+                <button className="btn" autoFocus onClick={() => setLeaving('')}>{t('Keep')}</button>
               </div>
             ) : (
               <div className="row">
-                <a className="btn" href={`#/invite/${f.username}`}>Invite to a room</a>
-                <button className="btn quiet" onClick={() => setLeaving(f.username)} aria-label={`Remove ${f.username}`}>Remove</button>
+                <a className="btn" href={`#/invite/${f.username}`}>{t('Invite to a room')}</a>
+                <button className="btn quiet" onClick={() => setLeaving(f.username)} aria-label={t('Remove {username}', { username: f.username })}>{t('Remove')}</button>
               </div>
             )}
           </li>

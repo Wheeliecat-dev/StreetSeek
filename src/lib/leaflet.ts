@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import type { LatLng } from '../types/game';
+import { t } from './language';
 
 const TILES = import.meta.env.VITE_MAP_TILES;
 const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -54,7 +55,7 @@ export function createMap(container: HTMLElement): { map: L.Map; destroy: () => 
 export function marker(position: LatLng, kind: 'guess' | 'actual' | 'rival', options: L.MarkerOptions = {}, color?: string): L.Marker {
   return L.marker(position, {
     icon: L.divIcon({ className: `marker marker-${kind}`, html: color ? `<i style="--rival:${color}"></i>` : '<i></i>', iconSize: [40, 40], iconAnchor: [20, 20] }),
-    alt: { guess: 'Your guess', actual: 'Actual location', rival: 'Opponent’s guess' }[kind],
+    alt: { guess: t('Your guess'), actual: t('Actual location'), rival: t('Opponent’s guess') }[kind],
     ...options,
   });
 }

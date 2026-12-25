@@ -80,7 +80,7 @@
 .badge-card:hover .badge-stage .badge-art:not(.locked) { rotate: none; scale: 1.08; animation: badge-flip .9s cubic-bezier(.3, 1.2, .5, 1); }
 .badge-card:hover .badge-stage .locked { animation: badge-shake .45s; }
 .badge-grid .badge-card > .badge-text { display: flex; flex: 1; flex-direction: column; padding: 18px 20px 20px; }
-.badge-text h3 { font-size: 1.3rem; line-height: 1.2; }
+.badge-text h3 { font-size: 1.3rem; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
 .badge-text .badge-meta { margin-bottom: 6px; color: var(--tone, var(--haze)); font-weight: 700; }
 .badge-tiers { display: flex; gap: 7px; margin: 12px 0 2px; }
 .badge-tiers i { width: 18px; height: 18px; border-radius: 50%; background: var(--night); }

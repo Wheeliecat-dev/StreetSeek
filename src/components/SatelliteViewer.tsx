@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../lib/language';
 import { satelliteUrl } from '../lib/pictures';
 
 interface Props {
@@ -118,21 +119,21 @@ export function SatelliteViewer({ placeId, onReady, onUnavailable }: Props) {
   };
 
   return (
-    <div ref={container} className="panorama can-pan satellite" role="application" aria-label="Satellite picture">
+    <div ref={container} className="panorama can-pan satellite" role="application" aria-label={t('Satellite picture')}>
       <img
         ref={image}
         src={satelliteUrl(placeId)}
         alt=""
         draggable={false}
         onLoad={() => settle(() => { setLoading(false); onReady(); })}
-        onError={() => settle(() => onUnavailable(new Error('The satellite picture did not load')))}
+        onError={() => settle(() => onUnavailable(new Error(t('The satellite picture did not load'))))}
       />
       <div className="view-controls">
-        <button className="round-btn" onClick={() => zoomBy(STEP)} aria-label="Zoom in" title="Zoom in">+</button>
-        <button className="round-btn" onClick={() => zoomBy(1 / STEP)} aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button className="round-btn" onClick={() => zoomBy(STEP)} aria-label={t('Zoom in')} title={t('Zoom in')}>+</button>
+        <button className="round-btn" onClick={() => zoomBy(1 / STEP)} aria-label={t('Zoom out')} title={t('Zoom out')}>&minus;</button>
       </div>
-      {loading && <div className="loader" role="status"><i /><span>Loading satellite picture</span></div>}
-      <p className="credit">Contains modified Copernicus Sentinel data 2022&ndash;2026. Picture is about 10 km across</p>
+      {loading && <div className="loader" role="status"><i /><span>{t('Loading satellite picture')}</span></div>}
+      <p className="credit">{t('Contains modified Copernicus Sentinel data 2022–2026. Picture is about 10 km across')}</p>
     </div>
   );
 }

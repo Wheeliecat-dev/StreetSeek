@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { t } from '../lib/language';
 import { COLORS, createMap, marker, RIVALS } from '../lib/leaflet';
 import type { Country, Round } from '../types/game';
 
@@ -31,7 +32,7 @@ export function ResultMap({ rounds, rivals, highlight, besidePanel }: Props) {
     rounds.forEach(({ location, guess: own }, i) => {
       if (!location) return;
       const actual = L.latLng(location.latitude, location.longitude);
-      const title = rounds.length > 1 ? `Street ${i + 1}` : undefined;
+      const title = rounds.length > 1 ? t('Street {i}', { i: i + 1 }) : undefined;
       bounds.extend(actual);
       const guesses = [
         ...(rivals ?? []).map((rival, who) => ({ kind: 'rival' as const, guess: rival[i]?.guess, color: RIVALS[who] })),

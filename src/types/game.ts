@@ -20,7 +20,10 @@ export interface GameLocation {
 
 export interface Country {
   code: string;
+  /** In the player's language. */
   name: string;
+  /** The game's English name, which players may type in any language. */
+  english: string;
   continent: string;
   /** United Nations subregion, such as Western Europe. */
   region: string;

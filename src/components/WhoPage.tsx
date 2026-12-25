@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { cluesAbout } from '../lib/clues';
+import { t } from '../lib/language';
 import { draw, states } from '../lib/quizzes';
 import { play } from '../lib/sound';
 import type { Country } from '../types/game';
@@ -51,7 +52,7 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
     if (guess && guess === country) return settle(MAX_POINTS + 1 - given);
     if (given === clues.length) return settle(0);
     if (guess) play('pin');
-    setSaid(guess ? `It’s not ${guess.name}. Here is another clue.` : '');
+    setSaid(guess ? t('It’s not {guess}. Here is another clue.', { guess: guess.name }) : '');
     setGiven(given + 1);
   };
 
@@ -64,7 +65,7 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
   if (!country) {
     return (
       <QuizResult
-        title="Now you know them." score={total} text={`of ${asked.length * MAX_POINTS} points.`} best={`Your best is ${best}.`} record={record}
+        title={t('Now you know them.')} score={total} text={t('of {max} points.', { max: asked.length * MAX_POINTS })} best={t('Your best is {best}.', { best })} record={record}
         onAgain={() => { setAsked(draw(pool)); setResults([]); next(); }}
       >
         {results.map((r) => <li key={r.country.code}><span>{r.country.name}</span><b>{r.points}</b></li>)}
@@ -74,27 +75,27 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
 
   const last = results[results.length - 1];
   return (
-    <Page title="Which country am I?">
+    <Page title={t('Which country am I?')}>
       <div className="quiz">
         <Clues clues={shown ? clues : clues.slice(0, given)} country={shown ? country : undefined} />
         <div className="quiz-side">
-          <p className="dim">Country {index + 1} of {asked.length}, {total} points</p>
+          <p className="dim">{t('Country {index} of {asked}, {total} points', { index: index + 1, asked: asked.length, total })}</p>
           {shown ? (
             <div aria-live="polite">
-              <h2>{last.points ? `Right, ${country.name}.` : `It’s ${country.name}.`}</h2>
-              <p>{last.points ? `${last.points} ${last.points === 1 ? 'point' : 'points'} for you.` : 'No points for this one.'}</p>
-              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === asked.length ? 'See results' : 'Next country'}</button>
+              <h2>{last.points ? t('Right, {country}.', { country: country.name }) : t('It’s {country}.', { country: country.name })}</h2>
+              <p>{last.points ? t('{points} {points|point|points} for you.', { points: last.points }) : t('No points for this one.')}</p>
+              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === asked.length ? t('See results') : t('Next country')}</button>
             </div>
           ) : (
             <>
-              <p>Worth {MAX_POINTS + 1 - given} {given === MAX_POINTS ? 'point' : 'points'} now.</p>
-              <NameForm key={`${index}-${given}`} countries={countries} pool={pool} onAnswer={answer} skip={given < clues.length ? 'Next clue' : 'Give up'} />
+              <p>{t('Worth {points} {points|point|points} now.', { points: MAX_POINTS + 1 - given })}</p>
+              <NameForm key={`${index}-${given}`} countries={countries} pool={pool} onAnswer={answer} skip={given < clues.length ? t('Next clue') : t('Give up')} />
               <p aria-live="polite">{said}</p>
             </>
           )}
         </div>
       </div>
-      <p className="dim challenge-note">A right answer at the first clue is worth {MAX_POINTS} points. Every further clue costs one, and so does a wrong answer. This game does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('A right answer at the first clue is worth {maxPoints} points. Every further clue costs one, and so does a wrong answer. This game does not count for statistics or badges.', { maxPoints: MAX_POINTS })}</p>
     </Page>
   );
 }

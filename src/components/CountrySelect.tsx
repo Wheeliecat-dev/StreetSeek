@@ -1,4 +1,5 @@
 import type { Country } from '../types/game';
+import { LANGUAGE, t } from '../lib/language';
 
 interface Props {
   label: string;
@@ -12,9 +13,9 @@ export function CountrySelect({ label, countries, value, onChange }: Props) {
     <label className="field">
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Not set</option>
+        <option value="">{t('Not set')}</option>
         {[...countries.values()]
-          .sort((a, b) => a.name.localeCompare(b.name))
+          .sort((a, b) => a.name.localeCompare(b.name, LANGUAGE))
           .map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
       </select>
     </label>

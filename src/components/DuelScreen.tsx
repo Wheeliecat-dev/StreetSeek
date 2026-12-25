@@ -4,6 +4,7 @@ import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, 
 import { useFriendList } from '../lib/friends';
 import { formatDistance } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
+import { LANGUAGE, listed, lower, ordinal, rich, t } from '../lib/language';
 import { leagueOf, signed } from '../lib/league';
 import { COLORS, RIVALS } from '../lib/leaflet';
 import { play } from '../lib/sound';
@@ -45,14 +46,12 @@ interface Props {
 
 type Connection = ReturnType<typeof useDuel>;
 const exit = () => { location.hash = '#/duel'; };
-const points = (n: number) => n.toLocaleString('en');
-const nameOf = (p: DuelPlayer | null) => p?.username ?? 'Deleted player';
+const points = (n: number) => n.toLocaleString(LANGUAGE);
+const nameOf = (p: DuelPlayer | null) => p?.username ?? t('Deleted player');
 /** Somebody whose account is gone left too. */
 const stays = (p: DuelPlayer | null) => Boolean(p && !p.left);
 /** The one opponent by name, or null in a group. */
 const soleRival = (duel: Duel) => (duel.others.length > 1 ? null : nameOf(duel.others[0] ?? null));
-const inWords = (names: string[]) => (names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-const ordinal = (n: number) => `${n}${['', 'st', 'nd', 'rd'][n] ?? 'th'}`;
 /** 1 for the most points. Equal scores share a place. */
 const placeAmong = (score: number, others: number[]) => 1 + others.filter((o) => o > score).length;
 /** Your place in the match. Those who left do not count. */
@@ -86,9 +85,9 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
   }, [status, resolved]);
 
   if (missing) {
-    return <Page title="No such duel"><p>This room is closed, or it belongs to other players.</p><p><a href="#/duel">Set up a duel</a></p></Page>;
+    return <Page title={t('No such duel')}><p>{t('This room is closed, or it belongs to other players.')}</p><p><a href="#/duel">{t('Set up a duel')}</a></p></Page>;
   }
-  if (!duel) return <div className="loader" role="status"><i /><span>{offline ? 'Trying to connect' : 'Loading'}</span></div>;
+  if (!duel) return <div className="loader" role="status"><i /><span>{offline ? t('Trying to connect') : t('Loading')}</span></div>;
   if (duel.status === 'waiting') return <WaitingRoom duel={duel} />;
 
   const round = duel.rounds.at(-1);
@@ -116,11 +115,11 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
         />
       ) : round
         ? <DuelStreet key={`${round.n}-${round.locationId}`} duel={duel} round={round} connection={connection} countries={countries} units={units} />
-        : !duel.ranked && <div className="loader" role="status"><i /><span>Loading</span></div>}
+        : !duel.ranked && <div className="loader" role="status"><i /><span>{t('Loading')}</span></div>}
       {duel.ranked && duel.rounds.length <= 1 && !showResult && <MatchIntro duel={duel} startsAt={round?.startsAt ?? null} now={connection.now} />}
       {(offline || away.length > 0) && (
         <p className="notice duel-notice" role="status">
-          {offline ? 'Connection lost. Trying again.' : `${inWords(away)} lost connection. They have 90 seconds to return.`}
+          {offline ? t('Connection lost. Trying again.') : t('{away} lost connection. They have 90 seconds to return.', { away: listed(away) })}
         </p>
       )}
     </div>
@@ -161,34 +160,36 @@ function WaitingRoom({ duel }: { duel: Duel }) {
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
 
   return (
-    <Arena title={!duel.code ? `Waiting for ${duel.size > 2 ? 'the others' : 'your opponent'}` : hosting ? 'Your room is open' : `The room of ${host}`}>
+    <Arena title={!duel.code ? duel.size > 2 ? t('Waiting for the others') : t('Waiting for your opponent') : hosting ? t('Your room is open') : t('The room of {host}', { host })}>
       <div className="arena-body duel-room">
         <Lineup duel={duel} />
         <p role="status">
-          {!hosting ? `The duel starts when ${host} starts it, or when all ${duel.size} places are taken. Keep this page open.`
-            : duel.size === 2 ? 'The match starts as soon as your opponent joins. Keep this page open.'
-            : others.length ? `${others.length + 1} of ${duel.size} players are here. Start now, or wait for more.`
-            : duel.code ? `Up to ${duel.size - 1} friends can join. Keep this page open.`
-            : 'The match starts when everybody has accepted. Keep this page open.'}
+          {!hosting ? t('The duel starts when {host} starts it, or when all {duel} places are taken. Keep this page open.', { host, duel: duel.size })
+            : duel.size === 2 ? t('The match starts as soon as your opponent joins. Keep this page open.')
+            : others.length ? t('{others} of {duel} players are here. Start now, or wait for more.', { others: others.length + 1, duel: duel.size })
+            : duel.code ? t('Up to {duel} friends can join. Keep this page open.', { duel: duel.size - 1 })
+            : t('The match starts when everybody has accepted. Keep this page open.')}
         </p>
         {problem && <p className="form-error" role="alert">{problem}</p>}
         {hosting && others.length > 0 && (
-          <button className="btn primary arena-find" disabled={starting} onClick={start}>Start with {others.length + 1} players</button>
+          <button className="btn primary arena-find" disabled={starting} onClick={start}>{t('Start with {others} players', { others: others.length + 1 })}</button>
         )}
         {duel.code && (
           <>
-            <p className="room-code" aria-label={`Room code ${[...duel.code].join(' ')}`}>{duel.code}</p>
+            <p className="room-code" aria-label={t('Room code {value}', { value: [...duel.code].join(' ') })}>{duel.code}</p>
             <div className="duel-link">
-              <input readOnly aria-label="Invitation link" value={link} onFocus={(e) => e.target.select()} />
-              <button className={others.length && hosting ? 'btn' : 'btn primary'} onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+              <input readOnly aria-label={t('Invitation link')} value={link} onFocus={(e) => e.target.select()} />
+              <button className={others.length && hosting ? 'btn' : 'btn primary'} onClick={copy}>{copied ? t('Link copied') : t('Copy link')}</button>
             </div>
           </>
         )}
         <p className="dim">
-          {duelModeName(duel.mode)}, {timeName(duel.seconds!)} per round, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
+          {duel.bestOf === 3
+            ? t('{mode}, {seconds} per round, match {match} in a best of three.', { mode: duelModeName(duel.mode), seconds: timeName(duel.seconds!), match: duel.match })
+            : t('{mode}, {seconds} per round, one match.', { mode: duelModeName(duel.mode), seconds: timeName(duel.seconds!) })}
         </p>
         {duel.code && hosting && <InviteFriends duel={duel.id} joined={others.map(nameOf)} />}
-        <button className="btn quiet" onClick={close}>{hosting ? 'Close the room' : 'Leave the room'}</button>
+        <button className="btn quiet" onClick={close}>{hosting ? t('Close the room') : t('Leave the room')}</button>
       </div>
     </Arena>
   );
@@ -217,17 +218,17 @@ function InviteFriends({ duel, joined }: { duel: string; joined: string[] }) {
   };
   return (
     <section className="card form">
-      <h2>Invite friends</h2>
-      <p>Friends who have StreetSeek open see your invitation. Send the others the link.</p>
+      <h2>{t('Invite friends')}</h2>
+      <p>{t('Friends who have StreetSeek open see your invitation. Send the others the link.')}</p>
       {problem && <p className="form-error" role="alert">{problem}</p>}
       <ul className="friend-picks">
         {list.toSorted((a, b) => Number(Boolean(b.invited)) - Number(Boolean(a.invited))).map((f) => (
           <li key={f.username}>
             <span className="friend-face"><CharacterArt character={readCharacter(f.character)} head /></span>
             <b>{f.username}</b>
-            {joined.includes(f.username) ? <span role="status">Here</span> : f.invited
-              ? <span role="status">{f.invited === 'waiting' ? 'Invited' : 'Not now'}</span>
-              : <button className="btn" onClick={() => invite(f.username)} aria-label={`Invite ${f.username}`}>Invite</button>}
+            {joined.includes(f.username) ? <span role="status">{t('Here')}</span> : f.invited
+              ? <span role="status">{f.invited === 'waiting' ? t('Invited') : t('Not now')}</span>
+              : <button className="btn" onClick={() => invite(f.username)} aria-label={t('Invite {username}', { username: f.username })}>{t('Invite')}</button>}
           </li>
         ))}
       </ul>
@@ -243,15 +244,15 @@ function DuelHeader({ duel }: { duel: Duel }) {
     <header className={`game-header duel-header${group ? ' duel-group' : ''}`}>
       {leaving ? (
         <>
-          <button className="btn light" onClick={leave}>Leave and lose</button>
-          <button className="btn" autoFocus onClick={() => setLeaving(false)}>Stay</button>
+          <button className="btn light" onClick={leave}>{t('Leave and lose')}</button>
+          <button className="btn" autoFocus onClick={() => setLeaving(false)}>{t('Stay')}</button>
         </>
-      ) : <button className="btn" onClick={() => setLeaving(true)}>Leave</button>}
+      ) : <button className="btn" onClick={() => setLeaving(true)}>{t('Leave')}</button>}
       <dl>
-        <div className="duel-street"><dt>{thingOf(duel.mode)}</dt><dd>{Math.max(1, duel.rounds.length)} of {ROUNDS_PER_GAME}</dd></div>
-        {group && <div className="duel-place"><dt>Place</dt><dd>{placeIn(duel)} of {1 + duel.others.filter(stays).length}</dd></div>}
+        <div className="duel-street"><dt>{thingOf(duel.mode)}</dt><dd>{t('{value} of {roundsPerGame}', { value: Math.max(1, duel.rounds.length), roundsPerGame: ROUNDS_PER_GAME })}</dd></div>
+        {group && <div className="duel-place"><dt>{t('Place')}</dt><dd>{t('{duel} of {value}', { duel: placeIn(duel), value: 1 + duel.others.filter(stays).length })}</dd></div>}
         {[duel.me, ...duel.others].map((p, i) => (
-          <div key={i} className={`duel-side${i && !stays(p) ? ' left' : ''}`} title={i ? `${nameOf(p)}${stays(p) ? '' : ', left'}` : undefined}><dt><Avatar player={p} rim={i ? RIVALS[i - 1] : COLORS.guess} />{i === 0 && <b className="duel-you">You</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
+          <div key={i} className={`duel-side${i && !stays(p) ? ' left' : ''}`} title={i ? stays(p) ? nameOf(p) : t('{name}, left', { name: nameOf(p) }) : undefined}><dt><Avatar player={p} rim={i ? RIVALS[i - 1] : COLORS.guess} />{i === 0 && <b className="duel-you">{t('You')}</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
         ))}
       </dl>
       <SoundButton />
@@ -326,7 +327,7 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
 
   const opponent = soleRival(duel);
   const thinking = playing.filter((r) => !r.guessed).map((r) => nameOf(r.player));
-  const waitingFor = opponent ?? (thinking.length > 2 ? `${thinking.length} players` : inWords(thinking) || 'the others');
+  const waitingFor = opponent ?? (thinking.length > 2 ? t('{n} players', { n: thinking.length }) : listed(thinking) || t('the others'));
   const onReady = () => {
     setLoaded(true);
     const wait = introduced ? Math.max(0, INTRO_MS - (performance.now() - openedAt)) : 0;
@@ -371,7 +372,7 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
           {quiz && round.n === 1 && <p className="duel-rules">{quiz.rules}</p>}
           {countdown !== null
             ? <p className="score" key={countdown}>{countdown}</p>
-            : <p>{loaded ? `Waiting for ${opponent ?? 'the others'} to load the ${thingOf(duel.mode).toLowerCase()}` : `Loading the ${thingOf(duel.mode).toLowerCase()}`}</p>}
+            : <p>{loaded ? t('Waiting for {opponent} to load the {mode}', { opponent: opponent ?? t('the others'), mode: lower(thingOf(duel.mode)) }) : t('Loading the {mode}', { mode: lower(thingOf(duel.mode)) })}</p>}
         </div>
       )}
       {started && left !== null && (
@@ -382,9 +383,9 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
       {!quiz && started && !guessed && <GuessMap countries={countries} guess={guess} onChange={setGuess} onSubmit={submit} />}
       {started && (guessed || lockedIn > 0) && (
         <p className={`notice duel-status ${quiz && quiz.id !== 'pixel' ? 'duel-quiz-round' : ''}`} role="status">
-          {guessed ? `Locked in. Waiting for ${waitingFor}.`
-            : opponent ? `${opponent} has locked in.${duel.ranked ? ' Finish your guess.' : ''}`
-            : `${lockedIn} of ${playing.length} others ${lockedIn === 1 ? 'has' : 'have'} locked in.`}
+          {guessed ? t('Locked in. Waiting for {waitingFor}.', { waitingFor })
+            : opponent ? duel.ranked ? t('{opponent} has locked in. Finish your guess.', { opponent }) : t('{opponent} has locked in.', { opponent })
+            : t('{lockedIn} of {playing} others {lockedIn|has|have} locked in.', { lockedIn, playing: playing.length })}
         </p>
       )}
     </>
@@ -433,10 +434,10 @@ function StreetResult({ duel, round, award, countries, units, now, onContinue }:
       {a > b && <Confetti />}
       <section className="reveal" aria-live="polite">
         <div className="reveal-score">
-          <h2>{a > b ? `Your ${thing.toLowerCase()}.` : group ? (place === 1 ? 'Shared first.' : `You came ${ordinal(place)}.`) : a < b ? `Their ${thing.toLowerCase()}.` : 'Even.'}</h2>
+          <h2>{a > b ? t('Your {thing}.', { thing: lower(thing) }) : group ? (place === 1 ? t('Shared first.') : t('You came {place}.', { place: ordinal(place) })) : a < b ? t('Their {thing}.', { thing: lower(thing) }) : t('Even.')}</h2>
           <p>{placeOf(round, quiz, countries)}</p>
           {award && <Suspense><PixelDuelBonus awards={[award]} /></Suspense>}
-          {round.location!.videoBy && <p>Video by <VideoCredit place={round.location!} /></p>}
+          {round.location!.videoBy && <p>{rich('Video by <0/>', {}, <VideoCredit place={round.location!} />)}</p>}
         </div>
         <div className="reveal-body">
           <dl className={`duel-guesses${group ? ' many' : ''}`}>
@@ -446,16 +447,16 @@ function StreetResult({ duel, round, award, countries, units, now, onContinue }:
                 <dd>{points(r.score ?? 0)}</dd>
                 <dd className="duel-detail">
                   {quiz && quiz.id !== 'capitals' ? describe(quiz, round, result, countries, units)
-                    : r.distanceKm === null ? 'No guess'
-                    : `${formatDistance(r.distanceKm, units)}, ${(r.guess?.country && countries.get(r.guess.country)?.name) ?? 'out at sea'}`}
+                    : r.distanceKm === null ? t('No guess')
+                    : `${formatDistance(r.distanceKm, units)}, ${(r.guess?.country && countries.get(r.guess.country)?.name) ?? t('out at sea')}`}
                 </dd>
               </div>
             ))}
           </dl>
           <div>
             {!last && round.continued
-              ? <p role="status">Waiting for {!group ? soleRival(duel) : slow.length > 2 ? `${slow.length} players` : inWords(slow) || 'the others'}. Next {thing.toLowerCase()} in {wait} seconds at most.</p>
-              : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? 'See the result' : `Next ${thing.toLowerCase()} (${wait})`}</button>}
+              ? <p role="status">{t('Waiting for {word}. Next {thing} in {wait} seconds at most.', { word: !group ? soleRival(duel) : slow.length > 2 ? t('{n} players', { n: slow.length }) : listed(slow) || t('the others'), thing: lower(thing), wait })}</p>
+              : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? t('See the result') : t('Next {thing} ({wait})', { thing: lower(thing), wait })}</button>}
           </div>
           {award && award.garments.length > 0 && <Suspense><PixelDuelGarments names={award.garments} /></Suspense>}
         </div>
@@ -466,12 +467,15 @@ function StreetResult({ duel, round, award, countries, units, now, onContinue }:
 
 function headline(duel: Duel): string {
   const { ended, result, bestOf, seriesOver } = duel;
-  if (ended === 'abandoned' || !result) return 'The duel stopped.';
+  if (ended === 'abandoned' || !result) return t('The duel stopped.');
   if (duel.others.length > 1 && ended === 'played' && result !== 'won') {
-    return result === 'draw' ? 'You share first place.' : `You came ${ordinal(placeIn(duel))}.`;
+    return result === 'draw' ? t('You share first place.') : t('You came {duel}.', { duel: ordinal(placeIn(duel)) });
   }
-  const what = bestOf === 3 && !seriesOver ? ' this match' : bestOf === 3 && ended === 'played' ? ' the last match' : '';
-  return result === 'draw' ? 'A draw.' : `You ${result}${what}.`;
+  if (result === 'draw') return t('A draw.');
+  const won = result === 'won';
+  if (bestOf === 3 && !seriesOver) return won ? t('You won this match.') : t('You lost this match.');
+  if (bestOf === 3 && ended === 'played') return won ? t('You won the last match.') : t('You lost the last match.');
+  return won ? t('You won.') : t('You lost.');
 }
 
 function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries: Map<string, Country>; units: Settings['units']; awards: Record<number, Award> }) {
@@ -501,7 +505,7 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
   /** For the points of one side: how far off, or what they named. */
   const detail = (round: DuelRound, result: Result | null) => {
     if (quiz && quiz.id !== 'capitals') return describe(quiz, round, result, countries, units);
-    return result?.km == null ? 'No guess' : formatDistance(result.km, units);
+    return result?.km == null ? t('No guess') : formatDistance(result.km, units);
   };
   const totalOf = (rounds: typeof mine) => rounds.reduce((sum, r) => sum + (r.score ?? 0), 0);
   /** Everybody in the order of the result. Those who left come last. */
@@ -509,7 +513,7 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
     ...others.map((player, i) => ({ player, total: totalOf(theirs[i]), color: RIVALS[i], here: stays(player) }))]
     .sort((x, y) => Number(y.here) - Number(x.here) || y.total - x.total);
   const missed = Boolean(next?.started && !next.joined);
-  const label = seriesOver ? (next && !next.joined ? 'Accept the rematch' : 'Rematch') : 'Next match';
+  const label = seriesOver ? (next && !next.joined ? t('Accept the rematch') : t('Rematch')) : t('Next match');
 
   return (
     <div className="final">
@@ -519,15 +523,15 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
       {duel.result === 'won' && <Confetti />}
       <section className="final-panel">
         <h1>{headline(duel)}</h1>
-        {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${opponent ?? 'Everybody else'} left the duel.` : 'You left the duel.'}</p>}
-        {duel.ended === 'abandoned' && <p className="lede">{opponent ? 'You were both' : 'Everybody was'} away for too long, so nobody won.</p>}
+        {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? t('{opponent} left the duel.', { opponent: opponent ?? t('Everybody else') }) : t('You left the duel.')}</p>}
+        {duel.ended === 'abandoned' && <p className="lede">{opponent ? t('You were both away for too long, so nobody won.') : t('Everybody was away for too long, so nobody won.')}</p>}
         {after && before && (
           <p className="ranked-change">
             <LeagueShield league={after} />
             <span>
-              <b>{signed(me.ratingChange ?? 0)} rank points</b>
-              {after === before ? `${after.name}, ${points(me.rating! + (me.ratingChange ?? 0))} points`
-                : after.from > before.from ? `Promoted to ${after.name}` : `Down to ${after.name}`}
+              <b>{t('{ratingChange} rank points', { ratingChange: signed(me.ratingChange ?? 0) })}</b>
+              {after === before ? t('{league}, {points} {points|point|points}', { league: t(after.name), points: me.rating! + (me.ratingChange ?? 0) })
+                : after.from > before.from ? t('Promoted to {after}', { after: t(after.name) }) : t('Down to {after}', { after: t(after.name) })}
             </span>
           </p>
         )}
@@ -537,7 +541,7 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
               <li key={color} className={p === me ? 'own' : undefined}>
                 <b>{here ? placeAmong(total, ranking.filter((x) => x.here).map((x) => x.total)) : ''}</b>
                 <span className="duel-name"><Avatar player={p} rim={color} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</span>
-                <span className="dim">{!here ? 'Left' : duel.bestOf === 3 && p ? `${p.wins} won` : ''}</span>
+                <span className="dim">{!here ? t('Left') : duel.bestOf === 3 && p ? t('{wins} won', { wins: p.wins }) : ''}</span>
                 <b className="duel-points">{points(total)}</b>
               </li>
             ))}
@@ -548,7 +552,7 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
             <div key={i}>
               <p className="duel-name"><Avatar player={p} rim={i ? RIVALS[0] : COLORS.guess} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</p>
               <p className="score"><CountUp to={totalOf(i ? theirs[0] : mine)} ms={1100} /></p>
-              <p>{p && `Level ${levelOf(p.xp).level}`}{duel.bestOf === 3 && p && `, ${p.wins} ${p.wins === 1 ? 'match' : 'matches'} won`}</p>
+              <p>{p && t('Level {level}', { level: levelOf(p.xp).level })}{duel.bestOf === 3 && p && t(', {wins} {wins|match|matches} won', { wins: p.wins })}</p>
             </div>
           ))}
         </div>}
@@ -566,13 +570,13 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
             </li>;
           })}
         </ol>
-        {missed && <p role="status" className="form-note">The next match has started without you.</p>}
-        {next && !next.joined && !missed && <p role="status" className="form-note">{next.by ?? 'Somebody'} {seriesOver ? 'wants a rematch.' : 'is ready for the next match.'}</p>}
+        {missed && <p role="status" className="form-note">{t('The next match has started without you.')}</p>}
+        {next && !next.joined && !missed && <p role="status" className="form-note">{seriesOver ? t('{name} wants a rematch.', { name: next.by ?? t('Somebody') }) : t('{name} is ready for the next match.', { name: next.by ?? t('Somebody') })}</p>}
         {problem && <p className="form-error" role="alert">{problem}</p>}
         <div className="row">
-          {duel.ranked ? <a className="btn primary" href="#/ranked/find">Find a new match</a>
+          {duel.ranked ? <a className="btn primary" href="#/ranked/find">{t('Find a new match')}</a>
             : duel.canGoOn && !missed && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
-          <a className="btn" href={duel.ranked ? '#/ranked' : '#/duel'}>Leave</a>
+          <a className="btn" href={duel.ranked ? '#/ranked' : '#/duel'}>{t('Leave')}</a>
         </div>
       </section>
     </div>

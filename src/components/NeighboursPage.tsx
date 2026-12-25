@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { meetOverseas, neighboursOf } from '../lib/borders';
+import { rich, t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { draw, states } from '../lib/quizzes';
@@ -18,12 +19,12 @@ interface Result { country: Country; found: number; of: number }
 
 /** Why a country does not count as another neighbour, or null if it does. */
 export function notANeighbour({ code, name }: Country, country: Country, found: string[]): string | null {
-  if (found.includes(code)) return `You already named ${name}.`;
-  if (code === country.code) return `${name} is the country in the middle.`;
+  if (found.includes(code)) return t('You already named {name}.', { name });
+  if (code === country.code) return t('{name} is the country in the middle.', { name });
   if (neighboursOf(country.code).has(code)) return null;
   return meetOverseas(code, country.code)
-    ? `${name} only touches an overseas part, so you do not need it here.`
-    : `${name} does not border ${country.name}.`;
+    ? t('{name} only touches an overseas part, so you do not need it here.', { name })
+    : t('{name} does not border {country}.', { name, country: country.name });
 }
 
 /** Five countries, each with all its neighbours to name against the clock. */
@@ -87,7 +88,7 @@ export function NeighboursPage({ countries }: { countries: Map<string, Country> 
     setFound(next);
     if (next.length === neighbours.length) return settle(next.length);
     play('pin');
-    setSaid(`Yes, ${guess.name}.`);
+    setSaid(t('Yes, {guess}.', { guess: guess.name }));
   };
 
   const next = (to: 'playing' | 'ready') => {
@@ -99,45 +100,45 @@ export function NeighboursPage({ countries }: { countries: Map<string, Country> 
   if (!country) {
     return (
       <QuizResult
-        title="Good fences." score={named} text={`of ${total} neighbours named, which is ${Math.round((100 * named) / total)}%.`} best={`Your best is ${best}%.`} record={record}
+        title={t('Good fences.')} score={named} text={t('of {total} neighbours named, which is {value}%.', { total, value: Math.round((100 * named) / total) })} best={t('Your best is {best}%.', { best })} record={record}
         onAgain={() => { setAsked(draw(pool, ROUNDS)); setResults([]); next('ready'); }}
       >
-        {results.map((r) => <li key={r.country.code}><span>{r.country.name}</span><b>{r.found} of {r.of}</b></li>)}
+        {results.map((r) => <li key={r.country.code}><span>{r.country.name}</span><b>{t('{found} of {of}', { found: r.found, of: r.of })}</b></li>)}
       </QuizResult>
     );
   }
 
   const missed = neighbours.filter((code) => !found.includes(code));
   return (
-    <Page title="Who are the neighbours?">
+    <Page title={t('Who are the neighbours?')}>
       <div className="quiz">
-        <QuizMap countries={countries} marks={marks} view={view} label={`Map with ${country.name} lit up`} />
+        <QuizMap countries={countries} marks={marks} view={view} label={t('Map with {country} lit up', { country: country.name })} />
         <div className="quiz-side">
-          <p className="dim">Country {index + 1} of {asked.length}{total > 0 && `, ${named} of ${total} named`}</p>
+          <p className="dim">{t('Country {index} of {asked}', { index: index + 1, asked: asked.length })}{total > 0 && t(', {named} of {total} named', { named, total })}</p>
           <h2>{country.name}</h2>
           {phase === 'ready' && (
             <>
-              <p>It has {neighbours.length} neighbours on land. You get {secondsFor(neighbours.length)} seconds to name them all.</p>
-              <button className="btn primary" onClick={() => { start(); setPhase('playing'); }}>Start the clock</button>
+              <p>{t('It has {neighbours} neighbours on land. You get {neighbours2} seconds to name them all.', { neighbours: neighbours.length, neighbours2: secondsFor(neighbours.length) })}</p>
+              <button className="btn primary" onClick={() => { start(); setPhase('playing'); }}>{t('Start the clock')}</button>
             </>
           )}
           {phase === 'playing' && (
             <>
-              <p className={left <= 10 ? 'quiz-clock urgent' : 'quiz-clock'}><b role="timer">{left}</b> seconds, {found.length} of {neighbours.length} found</p>
-              <NameForm key={`${index}-${found.length}-${said}`} countries={countries} pool={all} onAnswer={answer} skip="Give up" />
+              <p className={left <= 10 ? 'quiz-clock urgent' : 'quiz-clock'}>{rich('<0>{left}</0> seconds, {found} of {neighbours} found', { left, found: found.length, neighbours: neighbours.length }, <b role="timer" />)}</p>
+              <NameForm key={`${index}-${found.length}-${said}`} countries={countries} pool={all} onAnswer={answer} skip={t('Give up')} />
               <p aria-live="polite">{said}</p>
               {found.length > 0 && <p className="dim">{found.map(nameOf).join(', ')}</p>}
             </>
           )}
           {phase === 'shown' && (
             <div aria-live="polite">
-              <p>{missed.length ? `You found ${found.length} of ${neighbours.length}. Missing: ${missed.map(nameOf).join(', ')}.` : `All ${neighbours.length} found.`}</p>
-              <button key={index} className="btn primary" autoFocus onClick={() => next(results.length === asked.length ? 'ready' : 'playing')}>{results.length === asked.length ? 'See results' : 'Next country'}</button>
+              <p>{missed.length ? t('You found {found} of {neighbours}. Missing: {value}.', { found: found.length, neighbours: neighbours.length, value: missed.map(nameOf).join(', ') }) : t('All {neighbours} found.', { neighbours: neighbours.length })}</p>
+              <button key={index} className="btn primary" autoFocus onClick={() => next(results.length === asked.length ? 'ready' : 'playing')}>{results.length === asked.length ? t('See results') : t('Next country')}</button>
             </div>
           )}
         </div>
       </div>
-      <p className="dim challenge-note">Only land borders count, without those of overseas parts. This game does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('Only land borders count, without those of overseas parts. This game does not count for statistics or badges.')}</p>
     </Page>
   );
 }

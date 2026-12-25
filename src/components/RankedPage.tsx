@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
 import { readCharacter } from '../lib/character';
+import { LANGUAGE, rich, t } from '../lib/language';
 import { LEAGUES, leagueOf, signed, type RankedRecord } from '../lib/league';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
@@ -18,11 +19,11 @@ const enter = (id: string) => location.replace(`#/duel/${id}`);
 export function RankedPage({ account, searching }: { account: Account; searching: boolean }) {
   const { player, status } = account;
   return (
-    <Arena title={player && searching ? 'Finding an opponent' : 'Ranked'}>
-      {status === 'loading' ? <p className="arena-wait" role="status">Loading your account</p>
+    <Arena title={player && searching ? t('Finding an opponent') : t('Ranked')}>
+      {status === 'loading' ? <p className="arena-wait" role="status">{t('Loading your account')}</p>
         : !player ? (
           <div className="arena-body">
-            <p className="lede">Climb from Bronze to Diamond. Ranked needs an account to keep your league.</p>
+            <p className="lede">{t('Climb from Bronze to Diamond. Ranked needs an account to keep your league.')}</p>
             <SignIn />
             <ArenaFoot />
           </div>
@@ -78,9 +79,9 @@ function Search({ character }: { character?: string | null }) {
         <span><CharacterArt character={readCharacter(character)} head /></span>
       </div>
       <p className="score" role="timer">0:{String(Math.min(59, waited)).padStart(2, '0')}</p>
-      <p role="status">{offline ? 'Connection lost. Trying again.' : 'Looking for someone near your league. Keep this page open.'}</p>
-      <p className="dim">Average wait time: {AVERAGE_WAIT} seconds</p>
-      <button className="btn" onClick={() => void cancel()}>Cancel</button>
+      <p role="status">{offline ? t('Connection lost. Trying again.') : t('Looking for someone near your league. Keep this page open.')}</p>
+      <p className="dim">{t('Average wait time: {averageWait} seconds', { averageWait: AVERAGE_WAIT })}</p>
+      <button className="btn" onClick={() => void cancel()}>{t('Cancel')}</button>
     </div>
   );
 }
@@ -96,7 +97,7 @@ function Standing() {
   }, []);
 
   if (!record) {
-    return <p className={problem ? 'arena-wait form-error' : 'arena-wait'} role={problem ? 'alert' : 'status'}>{problem || 'Loading your league'}</p>;
+    return <p className={problem ? 'arena-wait form-error' : 'arena-wait'} role={problem ? 'alert' : 'status'}>{problem || t('Loading your league')}</p>;
   }
   const { rating } = record;
   const league = leagueOf(rating);
@@ -106,38 +107,38 @@ function Standing() {
     <div className="arena-body">
       <section className="arena-league">
         <LeagueShield league={league} />
-        <h2>{league.name}</h2>
-        <p><b>{rating.toLocaleString('en')}</b> rank points{next && `, ${next.from - rating} to ${next.name}`}</p>
+        <h2>{t(league.name)}</h2>
+        <p>{rich('<0>{rating}</0> rank points', { rating }, <b />)}{next && t(', {points} to {league}', { points: next.from - rating, league: t(next.name) })}</p>
         {next && <div className="xp-bar"><i style={{ width: `${((rating - league.from) / (next.from - league.from)) * 100}%`, background: league.colour }} /></div>}
         {record.active
-          ? <a className="btn primary arena-find" href={`#/duel/${record.active}`}>Return to your match</a>
-          : <a className="btn primary arena-find" href="#/ranked/find">Find a match</a>}
+          ? <a className="btn primary arena-find" href={`#/duel/${record.active}`}>{t('Return to your match')}</a>
+          : <a className="btn primary arena-find" href="#/ranked/find">{t('Find a match')}</a>}
         <p className="arena-record">
           <RecentForm results={record.recent.map((m) => m.result)} />
-          <span>{record.won} won, {record.lost} lost{record.drawn > 0 && `, ${record.drawn} drawn`}</span>
+          <span>{t('{won} won, {lost} lost{drawn}', { won: record.won, lost: record.lost, drawn: record.drawn > 0 && t(', {drawn} drawn', { drawn: record.drawn }) })}</span>
         </p>
       </section>
       <p className="arena-rules">
-        Five streets anywhere in the world, and you can walk around. There is no time limit, but once one of you locks in, the other has 15 seconds.
+        {t('Five streets anywhere in the world, and you can walk around. There is no time limit, but once one of you locks in, the other has 15 seconds.')}
       </p>
-      <ol className="ranked-ladder" aria-label="Leagues">
+      <ol className="ranked-ladder" aria-label={t('Leagues')}>
         {LEAGUES.map((l) => (
           <li key={l.name} aria-current={l === league || undefined}>
-            <LeagueShield league={l} /><b>{l.name}</b><span>{l.from.toLocaleString('en')}</span>
+            <LeagueShield league={l} /><b>{t(l.name)}</b><span>{l.from.toLocaleString(LANGUAGE)}</span>
           </li>
         ))}
       </ol>
       {record.recent.length > 0 && (
         <section className="arena-matches">
-          <h2>Last matches</h2>
+          <h2>{t('Last matches')}</h2>
           <div className="card table-scroll">
             <table>
-              <thead><tr><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col">Rank points</th></tr></thead>
+              <thead><tr><th scope="col">{t('Opponent')}</th><th scope="col">{t('Result')}</th><th scope="col">{t('Rank points')}</th></tr></thead>
               <tbody>
                 {record.recent.map((m) => (
                   <tr key={m.id}>
-                    <th scope="row"><a href={`#/duel/${m.id}`}>{m.opponent ?? 'Deleted player'}</a></th>
-                    <td>{RESULTS[m.result]}{m.ended === 'forfeit' && ', left early'}</td>
+                    <th scope="row"><a href={`#/duel/${m.id}`}>{m.opponent ?? t('Deleted player')}</a></th>
+                    <td>{RESULTS[m.result]}{m.ended === 'forfeit' && t(', left early')}</td>
                     <td><b>{signed(m.change)}</b></td>
                   </tr>
                 ))}

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { Account } from '../lib/account';
+import { t } from '../lib/language';
 import type { Player } from '../lib/player';
 import { accountsEnabled } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
@@ -17,7 +18,7 @@ export function AccountMenu({ guestLevel = false }: { guestLevel?: boolean }) {
   return (
     <div className="account-menu">
       {guestLevel && <a className="level" href="#/stats"><Level xp={player.xp} /></a>}
-      {accountsEnabled && account.status !== 'loading' && <a className="btn" href="#/account">Sign in</a>}
+      {accountsEnabled && account.status !== 'loading' && <a className="btn" href="#/account">{t('Sign in')}</a>}
     </div>
   );
 }
@@ -27,8 +28,8 @@ function Level({ xp, name }: { xp: number; name?: string }) {
   return (
     <>
       {name && <b>{name}</b>}
-      <span>{into} of {needed} XP</span>
-      <i style={{ '--part': `${(into / needed) * 100}%` } as CSSProperties} role="img" aria-label={`Level ${level}`}>{level}</i>
+      <span>{t('{into} of {needed} XP', { into, needed })}</span>
+      <i style={{ '--part': `${(into / needed) * 100}%` } as CSSProperties} role="img" aria-label={t('Level {level}', { level })}>{level}</i>
     </>
   );
 }
@@ -72,14 +73,14 @@ function Menu({ player, username, signOut }: { player: Player; username: string;
         <Level xp={player.xp} name={username} />
       </button>
       <div id={id} className="account-panel" hidden={!open}>
-        <p><b>{username}</b><span>Level {level}, {into} of {needed} XP</span></p>
+        <p><b>{username}</b><span>{t('Level {level}, {into} of {needed} XP', { level, into, needed })}</span></p>
         <ul onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}>
-          <li><a href={`#/u/${username}`}>Profile</a></li>
-          <li><a href="#/friends">Friends</a></li>
-          <li><a href="#/stats">Statistics</a></li>
-          <li><a href="#/badges">Badges</a></li>
-          <li><a href="#/account">Settings</a></li>
-          <li><button onClick={leave}>Sign out</button></li>
+          <li><a href={`#/u/${username}`}>{t('Profile')}</a></li>
+          <li><a href="#/friends">{t('Friends')}</a></li>
+          <li><a href="#/stats">{t('Statistics')}</a></li>
+          <li><a href="#/badges">{t('Badges')}</a></li>
+          <li><a href="#/account">{t('Settings')}</a></li>
+          <li><button onClick={leave}>{t('Sign out')}</button></li>
         </ul>
         {problem && <p className="form-error" role="alert">{problem}</p>}
       </div>

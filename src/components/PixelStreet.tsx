@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import '../pixel.css';
+import { rich, t } from '../lib/language';
 import { play } from '../lib/sound';
 import { openAmbience, setStreetSound, useStreetSound, type Ambience } from '../pixel/ambience';
 import type { City, Clue, World } from '../pixel/cities';
@@ -63,7 +64,7 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
     let gone = false;
     city.load().then(
       (loaded) => { if (!gone) setWorld(loaded); },
-      () => { if (!gone) fail('The city could not be loaded. You may be offline, or the site was just updated.'); },
+      () => { if (!gone) fail(t('The city could not be loaded. You may be offline, or the site was just updated.')); },
     );
     return () => { gone = true; };
   }, [city, fail]);
@@ -78,12 +79,12 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
           setFound([...collected]);
           setRing({ x, y, id: clue.id });
           play('start');
-          tell(`${clue.name}, clue ${collected.length} of ${world.CLUES.length}`, clue.see, 6000);
+          tell(t('{clue}, clue {found} of {clues}', { clue: clue.name, found: collected.length, clues: world.CLUES.length }), clue.see, 6000);
           calls.current.onFound?.([...collected], world);
         },
         onNotice: tell,
         onAway: setAway,
-        onLost: () => fail('The browser stopped drawing the street.'),
+        onLost: () => fail(t('The browser stopped drawing the street.')),
       }, { known });
       street.current = opened;
       const sounds = openAmbience(city.id);
@@ -97,7 +98,7 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
         opened.destroy();
       };
     } catch (e) {
-      fail(`${(e as Error).message}, so it cannot show the street.`);
+      fail(t('{message}, so it cannot show the street.', { message: (e as Error).message }));
       return undefined;
     }
     // A visit shows one city. What it starts with does not change during it.
@@ -113,11 +114,11 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
   if (error) {
     return (
       <div className="message">
-        <h2>The street is not showing</h2>
+        <h2>{t('The street is not showing')}</h2>
         <p>{error}</p>
         <div className="row">
-          <button className="btn primary" onClick={() => location.reload()}>Reload</button>
-          <button className="btn" onClick={onQuit}>Back</button>
+          <button className="btn primary" onClick={() => location.reload()}>{t('Reload')}</button>
+          <button className="btn" onClick={onQuit}>{t('Back')}</button>
         </div>
       </div>
     );
@@ -125,8 +126,8 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
 
   return (
     <>
-      <div ref={container} className="panorama can-pan" role="img" aria-label="A street in a pixel city" />
-      {!world && <div className="loader" role="status"><i />Walking to the {guessing ? 'next ' : ''}city</div>}
+      <div ref={container} className="panorama can-pan" role="img" aria-label={t('A street in a pixel city')} />
+      {!world && <div className="loader" role="status">{<><i />{guessing ? t('Walking to the next city') : t('Walking to the city')}</>}</div>}
       {world && !paused && (
         <>
           {ring && <i key={ring.id} className="pixel-ring" style={{ left: ring.x, top: ring.y }} />}
@@ -156,7 +157,7 @@ function StreetSoundButton() {
   return (
     <button
       type="button" className="round-btn" data-sound="none" aria-pressed={on}
-      aria-label="Street sounds" title={on ? 'Turn street sounds off' : 'Turn street sounds on'} onClick={() => setStreetSound(!on)}
+      aria-label={t('Street sounds')} title={on ? t('Turn street sounds off') : t('Turn street sounds on')} onClick={() => setStreetSound(!on)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path className="line" d={`M6 16v-5a6 6 0 0 1 12 0v5l2 2H4ZM10.5 21h3${on ? '' : 'M3 3l18 18'}`} />
@@ -171,14 +172,14 @@ function Notebook({ clues, found, explain }: { clues: Clue[]; found: string[]; e
   return (
     <div className="notebook">
       {open && (
-        <section aria-label="Notebook">
-          <h2>Notebook</h2>
+        <section aria-label={t('Notebook')}>
+          <h2>{t('Notebook')}</h2>
           {notes.length
             ? <ol>{notes.map((c) => <li key={c.id}><b>{c.name}</b>{explain ? c.tell : c.see}</li>)}</ol>
-            : <p>Empty. Tap anything in the street that looks like a clue.</p>}
+            : <p>{t('Empty. Tap anything in the street that looks like a clue.')}</p>}
         </section>
       )}
-      <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>Clues <b>{notes.length}/{clues.length}</b></button>
+      <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>{rich('Clues <0>{notes}/{clues}</0>', { notes: notes.length, clues: clues.length }, <b />)}</button>
     </div>
   );
 }

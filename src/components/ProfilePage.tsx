@@ -4,6 +4,7 @@ import { TIER_NAMES, type Achievement, type Unlock } from '../lib/achievements';
 import { readCharacter } from '../lib/character';
 import { inkOn } from '../lib/format';
 import { modeInfo } from '../lib/gameEngine';
+import { LANGUAGE, t } from '../lib/language';
 import type { Profile } from '../lib/player';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
@@ -46,9 +47,9 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
     return () => { current = false; };
   }, [username]);
 
-  if (found === 'loading') return <Page title={username}><p role="status">Loading profile</p></Page>;
-  if (found === 'error') return <Page title={username}><p>This profile could not be loaded. Try again in a moment.</p></Page>;
-  if (!found) return <Page title="No such player"><p>There is no public profile called {username}.</p></Page>;
+  if (found === 'loading') return <Page title={username}><p role="status">{t('Loading profile')}</p></Page>;
+  if (found === 'error') return <Page title={username}><p>{t('This profile could not be loaded. Try again in a moment.')}</p></Page>;
+  if (!found) return <Page title={t('No such player')}><p>{t('There is no public profile called {username}.', { username })}</p></Page>;
 
   const { xp, unlocks, stats } = found;
   const own = account.player?.profile;
@@ -59,23 +60,23 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
   for (const u of unlocks) tiers.set(u.id, Math.max(u.tier, tiers.get(u.id) ?? 0));
   const badge = (id: string) => achievements.find((a) => a.id === id);
   const showcase = profile.showcase.flatMap((id) => badge(id) ?? []);
-  const nameOf = (code: string | null) => (code ? countries.get(code)?.name ?? code : 'Not enough games');
-  const whole = (n: number | null) => (n === null ? 'None yet' : Math.round(n).toLocaleString('en'));
+  const nameOf = (code: string | null) => (code ? countries.get(code)?.name ?? code : t('Not enough games'));
+  const whole = (n: number | null) => (n === null ? t('None yet') : Math.round(n).toLocaleString(LANGUAGE));
   const facts = [
-    `Level ${levelOf(xp).level}`,
+    t('Level {level}', { level: levelOf(xp).level }),
     profile.country && countries.get(profile.country)?.name,
-    profile.favouriteMode && `Plays ${modeInfo(profile.favouriteMode as ModeId).name}`,
-    `Since ${new Date(profile.createdAt).toLocaleDateString('en', { month: 'long', year: 'numeric' })}`,
+    profile.favouriteMode && t('Plays {value}', { value: modeInfo(profile.favouriteMode as ModeId).name }),
+    t('Since {value}', { value: new Date(profile.createdAt).toLocaleDateString(LANGUAGE, { month: 'long', year: 'numeric' }) }),
   ].filter(Boolean);
   const named = (a: Achievement) => {
     const tier = tiers.get(a.id) ?? 1;
-    return a.tiers.length > 1 ? `${a.name} ${TIER_NAMES[tier - 1]}` : a.name;
+    return a.tiers.length > 1 ? `${t(a.name)} ${t(TIER_NAMES[tier - 1])}` : t(a.name);
   };
 
   return (
     <Page title={profile.username}>
       <div className="profile-banner" style={{ background: profile.bannerColor, color: inkOn(profile.bannerColor) }}>
-        {profile.character ? <CharacterArt character={readCharacter(profile.character)} label={`The character of ${profile.username}`} /> : (
+        {profile.character ? <CharacterArt character={readCharacter(profile.character)} label={t('The character of {username}', { username: profile.username })} /> : (
           <span className="avatar" style={{ background: profile.avatarColor, color: inkOn(profile.avatarColor) }} aria-hidden="true">
             {profile.username[0].toUpperCase()}
           </span>
@@ -87,9 +88,9 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
         : (
           <div className="row profile-edit">
             <button className={mine.character ? 'btn' : 'btn primary'} onClick={() => setEditing(true)}>
-              {mine.character ? 'Change your character' : 'Create your character'}
+              {mine.character ? t('Change your character') : t('Create your character')}
             </button>
-            {mine.character && mine.country && <a className="btn" href="#/">See it on the globe</a>}
+            {mine.character && mine.country && <a className="btn" href="#/">{t('See it on the globe')}</a>}
           </div>
         ))}
       {profile.bio && <p className="lede">{profile.bio}</p>}
@@ -101,17 +102,17 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
 
       <section className="card">
         <dl className="figures four">
-          <div><dt>Games</dt><dd>{whole(stats.games)}</dd></div>
-          <div><dt>Streets</dt><dd>{whole(stats.rounds)}</dd></div>
-          <div><dt>Best game</dt><dd>{whole(stats.bestGame)}</dd></div>
-          <div><dt>Average street</dt><dd>{whole(stats.averageRound)}</dd></div>
-          <div><dt>Best streak</dt><dd>{whole(stats.bestStreak)}</dd></div>
-          <div><dt>Strongest country</dt><dd>{nameOf(stats.strongest)}</dd></div>
-          <div><dt>Weakest country</dt><dd>{nameOf(stats.weakest)}</dd></div>
+          <div><dt>{t('Games')}</dt><dd>{whole(stats.games)}</dd></div>
+          <div><dt>{t('Streets')}</dt><dd>{whole(stats.rounds)}</dd></div>
+          <div><dt>{t('Best game')}</dt><dd>{whole(stats.bestGame)}</dd></div>
+          <div><dt>{t('Average street')}</dt><dd>{whole(stats.averageRound)}</dd></div>
+          <div><dt>{t('Best streak')}</dt><dd>{whole(stats.bestStreak)}</dd></div>
+          <div><dt>{t('Strongest country')}</dt><dd>{nameOf(stats.strongest)}</dd></div>
+          <div><dt>{t('Weakest country')}</dt><dd>{nameOf(stats.weakest)}</dd></div>
         </dl>
       </section>
 
-      <h2>{tiers.size} of {achievements.length} badges</h2>
+      <h2>{t('{tiers} of {achievements} badges', { tiers: tiers.size, achievements: achievements.length })}</h2>
       <ul className="showcase small">
         {achievements.filter((a) => tiers.has(a.id)).map((a) => (
           <li key={a.id}><BadgeArt achievement={a} tier={tiers.get(a.id)!} />{named(a)}</li>

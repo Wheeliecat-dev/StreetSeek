@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../lib/language';
 
 /** What the video is doing: reaching YouTube, fetching the picture, or playing while YouTube still shows the title. */
 export type VideoStage = 'connecting' | 'fetching' | 'playing';
@@ -19,10 +20,10 @@ const APPROACH_MS = 8000;
 
 /** The texts of each stage, with the moment each one appears. */
 function texts(stage: VideoStage, playingMs: number): [number, string][] {
-  if (stage === 'playing') return [[0, 'Putting on walking shoes'], [playingMs * 0.55, 'Almost there']];
+  if (stage === 'playing') return [[0, t('Putting on walking shoes')], [playingMs * 0.55, t('Almost there')]];
   return [
-    [0, stage === 'connecting' ? 'Looking for a street' : 'Travelling to the city'],
-    [APPROACH_MS, 'Taking a bit longer than usual'],
+    [0, stage === 'connecting' ? t('Looking for a street') : t('Travelling to the city')],
+    [APPROACH_MS, t('Taking a bit longer than usual')],
   ];
 }
 

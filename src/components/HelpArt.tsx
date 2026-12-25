@@ -1,3 +1,4 @@
+import { t } from '../lib/language';
 /** The drawings on the help page. The marks look the same as the ones in the game. */
 const NIGHT = '#180b34';
 const LAMP = '#ffc145';
@@ -41,13 +42,13 @@ export function PickScene() {
       <rect width="240" height="150" fill="#33206a" />
       <g transform="translate(28 22)">
         <rect y="5" width="184" height="48" rx="13" fill={LAMP} /><rect width="184" height="48" rx="13" fill={MIST} />
-        <text x="16" y="31" fontSize="19" fontWeight="900" fill={NIGHT}>World</text>
+        <text x="16" y="31" fontSize="19" fontWeight="900" fill={NIGHT}>{t('World')}</text>
         <circle cx="154" cy="24" r="17" fill="#6a4bd0" /><path d="M141 17q8-9 17-6l1 8-8 5-3 7-7-5ZM159 27l9-3q1 9-8 14Z" fill={LAND} />
       </g>
       <rect x="62" y="96" width="116" height="38" rx="19" fill="#b06f10" />
       <g className="help-press">
         <rect x="62" y="89" width="116" height="38" rx="19" fill={LAMP} />
-        <text x="120" y="115" fontSize="19" fontWeight="900" textAnchor="middle" fill={NIGHT}>Play</text>
+        <text x="120" y="115" fontSize="19" fontWeight="900" textAnchor="middle" fill={NIGHT}>{t('Play')}</text>
       </g>
       <g className="help-press-cursor"><g transform="translate(150 110)"><Cursor /></g></g>
     </Scene>
@@ -169,8 +170,8 @@ export function LinesScene() {
   );
   return (
     <Scene box={TIP}>
-      {road(0, '#ffcf9e', '#d98f5c', 'Americas', <path d="M88.500 58h1L87 150h-6ZM90.500 58h1L99 150h-6Z" fill={LAMP} />)}
-      {road(180, '#9fd8ee', '#7cc8a8', 'Europe', <path d="M89.300 62h1.400l.8 12h-3ZM88 82h4l1 18h-6ZM86.500 112h7l1.500 30h-10Z" fill={MIST} />)}
+      {road(0, '#ffcf9e', '#d98f5c', t('Americas'), <path d="M88.500 58h1L87 150h-6ZM90.500 58h1L99 150h-6Z" fill={LAMP} />)}
+      {road(180, '#9fd8ee', '#7cc8a8', t('Europe'), <path d="M89.300 62h1.400l.8 12h-3ZM88 82h4l1 18h-6ZM86.500 112h7l1.500 30h-10Z" fill={MIST} />)}
     </Scene>
   );
 }
@@ -186,7 +187,7 @@ export function SunScene() {
       <text x="90" y="137" fontSize="16" fontWeight="800" textAnchor="middle" fill={NIGHT}>{name}</text>
     </g>
   );
-  return <Scene box={TIP}>{half(0, '#9fd8ee', '#7cc8a8', 'Europe', 'S')}{half(180, '#b8e4f2', '#eba46c', 'Australia', 'N')}</Scene>;
+  return <Scene box={TIP}>{half(0, '#9fd8ee', '#7cc8a8', t('Europe'), 'S')}{half(180, '#b8e4f2', '#eba46c', t('Australia'), 'N')}</Scene>;
 }
 
 export function LandScene() {

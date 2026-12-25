@@ -1,9 +1,10 @@
 import { dayStreaks } from '../lib/achievements';
+import { t } from '../lib/language';
 import type { GameRecord } from '../types/game';
 import { Flame } from './HomeArt';
 
 const DAY = 86_400_000;
-const NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const NAMES = [t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday')];
 
 /** Days in a row with a finished game. Days are counted in UTC, like the badges. */
 export function DayStreak({ games }: { games: GameRecord[] }) {
@@ -13,16 +14,16 @@ export function DayStreak({ games }: { games: GameRecord[] }) {
   const played = new Set(games.filter((g) => g.finished).map((g) => Math.floor(Date.parse(g.at) / DAY)));
   const { current } = dayStreaks(games);
   return (
-    <section className={current ? 'days lit' : 'days'} aria-label="Days in a row">
+    <section className={current ? 'days lit' : 'days'} aria-label={t('Days in a row')}>
       <Flame />
-      <h2>{current === 1 ? '1 day' : `${current} days`} in a row</h2>
-      <p>{played.has(today) ? 'Come back tomorrow to keep it lit.' : current ? 'Finish a game today to keep it lit.' : 'Finish a game to light it.'}</p>
+      <h2>{t('{n} {n|day|days} in a row', { n: current })}</h2>
+      <p>{played.has(today) ? t('Come back tomorrow to keep it lit.') : current ? t('Finish a game today to keep it lit.') : t('Finish a game to light it.')}</p>
       <ol>
         {NAMES.map((name, i) => {
           const day = monday + i;
           const state = [played.has(day) && 'played', day === today && 'today'].filter(Boolean).join(' ');
           return (
-            <li key={name} className={state || undefined} aria-label={`${name}${played.has(day) ? ', played' : ''}`}>
+            <li key={name} className={state || undefined} aria-label={played.has(day) ? t('{day}, played', { day: name }) : name}>
               <span>{name[0]}</span>
               <b>{new Date(day * DAY).getUTCDate()}</b>
             </li>

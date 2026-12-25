@@ -3,6 +3,7 @@ import { readCharacter } from '../lib/character';
 import {
   CATEGORIES, metricsOf, RARITIES, type Achievement, type Category, type Rarity, type World,
 } from '../lib/achievements';
+import { rich, t } from '../lib/language';
 import { SHOWCASE_LIMIT, type Player } from '../lib/player';
 import type { Country } from '../types/game';
 import { CountrySelect } from './CountrySelect';
@@ -24,7 +25,7 @@ interface Props {
   onShowcase?: (ids: string[]) => void;
 }
 
-const named = (word: string) => word[0].toUpperCase() + word.slice(1);
+const named = (word: string) => { const name = t(word); return name[0].toUpperCase() + name.slice(1); };
 
 /** Brings a card into view and gives it the focus, which also makes it light up. */
 function showCard(id: string) {
@@ -73,9 +74,9 @@ export function BadgesPage({ player, achievements, world, extra, home, countries
       {items.map((c) => (
         <BadgeCard key={c.achievement.id} {...c}>
           {onShowcase && c.tier > 0 && (showcase.includes(c.achievement.id)
-            ? <button className="btn quiet" onClick={() => onShowcase(showcase.filter((id) => id !== c.achievement.id))}>Remove from profile</button>
+            ? <button className="btn quiet" onClick={() => onShowcase(showcase.filter((id) => id !== c.achievement.id))}>{t('Remove from profile')}</button>
             : showcase.length < SHOWCASE_LIMIT
-              && <button className="btn quiet" onClick={() => onShowcase([...showcase, c.achievement.id])}>Show on profile</button>)}
+              && <button className="btn quiet" onClick={() => onShowcase([...showcase, c.achievement.id])}>{t('Show on profile')}</button>)}
         </BadgeCard>
       ))}
     </ul>
@@ -84,22 +85,22 @@ export function BadgesPage({ player, achievements, world, extra, home, countries
   const locked = shown.filter((c) => !c.tier);
 
   return (
-    <Page title="Badges">
+    <Page title={t('Badges')}>
       <div className="badges-hero">
-        <p className="badges-count"><b><CountUp to={earned} /></b><span>of {cards.length} earned</span></p>
+        <p className="badges-count"><b><CountUp to={earned} /></b><span>{t('of {cards} earned', { cards: cards.length })}</span></p>
         <div className="badges-guide">
           <p className="badges-bubble">
             {next ? (
-              <>{next.progress > 0.6 ? 'Almost yours' : 'Next up'}: <button onClick={() => { setCategory(''); setRarity(''); setTimeout(showCard, 50, next.achievement.id); }}>{next.achievement.name}</button> {next.value.toLocaleString('en')} of {nextGoal!.toLocaleString('en')}</>
-            ) : earned === cards.length ? 'You have them all!' : 'Play a street and see what drops.'}
+              <>{rich('{word}: <0>{achievement}</0> {value} of {nextGoal}', { word: next.progress > 0.6 ? t('Almost yours') : t('Next up'), achievement: t(next.achievement.name), value: next.value, nextGoal: nextGoal! }, <button onClick={() => { setCategory(''); setRarity(''); setTimeout(showCard, 50, next.achievement.id); }} />)}</>
+            ) : earned === cards.length ? t('You have them all!') : t('Play a street and see what drops.')}
           </p>
           <CharacterArt character={readCharacter(player.profile?.character)} />
         </div>
       </div>
-      <ul className="badge-board" aria-label="The whole collection">
+      <ul className="badge-board" aria-label={t('The whole collection')}>
         {cards.toSorted((a, b) => CATEGORIES.indexOf(a.achievement.category) - CATEGORIES.indexOf(b.achievement.category)).map((c) => {
           const off = (category && c.achievement.category !== category) || (rarity && c.rarity !== rarity);
-          const title = `${c.achievement.secret && !c.tier ? 'Secret badge' : c.achievement.name}${c.tier ? '' : ', not earned yet'}`;
+          const title = `${c.achievement.secret && !c.tier ? t('Secret badge') : t(c.achievement.name)}${c.tier ? '' : t(', not earned yet')}`;
           return (
             <li key={c.achievement.id}>
               <button disabled={!!off} title={title} aria-label={title} onClick={() => showCard(c.achievement.id)}>
@@ -110,35 +111,35 @@ export function BadgesPage({ player, achievements, world, extra, home, countries
         })}
       </ul>
 
-      <div className="badge-chips" role="group" aria-label="Category">
+      <div className="badge-chips" role="group" aria-label={t('Category')}>
         {(['', ...CATEGORIES] as const).map((c) => {
           const group = cards.filter((card) => !c || card.achievement.category === c);
           return (
             <button key={c} className={c ? `chip-${c}` : undefined} aria-pressed={category === c} onClick={() => setCategory(c)}>
-              {c ? named(c) : 'All'} <span>{group.filter((card) => card.tier).length}/{group.length}</span>
+              {c ? named(c) : t('All')} <span>{group.filter((card) => card.tier).length}/{group.length}</span>
             </button>
           );
         })}
       </div>
       <div className="filters">
-        <label className="field"><span>Rarity</span>
+        <label className="field"><span>{t('Rarity')}</span>
           <select value={rarity} onChange={(e) => setRarity(e.target.value as Rarity | '')}>
-            <option value="">Any rarity</option>
+            <option value="">{t('Any rarity')}</option>
             {RARITIES.map((r) => <option key={r} value={r}>{named(r)}</option>)}
           </select>
         </label>
-        <label className="field"><span>Sort by</span>
+        <label className="field"><span>{t('Sort by')}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-            <option value="closest">Closest to done</option>
-            <option value="newest">Newest</option>
-            <option value="rarity">Rarity</option>
+            <option value="closest">{t('Closest to done')}</option>
+            <option value="newest">{t('Newest')}</option>
+            <option value="rarity">{t('Rarity')}</option>
           </select>
         </label>
-        {onHome && <CountrySelect label="Your home country" countries={countries} value={home} onChange={onHome} />}
+        {onHome && <CountrySelect label={t('Your home country')} countries={countries} value={home} onChange={onHome} />}
       </div>
-      {unlocked.length > 0 && <><h2>Earned</h2>{list(unlocked)}</>}
-      {locked.length > 0 && <><h2>Still to earn</h2>{list(locked)}</>}
-      {shown.length === 0 && <p>No badge matches both filters.</p>}
+      {unlocked.length > 0 && <><h2>{t('Earned')}</h2>{list(unlocked)}</>}
+      {locked.length > 0 && <><h2>{t('Still to earn')}</h2>{list(locked)}</>}
+      {shown.length === 0 && <p>{t('No badge matches both filters.')}</p>}
     </Page>
   );
 }

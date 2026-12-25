@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { describe, TIER_NAMES, type Achievement, type Rarity } from '../lib/achievements';
+import { LANGUAGE, t } from '../lib/language';
 import { PICTURES } from './BadgePictures';
 import '../badges.css';
 
@@ -70,24 +71,24 @@ export function BadgeCard({ achievement: a, tier, value, unlockedAt, children }:
     <li id={`badge-${a.id}`} tabIndex={-1} className={`badge-card ${tier ? `rarity-${rarity}` : 'is-locked'}`}>
       <div className="badge-stage"><BadgeArt achievement={a} tier={tier} /></div>
       <div className="badge-text">
-        <h3>{hidden ? 'Secret badge' : a.name}</h3>
+        <h3>{hidden ? t('Secret badge') : t(a.name)}</h3>
         <p className="badge-meta">
-          {hidden ? 'Hidden until you earn it' : `${rarity}${a.tiers.length > 1 && tier ? `, ${TIER_NAMES[tier - 1]}` : ''}`}
+          {hidden ? t('Hidden until you earn it') : `${t(rarity)}${a.tiers.length > 1 && tier ? `, ${t(TIER_NAMES[tier - 1])}` : ''}`}
         </p>
         {!hidden && <p>{describe(a, done ? tier : tier + 1)}</p>}
         {!hidden && a.tiers.length > 1 && (
-          <p className="badge-tiers" role="img" aria-label={`${tier} of ${a.tiers.length} levels earned`}>
-            {a.tiers.map((t, i) => <i key={t.goal} className={i < tier ? TIER_NAMES[i].toLowerCase() : undefined} title={`${TIER_NAMES[i]}: ${t.goal.toLocaleString('en')}`} />)}
+          <p className="badge-tiers" role="img" aria-label={t('{tier} of {tiers} levels earned', { tier, tiers: a.tiers.length })}>
+            {a.tiers.map(({ goal }, i) => <i key={goal} className={i < tier ? TIER_NAMES[i].toLowerCase() : undefined} title={`${t(TIER_NAMES[i])}: ${goal.toLocaleString(LANGUAGE)}`} />)}
           </p>
         )}
         <div className="badge-foot">
           {!hidden && !done && next.goal > 1 && (
             <>
               <div className="xp-bar"><i style={{ width: `${Math.min(100, (value / next.goal) * 100)}%` }} /></div>
-              <p className="dim">{value.toLocaleString('en')} of {next.goal.toLocaleString('en')}{tier ? ` for ${TIER_NAMES[tier]}` : ''}</p>
+              <p className="dim">{tier ? t('{value} of {goal} for {tier}', { value, goal: next.goal, tier: t(TIER_NAMES[tier]) }) : t('{value} of {goal}', { value, goal: next.goal })}</p>
             </>
           )}
-          {unlockedAt && <p className="dim">Earned {new Date(unlockedAt).toLocaleDateString()}</p>}
+          {unlockedAt && <p className="dim">{t('Earned {value}', { value: new Date(unlockedAt).toLocaleDateString(LANGUAGE) })}</p>}
           {children}
         </div>
       </div>

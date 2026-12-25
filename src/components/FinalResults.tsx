@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { MAX_SCORE, challengeLink, shareText } from '../lib/challenge';
+import { MAX_SCORE, challengeLink, inARow, shareText } from '../lib/challenge';
 import { gameScore, modeInfo } from '../lib/gameEngine';
 import { dailyLink, dayName } from '../lib/daily';
 import { formatDistance, placeName } from '../lib/format';
+import { LANGUAGE, t } from '../lib/language';
 import { rating } from '../lib/scoring';
 import { play } from '../lib/sound';
 import type { Country, Game, Settings } from '../types/game';
@@ -29,8 +30,6 @@ interface Props {
 export function FinalResults({ game, countries, units, record, onAgain, onMenu, onLeave }: Props) {
   const { streak } = modeInfo(game.config.mode);
   const score = gameScore(game);
-  const [one, many] = { country: ['country', 'countries'], continent: ['continent', 'continents'], distance: ['street', 'streets'] }[streak ?? 'country'];
-  const unit = score === 1 ? one : many;
   const max = MAX_SCORE;
   const { toBeat, daily } = game;
   const lead = toBeat === undefined ? 0 : score - toBeat;
@@ -45,25 +44,25 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
       <ResultMap rounds={game.rounds} />
       {celebrate && <Confetti />}
       <section className="final-panel">
-        <h1>{streak ? 'That’s your streak.' : 'That’s your five.'}</h1>
+        <h1>{streak ? t('That’s your streak.') : t('That’s your five.')}</h1>
         <div className="score-card">
           <Logo />
           <p className="score"><CountUp to={score} ms={1100} /></p>
           <RoundRings rounds={game.rounds} />
           <p>
             {streak
-              ? `${unit} in a row`
-              : `of ${max.toLocaleString('en')}. ${rating(score, max)}.`}
+              ? inARow(streak, score)
+              : `${t('of {maxScore}', { maxScore: max })}. ${rating(score, max)}.`}
           </p>
           <p className="mode-name">
-            {daily ? `Daily challenge, ${dayName(daily)}` : modeName}
-            {record && <mark>New personal best</mark>}
+            {daily ? t('Daily challenge, {daily}', { daily: dayName(daily) }) : modeName}
+            {record && <mark>{t('New personal best')}</mark>}
           </p>
           {toBeat !== undefined && (
             <p className="verdict">
-              {lead > 0 ? `You beat ${toBeat.toLocaleString('en')} by ${lead.toLocaleString('en')}.`
-                : lead < 0 ? `${(-lead).toLocaleString('en')} short of ${toBeat.toLocaleString('en')}.`
-                  : `A draw at ${score.toLocaleString('en')}.`}
+              {lead > 0 ? t('You beat {toBeat} by {lead}.', { toBeat, lead })
+                : lead < 0 ? t('{value} short of {toBeat}.', { value: -lead, toBeat })
+                  : t('A draw at {score}.', { score })}
             </p>
           )}
           <TramRide />
@@ -73,22 +72,22 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
             <li key={round.locationId}>
               <span>{placeName(round.location!, countries)}</span>
               {streak
-                ? <b>{round.correct ? 'Right' : 'Wrong'}</b>
-                : <><span className="dim">{round.distanceKm === null ? 'No guess' : formatDistance(round.distanceKm, units)}</span><b>{(round.score ?? 0).toLocaleString('en')}</b></>}
+                ? <b>{round.correct ? t('Right') : t('Wrong')}</b>
+                : <><span className="dim">{round.distanceKm === null ? t('No guess') : formatDistance(round.distanceKm, units)}</span><b>{(round.score ?? 0).toLocaleString(LANGUAGE)}</b></>}
             </li>
           ))}
         </ol>
-        {!streak && <p className="dim">Total distance: {formatDistance(distance, units)}</p>}
+        {!streak && <p className="dim">{t('Total distance: {distance}', { distance: formatDistance(distance, units) })}</p>}
         <div className="row">
           {daily
-            ? <button className="btn primary" autoFocus onClick={onLeave}>See today’s ranking</button>
-            : <button className="btn primary" autoFocus onClick={onAgain}>Play again</button>}
-          <button className="btn" onClick={onMenu}>Back to menu</button>
+            ? <button className="btn primary" autoFocus onClick={onLeave}>{t('See today’s ranking')}</button>
+            : <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>}
+          <button className="btn" onClick={onMenu}>{t('Back to menu')}</button>
         </div>
         {toBeat === undefined
-          ? <SignInNote action="Sign in to save your results" onLeave={onLeave}>This result is only kept in this browser.</SignInNote>
-          : <SignInNote action="Sign in to play with your friends" href="#/duel" onLeave={onLeave}>In a duel you play the same streets at the same time.</SignInNote>}
-        <ShareResult text={shareText(game, modeName, unit)} url={daily ? dailyLink() : challengeLink(game)} />
+          ? <SignInNote action={t('Sign in to save your results')} onLeave={onLeave}>{t('This result is only kept in this browser.')}</SignInNote>
+          : <SignInNote action={t('Sign in to play with your friends')} href="#/duel" onLeave={onLeave}>{t('In a duel you play the same streets at the same time.')}</SignInNote>}
+        <ShareResult text={shareText(game, modeName)} url={daily ? dailyLink() : challengeLink(game)} />
         <Donate />
         <Report />
       </section>

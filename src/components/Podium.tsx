@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ServerProfile } from '../lib/account';
 import { readCharacter } from '../lib/character';
 import { inkOn } from '../lib/format';
+import { t } from '../lib/language';
 import { flagUrl } from '../lib/quizzes';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
@@ -66,11 +67,11 @@ export function Podium({ entries, me, character, show, countries }: Props) {
                   <b className="podium-value">{show(e.value)}</b>
                   <span className="podium-from">
                     {e.country && countries.has(e.country) && <img className="stat-flag" src={flagUrl(e.country)} alt={countries.get(e.country)!.name} onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />}
-                    Level {levelOf(e.xp).level}
+                    {t('Level {level}', { level: levelOf(e.xp).level })}
                   </span>
                 </span>
               </a>
-            ) : <span className="podium-block"><span className="podium-rank">{i + 1}</span>{entries && 'Free place'}</span>}
+            ) : <span className="podium-block"><span className="podium-rank">{i + 1}</span>{entries && t('Free place')}</span>}
           </li>
         );
       })}

@@ -1,6 +1,7 @@
 import definitions from '../data/achievements.json';
 import type { GameData, GameRecord, ModeId } from '../types/game';
 import { modeInfo, ROUNDS_PER_GAME, streakLength, totalScore } from './gameEngine';
+import { LANGUAGE, t } from './language';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type Category = 'explorer' | 'accuracy' | 'speed' | 'streak' | 'mastery' | 'unusual' | 'cities';
@@ -57,7 +58,8 @@ export function achievementsFor(world: World): Achievement[] {
 
 export function describe(a: Achievement, tier: number): string {
   const { goal } = a.tiers[Math.min(tier, a.tiers.length) - 1];
-  if (goal > 1) return a.description.replace('{goal}', goal.toLocaleString('en'));
+  // Translations bring their own plurals. English leaves the number out when it is one.
+  if (goal > 1 || LANGUAGE !== 'en') return t(a.description, { goal });
   return a.description
     .replace(', {goal} times', '').replace('{goal} rounds', 'a round').replace('{goal} countries', 'one country')
     .replace('{goal} cities', 'a city').replace('{goal} games', 'a game').replace('one country that have', 'one country that has');

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { drawRoute, hasBorders, isLinked, type Route } from '../lib/borders';
+import { t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { states } from '../lib/quizzes';
@@ -13,7 +14,7 @@ import { QuizResult, useBest } from './QuizResult';
 /** How many countries lie between the start and the finish, per route. */
 const LENGTHS = [2, 3, 5];
 const MAX_POINTS = 10;
-const TITLE = 'Which way over land?';
+const TITLE = t('Which way over land?');
 
 interface Result { route: Route; named: number; arrived: boolean }
 
@@ -26,14 +27,17 @@ const drawGame = (): Route[] => {
   });
 };
 const pointsFor = ({ route, named, arrived }: Result) => (arrived ? Math.max(1, MAX_POINTS - (named - route.between)) : 0);
-export const several = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 
 /** Why a country is no stop on a route, or null if it is. */
 export function notAStop({ code, name }: Country, route: Route, named: string[]): string | null {
-  if (code === route.from || code === route.to) return `${name} is already on the map.`;
-  if (named.includes(code)) return `You already named ${name}.`;
-  return hasBorders(code) ? null : `${name} has no land borders, so it does not count.`;
+  if (code === route.from || code === route.to) return t('{name} is already on the map.', { name });
+  if (named.includes(code)) return t('You already named {name}.', { name });
+  return hasBorders(code) ? null : t('{name} has no land borders, so it does not count.', { name });
 }
+
+/** What to say about a stop. */
+export const onRoute = ({ code, name }: Country, route: Route): string =>
+  (route.shortest.has(code) ? t('{name} is on a shortest route.', { name }) : t('{name} is not on a shortest route.', { name }));
 
 /** Stops on a shortest route and detours each have a colour. */
 export const routeColors = (route: Route, named: string[]): [string[], string][] => [
@@ -79,12 +83,11 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
     if (!guess) return settle(named.length, false);
     const refusal = notAStop(guess, route, named);
     if (refusal) return setSaid(refusal);
-    const { code, name } = guess;
-    const next = [...named, code];
+    const next = [...named, guess.code];
     setNamed(next);
     if (isLinked(route.from, route.to, next)) return settle(next.length, true);
     play('pin');
-    setSaid(route.shortest.has(code) ? `${name} is on a shortest route.` : `${name} is not on a shortest route.`);
+    setSaid(onRoute(guess, route));
   };
 
   const next = () => {
@@ -96,13 +99,13 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
   if (!route) {
     return (
       <QuizResult
-        title="You have arrived." score={total} text={`of ${routes.length * MAX_POINTS} points.`} best={`Your best is ${best}.`} record={record}
+        title={t('You have arrived.')} score={total} text={t('of {max} points.', { max: routes.length * MAX_POINTS })} best={t('Your best is {best}.', { best })} record={record}
         onAgain={() => { setRoutes(drawGame()); setResults([]); next(); }}
       >
         {results.map((r) => (
           <li key={r.route.from}>
-            <span>{nameOf(r.route.from)} to {nameOf(r.route.to)}</span>
-            <span className="dim">{r.arrived ? r.named === r.route.between ? 'Shortest' : `${r.named - r.route.between} extra` : 'Given up'}</span>
+            <span>{t('{from} to {to}', { from: nameOf(r.route.from), to: nameOf(r.route.to) })}</span>
+            <span className="dim">{r.arrived ? r.named === r.route.between ? t('Shortest') : t('{extra} extra', { extra: r.named - r.route.between }) : t('Given up')}</span>
             <b>{pointsFor(r)}</b>
           </li>
         ))}
@@ -114,27 +117,27 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
   return (
     <Page title={TITLE}>
       <div className="quiz">
-        <QuizMap countries={countries} marks={marks} view={view} label={`Map with ${nameOf(route.from)} and ${nameOf(route.to)} lit up`} />
+        <QuizMap countries={countries} marks={marks} view={view} label={t('Map with {from} and {to} lit up', { from: nameOf(route.from), to: nameOf(route.to) })} />
         <div className="quiz-side">
-          <p className="dim">Route {index + 1} of {routes.length}, {total} points</p>
-          <h2>{nameOf(route.from)} to {nameOf(route.to)}</h2>
+          <p className="dim">{t('Route {index} of {routes}, {total} points', { index: index + 1, routes: routes.length, total })}</p>
+          <h2>{t('{from} to {to}', { from: nameOf(route.from), to: nameOf(route.to) })}</h2>
           {shown ? (
             <div aria-live="polite">
-              <p>{!last.arrived ? 'You gave up on this one.' : extra ? `You are there, with ${several(extra, 'country', 'countries')} more than needed.` : 'You are there, by the shortest route.'} <b>{several(pointsFor(last), 'point', 'points')}.</b></p>
-              {(!last.arrived || extra > 0) && <p>A shortest route: {route.example.map(nameOf).join(', ')}.</p>}
-              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === routes.length ? 'See results' : 'Next route'}</button>
+              <p>{!last.arrived ? t('You gave up on this one.') : extra ? t('You are there, with {extra} {extra|country|countries} more than needed.', { extra }) : t('You are there, by the shortest route.')} <b>{t('{points} {points|point|points}.', { points: pointsFor(last) })}</b></p>
+              {(!last.arrived || extra > 0) && <p>{t('A shortest route: {value}.', { value: route.example.map(nameOf).join(', ') })}</p>}
+              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === routes.length ? t('See results') : t('Next route')}</button>
             </div>
           ) : (
             <>
-              <p>Name the countries between them. The shortest route has {several(route.between, 'country', 'countries')}.</p>
-              <NameForm key={`${index}-${named.length}-${said}`} countries={countries} pool={pool} onAnswer={answer} skip="Give up" />
+              <p>{t('Name the countries between them. The shortest route has {between} {between|country|countries}.', { between: route.between })}</p>
+              <NameForm key={`${index}-${named.length}-${said}`} countries={countries} pool={pool} onAnswer={answer} skip={t('Give up')} />
               <p aria-live="polite">{said}</p>
-              {named.length > 0 && <p className="dim">Named so far: {named.map(nameOf).join(', ')}</p>}
+              {named.length > 0 && <p className="dim">{t('Named so far: {value}', { value: named.map(nameOf).join(', ') })}</p>}
             </>
           )}
         </div>
       </div>
-      <p className="dim challenge-note">Name them in any order. Each route is worth {MAX_POINTS} points, minus one for every country more than needed. Only land borders count. This game does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('Name them in any order. Each route is worth {maxPoints} points, minus one for every country more than needed. Only land borders count. This game does not count for statistics or badges.', { maxPoints: MAX_POINTS })}</p>
     </Page>
   );
 }

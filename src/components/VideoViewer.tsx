@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '../lib/language';
 import { videoOf } from '../lib/scramble';
 import { useSoundOn } from '../lib/sound';
 import { ENDED, loadYouTube, PAUSED, PLAYING, type YouTubePlayer } from '../lib/youtube';
@@ -39,7 +40,7 @@ export function VideoCredit({ place }: { place: GameLocation }) {
 }
 
 function nameless(frame: HTMLIFrameElement) {
-  if (frame.title !== 'Walking video') frame.title = 'Walking video';
+  if (frame.title !== t('Walking video')) frame.title = t('Walking video');
 }
 
 /** A walk through a city, from a random moment between the intro and the credits. */
@@ -100,7 +101,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
           },
           // Subtitles often name the place.
           onApiChange: () => created.unloadModule('captions'),
-          onError: () => gone || fail(new Error('This video is no longer available')),
+          onError: () => gone || fail(new Error(t('This video is no longer available'))),
           onStateChange: ({ data }) => {
             if (gone) return;
             if (data === PLAYING && latest.current.waiting) created.setPlaybackRate(WAITING_RATE);
@@ -143,7 +144,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
   useEffect(() => {
     if (waiting) return;
     player.current?.setPlaybackRate(1);
-    const patience = setTimeout(() => fail(new Error('The video did not start')), START_TIMEOUT);
+    const patience = setTimeout(() => fail(new Error(t('The video did not start'))), START_TIMEOUT);
     return () => clearTimeout(patience);
   }, [waiting, fail]);
   useEffect(() => {
@@ -162,10 +163,10 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
   }, [soundOn, silent, waiting, covered]);
 
   return (
-    <div className={`panorama video ${waiting ? 'waiting' : ''}`} inert={waiting} role="application" aria-label="Walking video">
+    <div className={`panorama video ${waiting ? 'waiting' : ''}`} inert={waiting} role="application" aria-label={t('Walking video')}>
       <div className="video-frame" ref={container} />
       {covered && <div className="video-cover"><VideoLoader step={step} playingMs={TITLE_MS} /></div>}
-      <p className="credit">YouTube video, credited after your guess</p>
+      <p className="credit">{t('YouTube video, credited after your guess')}</p>
     </div>
   );
 }

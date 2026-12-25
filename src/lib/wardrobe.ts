@@ -1,6 +1,7 @@
 import { cityCountry } from '../pixel/regions';
 import { PARTS, type Character } from './character';
 import type { Country } from '../types/game';
+import { t } from './language';
 import type { PixelProgress } from './pixelProgress';
 
 /** Something to wear that is earned by guessing right in Pixel Cities. */
@@ -62,7 +63,9 @@ export function earnedGarments({ cities }: Pick<PixelProgress, 'cities'>): Set<G
 
 /** What it takes, as in "Guess Venice right". */
 export const placeOf = (g: Garment, countries: Map<string, Country>): string => g.city?.name ?? countries.get(g.country)?.name ?? g.country;
-export const howToEarn = (g: Garment, countries: Map<string, Country>): string => `guess ${g.city ? '' : 'a city in '}${placeOf(g, countries)} right in Pixel Cities`;
+export const howToEarn = (g: Garment, countries: Map<string, Country>): string => g.city
+  ? t('guess {place} right in Pixel Cities', { place: placeOf(g, countries) })
+  : t('guess a city in {place} right in Pixel Cities', { place: placeOf(g, countries) });
 
 /** A model for showing a garment: the player's own character, or a plain one. */
 export const wearing = (character: Character, { part, option }: Garment): Character => ({ ...character, [part]: option });

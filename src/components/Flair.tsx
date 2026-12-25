@@ -1,3 +1,4 @@
+import { LANGUAGE } from '../lib/language';
 import { useEffect, useState } from 'react';
 import '../flair.css';
 
@@ -17,7 +18,7 @@ export function CountUp({ to, ms = 700 }: { to: number; ms?: number }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [to, ms]);
-  return <>{value.toLocaleString('en')}</>;
+  return <>{value.toLocaleString(LANGUAGE)}</>;
 }
 
 const COLOURS = ['var(--lamp)', 'var(--mint)', 'var(--orchid)', '#ff9ec4', 'var(--mist)'];

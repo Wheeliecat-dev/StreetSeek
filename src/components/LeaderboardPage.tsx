@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modeInfo } from '../lib/gameEngine';
+import { LANGUAGE, t } from '../lib/language';
 import type { Profile } from '../lib/player';
 import { rpc } from '../lib/supabase';
 import type { Country, ModeId, Settings } from '../types/game';
@@ -27,17 +28,17 @@ interface BoardInfo {
 const SCORED: ModeId[] = ['world', 'europe', 'no-move', 'nmpz', 'video', 'satellite'];
 /** Mirrors the checks in the leaderboard function of the database. */
 const BOARDS: BoardInfo[] = [
-  { id: 'best-game', picture: 'perfectionist', name: 'Best game', value: 'Score', modes: SCORED, note: 'The highest score in one game.' },
-  { id: 'average', picture: 'bullseye', name: 'Average score', value: 'Per street', modes: SCORED, streets: true, note: 'The average score per street. Streets you walk away from count as zero.' },
-  { id: 'distance', picture: 'inner-circle', name: 'Average distance', value: 'Distance', modes: SCORED, streets: true, distance: true, note: 'The average distance per street. A street without a guess counts as 20,000 km.' },
-  { id: 'best-guess', picture: 'dead-on', name: 'Closest guess', value: 'Distance', modes: SCORED, streets: true, distance: true, note: 'The single closest guess.' },
-  { id: 'streak', picture: 'on-fire', name: 'Longest streak', value: 'Streets', modes: ['streak', 'streak-europe', 'streak-continent', 'streak-distance'], note: 'The most right answers in one streak.' },
-  { id: 'perfect-run', picture: 'perfect-round', name: 'Perfect run', value: 'Streets', modes: SCORED, note: 'The most streets in a row with 4,900 points or more.' },
-  { id: 'days', picture: 'daily-dedication', name: 'Days in a row', value: 'Days', modes: [''], note: 'The most days in a row with a finished game.' },
-  { id: 'games', picture: 'high-roller', name: 'Games played', value: 'Games', modes: ['', 'world', 'europe', 'country', 'no-move', 'nmpz', 'video', 'satellite'], note: 'Finished games of five streets.' },
+  { id: 'best-game', picture: 'perfectionist', name: t('Best game'), value: t('Score'), modes: SCORED, note: t('The highest score in one game.') },
+  { id: 'average', picture: 'bullseye', name: t('Average score'), value: t('Per street'), modes: SCORED, streets: true, note: t('The average score per street. Streets you walk away from count as zero.') },
+  { id: 'distance', picture: 'inner-circle', name: t('Average distance'), value: t('Distance'), modes: SCORED, streets: true, distance: true, note: t('The average distance per street. A street without a guess counts as 20,000 km.') },
+  { id: 'best-guess', picture: 'dead-on', name: t('Closest guess'), value: t('Distance'), modes: SCORED, streets: true, distance: true, note: t('The single closest guess.') },
+  { id: 'streak', picture: 'on-fire', name: t('Longest streak'), value: t('Streets'), modes: ['streak', 'streak-europe', 'streak-continent', 'streak-distance'], note: t('The most right answers in one streak.') },
+  { id: 'perfect-run', picture: 'perfect-round', name: t('Perfect run'), value: t('Streets'), modes: SCORED, note: t('The most streets in a row with 4,900 points or more.') },
+  { id: 'days', picture: 'daily-dedication', name: t('Days in a row'), value: t('Days'), modes: [''], note: t('The most days in a row with a finished game.') },
+  { id: 'games', picture: 'high-roller', name: t('Games played'), value: t('Games'), modes: ['', 'world', 'europe', 'country', 'no-move', 'nmpz', 'video', 'satellite'], note: t('Finished games of five streets.') },
 ];
 
-const PERIODS = [['all', 'All time'], ['month', 'This month'], ['week', 'This week'], ['day', 'Today']] as const;
+const PERIODS = [['all', t('All time')], ['month', t('This month')], ['week', t('This week')], ['day', t('Today')]] as const;
 const CONTINENTS = ['Africa', 'Asia', 'Europe', 'North America', 'Oceania', 'South America'];
 
 interface Props {
@@ -74,58 +75,57 @@ export function LeaderboardPage({ profile, countries, units }: Props) {
   };
 
   const names = useMemo(
-    () => [...countries.values()].map(({ code, name }) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name)),
+    () => [...countries.values()].map(({ code, name }) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name, LANGUAGE)),
     [countries],
   );
 
   return (
-    <Page title="Leaderboards">
-      <div className="board-tiles" role="group" aria-label="Leaderboard">
+    <Page title={t('Leaderboards')}>
+      <div className="board-tiles" role="group" aria-label={t('Leaderboard')}>
         {BOARDS.map((b) => <button key={b.id} aria-pressed={b === info} onClick={() => choose(b.id)}><Picture id={b.picture} />{b.name}</button>)}
       </div>
       <div className="board-filters">
-        <Picks label="Period" options={PERIODS} value={period} onPick={setPeriod} />
+        <Picks label={t('Period')} options={PERIODS} value={period} onPick={setPeriod} />
         {info.modes.length > 1 && (
-          <label className="field"><span>Game mode</span>
+          <label className="field"><span>{t('Game mode')}</span>
             <select value={mode} onChange={(e) => setMode(e.target.value as ModeId | '')}>
-              {info.modes.map((m) => <option key={m} value={m}>{m ? modeInfo(m).name : 'All modes'}</option>)}
+              {info.modes.map((m) => <option key={m} value={m}>{m ? modeInfo(m).name : t('All modes')}</option>)}
             </select>
           </label>
         )}
         {asksStreets && (
-          <label className="field"><span>Streets in</span>
+          <label className="field"><span>{t('Streets in')}</span>
             <select value={streets} onChange={(e) => setStreets(e.target.value)}>
-              <option value="">Anywhere</option>
-              {CONTINENTS.map((c) => <option key={c}>{c}</option>)}
+              <option value="">{t('Anywhere')}</option>
+              {CONTINENTS.map((c) => <option key={c} value={c}>{t(c)}</option>)}
             </select>
           </label>
         )}
-        <label className="field"><span>Players from</span>
+        <label className="field"><span>{t('Players from')}</span>
           <select value={from} onChange={(e) => setFrom(e.target.value)}>
-            <option value="">Anywhere</option>
-            <optgroup label="Continents">{CONTINENTS.map((c) => <option key={c}>{c}</option>)}</optgroup>
-            <optgroup label="Countries">{names.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</optgroup>
+            <option value="">{t('Anywhere')}</option>
+            <optgroup label={t('Continents')}>{CONTINENTS.map((c) => <option key={c} value={c}>{t(c)}</option>)}</optgroup>
+            <optgroup label={t('Countries')}>{names.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</optgroup>
           </select>
         </label>
       </div>
       <p className="board-note">
-        {info.note} New results appear within a minute.
-        {typeof board === 'object' && board.minimum > 1 && ` You need at least ${board.minimum} streets.`}
-        {period !== 'all' && ' Starts again at midnight UTC'}
-        {period === 'week' && ' on Monday'}
-        {period === 'month' && ' on the first of the month'}
-        {period !== 'all' && '.'}
+        {t('{note} New results appear within a minute.', { note: info.note })}
+        {typeof board === 'object' && board.minimum > 1 && t(' You need at least {minimum} streets.', { minimum: board.minimum })}
+        {period === 'day' && t(' Starts again at midnight UTC.')}
+        {period === 'week' && t(' Starts again at midnight UTC on Monday.')}
+        {period === 'month' && t(' Starts again at midnight UTC on the first of the month.')}
       </p>
       {board === 'loading' && (
         <>
           <Podium entries={null} show={String} countries={countries} />
-          <p className="board-status" role="status">Loading leaderboard</p>
+          <p className="board-status" role="status">{t('Loading leaderboard')}</p>
         </>
       )}
       {board === 'error' && (
         <>
-          <p role="alert">The leaderboard could not be loaded.</p>
-          <button className="btn primary form-actions" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+          <p role="alert">{t('The leaderboard could not be loaded.')}</p>
+          <button className="btn primary form-actions" onClick={() => setAttempt(attempt + 1)}>{t('Try again')}</button>
         </>
       )}
       {typeof board === 'object' && (

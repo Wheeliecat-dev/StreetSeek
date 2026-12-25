@@ -72,3 +72,4 @@
 @media (prefers-reduced-motion: reduce) {
   .podium-spot, .podium-crown, .podium.waiting .podium-block, .podium-figure > :is(.character, .podium-ball) { animation: none; }
 }
+@media (max-width: 640px) { html:not([lang=en]) .board-tiles button { font-size: .72rem; } }

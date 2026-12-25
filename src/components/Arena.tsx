@@ -2,10 +2,12 @@ import { useContext, type ReactNode } from 'react';
 import { readCharacter } from '../lib/character';
 import type { Duel, Outcome } from '../lib/duel';
 import { landingFor } from '../lib/landing';
+import { rich, t } from '../lib/language';
 import { useRoute } from '../lib/route';
 import { About } from './About';
 import { AccountMenu, WhoContext } from './AccountMenu';
 import { CharacterArt } from './CharacterArt';
+import { LanguageSelect } from './LanguageSelect';
 import { Report } from './Report';
 import '../arena.css';
 
@@ -21,7 +23,7 @@ export function Arena({ title, children }: { title: string; children: ReactNode 
       <ArenaSky />
       <header className="arena-header">
         <a className="btn arena-back" href="#/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M14 5l-7 7 7 7" /></svg>Home
+          {rich('<0/>Home', {}, <svg viewBox="0 0 24 24" aria-hidden="true"><path className="line" d="M14 5l-7 7 7 7" /></svg>)}
         </a>
         <h1>{title}</h1>
         <AccountMenu />
@@ -37,7 +39,7 @@ export function ArenaFoot() {
   return (
     <>
       {landing && <About landing={landing} />}
-      <footer className="page-footer"><a href="/privacy.html">Privacy</a><Report /></footer>
+      <footer className="page-footer"><a href="/privacy.html">{t('Privacy')}</a><Report /><LanguageSelect /></footer>
     </>
   );
 }
@@ -61,11 +63,11 @@ export function Lineup({ duel }: { duel: Duel }) {
   const players = [duel.me, ...duel.others];
   const free = Math.max(0, duel.size - players.length);
   return (
-    <ul className="lineup" aria-label={`${players.length} of ${duel.size} players are here`}>
+    <ul className="lineup" aria-label={t('{players} of {duel} players are here', { players: players.length, duel: duel.size })}>
       {players.map((p, i) => (
         <li key={p?.username ?? i}>
           <span><CharacterArt character={readCharacter(p?.character)} /></span>
-          <b>{i ? p?.username ?? 'Deleted player' : 'You'}</b>
+          <b>{i ? p?.username ?? t('Deleted player') : t('You')}</b>
         </li>
       ))}
       {Array.from({ length: free }, (_, i) => (
@@ -77,16 +79,16 @@ export function Lineup({ duel }: { duel: Duel }) {
   );
 }
 
-const LETTERS: Record<Outcome, [string, string]> = { won: ['W', 'won'], lost: ['L', 'lost'], draw: ['D', 'drawn'] };
+const WORDS: Record<Outcome, string> = { won: t('won'), lost: t('lost'), draw: t('drawn') };
 const LAST = 5;
 
 /** The last five results, newest first. Matches not played yet stay empty. */
 export function RecentForm({ results }: { results: Outcome[] }) {
   const shown = results.slice(0, LAST);
-  const label = shown.length ? `Last matches, newest first: ${shown.map((r) => LETTERS[r][1]).join(', ')}` : 'No ranked matches yet';
+  const label = shown.length ? t('Last matches, newest first: {value}', { value: shown.map((r) => WORDS[r]).join(', ') }) : t('No ranked matches yet');
   return (
     <span className="recent-form" role="img" aria-label={label}>
-      {Array.from({ length: LAST }, (_, i) => <i key={i} className={shown[i]}>{shown[i] && LETTERS[shown[i]][0]}</i>)}
+      {Array.from({ length: LAST }, (_, i) => <i key={i} className={shown[i]}>{shown[i] && WORDS[shown[i]][0].toUpperCase()}</i>)}
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { PLACES } from '../pixel/regions';
 import { neighboursOf } from './borders';
 import { capitalsOf } from './capitals';
 import { modeInfo, newRound } from './gameEngine';
+import { t } from './language';
 import { outlineCountries } from './outlines';
 import { states } from './quizzes';
 import { rpc } from './supabase';
@@ -18,44 +19,44 @@ interface QuizInfo {
   pool: (countries: Map<string, Country>) => Country[];
 }
 
-const QUICK = 'You have one answer, and the sooner it comes, the more points it is worth.';
+const QUICK = t('You have one answer, and the sooner it comes, the more points it is worth.');
 
 /** Mini-games. In a duel, a round is then a question instead of a place. The server keeps the same lists and scores. */
 const QUIZZES = {
   outlines: {
-    name: 'Outlines', thing: 'Outline', title: 'Which country is this?', pool: (all) => outlineCountries(all.values()),
-    rules: `Name the country by its shape. ${QUICK}`,
+    name: t('Outlines'), thing: t('Outline'), title: t('Which country is this?'), pool: (all) => outlineCountries(all.values()),
+    rules: t('Name the country by its shape. {quick}', { quick: QUICK }),
   },
   flags: {
-    name: 'Guess the flag', thing: 'Flag', title: 'Whose flag is this?', pool: (all) => states(all.values()),
-    rules: `Name the country by its flag. ${QUICK}`,
+    name: t('Guess the flag'), thing: t('Flag'), title: t('Whose flag is this?'), pool: (all) => states(all.values()),
+    rules: t('Name the country by its flag. {quick}', { quick: QUICK }),
   },
   capitals: {
-    name: 'Capitals', thing: 'Capital', title: 'Where is this capital?', pool: (all) => capitalsOf(all).map((c) => c.country),
-    rules: 'Pin the capital on a map without names. The closer your pin, the more points.',
+    name: t('Capitals'), thing: t('Capital'), title: t('Where is this capital?'), pool: (all) => capitalsOf(all).map((c) => c.country),
+    rules: t('Pin the capital on a map without names. The closer your pin, the more points.'),
   },
   whoami: {
-    name: 'Who am I?', thing: 'Country', title: 'Which country am I?', pool: (all) => states(all.values()),
-    rules: `Name the country from its clues. A new clue appears every so often. ${QUICK}`,
+    name: t('Who am I?'), thing: t('Country'), title: t('Which country am I?'), pool: (all) => states(all.values()),
+    rules: t('Name the country from its clues. A new clue appears every so often. {quick}', { quick: QUICK }),
   },
   warmer: {
-    name: 'Warmer, colder', thing: 'Country', title: 'Which country is hidden?', pool: (all) => states(all.values()),
-    rules: 'Find the hidden country. Guess as often as you like. The sooner you find it, the more points.',
+    name: t('Warmer, colder'), thing: t('Country'), title: t('Which country is hidden?'), pool: (all) => states(all.values()),
+    rules: t('Find the hidden country. Guess as often as you like. The sooner you find it, the more points.'),
   },
   neighbours: {
-    name: 'Neighbours', thing: 'Country', title: 'Who are the neighbours?',
+    name: t('Neighbours'), thing: t('Country'), title: t('Who are the neighbours?'),
     pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size >= 2),
-    rules: 'Name all countries that border this one. Every neighbour gives points, with a bonus for naming all of them quickly.',
+    rules: t('Name all countries that border this one. Every neighbour gives points, with a bonus for naming all of them quickly.'),
   },
   route: {
-    name: 'Border route', thing: 'Route', title: 'Which way over land?', pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size),
-    rules: 'Name the countries between start and finish. The shorter your route, the more points. Time only decides between equal routes.',
+    name: t('Border route'), thing: t('Route'), title: t('Which way over land?'), pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size),
+    rules: t('Name the countries between start and finish. The shorter your route, the more points. Time only decides between equal routes.'),
   },
   // Walked through like a street, but judged like a question.
   pixel: {
-    name: 'Pixel Cities', thing: 'City', title: 'Which city is this?',
+    name: 'Pixel Cities', thing: t('City'), title: t('Which city is this?'),
     pool: (all) => [...new Set([...PLACES.values()].map((p) => p.country))].flatMap((c) => all.get(c) ?? []),
-    rules: 'Walk through a small pixel city and pick it on the map. The right city gives 5,000 points, and the right country or a city close by gives a part. Your stamps, badges and detective bonus count too, but not for who wins.',
+    rules: t('Walk through a small pixel city and pick it on the map. The right city gives 5,000 points, and the right country or a city close by gives a part. Your stamps, badges and detective bonus count too, but not for who wins.'),
   },
 } satisfies Record<string, QuizInfo>;
 export type DuelQuiz = keyof typeof QUIZZES;
@@ -70,7 +71,7 @@ export interface Quiz extends QuizInfo { id: DuelQuiz }
 export const quizOf = (mode: DuelMode): Quiz | null => (isQuiz(mode) ? { id: mode, ...QUIZZES[mode] } : null);
 export const duelModeName = (mode: DuelMode): string => (isQuiz(mode) ? QUIZZES[mode] : modeInfo(mode)).name;
 /** What one round is about, such as a street or a flag. */
-export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? 'Street';
+export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? t('Street');
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
 /** How many players fit in a room. The server allows no more either. */
@@ -232,7 +233,7 @@ export function useDuel(id: string) {
         await call('duel_state');
       } catch (e) {
         if (stopped) return;
-        if ((e as Error).message.includes('Duel not found')) {
+        if ((e as Error).message.includes(t('Duel not found'))) {
           setMissing(true);
           return;
         }

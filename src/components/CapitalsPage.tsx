@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { capitalsOf, type Capital } from '../lib/capitals';
 import { formatDistance } from '../lib/format';
 import { distanceKm } from '../lib/geo';
+import { LANGUAGE, rich, t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { draw } from '../lib/quizzes';
@@ -33,7 +34,7 @@ export function CapitalsPage({ countries, units }: { countries: Map<string, Coun
     [shown, capital],
   );
   const view = useMemo(() => (shown && capital && pin ? [pin, ...cornersOf([capital.country])] : null), [shown, capital, pin]);
-  const number = (n: number) => n.toLocaleString('en');
+  const number = (n: number) => n.toLocaleString(LANGUAGE);
 
   const place = (at: LatLng) => {
     play('pin');
@@ -56,12 +57,12 @@ export function CapitalsPage({ countries, units }: { countries: Map<string, Coun
   if (!capital) {
     return (
       <QuizResult
-        title="All five pinned." score={number(total)} text={`of ${number(ROUNDS * MAX_ROUND_SCORE)} points.`} best={`Your best is ${number(best)}.`} record={record}
+        title={t('All five pinned.')} score={number(total)} text={t('of {max} points.', { max: ROUNDS * MAX_ROUND_SCORE })} best={t('Your best is {best}.', { best: number(best) })} record={record}
         onAgain={() => { setAsked(draw(capitals, ROUNDS)); setResults([]); next(); }}
       >
         {results.map((r) => (
           <li key={r.capital.country.code}>
-            <span>{r.capital.city}, {r.capital.country.name}</span>
+            <span>{t(r.capital.city)}, {r.capital.country.name}</span>
             <span className="dim">{formatDistance(r.km, units)}</span>
             <b>{number(scoreFor(r.km))}</b>
           </li>
@@ -72,29 +73,29 @@ export function CapitalsPage({ countries, units }: { countries: Map<string, Coun
 
   const last = results[results.length - 1];
   return (
-    <Page title="Where is this capital?">
+    <Page title={t('Where is this capital?')}>
       <div className="quiz">
         <QuizMap
           countries={countries} marks={marks} view={view} pin={pin} answer={shown ? capital.at : null} onPin={shown ? undefined : place}
-          label="Map of the world without names. Click to place your pin."
+          label={t('Map of the world without names. Click to place your pin.')}
         />
         <div className="quiz-side">
-          <p className="dim">Capital {index + 1} of {asked.length}, {number(total)} points</p>
-          <h2>{capital.city}</h2>
+          <p className="dim">{t('Capital {index} of {asked}, {total} points', { index: index + 1, asked: asked.length, total: number(total) })}</p>
+          <h2>{t(capital.city)}</h2>
           {shown ? (
             <div aria-live="polite">
-              <p>The capital of {capital.country.name}. Your pin is {formatDistance(last.km, units)} away, for <b>{number(scoreFor(last.km))} points</b>.</p>
-              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === asked.length ? 'See results' : 'Next capital'}</button>
+              <p>{rich('The capital of {country}. Your pin is {km} away, for <0>{km2} points</0>.', { country: capital.country.name, km: formatDistance(last.km, units), km2: number(scoreFor(last.km)) }, <b />)}</p>
+              <button key={index} className="btn primary" autoFocus onClick={next}>{results.length === asked.length ? t('See results') : t('Next capital')}</button>
             </div>
           ) : (
             <>
-              <p>{pin ? 'You can still move your pin.' : 'Click the map to place your pin. Zoom in to be more exact.'}</p>
-              <button className="btn primary" data-sound="lock" disabled={!pin} onClick={lock}>{pin ? 'Lock in guess' : 'Mark the map'}</button>
+              <p>{pin ? t('You can still move your pin.') : t('Click the map to place your pin. Zoom in to be more exact.')}</p>
+              <button className="btn primary" data-sound="lock" disabled={!pin} onClick={lock}>{pin ? t('Lock in guess') : t('Mark the map')}</button>
             </>
           )}
         </div>
       </div>
-      <p className="dim challenge-note">The closer your pin, the more points, up to {number(MAX_ROUND_SCORE)} per capital. This game does not count for statistics or badges.</p>
+      <p className="dim challenge-note">{t('The closer your pin, the more points, up to {maxRoundScore} per capital. This game does not count for statistics or badges.', { maxRoundScore: number(MAX_ROUND_SCORE) })}</p>
     </Page>
   );
 }

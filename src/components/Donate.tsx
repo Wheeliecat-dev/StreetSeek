@@ -1,3 +1,4 @@
+import { rich, t } from '../lib/language';
 import { tally } from '../lib/tally';
 
 /** The donation pages. Without any there is no line. */
@@ -10,10 +11,9 @@ export function Donate() {
   if (!PAGES.length) return null;
   return (
     <p className="donate dim">
-      Enjoying the game? Buy me a coffee with{' '}
-      {PAGES.map(({ name, url }, i) => (
-        <span key={name}>{i > 0 && ' or '}<a href={url} target="_blank" rel="noreferrer" onClick={() => tally('click', name.toLowerCase())}>{name}</a></span>
-      ))}
+      {rich('Enjoying the game? Buy me a coffee with <0/>', {}, <>{PAGES.map(({ name, url }, i) => (
+        <span key={name}>{i > 0 && t(' or ')}<a href={url} target="_blank" rel="noreferrer" onClick={() => tally('click', name.toLowerCase())}>{name}</a></span>
+      ))}</>)}
     </p>
   );
 }

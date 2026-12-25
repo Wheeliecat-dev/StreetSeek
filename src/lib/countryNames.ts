@@ -2,18 +2,18 @@ import type { Country } from '../types/game';
 
 /** Other names people use, next to the game's own and the browser's. */
 const ALIASES: Record<string, string[]> = {
-  AE: ['UAE', 'Emirates'], BA: ['Bosnia'], BY: ['Belorussia'], CD: ['DR Congo', 'DRC', 'Congo Kinshasa', 'Zaire'], CF: ['CAR'],
-  CG: ['Congo', 'Congo Brazzaville'], CI: ['Ivory Coast'], CN: ["People's Republic of China", 'PRC'], CV: ['Cape Verde'],
-  CZ: ['Czechia', 'Czech Republic'], FM: ['Micronesia'], GB: ['UK', 'Great Britain', 'Britain', 'England'],
+  AE: ['UAE', 'Emirates', 'VAE', 'EAU', 'ОАЕ', 'Емірати'], BA: ['Bosnia'], BY: ['Belorussia', 'Weißrussland', 'Wit-Rusland'], CD: ['DR Congo', 'DRC', 'Congo Kinshasa', 'Zaire', 'ДР Конго', 'DR Kongo', 'RD Congo'], CF: ['CAR'],
+  CG: ['Congo', 'Congo Brazzaville'], CI: ['Ivory Coast', 'Elfenbeinküste', 'Costa de Marfil', 'Берег Слонової Кістки'], CN: ["People's Republic of China", 'PRC'], CV: ['Cape Verde', 'Kap Verde'],
+  CZ: ['Czechia', 'Czech Republic', 'Tschechische Republik', 'República Checa', 'République tchèque', 'Чеська Республіка'], FM: ['Micronesia'], GB: ['UK', 'Great Britain', 'Britain', 'England', 'Großbritannien', 'Gran Bretaña', 'Grande-Bretagne', 'Groot-Brittannië', 'Велика Британія', 'Англія'],
   KP: ['North Korea', "Democratic People's Republic of Korea", 'DPRK'], KR: ['South Korea', 'ROK'], LA: ['Laos'], LK: ['Ceylon'],
-  MK: ['Macedonia'], MM: ['Burma'], MO: ['Macau'], NL: ['Holland'], SZ: ['Swaziland', 'Eswatini'], TL: ['East Timor'], TR: ['Turkiye'],
-  TW: ['Republic of China'], US: ['USA', 'US', 'America', 'United States of America'], VA: ['Holy See', 'Vatican City'], VN: ['Viet Nam'],
+  MK: ['Macedonia'], MM: ['Burma', 'Birma', 'Birmania', 'Birmanie', 'Бірма', 'Myanmar', 'Мʼянма'], MO: ['Macau'], NL: ['Holland', 'Holanda', 'Hollande', 'Голландія'], SZ: ['Swaziland', 'Eswatini'], TL: ['East Timor', 'Osttimor', 'Timor Oriental', 'Східний Тимор'], TR: ['Turkiye'],
+  TW: ['Republic of China'], US: ['USA', 'US', 'America', 'United States of America', 'Amerika', 'EE. UU.', 'EEUU', 'VS', 'США', 'Америка'], VA: ['Holy See', 'Vatican City'], VN: ['Viet Nam'],
 };
 
 /** Ignores capitals, accents, punctuation and small words, and writes common abbreviations in full. */
 const plain = (name: string): string =>
-  name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[.'’](?=\S)/g, (m, i: number, all: string) => (m === '.' && /[a-z]{2}$/.test(all.slice(0, i)) ? ' ' : ''))
-    .replace(/[^a-z]+/g, ' ').replace(/\b(the|of|and)\b/g, ' ')
+  name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[.'’ʼ](?=\S)/g, (m, i: number, all: string) => (m === '.' && /\p{L}{2}$/u.test(all.slice(0, i)) ? ' ' : ''))
+    .replace(/[^\p{L}]+/gu, ' ').replace(/\b(the|of|and)\b/g, ' ')
     .replace(/\bst\b/g, 'saint').replace(/\bdem\b/g, 'democratic').replace(/\brep\b/g, 'republic').replace(/\bis\b/g, 'islands')
     .replace(/\s+/g, ' ').trim();
 
@@ -56,7 +56,7 @@ export function nameReader(countries: Iterable<Country>, pool: Iterable<Country>
   };
   const named = (language: string) => new Intl.DisplayNames(language, { type: 'region', fallback: 'none' });
   const common = named('en');
-  for (const c of all) add(english, c.name, c);
+  for (const c of all) add(english, c.english, c);
   for (const c of all) for (const alias of ALIASES[c.code] ?? []) add(english, alias, c);
   for (const c of all) add(english, common.of(c.code), c);
   // Names in the player's own languages count too, when spelled right.
@@ -64,7 +64,13 @@ export function nameReader(countries: Iterable<Country>, pool: Iterable<Country>
     const own = named(language);
     for (const c of all) add(other, own.of(c.code), c);
   }
-  const likely = [...english].filter(([, c]) => inPool.has(c)).map(([name, country]) => ({ name, sound: rough(name), country }));
+  // A typo is forgiven in English and in the language of the game.
+  const shown = new Map<string, Country>();
+  for (const c of all) {
+    add(shown, c.name, c);
+    add(other, c.name, c);
+  }
+  const likely = [...english, ...shown].filter(([, c]) => inPool.has(c)).map(([name, country]) => ({ name, sound: rough(name), country }));
 
   return (typed) => {
     const text = plain(typed);
