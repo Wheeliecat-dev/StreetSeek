@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import '../pixel.css';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
-import { freshest, savePixelGame, saveVisit } from '../lib/pixelProgress';
+import { freshest, loadPixel, savePixelGame, saveVisit } from '../lib/pixelProgress';
+import { readCharacter } from '../lib/character';
 import { play } from '../lib/sound';
 import { tally } from '../lib/tally';
+import { earnedGarments, wearing, type Garment } from '../lib/wardrobe';
 import { CITIES, type City, type Clue, type World } from '../pixel/cities';
 import { openStreet, type Street } from '../pixel/engine';
 import { cityOf, loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
@@ -13,6 +15,8 @@ import { isIn, type Region } from '../pixel/regions';
 import { judge, type Judged } from '../pixel/score.mjs';
 import type { Unlock } from '../lib/achievements';
 import type { Country, Settings } from '../types/game';
+import { WhoContext } from './AccountMenu';
+import { CharacterArt } from './CharacterArt';
 import { Confetti, CountUp } from './Flair';
 import { GameHeader } from './GameScreen';
 import { GuessFrame } from './GuessMap';
@@ -48,6 +52,8 @@ interface Result {
   found: string[];
   /** The first time that the player got this city right. */
   stamp: boolean;
+  /** Clothes that this guess earned. */
+  garments: Garment[];
 }
 
 const stopAt = (city: City): Stop => ({ key: crypto.randomUUID(), city, result: null });
@@ -105,7 +111,7 @@ export default function PixelCitiesPage({ countries, units, onPlaying, badges, o
 
   const stop = stops.at(-1);
   const results = useMemo(() => stops.flatMap((s) => s.result ?? []), [stops]);
-  if (!stop) return <PixelHome onPlay={start} badges={badges} />;
+  if (!stop) return <PixelHome onPlay={start} badges={badges} countries={countries} />;
   if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
@@ -206,8 +212,10 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
     const answer = cityOf(await loadWorld(countries), world.ANSWER);
     setNotice(null);
     const judged = judge(guess, answer);
+    const before = earnedGarments(loadPixel());
     const stamp = saveVisit(city.id, judged, found.length, world.CLUES.length);
-    onFinish({ key: stop.key, guess, answer, judged, world, found, stamp });
+    const garments = [...earnedGarments(loadPixel())].filter((g) => !before.has(g));
+    onFinish({ key: stop.key, guess, answer, judged, world, found, stamp, garments });
   };
 
   if (error) {
@@ -355,7 +363,8 @@ interface ResultsProps {
 const focusFirst = (button: HTMLButtonElement | null) => button?.focus({ preventScroll: true });
 
 function PixelResults({ result, last, countries, units, onLook, onNext }: ResultsProps) {
-  const { guess, answer, judged, world, found, stamp } = result;
+  const { guess, answer, judged, world, found, stamp, garments } = result;
+  const model = readCharacter(useContext(WhoContext)?.player.profile?.character);
   const { right, near, total, land, close } = judged;
   const rounds = useMemo(() => [result], [result]);
   const distance = formatDistance(judged.km ?? 0, units);
@@ -384,6 +393,14 @@ function PixelResults({ result, last, countries, units, onLook, onNext }: Result
             <button className="btn primary" ref={focusFirst} onClick={onNext}>{last ? 'See results' : 'Next city'}</button>
             <button className="btn" onClick={onLook}>Look around</button>
           </div>
+          {garments.length > 0 && (
+            <section className="new-garments">
+              <h3>New for your wardrobe</h3>
+              <ul>
+                {garments.map((g) => <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{g.name}</b></li>)}
+              </ul>
+            </section>
+          )}
           <section className="clue-list">
             <h3>What the clues meant</h3>
             <p className="dim">You found {found.length} of {world.CLUES.length}.</p>

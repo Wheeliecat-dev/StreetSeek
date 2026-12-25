@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { Unlock } from '../lib/achievements';
+import { readCharacter } from '../lib/character';
 import { PIXEL_BADGES } from '../lib/pixelBadges';
 import { loadPixel, savePixelRegion, type PixelProgress } from '../lib/pixelProgress';
 import { flagUrl } from '../lib/quizzes';
+import { accountsEnabled } from '../lib/supabase';
+import { earnedGarments, GARMENTS, placeOf, WARDROBE, wearing } from '../lib/wardrobe';
+import type { Country } from '../types/game';
 import { CITIES, type City } from '../pixel/cities';
 import { openScenery, type Street } from '../pixel/engine';
 import { countryOf, isIn, REGIONS, type Region } from '../pixel/regions';
+import { WhoContext } from './AccountMenu';
 import { BadgeArt } from './Badge';
+import { CharacterArt } from './CharacterArt';
 import { Page } from './Page';
 
 /** At least this many places for stamps, and always some that are still empty. */
@@ -14,7 +20,7 @@ const PLACES = 12;
 const EMPTY_PLACES = 4;
 
 /** The home screen of Pixel Cities: a living street, the choice of cities and the collection. */
-export function PixelHome({ onPlay, badges }: { onPlay: (region: Region) => void; badges: Unlock[] }) {
+export function PixelHome({ onPlay, badges, countries }: { onPlay: (region: Region) => void; badges: Unlock[]; countries: Map<string, Country> }) {
   const [progress] = useState(loadPixel);
   const [region, setRegion] = useState(progress.region);
   const found = CITIES.filter((c) => progress.cities[c.id]?.right);
@@ -42,8 +48,41 @@ export function PixelHome({ onPlay, badges }: { onPlay: (region: Region) => void
         <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part.</p>
       </section>
       <Collection progress={progress} found={found} clues={clues} />
+      <Wardrobe progress={progress} countries={countries} />
       <Badges unlocks={badges} />
     </Page>
+  );
+}
+
+/** The clothes of every region, worn by the player's own character. */
+function Wardrobe({ progress, countries }: { progress: PixelProgress; countries: Map<string, Country> }) {
+  const profile = useContext(WhoContext)?.player.profile;
+  const model = readCharacter(profile?.character);
+  const earned = earnedGarments(progress);
+  return (
+    <section className="pixel-wardrobe">
+      <h2>Your clothes</h2>
+      <p className="dim">
+        {earned.size} of {GARMENTS.length} earned. Guess the place under a piece right to get it.
+        {accountsEnabled && <>{' '}<a href={profile ? `#/u/${profile.username}` : '#/account'}>{profile ? 'Wear them on your profile' : 'Sign in to wear them'}</a></>}
+      </p>
+      <div>
+        {WARDROBE.map(([region, garments]) => (
+          <section key={region}>
+            <h3>{region}</h3>
+            <ul>
+              {garments.map((g) => (
+                <li key={g.name} className={earned.has(g) ? undefined : 'locked'}>
+                  <CharacterArt character={wearing(model, g)} head={g.part === 'hat'} />
+                  <b>{g.name}</b>
+                  <span>{placeOf(g, countries)}{!earned.has(g) && <i>, not earned yet</i>}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
   );
 }
 

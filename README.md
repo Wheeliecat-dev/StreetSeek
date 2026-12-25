@@ -44,6 +44,7 @@ npm run dev
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
 Finished streets earn XP and count towards 35 badges, most with several tiers. Pixel Cities has 13 more, which stay in the browser. Levels are only for show.
+Right guesses in Pixel Cities also earn clothes for the character, one to three pieces per region. `src/lib/wardrobe.ts` says where each comes from, and `src/components/Costumes.tsx` draws them.
 A guest's history and settings are kept in the browser's local storage. Signing in is offered with the results,
 on the statistics page and on the home screen, which also offers to move a guest's games to the account.
 

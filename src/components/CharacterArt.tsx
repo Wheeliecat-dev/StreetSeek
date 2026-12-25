@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { CLOTHES_COLOURS, HAIR_COLOURS, SKINS, type Character } from '../lib/character';
+import { CLOTHES_COLOURS, HAIR_COLOURS, PARTS, SKINS, type Character } from '../lib/character';
+import { COSTUMES, FOLK_HATS } from './Costumes';
 import '../character.css';
 
 const INK = '#2a1a3f';
@@ -144,28 +145,30 @@ export function CharacterArt({ character, label, head = false }: { character: Ch
   const skin = SKINS[character.skin];
   const hair = HAIR_COLOURS[character.hairColour];
   const colour = CLOTHES_COLOURS[character.clothesColour];
-  const tucked = COVERS.includes(character.hat) ? `url(#${id}hat)` : undefined;
-  const bare = character.clothes === 4;
+  const costume = COSTUMES[PARTS.clothes[character.clothes]];
+  const folkHat = FOLK_HATS[PARTS.hat[character.hat]];
+  const tucked = COVERS.includes(character.hat) || folkHat?.covers ? `url(#${id}hat)` : undefined;
+  const legs = costume ? costume.legs ?? skin : character.clothes === 4 ? skin : character.clothes === 3 ? colour : '#4a5a9e';
   return (
     <svg className="character" viewBox={head ? '-64 -158 128 108' : '-65 -160 130 164'} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <clipPath id={`${id}hat`}><path d="M-70-106H70V0H-70Z" /></clipPath>
       <ellipse rx="30" ry="4" fill="#180b34" opacity=".35" />
       <g className="character-body">
-        <path d="M-11-22V-6M11-22V-6" stroke={bare ? skin : character.clothes === 3 ? colour : '#4a5a9e'} strokeWidth="13" />
+        <path d="M-11-22V-6M11-22V-6" stroke={legs} strokeWidth="13" />
         <path d="M-22 0v-3q1-7 11-7 7 0 7 6v4ZM22 0v-3q-1-7-11-7-7 0-7 6v4Z" fill="#f5f1ff" />
         <path d="M-22 0v-3H-4v3ZM22 0v-3H4v3Z" fill="#e0567a" />
         <g className="character-top">
           <g clipPath={tucked}><HairBack style={character.hair} colour={hair} /></g>
           <circle cx="-31" cy="-34" r="6.5" fill={skin} />
           <circle className="character-arm" cx="31" cy="-34" r="6.5" fill={skin} />
-          <Clothes style={character.clothes} colour={colour} clip={`${id}body`} />
+          {costume ? costume.draw({ colour, skin, id }) : <Clothes style={character.clothes} colour={colour} clip={`${id}body`} />}
           <g className="character-head">
             <circle cx="-39" cy="-84" r="7" fill={skin} /><circle cx="39" cy="-84" r="7" fill={skin} />
             <rect x="-39" y="-124" width="78" height="68" rx="34" fill={skin} />
             <Face face={character.face} />
             <g clipPath={tucked}><HairFront style={character.hair} colour={hair} /></g>
             <Glasses glasses={character.glasses} />
-            <Hat hat={character.hat} />
+            {folkHat ? folkHat.draw(id) : <Hat hat={character.hat} />}
           </g>
         </g>
       </g>
