@@ -2,7 +2,7 @@ export const ANSWER = { lat: 10.7676, lng: 106.6965, country: 'VN', name: 'Ho Ch
 export const CLUES = [
   { id: 'houses', wide: true, reach: 30, name: 'Houses', see: 'A lane of a few metres, with narrow houses of every height and colour. Plants, wires and washing fill the rest.', tell: 'Vietnamese towns grow plot by plot. Most people in this city live in a lane like this one, not on a street.' },
   { id: 'tower', city: true, reach: Infinity, name: 'Tower', see: 'A curved glass tower with a round plate sticking out near the top.', tell: 'The Bitexco tower, 262 metres high. It has the shape of a lotus bud, and the plate is for helicopters.' },
-  { id: 'alley', city: true, reach: 14, name: 'Alley sign', see: 'HẺM 84 CỐNG QUỲNH.', tell: 'An alley is named after its number in the big street. In the south they say hẻm, in Hanoi they say ngõ. Cống Quỳnh is in District 1 of Ho Chi Minh City.' },
+  { id: 'alley', city: true, reach: 14, name: 'Alley sign', see: 'HẺM 84 CỐNG QUỲNH.', tell: 'An alley is named after its number in the big street. In the south they say hẻm, in Hanoi they say ngõ. Cống Quỳnh is in the centre of Ho Chi Minh City, in what was District 1 until 2025.' },
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'Two lines on a scooter. They begin with 59 and 50.', tell: 'The first two digits are the province: 50 to 59 are Ho Chi Minh City.' },
   { id: 'rice', city: true, reach: 15, name: 'Restaurant', see: 'CƠM TẤM. Plates with rice, pork and egg.', tell: 'Broken rice, once the cheap leftovers of the mill. Now it is the breakfast of Saigon.' },
   { id: 'hutieu', reach: 15, name: 'Noodle shop', see: 'HỦ TIẾU NAM VANG.', tell: 'Clear pork noodles from the south. Nam Vang is the Vietnamese name of Phnom Penh.' },
