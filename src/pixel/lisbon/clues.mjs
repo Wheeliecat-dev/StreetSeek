@@ -13,4 +13,5 @@ export const CLUES = [
   { id: 'rooster', reach: 4.5, name: 'Rooster', see: 'A black painted rooster with a red comb and hearts.', tell: 'The rooster of Barcelos, from a legend in the north, is a symbol of all Portugal.' },
   { id: 'arms', city: true, reach: 13, name: 'Plaque', see: 'A shield with a sailing ship. A black bird sits at each end of it.', tell: 'The arms of Lisbon. Two ravens guarded the ship that brought the body of Saint Vincent to the city. Porto has other arms.' },
   { id: 'bridge', city: true, reach: Infinity, name: 'Bridge', see: 'A long red suspension bridge over wide water.', tell: 'The 25 de Abril Bridge over the Tagus. It looks like the Golden Gate, but this is Lisbon.' },
+  { id: 'basilica', city: true, reach: Infinity, name: 'Church', see: 'A large white dome between two white bell towers.', tell: 'The Basílica da Estrela, from the 18th century. It stands on a hill in Lisbon, west of this street.' },
 ];

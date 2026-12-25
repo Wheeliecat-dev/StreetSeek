@@ -1,4 +1,5 @@
 // Via della Luce, a small street in Trastevere, Rome. x is right, z runs along the street. Metres.
+import * as L0 from '../landmarks.mjs';
 import * as A from './art.mjs';
 import { face, kit } from '../common.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
@@ -48,6 +49,7 @@ sprite(A.cat, 3.5, 0.02, 9.8, 0.7, 0.6);
 car(A.greenCar, 2.4, 3.4, 1, 0.02, A.plate); car(A.whiteCar, 2.4, 17.2, 1, 0.02, A.plate2); car(A.redCar, 2.4, 32, 1, 0.02); car(A.greenCar, -4, 36, 1, 0.02);
 
 export const pigeons = flock([[-0.8, 1, 0.02], [-0.2, 1.8, 0.02], [-1.4, 2.3, 0.02], [0.8, 11, 0.02]]);
+L0.stand(K, L0.valle, 0.5, -112, 'dome');
 export const areas = [[-4, 4, -13, 34]];
 export const START = { x: -0.4, z: -9, yaw: 0.03, pitch: 0.13 };
 export const SKY = { tex: A.sky, top: A.SKY.top, below: '#a39a98', clue: { id: '', az: [0, 0], el: [0, 0] } };

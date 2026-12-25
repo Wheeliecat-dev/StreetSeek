@@ -14,4 +14,5 @@ export const CLUES = [
   { id: 'plate', city: true, reach: 5, name: 'Licence plate', see: 'GK 482 LR. Blue on both ends: I on the left, RM on the right.', tell: 'I is Italy. The letters on the right are the province, if the owner wants them, and RM is Rome.' },
   { id: 'tower', city: true, reach: 125, name: 'Bell tower', see: 'A square brick tower with rows of small arches, one above the other.', tell: 'A medieval bell tower. Many old churches in Rome have one like this.' },
   { id: 'pine', reach: 125, name: 'Pine tree', see: 'A tall bare trunk, with a flat crown like an umbrella.', tell: 'A stone pine. They grow around the Mediterranean, and parks and roads in Rome are full of them.' },
+  { id: 'dome', city: true, reach: Infinity, name: 'Dome', see: 'A high pale dome on a drum with columns.', tell: 'Sant\'Andrea della Valle, just across the Tiber. Only the dome of St Peter is higher than this one in Rome.' },
 ];

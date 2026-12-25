@@ -14,4 +14,5 @@ export const CLUES = [
   { id: 'pipe', city: true, reach: 22, name: 'Pink pipe', see: 'A thick pink pipe runs along the street, high above the pavement.', tell: 'Berlin stands on wet sand. Building sites pump the groundwater away through pipes like this.' },
   { id: 'stones', reach: 6, name: 'Brass stones', see: 'Three small brass plates between the paving stones, in front of a door. They begin with HIER WOHNTE.', tell: 'Here lived. Stolpersteine remember people the Nazis drove out or murdered, at their last home. They lie in many countries, but Berlin has thousands.' },
   { id: 'tower', city: true, reach: Infinity, name: 'Tower', see: 'Far away: a thin tower with a ball near the top.', tell: 'The television tower on Alexanderplatz, the tallest building in Germany.' },
+  { id: 'church', city: true, reach: Infinity, name: 'Church', see: 'One tall brick tower, with a pointed roof.', tell: 'The Zionskirche, near the end of Kastanienallee. In the 1980s it was a meeting place for the opposition in East Berlin.' },
 ];

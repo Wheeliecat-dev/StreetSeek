@@ -17,4 +17,5 @@ export const CLUES = [
   { id: 'flowers', reach: 14, name: 'Flower shop', see: 'FLEURISTE. Buckets of flowers fill the pavement.', tell: 'French for florist.' },
   { id: 'fruit', reach: 14, name: 'Greengrocer', see: 'PRIMEUR. Boxes of fruit under a striped awning.', tell: 'French for a shop with fresh fruit and vegetables.' },
   { id: 'bin', city: true, reach: 9, name: 'Litter bin', see: 'Only a ring on a post, with a see-through bag.', tell: 'Paris swapped its closed bins for clear bags after bomb attacks in the 1990s, so that everyone can see what is inside.' },
+  { id: 'church', city: true, reach: Infinity, name: 'Church', see: 'One very tall stone bell tower with a pointed roof.', tell: 'Notre-Dame-de-la-Croix, in Ménilmontant. Its tower stands above the street that carries on where Rue Oberkampf ends.' },
 ];

@@ -1,4 +1,5 @@
 // All pictures of the Berlin street, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 import { board, car, pane, person, place, sitter, skyline } from '../parts.mjs';
@@ -29,7 +30,7 @@ export const menu = texture(1.35, 1.75, 52, (s, w, h) => { const u = 1 / 52; s.r
 export const streetSign = texture(2.8, 0.8, 40, (s, w, h) => { const u = 1 / 40; s.rect(w / 2 - 0.5, 0, 1, 0.33, INK); s.rect(w / 2 - 0.5 + u, u, 1 - 2 * u, 0.33 - u, '#ffffff'); s.text(THIN, '71-79', w / 2, 3 * u, INK, u, 0.5); s.rect(0, 0.33, w, h - 0.33, INK); s.rect(u, 0.33 + u, w - 2 * u, h - 0.33 - 2 * u, '#ffffff'); s.text(BOLD, 'KASTANIENALLEE', w / 2, 0.45, INK, u, 0.5); });
 const plateOf = (town, rest) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, '#ffffff'); s.rect(u, u, 9 * u, 17 * u, '#2450a8'); s.text(THIN, 'D', 3 * u, 9 * u, '#ffffff', u); s.text(THIN, town, 16 * u, 6 * u, INK, u); s.ell(27 * u, 7 * u, 2.4 * u, 2.4 * u, '#e07f52'); s.ell(27 * u, 13 * u, 2.4 * u, 2.4 * u, '#8d8790'); s.text(THIN, rest, 34 * u, 6 * u, INK, u); });
 export const plate = plateOf('B', 'KA 4817'), plate2 = plateOf('B', 'TX 902'), plate3 = plateOf('B', 'MR 3056');
-export const blackCar = car('#3a3947', '#262531'), silverCar = car('#b9bcc8', '#9498a6'), redCar = car('#b8434a', '#8c2f38'), blueCar = car('#41689a', '#304f78');
+export const blackCar = make('estate', '#3a3947', '#262531'), silverCar = make('hatch', '#b9bcc8', '#9498a6'), redCar = make('city', '#b8434a', '#8c2f38'), blueCar = make('crossover', '#41689a', '#304f78');
 
 export const tramSide = texture(TRAM, 3.3, 24, (s, w) => {
   s.rect(0, 0.25, w, 2.75, YELLOW); s.rect(0, 0.25, w, 0.1, '#ffe88a'); s.rect(0, 2.85, w, 0.2, '#3b3848'); s.rect(0.15, 0.6, w - 0.3, 1.3, '#2c3a52');

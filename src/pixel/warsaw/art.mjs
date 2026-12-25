@@ -1,4 +1,5 @@
 // All pictures of the Warsaw street, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, clamp, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 import { GLASS, car, pane } from '../parts.mjs';
@@ -68,7 +69,7 @@ export const lockers = texture(3.4, 2.3, 40, (s, w, h) => {
 });
 const plateOf = (number) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, '#ffffff'); s.rect(u, u, 13 * u, 17 * u, '#2450a8'); s.ring(7.5 * u, 5.5 * u, 3.4 * u, 1.2 * u, '#ffd83d'); s.text({ ...THIN, g: { P: ['110', '101', '110', '100', '100'], L: ['100', '100', '100', '100', '111'] }, step: 4 }, 'PL', 4 * u, 11 * u, '#ffffff', u); s.text(BOLD, number, 53 * u, 5 * u, INK, u, 0.5); });
 export const plate = plateOf('WF 4821K'), plate2 = plateOf('WF 7306C');
-export const greenCar = car('#3f8f78', '#2d6c5c'), creamCar = car('#e9dcc0', '#c4b08c');
+export const greenCar = make('hatch', '#3f8f78', '#2d6c5c'), creamCar = make('estate', '#e9dcc0', '#c4b08c');
 
 // The tram: yellow above, red below. It comes towards you.
 export const TRAM = 18;

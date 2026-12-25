@@ -1,4 +1,5 @@
 // Grochowska, a tram street on the east side of Warsaw, in May. x is right, z runs west to the centre. Metres.
+import * as L0 from '../landmarks.mjs';
 import * as A from './art.mjs';
 import { LIGHT, face, kit, plant } from '../common.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
@@ -64,7 +65,7 @@ export const groundAt = (x, z) => (z > -14 && ((x > 6.3 && x < 12.5) || (x > -4.
   for (const z of [-30, -12, 2, 37, 62, 90]) { sprite(A.mast, 0, 0, z, 5.4, 6.6); solid.push([-0.15, 0.15, z - 0.15, z + 0.15]); }
   put(face.L(-4.45, 22), A.shelter, 0, 0.12, 4, 2.3, 0, { light: 0.95 }); quad(A.dark, [[-4.6, 2.5, 26.2], [-3.1, 2.42, 26.2], [-3.1, 2.42, 21.8], [-4.6, 2.5, 21.8]]); sprite(A.stopSign, -3.9, 0.12, 15.5, 0.8, 2.9); solid.push([-4.6, -4.3, 22, 26], [-4.1, -3.7, 15.3, 15.7]); }
 
-car(A.creamCar, 4.5, 8.5, 1, 0, A.plate); car(A.greenCar, 22.4, 20, 1, 0.03, A.plate2); car(A.greenCar, -7.7, 28, -1, 0);
+car(A.creamCar, 4.4, 8.5, 1, 0.02, A.plate); car(A.greenCar, 22.3, 20, 1, 0.05, A.plate2); car(A.greenCar, -7.7, 28, -1, 0.02);
 
 // The green corner with the lockers
 { const P = face.S(20, -18.6, -15.2); box(P, A.lockers, 0, 0.03, 3.4, 2.3, 0.06, 0.75, 0.97, { clue: 'lockers', side: A.dark, top: A.dark }); solid.push([-18.6, -15.2, 19, 20]); }
@@ -81,6 +82,7 @@ sprite(A.bins, 24.4, 0.03, -7.2, 4, 1.4); sprite(A.bench, 30.5, 0, 19.6, 1.8, 0.
 sprite(A.lady, 8.6, 0.12, 10.8, 0.9, 1.75); sprite(A.walker, -10.2, 0.12, 14, 0.8, 1.8, { light: 0.92 }); solid.push([8.4, 8.8, 10.6, 11], [-10.4, -10, 13.8, 14.2], [32.5, 35.5, 22.8, 23.2], [29.6, 31.4, 19.4, 19.8], [-15.4, -13.8, 12.3, 12.7]);
 
 export const pigeons = flock([[8, 1.2, 0.12], [8.8, 1.9, 0.12], [9.4, 0.8, 0.12], [-11, 7.5, 0.12], [-11.8, 8.3, 0.12], [27.5, 16.8, 0.03], [28.3, 17.6, 0.03]]);
+L0.stand(K, L0.florian, -15, 200, 'florian', { k: 0.85 });
 export const areas = [[-12.2, 11, -13, 36], [-24, -11, 5.6, 19.3], [-24, 21, -20, -12.5], [10, 27, 13.5, 17.5], [22, 40, -8, 36]];
 export const START = { x: 2.3, z: -5.5, yaw: 0.02, pitch: 0.09 };
 export const SKY = { tex: A.sky, top: A.SKY.top, below: '#a3b39c', clue: { id: 'palace', az: [-1.6, 4], el: [0.3, 10.5] } };

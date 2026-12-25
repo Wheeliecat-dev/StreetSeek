@@ -33,6 +33,8 @@ export function kit() {
   const put = (P, tex, u, y, w, h, out, o) => quad(tex, [P(u, y + h, out), P(u + w, y + h, out), P(u + w, y, out), P(u, y, out)], o);
   function box(P, tex, u, y, w, h, o0, o1, light, o = {}) {
     put(P, tex, u, y, w, h, o1, { ...o, light });
+    // A menu that stands free has its text on both sides.
+    if (o.clue === 'menu' && o0 < 0) quad(tex, [P(u + w, y + h, o0), P(u, y + h, o0), P(u, y, o0), P(u + w, y, o0)], { ...o, light: light * 0.9 });
     quad(o.top ?? tex, [P(u, y + h, o0), P(u + w, y + h, o0), P(u + w, y + h, o1), P(u, y + h, o1)], { ...o, light });
     quad(o.top ?? tex, [P(u, y, o0), P(u + w, y, o0), P(u + w, y, o1), P(u, y, o1)], { ...o, light: light * 0.6 });
     for (const x of [u, u + w]) quad(o.side ?? tex, [P(x, y + h, o0), P(x, y + h, o1), P(x, y, o1), P(x, y, o0)], { ...o, light: light * 0.85 });

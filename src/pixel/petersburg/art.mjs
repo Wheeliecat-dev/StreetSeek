@@ -1,4 +1,5 @@
 // All pictures of the St Petersburg canal, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, clamp, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 import { car, pane } from '../parts.mjs';
@@ -60,7 +61,7 @@ export const door = texture(2.2, 2.9, 34, (s, w, h) => { s.rect(0, 0, w, h, '#cf
 export const doorSign = texture(2.1, 0.7, 40, (s, w, h) => { const u = 1 / 40; s.rect(0, 0, w, h, '#23407c'); s.rect(u, u, w - 2 * u, h - 2 * u, '#ffffff'); s.text(BOLD, 'ПАРАДНАЯ 2', w / 2, 4 * u, '#23407c', u, 0.5); s.text(THIN, 'КВ. 14-26', w / 2, 17 * u, '#23407c', u, 0.5); });
 const plateOf = (number) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, '#ffffff'); s.text(BOLD, number, 34 * u, 5 * u, INK, u, 0.5); s.rect(68 * u, u, u, 17 * u, INK); s.text(THIN, '78', 80 * u, 3 * u, INK, u, 0.5); s.rect(74 * u, 12 * u, 11 * u, 2 * u, '#dfe3ea'); s.rect(74 * u, 14 * u, 11 * u, u, '#2450a8'); s.rect(74 * u, 15 * u, 11 * u, 2 * u, '#d3303a'); });
 export const plate = plateOf('А 482 ВТ'), plate2 = plateOf('К 915 ОМ'), plate3 = plateOf('Т 307 НУ');
-export const whiteCar = car('#e6e3e6', '#bdb7c2'), darkCar = car('#3f4f7f', '#2c3860'), cherryCar = car('#8f3044', '#6b2233');
+export const whiteCar = make('crossover', '#e6e3e6', '#bdb7c2'), darkCar = make('sedan', '#3f4f7f', '#2c3860'), cherryCar = car('#8f3044', '#6b2233');
 
 // The canal
 export const granite = texture(4, 2.1, 24, (s, w, h) => { s.rect(0, 0, w, h, '#a8959c'); for (let r = 0; r < 4; r++) for (let x = (r % 2) - 1; x < w; x += 2) { s.rect(x + 1 / 24, r * 0.52 + 1 / 24, 1.92, 0.48, rnd(x + r * 7) > 0.5 ? '#b9a5aa' : '#ad9aa2'); for (let i = 0; i < 9; i++) s.rect(x + rnd(i + r) * 1.8, r * 0.52 + 0.05 + rnd(i + x + 5) * 0.4, 0.05, 0.04, '#cdb9bb'); } s.rect(0, h - 0.35, w, 0.35, '#7c7a72'); });

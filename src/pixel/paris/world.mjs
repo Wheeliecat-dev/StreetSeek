@@ -1,4 +1,5 @@
 // Rue Oberkampf, a normal street in the east of Paris. x is right, z runs along the street. Metres.
+import * as L0 from '../landmarks.mjs';
 import * as A from './art.mjs';
 import * as V from './life.mjs';
 import { face, kit } from '../common.mjs';
@@ -60,6 +61,7 @@ for (const [x, z] of [[3.6, 38], [-3.6, 34], [3.6, 54], [-3.6, 50]]) { sprite(A.
 car(A.greyCar, 1, 1.4, 1, 0.02, A.plate); car(A.greenCar, 1, 16, 1, 0.02, A.plate2); car(A.whiteCar, 1, 21, 1, 0.02, A.plate3); car(A.blueCar, 1, 33, 1, 0.02); car(A.whiteCar, 1, 46, 1, 0.02);
 
 export const pigeons = flock([[-1, 8.6, 0.02], [-0.3, 9.4, 0.02], [-1.7, 10, 0.02], [4.6, 8.8, 0.12], [5, 9.6, 0.12]]);
+L0.stand(K, L0.belfry('#e6dcc4', '#c4b79c', '#8d93a8', '#73788f'), 1, 128, 'church', { k: 1.1 });
 export const areas = [[-5.7, 5.7, -13, 36]];
 export const START = { x: -0.4, z: -8, yaw: 0.04, pitch: 0.1 };
 export const SKY = { tex: A.sky, top: A.SKY.top, below: '#a8a3ae', clue: { id: '', az: [0, 0], el: [0, 0] } };

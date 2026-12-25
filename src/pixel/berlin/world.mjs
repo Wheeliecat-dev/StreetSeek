@@ -1,4 +1,5 @@
 // Kastanienallee in Prenzlauer Berg, a tram street in Berlin. x is right, z runs south to the centre. Metres.
+import * as L0 from '../landmarks.mjs';
 import * as A from './art.mjs';
 import { face, kit } from '../common.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
@@ -52,9 +53,10 @@ for (const [x, z] of [[5.7, 24], [-5.7, 1], [5.7, 52]]) post(A.lamp, x, z, 1.6, 
 for (const [x, z] of [[6, 32], [6, 44], [-6.6, 48], [6, 62], [-6, -12], [6, -14]]) { sprite(A.lime, x, 0.1, z, 4.8, 6.8); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); }
 for (const [x, z] of [[-8.8, 13.5], [8.7, 19], [8.7, 20.6]]) { sprite(A.bike, x, 0.12, z, 1.8, 1.1); solid.push([x - 0.5, x + 0.5, z - 0.3, z + 0.3]); }
 sprite(A.guests[0], 8.4, 0.14, -0.4, 0.7, 1.3, { clue: 'late' }); sprite(A.guests[1], 9, 0.14, -0.4, 0.7, 1.3, { clue: 'late' }); stroll(A.people[0], 7, -14, 12, 0.12, { from: 3, dir: -1 }); stroll(A.people[1], -7, 6, 50, 0.12, { from: 20, dir: -1, light: 0.94 }); stroll(A.people[2], 7.6, 17, 60, 0.12, { from: 24 }); stroll(A.cyclist, 2.5, -40, 90, 0.02, { from: 40, dir: -1, speed: 4 });
-car(A.silverCar, 3.2, -1.6, 1, 0.02, A.plate); car(A.redCar, 3.2, 12, 1, 0.02, A.plate2); car(A.blackCar, 3.2, 17.5, 1, 0.02, A.plate3); car(A.blueCar, 3.2, 34, 1, 0.02); car(A.blackCar, -4.8, 11.5, -1, 0.02); car(A.silverCar, -4.8, 46, -1, 0.02);
+car(A.silverCar, 3.1, -1.6, 1, 0.02, A.plate); car(A.redCar, 3.1, 12, 1, 0.02, A.plate2); car(A.blackCar, 3.1, 17.5, 1, 0.02, A.plate3); car(A.blueCar, 3.1, 34, 1, 0.02); car(A.blackCar, -4.8, 11.5, -1, 0.02); car(A.silverCar, -4.8, 46, -1, 0.02);
 
 export const pigeons = flock([[0.6, 4, 0.02], [1.2, 4.7, 0.02], [-0.3, 5, 0.02], [7, 1.4, 0.12], [-7, 7, 0.12]]);
+L0.stand(K, L0.belfry('#d6b27c', '#b48f5d', '#76868f', '#5e6c75'), 20, 230, 'church', { k: 1.4 });
 export const areas = [[-9.1, 9.1, -13, 38]];
 export const START = { x: 1.2, z: -9, yaw: 0.02, pitch: 0.09 };
 export const SKY = { tex: A.sky, top: A.SKY.top, below: '#a8a5b0', clue: { id: 'tower', az: [-1.1, 1.1], el: [0.3, 7.6] } };

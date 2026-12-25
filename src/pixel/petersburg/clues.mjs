@@ -11,5 +11,9 @@ export const CLUES = [
   { id: 'yard', city: true, wide: true, reach: 14, name: 'Yard', see: 'Walls on all four sides, and only a small piece of sky.', tell: 'A well yard. The old centre of St Petersburg is full of them, one behind the other, with arches between.' },
   { id: 'entrance', city: true, reach: 10, name: 'Entrance', see: 'ПАРАДНАЯ 2, КВ. 14-26.', tell: 'The entrance of a block of flats. Most of Russia says podyezd. Paradnaya is the best known word of St Petersburg.' },
   { id: 'wrap', city: true, reach: 15, name: 'Snack bar', see: 'ШАВЕРМА. Meat turns on a spit in the window.', tell: 'Shawarma. St Petersburg writes shaverma, Moscow shaurma.' },
+  { id: 'griffins', city: true, reach: 20, name: 'Footbridge', see: 'Black beasts with golden wings sit at the ends of the bridge, each with a lamp on its head.', tell: 'The griffins of the Bank Bridge, from 1826. The bridge hangs from chains in their mouths. It crosses the Griboyedov canal in St Petersburg.' },
+  { id: 'columns', city: true, reach: 95, name: 'Colonnade', see: 'A long row of tall stone columns, with a grey dome behind.', tell: 'Kazan Cathedral, on Nevsky Prospekt. Its columns were made to look like those of St Peter in Rome.' },
+  { id: 'globe', city: true, reach: 90, name: 'Corner tower', see: 'A small tower on a roof, with a globe of glass on top.', tell: 'The Singer House, built in 1904 for the makers of sewing machines. It has long been the best known bookshop of St Petersburg.' },
+  { id: 'church', city: true, reach: Infinity, name: 'Church', see: 'Where the canal ends: red brick, and onion domes in many colours.', tell: 'The Church of the Saviour on the Spilled Blood. It stands where Tsar Alexander II was killed in 1881, on this canal.' },
   { id: 'dome', city: true, reach: Infinity, name: 'Skyline', see: 'One big gold dome on a ring of columns, with small towers around it.', tell: "St Isaac's Cathedral, in the centre of St Petersburg." },
 ];

@@ -1,4 +1,5 @@
 // All pictures of the London street, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 import { car, pane, skyline } from '../parts.mjs';
@@ -43,7 +44,7 @@ export const pubBoard = texture(7, 0.7, 40, (s, w, h) => { s.rect(0, 0, w, h, '#
 export const pubSign = texture(1.1, 1.4, 40, (s, w, h) => { s.rect(0, 0, w, h, '#e3b54a'); s.rect(0.06, 0.06, w - 0.12, h - 0.12, '#f3e3c6'); const c = '#c4303c'; s.ell(0.55, 0.4, 0.22, 0.22, '#8f2430'); s.ell(0.55, 0.42, 0.13, 0.14, c); s.rect(0.48, 0.38, 0.04, 0.05, INK); s.rect(0.6, 0.38, 0.04, 0.05, INK); s.rect(0.4, 0.58, 0.3, 0.34, c); s.rect(0.24, 0.6, 0.2, 0.08, c); s.rect(0.66, 0.68, 0.2, 0.08, c); s.rect(0.38, 0.86, 0.1, 0.24, c); s.rect(0.62, 0.86, 0.1, 0.24, c); s.bend([[0.7, 0.9], [0.9, 0.9], [0.88, 0.5]], 0.06, c); s.text(THIN, 'RED LION', 0.55, 1.15, INK, 1 / 60, 0.5); });
 const plateOf = (number, back) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, back); s.text(BOLD, number, 0.52, 5 * u, INK, u, 0.5); });
 export const rear1 = plateOf('LK68 VRT', '#ffd23c'), rear2 = plateOf('LD17 OXN', '#ffd23c'), front1 = plateOf('LR21 HBE', '#ffffff'), front2 = plateOf('LV64 KYC', '#ffffff');
-export const blueCar = car('#4f79a8', '#3a5c86'), greyCar = car('#a9adb9', '#858a99'), blackCar = car('#45434f', '#302e3a'), whiteCar = car('#eceaf0', '#c2bfca');
+export const blueCar = make('hatch', '#4f79a8', '#3a5c86'), greyCar = make('estate', '#a9adb9', '#858a99'), blackCar = make('cab', '#45434f', '#302e3a'), whiteCar = make('electric', '#eceaf0', '#c2bfca');
 
 export const postbox = texture(0.8, 1.7, 40, (s) => { const c = '#d3303a', d = '#a8222e'; s.ell(0.4, 0.2, 0.36, 0.2, c); s.rect(0.04, 0.16, 0.72, 0.1, d); s.rect(0.09, 0.26, 0.62, 1.24, c); s.rect(0.6, 0.26, 0.11, 1.24, d); s.rect(0.16, 0.26, 0.07, 1.24, '#ee5a5f'); s.rect(0.22, 0.4, 0.34, 0.07, INK); s.rect(0.26, 0.56, 0.28, 0.24, '#ffffff'); s.rect(0.22, 0.9, 0.36, 0.5, d); s.rect(0.24, 0.92, 0.32, 0.46, c); s.rect(0.05, 1.48, 0.7, 0.22, INK); });
 export const beacon = texture(0.6, 3.2, 32, (s) => { s.ell(0.3, 0.28, 0.25, 0.25, '#ffb52e'); s.ell(0.23, 0.2, 0.09, 0.09, '#ffe6a0'); for (let i = 0; i < 9; i++) s.rect(0.24, 0.52 + i * 0.3, 0.12, 0.3, i % 2 ? '#ffffff' : INK); });

@@ -1,4 +1,5 @@
 // Bellenden Road in Peckham, a normal street in the south-east of London. x is right, z runs north. Metres.
+import * as L0 from '../landmarks.mjs';
 import * as A from './art.mjs';
 import { LIGHT, face, kit } from '../common.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
@@ -45,6 +46,7 @@ sprite(A.walker, 4.6, 0.12, 12.5, 0.8, 1.8); sprite(A.walker, -4.7, 0.12, 20, 0.
 car(A.blueCar, -3, 0.6, 1, 0.02, A.rear1); car(A.greyCar, -3, 14, 1, 0.02, A.rear2); car(A.blackCar, 1.3, 15, -1, 0.02, A.front1); car(A.whiteCar, 1.3, 21, -1, 0.02, A.front2); car(A.greyCar, 1.3, 34, -1, 0.02); car(A.blueCar, -3, 38, 1, 0.02);
 
 export const pigeons = flock([[1.6, 4.6, 0.02], [2.3, 5.2, 0.02], [0.9, 5.6, 0.02], [4.8, -2, 0.12]]);
+L0.stand(K, L0.paul, 24, 240, 'dome', { k: 1.7 });
 export const areas = [[-5.3, 5.3, -13, 36]];
 export const START = { x: 1.2, z: -9, yaw: 0.02, pitch: 0.08 };
 export const SKY = { tex: A.sky, top: A.SKY.top, below: '#a8a5b8', clue: { id: 'tower', az: [-1.6, 0.9], el: [0.3, 5.8] } };

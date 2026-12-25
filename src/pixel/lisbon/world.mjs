@@ -1,4 +1,7 @@
 // The Lisbon street as flat pieces in space. x is right, y is up, z runs down the street to the river. Metres.
+import * as L0 from '../landmarks.mjs';
+import { make, PAINT } from '../cars.mjs';
+import { parking } from '../parts.mjs';
 import * as A from './art.mjs';
 import { LIGHT, face, kit, plain, plant } from '../common.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
@@ -82,12 +85,7 @@ quad(plain('#c9b797'), [[-2.8, 3.38, 22.6], [-0.6, 3.38, 22.6], [-0.6, 3.38, 14]
 for (const x of [-1.5, 1.7]) quad(plain('#4a4060'), [[x, 5.64, -8], [x, 5.64, 46], [x, 5.6, 46], [x, 5.6, -8]]);
 
 // The parked car
-{ const x0 = 3.75, x1 = 5.35, z = 17, y = 0.1; dark(x0 - 0.25, x1 + 0.25, z - 0.2, z + 3.8, 0.135);
-  quad(A.carSide, [[x0, y + 1.5, z], [x0, y + 1.5, z + 3.6], [x0, y, z + 3.6], [x0, y, z]], { light: 0.88 }); quad(A.carSide, [[x1, y + 1.5, z], [x1, y + 1.5, z + 3.6], [x1, y, z + 3.6], [x1, y, z]]);
-  quad(A.carRear, [[x0, y + 1.5, z], [x1, y + 1.5, z], [x1, y, z], [x0, y, z]], { light: 0.95 }); quad(A.carFront, [[x1, y + 1.5, z + 3.6], [x0, y + 1.5, z + 3.6], [x0, y, z + 3.6], [x1, y, z + 3.6]], { light: 0.9 });
-  const up = (tex, za, ya, zb, yb) => quad(tex, [[x0, y + yb, z + zb], [x1, y + yb, z + zb], [x1, y + ya, z + za], [x0, y + ya, z + za]]); up(A.carTop, 0.12, 1.5, 2.1, 1.5); up(A.carGlass, 2.1, 1.5, 2.6, 0.95); up(A.carTop, 2.6, 0.95, 3.6, 0.9);
-  quad(A.plate, [[4.1, 0.72, z - 0.03], [5, 0.72, z - 0.03], [5, 0.53, z - 0.03], [4.1, 0.53, z - 0.03]], { clue: 'plate' });
-}
+parking({ quad, dark, solid })(make('city', ...PAINT.teal), 3.72, 17, 1, 0.13, A.plate);
 // The post box, eight sides
 { const cx = 5.1, cz = -6.4, r = 0.32, y = 0.12, h = 1.35, turn = Math.PI * 0.75; dark(cx - 0.5, cx + 0.5, cz - 0.5, cz + 0.5, 0.135);
   const at = (i, k = 1) => { const a = turn + Math.PI + (i / 8) * Math.PI * 2; return [cx + Math.sin(a) * r * k, cz + Math.cos(a) * r * k]; };
@@ -104,8 +102,9 @@ sprite(plant, 16.4, 1.48, 12.6, 0.9, 1.5); sprite(A.table, 15.7, 1.48, 14.3, 1.1
 export const pigeons = flock([[1, 4.4], [1.7, 5.1], [0.6, 5.6], [2.3, 4.3], [-1, 6.2], [-3, -12], [-2.2, -12.6]]);
 
 // Where you can stand, and what is in the way: [x0, x1, z0, z1]
+{ const bank = plain('#7fae72'); quad(bank, [[12, -3.9, 150], [300, -3.9, 150], [300, -3.9, 86], [12, -3.9, 86]], { flat: 1 }); L0.stand({ sprite }, L0.hill, 46, 100, undefined, { y: -4, k: 0.6 }); L0.stand({ sprite }, L0.hill, 90, 104, undefined, { y: -4, k: 0.7 }); L0.stand({ sprite }, L0.estrela, 34, 108, 'basilica', { y: 6 }); }
 export const areas = [[-5.6, 5.6, -8.4, 24], [-12, 12, -15.5, -8.4], [5, 16.3, 12.4, 14.6]];
-solid.push([-3.3, -0.1, 13.6, 23], [3.5, 5.6, 16.7, 20.9], [4.7, 5.5, -6.8, -6], [15.2, 16.4, 13.9, 14.7]);
+solid.push([-3.3, -0.1, 13.6, 23], [4.7, 5.5, -6.8, -6], [15.2, 16.4, 13.9, 14.7]);
 for (const [x, z] of [[5.5, 11.4], [-5.5, 11.4], [5.5, 2], [-5.4, -7.2]]) solid.push([x - 0.3, x + 0.3, z - 0.3, z + 0.3]);
 
 export const START = { x: 0.3, z: -1, yaw: 0, pitch: 0.03 };

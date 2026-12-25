@@ -13,4 +13,5 @@ export const CLUES = [
   { id: 'board', reach: 13, name: 'Board', see: 'TO LET, on a post in a front garden.', tell: 'British and Irish for "for rent". Agents put these boards in front of the house.' },
   { id: 'fox', city: true, reach: 12, name: 'Animal', see: 'A fox, sitting calmly in a front garden in daylight.', tell: 'Foxes live all over London and are used to people.' },
   { id: 'tower', city: true, reach: Infinity, name: 'Skyline', see: 'One tall glass tower, narrow like a splinter, with an open top.', tell: 'The Shard, at London Bridge. You look at it from the south.' },
+  { id: 'dome', city: true, reach: Infinity, name: 'Dome', see: 'A big grey dome with a small stone tower on top.', tell: 'St Paul\'s Cathedral, by Christopher Wren. From the hills of south London you see it over the roofs.' },
 ];

@@ -12,4 +12,5 @@ export const CLUES = [
   { id: 'trzepak', reach: 10, name: 'Metal frame', see: 'Two bars on posts, with a rug over the top one.', tell: 'A trzepak, for beating carpets. It stands in old yards all over Poland, and children climb on it.' },
   { id: 'mural', city: true, reach: 45, name: 'Wall painting', see: 'A mermaid with a sword and a round shield.', tell: 'The mermaid, Syrenka, is the symbol of Warsaw and is on its coat of arms.' },
   { id: 'palace', city: true, reach: Infinity, name: 'Skyline', see: 'A stepped stone tower with a needle on top, between glass towers.', tell: 'The Palace of Culture and Science, from 1955, in the centre of Warsaw. You look at it from the east side of the Vistula.' },
+  { id: 'florian', city: true, reach: Infinity, name: 'Church', see: 'Two sharp red brick towers, side by side.', tell: 'St Florian\'s Cathedral, in the Praga district. German troops blew it up in 1944, and Warsaw built it again.' },
 ];

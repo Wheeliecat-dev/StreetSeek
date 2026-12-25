@@ -1,4 +1,5 @@
 // All pictures of the Kyiv street, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, clamp, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 import { GLASS, car, pane } from '../parts.mjs';
@@ -82,9 +83,31 @@ export const busFront = texture(2.3, 2.9, 32, (s, w) => {
 export const busTop = plain('#ffd75e');
 
 // An old square car, still common
-export const redCar = car('#b5323f', '#8c2230'), blueCar = car('#4d7fb0', '#365f8a');
+export const redCar = car('#b5323f', '#8c2230'), blueCar = make('crossover', '#4d7fb0', '#365f8a');
 const plateOf = (number) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, '#ffffff'); s.rect(u, u, 12 * u, 17 * u, '#2450a8'); s.rect(3 * u, 3 * u, 8 * u, 3 * u, '#5aa9f0'); s.rect(3 * u, 6 * u, 8 * u, 3 * u, '#ffd83d'); s.rect(3 * u, 11 * u, u, 4 * u, '#ffffff'); s.rect(5 * u, 11 * u, u, 4 * u, '#ffffff'); s.rect(3 * u, 14 * u, 3 * u, u, '#ffffff'); s.rect(8 * u, 11 * u, u, 5 * u, '#ffffff'); s.rect(10 * u, 11 * u, u, 5 * u, '#ffffff'); s.rect(8 * u, 11 * u, 3 * u, u, '#ffffff'); s.rect(8 * u, 13 * u, 3 * u, u, '#ffffff'); s.text(BOLD, `AA ${number} KX`, 52 * u, 5 * u, INK, u, 0.5); });
 export const plate = plateOf('4718'), plate2 = plateOf('2093');
+
+// Along the river and in the second yard
+/** A girl with a wreath of flowers and ribbons, painted over the whole end wall. */
+export const mural = texture(17, 25, 12, (s, w, h) => {
+  s.rect(0, 0, w, h, '#2f7f9f'); s.ell(8.5, 8.5, 8, 8, '#f6c652'); s.ell(8.5, 8.5, 7.1, 7.1, '#fbdc86');
+  for (let i = 0; i < 9; i++) s.poly([[0, 17 + i * 0.95], [w, 14 + i * 1.3], [w, 14.7 + i * 1.3], [0, 17.5 + i * 0.95]], i % 2 ? '#e9a93a' : '#4c9b57');
+  s.poly([[4.6, 6], [12.4, 6], [13.2, 17], [3.8, 17]], '#6b4028'); s.poly([[2.2, 25], [4.4, 17.6], [12.6, 17.6], [14.8, 25]], '#fdf8ee'); s.rect(7.2, 14, 2.6, 4.4, '#e3ab86'); s.ell(8.5, 10.6, 3.3, 4.4, '#f3c7a2'); s.poly([[5.3, 9], [8.6, 6.4], [11.7, 9], [11, 7], [8.5, 5.6], [6, 7]], '#6b4028');
+  for (const x of [7.1, 9.9]) { s.ell(x, 10.4, 0.62, 0.36, '#ffffff'); s.ell(x, 10.4, 0.32, 0.34, '#2f6f9f'); s.rect(x - 0.7, 9.4, 1.4, 0.2, '#5b3a2c'); } s.rect(8.35, 11, 0.3, 1.2, '#dc9f7c'); s.ell(8.5, 13.2, 0.85, 0.32, '#c4303c');
+  for (let i = 0; i < 6; i++) { const x = 7.35 + i * 0.4; s.rect(x, 18.4 + (i % 2) * 0.5, 0.4, 6.4, i % 2 ? '#c4303c' : '#fdf8ee'); } for (let y = 19; y < 25; y += 1.4) for (const x of [4.6, 11.6]) { s.poly([[x + 0.4, y], [x + 0.9, y + 0.5], [x + 0.4, y + 1], [x - 0.1, y + 0.5]], '#c4303c'); }
+  ['#c4303c', '#ffc52e', '#3f6fc0', '#4c9b57'].forEach((c, i) => { s.poly([[4 - i * 0.55, 8], [4.5 - i * 0.55, 8], [3.7 - i * 0.7, 18], [3 - i * 0.7, 17.4]], c); s.poly([[12.6 + i * 0.55, 8], [13.1 + i * 0.55, 8], [14 + i * 0.7, 17.4], [13.3 + i * 0.7, 18]], c); });
+  for (let i = 0; i < 9; i++) { const t = (i - 4) / 4, x = 8.5 + t * 4.3, y = 5.4 + t * t * 2.2, c = ['#d8434c', '#ffffff', '#ffc52e'][i % 3]; s.ell(x, y + 0.5, 1.1, 0.5, '#3c8450'); for (let k = 0; k < 5; k++) s.ell(x + Math.cos(k * 1.257) * 0.55, y + Math.sin(k * 1.257) * 0.55, 0.45, 0.45, c); s.ell(x, y, 0.32, 0.32, i % 3 === 2 ? '#8a5a34' : '#ffc52e'); }
+});
+export const garage = [['#6f8a6a', '#58705a'], ['#8a5a48', '#6f4538'], ['#8b93a3', '#707889']].map(([c, d], n) => texture(3.1, 2.4, 26, (s, w, h) => { s.rect(0, 0, w, h, d); s.rect(0.15, 0.25, w - 0.3, h - 0.25, c); for (let x = 0.4; x < w - 0.2; x += 0.3) s.rect(x, 0.3, 0.04, h - 0.35, d); s.rect(w / 2 - 0.03, 0.25, 0.06, h, INK); s.rect(w / 2 + 0.12, 1.3, 0.16, 0.2, '#d6d2d2'); s.rect(0.5 + n * 0.3, 1.9, 0.5, 0.3, '#a5674a'); s.text(BOLD, String(41 + n * 3), 0.5, 0.5, '#ffffff', 1 / 26); }));
+export const garageSide = plain('#8b8a92');
+export const kvass = texture(3, 1.35, 40, (s, w, h) => { s.rect(0, 0, w, h, '#ffc52e'); s.rect(0, 0, w, 0.18, '#ffe48a'); s.rect(0, h - 0.3, w, 0.3, '#dd9a22'); for (const x of [0.12, w - 0.16]) s.rect(x, 0, 0.05, h, '#dd9a22'); s.text(BOLD, 'КВАС', w / 2, 0.32, '#8a2c22', 0.075, 0.5); });
+export const kvassTop = plain('#ffdc6b'), kvassEnd = texture(1.3, 1.35, 30, (s, w, h) => { s.rect(0, 0, w, h, '#dd9a22'); s.ell(w / 2, h / 2, 0.6, 0.62, '#ffc52e'); s.rect(w / 2 - 0.06, h - 0.35, 0.12, 0.25, '#a9a3ad'); }), wheel = texture(0.5, 0.5, 30, (s) => { s.ell(0.25, 0.25, 0.25, 0.25, '#191224'); s.ell(0.25, 0.25, 0.11, 0.11, '#c2bbc8'); });
+export const seller = texture(1.1, 1.75, 40, (s) => { s.rect(0.3, 1.2, 0.17, 0.5, '#4a4060'); s.rect(0.55, 1.2, 0.17, 0.5, '#4a4060'); s.rect(0.26, 1.67, 0.24, 0.08, INK); s.rect(0.53, 1.67, 0.24, 0.08, INK); s.rrect(0.22, 0.45, 0.6, 0.8, 0.1, '#5f8fc0'); s.rect(0.32, 0.6, 0.4, 0.68, '#ffffff'); s.ell(0.52, 0.25, 0.17, 0.2, '#f0c7a4'); s.ell(0.52, 0.12, 0.2, 0.12, '#ffffff'); s.rect(0.45, 0.24, 0.04, 0.04, INK); s.rect(0.56, 0.24, 0.04, 0.04, INK); s.rect(0.78, 0.6, 0.2, 0.1, '#f0c7a4'); s.rect(0.92, 0.42, 0.14, 0.22, '#8a4a26'); s.rect(0.92, 0.4, 0.14, 0.05, '#fff2c4'); });
+export const angler = texture(1.6, 2.4, 36, (s) => { s.line(0.75, 1.35, 1.55, 0.05, 0.035, '#5b3a2c'); s.rect(0.4, 1.75, 0.16, 0.6, '#3f4a5f'); s.rect(0.62, 1.75, 0.16, 0.6, '#3f4a5f'); s.rect(0.37, 2.32, 0.2, 0.08, INK); s.rect(0.61, 2.32, 0.2, 0.08, INK); s.rrect(0.33, 1.05, 0.52, 0.76, 0.08, '#5f7a4a'); s.ell(0.59, 0.86, 0.16, 0.19, '#e3ab86'); s.rect(0.41, 0.68, 0.38, 0.12, '#4a5f3a'); s.rect(0.05, 2.08, 0.26, 0.3, '#4d7fb0'); s.rect(0.05, 2.08, 0.26, 0.05, '#86b4dc'); });
+export const deck = texture(8, 1.6, 14, (s, w, h) => { s.rect(0, 0, w, h, '#cfc8c4'); s.rect(0, 0.6, w, 0.1, '#a9a39d'); s.rect(0, 1.35, w, 0.25, '#b5afa9'); for (let x = 0; x < w; x += 0.8) s.rect(x, 0, 0.1, 0.6, '#8d8790'); });
+export const pier = plain('#bdb6b1'), metroTop = plain('#a9b0bd');
+export const metro = texture(19, 3.1, 14, (s, w, h) => { s.rect(0, 0, w, h, '#2f62ad'); s.rect(0, 0, w, 0.3, '#a9b0bd'); s.rect(0, 1.75, w, 0.22, '#ffffff'); s.rect(0, 2.75, w, 0.35, '#2b2838'); for (let i = 0; i < 4; i++) { const x = 1.5 + i * 4.7; s.rect(x, 0.6, 1.4, 2.1, '#234b87'); s.rect(x + 0.1, 0.75, 0.52, 0.9, '#b9dff8'); s.rect(x + 0.78, 0.75, 0.52, 0.9, '#b9dff8'); if (i < 3) for (const d of [1.75, 3.2]) s.rect(x + d, 0.7, 1.2, 0.9, '#b9dff8'); } });
+export const metroEnd = texture(2.8, 3.1, 14, (s, w, h) => { s.rect(0, 0, w, h, '#2f62ad'); s.rect(0.25, 0.5, w - 0.5, 1.1, '#2c3a52'); s.rect(0, 1.75, w, 0.22, '#ffffff'); for (const x of [0.4, w - 0.7]) s.rect(x, 2.15, 0.3, 0.25, '#fffbe0'); });
 
 // Ground
 const CH = 26;

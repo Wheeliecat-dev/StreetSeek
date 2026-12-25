@@ -31,12 +31,15 @@ export const shelter = texture(4, 2.3, 26, (s, w, h) => { for (const x of [0, 1.
 
 /** Gives a kit a function for parked cars. dir 1: its front looks to +z, dir -1: to you at the start. */
 export const parking = ({ quad, dark, solid }) => function car(t, x0, z, dir, y, plated) {
-  const x1 = x0 + 1.6, L = 4, at = (d) => (dir > 0 ? z + L - d : z + d); dark(x0 - 0.25, x1 + 0.25, z - 0.2, z + L + 0.2, y + 0.015);
-  for (const [x, l] of [[x0, 1], [x1, 0.85]]) quad(t.side, [[x, y + 1.5, at(0)], [x, y + 1.5, at(4)], [x, y, at(4)], [x, y, at(0)]], { light: l });
-  for (const d of [0, 4]) { const f = at(d), a = f === z ? x0 : x1, b = f === z ? x1 : x0; quad(d ? t.rear : t.front, [[a, y + 1.5, f], [b, y + 1.5, f], [b, y, f], [a, y, f]], { light: 0.93 }); }
-  const up = (tex, d0, y0, d1, y1) => quad(tex, [[x0, y + y1, at(d1)], [x1, y + y1, at(d1)], [x1, y + y0, at(d0)], [x0, y + y0, at(d0)]]);
-  up(t.top, 0, 0.95, 0.75, 0.98); up(glass, 0.75, 0.98, 1.2, 1.5); up(t.top, 1.2, 1.5, 2.75, 1.5); up(glass, 2.75, 1.5, 3.2, 0.98); up(t.top, 3.2, 0.98, 4, 0.92);
-  if (plated) { const f = z - 0.03; quad(plated, [[x0 + 0.28, y + 0.45, f], [x0 + 1.32, y + 0.45, f], [x0 + 1.32, y + 0.23, f], [x0 + 0.28, y + 0.23, f]], { clue: 'plate' }); }
+  const m = t.shape, L = m?.L ?? 4, W = m?.W ?? 1.6, H = m?.H ?? 1.5, x1 = x0 + W, at = (d) => (dir > 0 ? z + L - d : z + d); dark(x0 - 0.25, x1 + 0.25, z - 0.2, z + L + 0.2, y + 0.015);
+  for (const [x, l] of [[x0, 1], [x1, 0.85]]) quad(t.side, [[x, y + H, at(0)], [x, y + H, at(L)], [x, y, at(L)], [x, y, at(0)]], { light: l });
+  for (const d of [0, L]) { const f = at(d), a = f === z ? x0 : x1, b = f === z ? x1 : x0; quad(d ? t.rear : t.front, [[a, y + H, f], [b, y + H, f], [b, y, f], [a, y, f]], { light: 0.93 }); }
+  const up = (tex, d0, y0, d1, y1, i = 0, lift = 0) => quad(tex, [[x0 + i, y + y1 + lift, at(d1)], [x1 - i, y + y1 + lift, at(d1)], [x1 - i, y + y0 + lift, at(d0)], [x0 + i, y + y0 + lift, at(d0)]]);
+  // The outline of the car, piece by piece. The old square car has the fixed one.
+  const p = m?.p ?? [[0, 0.95], [0.75, 0.98, 1], [1.2, 1.5], [2.75, 1.5, 1], [3.2, 0.98], [4, 0.92]];
+  for (let i = 0; i + 1 < p.length; i++) { const [d0, h0, clear] = p[i], [d1, h1] = p[i + 1]; if (t.bed && d0 >= m.bed - 0.1) { up(t.top, d0, h0, d1, h1); up(t.bed, d0 + 0.06, h0, d1 - 0.1, h1, 0.12, 0.02); } else { up(t.top, d0, h0, d1, h1); if (clear) up(t.glass ?? glass, d0 + 0.03, h0, d1 - 0.03, h1, m ? 0.1 : 0, 0.02); } if (t.stripe && !clear) for (const s of [-0.32, 0.1]) quad(t.stripe, [[x0 + W / 2 + s, y + h1 + 0.02, at(d1)], [x0 + W / 2 + s + 0.22, y + h1 + 0.02, at(d1)], [x0 + W / 2 + s + 0.22, y + h0 + 0.02, at(d0)], [x0 + W / 2 + s, y + h0 + 0.02, at(d0)]]); }
+  if (t.sign) { const zs = at(p[2][0] + 1), xs = x0 + W / 2; for (const s of [-1, 1]) { const f = zs + s * 0.08; quad(t.sign, [[xs + s * 0.45, y + H + 0.26, f], [xs - s * 0.45, y + H + 0.26, f], [xs - s * 0.45, y + H - 0.02, f], [xs + s * 0.45, y + H - 0.02, f]]); } }
+  if (plated) { const f = z - 0.03, [pw, ph] = plated.size ?? [1.04, 0.22], c = x0 + W / 2, b = y + 0.45 - (ph - 0.22) / 2 + (m?.tall ? 0.14 : 0); quad(plated, [[c - pw / 2, b + ph, f], [c + pw / 2, b + ph, f], [c + pw / 2, b, f], [c - pw / 2, b, f]], { clue: 'plate' }); }
   solid.push([x0, x1, z, z + L]);
 };
 export const lime = texture(6, 8.4, 15, (s) => {

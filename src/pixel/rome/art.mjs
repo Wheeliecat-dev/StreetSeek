@@ -1,4 +1,5 @@
 // All pictures of the Roman street, drawn in code. Sizes are in metres.
+import { make } from '../cars.mjs';
 import { BOLD, INK, THIN, rnd } from '../gfx.mjs';
 import { plain, texture } from '../common.mjs';
 export { plant } from '../common.mjs';
@@ -36,7 +37,7 @@ export const cloth = texture(1, 0.8, 40, (s) => { s.rect(0.08, 0.3, 0.06, 0.5, '
 export const chair = texture(0.5, 0.95, 40, (s) => { const c = '#a86f38'; s.rect(0.04, 0, 0.06, 0.95, c); s.rect(0.4, 0, 0.06, 0.95, c); for (const y of [0.05, 0.2, 0.35]) s.rect(0.04, y, 0.42, 0.07, c); s.rect(0.02, 0.5, 0.46, 0.09, '#e3c078'); });
 const plateOf = (number) => texture(1.04, 0.22, 88, (s) => { const u = 1 / 88; s.rect(0, 0, 1.04, 0.22, INK); s.rect(u, u, 89.5 * u, 17 * u, '#ffffff'); s.rect(u, u, 9 * u, 17 * u, '#2450a8'); s.rect(76 * u, u, 14.5 * u, 17 * u, '#2450a8'); s.text(THIN, 'I', 3 * u, 9 * u, '#ffffff', u); s.ell(83.5 * u, 5 * u, 2.6 * u, 2.6 * u, '#ffc52e'); s.text(THIN, 'RM', 83.5 * u, 10 * u, '#ffffff', u, 0.5); s.text(THIN, number, 43 * u, 6 * u, INK, u, 0.5); });
 export const plate = plateOf('GK 482 LR'), plate2 = plateOf('FT 706 ZN');
-export const whiteCar = car('#eceaf0', '#c2bfca'), greenCar = car('#7f9f86', '#61806a'), redCar = car('#b8434a', '#8c2f38');
+export const whiteCar = make('city', '#eceaf0', '#c2bfca'), greenCar = make('city', '#7f9f86', '#61806a'), redCar = make('hatch', '#b8434a', '#8c2f38');
 
 export const scooter = (C, D) => texture(1.7, 1.2, 40, (s) => { for (const x of [0.32, 1.36]) { s.ell(x, 0.94, 0.25, 0.25, '#191224'); s.ell(x, 0.94, 0.12, 0.12, '#c9c4cc'); } s.poly([[0.05, 0.62], [0.3, 0.45], [0.85, 0.5], [0.9, 0.9], [0.55, 0.95], [0.3, 0.7], [0.08, 0.8]], C); s.rect(0.75, 0.86, 0.5, 0.1, D); s.poly([[1.12, 0.28], [1.26, 0.28], [1.42, 0.82], [1.2, 0.95]], C); s.poly([[1.15, 0.62], [1.6, 0.76], [1.55, 0.86], [1.2, 0.8]], D); s.rrect(0.22, 0.36, 0.66, 0.14, 0.06, '#3d2620'); s.ell(1.22, 0.22, 0.11, 0.1, C); s.ell(1.3, 0.22, 0.05, 0.06, '#fff3a8'); s.rect(0.98, 0.14, 0.24, 0.05, INK); s.line(1.14, 0.16, 1.05, 0.02, 0.03, INK); s.ell(1.04, 0.03, 0.07, 0.05, '#c9ccd2'); s.rect(0.02, 0.62, 0.08, 0.08, '#e4323c'); });
 export const scooters = [scooter('#e4525c', '#b03540'), scooter('#9fd0c8', '#74aaa2'), scooter('#eceaf0', '#bdb9c6')];
