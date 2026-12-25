@@ -4,7 +4,6 @@ import { useFriendList } from '../lib/friends';
 import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
-import { loadPixel } from '../lib/pixelProgress';
 import type { Player } from '../lib/player';
 import { isSliding } from '../lib/route';
 import { isMiniGame, type MiniGame } from '../lib/storage';
@@ -106,8 +105,6 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   const [country, setCountry] = useState(initial.country ?? suggested);
 
   const isGuest = useIsGuest();
-  /** Until the player has tried it. */
-  const [newMode] = useState(() => !Object.keys(loadPixel().cities).length);
   const [launching, setLaunching] = useState(false);
   /** Sliding in from ranked is entrance enough. */
   const [settled] = useState(isSliding);
@@ -216,7 +213,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
               <div key={name} className="choice">
                 <label>
                   <input type="radio" name="mode" checked={active} onChange={() => setMode(variants[0][0])} />
-                  <b>{name}{newMode && name === 'Pixel Cities' && <em>New</em>}</b>
+                  <b>{name}{name === 'Pixel Cities' && <em>New</em>}</b>
                   <span>{description}</span>
                   <i className="art">{art[name]}</i>
                 </label>
