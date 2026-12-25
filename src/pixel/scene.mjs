@@ -9,9 +9,9 @@ import * as L from './landmarks.mjs';
 import { AIR, TREES, block, cart, kiosk, label, metro, plateOf, water } from './town.mjs';
 
 const { flat } = S, TOPS = ['#3f6fa3', '#c4505c', '#3b3848', '#5f8f6a', '#e8d6b4', '#7a5c94'], HAIR = ['#8d8790', '#5b3a2c', '#262531', '#d9b36a', '#8a4a1f'];
-const cloth = (a, b = '#fff4e0', w = 0.8) => texture(w * 2, 1, 20, (s) => { s.rect(0, 0, w, 1, a); s.rect(w, 0, w, 1, b); });
+const cloth = (a, b = '#fff4e0', w = 0.8) => texture(w * 2, 1, 20, (s) => { if (Array.isArray(a)) [a, b] = a; s.rect(0, 0, w, 1, a); s.rect(w, 0, w, 1, b); });
 export const benchTex = texture(1.8, 0.9, 30, (s) => { for (const y of [0.05, 0.22, 0.45]) s.rect(0, y, 1.8, 0.12, '#a8703c'); for (const x of [0.15, 1.55]) s.rect(x, 0.05, 0.1, 0.85, INK); });
-export const parasolTex = (c, d = '#fff4e0') => texture(3, 2.7, 24, (s) => { s.rect(1.46, 0.5, 0.08, 2.2, '#8a5a34'); s.poly([[0, 0.85], [1.5, 0], [3, 0.85]], c); s.poly([[1, 0.85], [1.5, 0], [2, 0.85]], d); s.rect(0, 0.85, 3, 0.12, c); s.rect(1.2, 2.6, 0.6, 0.1, INK); });
+export const parasolTex = (a, b = '#fff4e0') => texture(3, 2.7, 24, (s) => { const [c, d] = [a, b].flat(); s.rect(1.46, 0.5, 0.08, 2.2, '#8a5a34'); s.poly([[0, 0.85], [1.5, 0], [3, 0.85]], c); s.poly([[1, 0.85], [1.5, 0], [2, 0.85]], d); s.rect(0, 0.85, 3, 0.12, c); s.rect(1.2, 2.6, 0.6, 0.1, INK); });
 export const tableTex = (c, check) => texture(1, 0.8, 40, (s) => { s.rect(0.05, 0, 0.9, 0.08, c); if (check) for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) s.rect(0.05 + i * 0.1, k * 0.1, 0.1, 0.1, (i + k) % 2 ? '#ffffff' : check); s.rect(0.46, 0.08, 0.08, 0.62, INK); s.rect(0.25, 0.7, 0.5, 0.07, INK); });
 /** Round heaps of goods in boxes for a market table. */
 export const heaps = (cs) => (s, w, h) => { const n = Math.round(w / 0.55); for (let i = 0; i < n; i++) { const x = (i + 0.5) * w / n, c = cs[i % cs.length]; s.rect(x - 0.25, h * 0.55, 0.5, h * 0.45, '#b98a5c'); for (let k = 0; k < 7; k++) s.ell(x - 0.18 + (k % 4) * 0.12, h * 0.5 - (k > 3 ? 0.1 : 0), 0.08, 0.08, k % 3 ? c : '#ffffff', k % 3 ? 1 : 0.35); for (let k = 0; k < 4; k++) s.ell(x - 0.18 + k * 0.12, h * 0.5, 0.08, 0.08, c); } };
