@@ -29,7 +29,7 @@ const db = new PGlite();
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
   create schema auth; grant usage on schema auth, public to anon, authenticated;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable
     as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create schema storage; create table storage.buckets (id text primary key, name text, public boolean);
@@ -1383,6 +1383,22 @@ await test('removing a friend works for both sides, and guests have no friends',
   assert.deepEqual((await call(ivy, 'my_friends')).friends, []);
   await assert.rejects(call(null, 'my_friends'), /permission denied/);
   await assert.rejects(as(jon, 'select * from private.friends'), /permission denied/);
+});
+
+await test('a Google account starts with the first name, and never with the email address', async () => {
+  const signUp = async (n, meta) => {
+    const id = `00000000-0000-4000-8000-0000000009${n}`;
+    await db.query('insert into auth.users values ($1, $2, $3)', [id, 'secret.address@gmail.com', meta]);
+    return nameOf(id);
+  };
+  assert.equal(await signUp(10, { full_name: 'Quirijn de Vries', name: 'Quirijn de Vries' }), 'Quirijn');
+  assert.match(await signUp(11, { name: 'QUIRIJN Jansen' }), /^QUIRIJN_\d{3,4}$/);
+  assert.equal(await signUp(12, { given_name: 'Zoé-Søren', full_name: 'Someone Else' }), 'ZoeSoren');
+  assert.match(await signUp(13, { name: 'Bo Li' }), /^Bo_\d{3,4}$/);
+  assert.equal(await signUp(14, { name: 'Wolfeschlegelsteinhausen X' }), 'Wolfeschlegelst');
+  for (const [n, meta] of [[15, { name: 'Алексей' }], [16, { name: ' ' }], [17, {}], [18, null]]) {
+    assert.match(await signUp(n, meta), /^player_[0-9a-f]{10}$/);
+  }
 });
 
 await test('starting games is rate limited', async () => {
