@@ -55,7 +55,7 @@ const QUIZZES = {
   pixel: {
     name: 'Pixel Cities', thing: 'City', title: 'Which city is this?',
     pool: (all) => [...new Set([...PLACES.values()].map((p) => p.country))].flatMap((c) => all.get(c) ?? []),
-    rules: 'Walk through a small pixel city and pick it on the map. The right city gives 5,000 points, and the right country or a city close by gives a part. It does not count for your collection.',
+    rules: 'Walk through a small pixel city and pick it on the map. The right city gives 5,000 points, and the right country or a city close by gives a part. Your stamps, badges and detective bonus count too, but not for who wins.',
   },
 } satisfies Record<string, QuizInfo>;
 export type DuelQuiz = keyof typeof QUIZZES;

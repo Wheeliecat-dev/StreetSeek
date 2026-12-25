@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { awardDuel, type Award } from '../lib/pixelDuel';
 import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { formatDistance } from '../lib/format';
@@ -20,12 +21,17 @@ import { readCharacter } from '../lib/character';
 import { Page } from './Page';
 import { StreetViewer } from './StreetViewer';
 import { SatelliteViewer } from './SatelliteViewer';
-import { PixelDuelMap, PixelDuelStreet } from './PixelDuel';
 import { ResultMap } from './ResultMap';
 import { SoundButton } from './SoundButton';
 import '../friends.css';
 import { Versus } from './Versus';
 import { VideoCredit, VideoViewer } from './VideoViewer';
+
+/** Loaded apart: other duels do not need the pixel world. */
+const PixelDuelStreet = lazy(() => import('./PixelDuel').then((m) => ({ default: m.PixelDuelStreet })));
+const PixelDuelMap = lazy(() => import('./PixelDuel').then((m) => ({ default: m.PixelDuelMap })));
+const PixelDuelBonus = lazy(() => import('./PixelDuel').then((m) => ({ default: m.PixelDuelBonus })));
+const PixelDuelGarments = lazy(() => import('./PixelDuel').then((m) => ({ default: m.PixelDuelGarments })));
 
 interface Props {
   id: string;
@@ -33,6 +39,8 @@ interface Props {
   units: Settings['units'];
   /** The match is over, so history, badges and XP may have changed. */
   onFinished: () => void;
+  /** A city went to the collection of Pixel Cities, which may have earned a badge. */
+  onPixel: () => void;
 }
 
 type Connection = ReturnType<typeof useDuel>;
@@ -51,7 +59,7 @@ const placeAmong = (score: number, others: number[]) => 1 + others.filter((o) =>
 const placeIn = (duel: Duel) => placeAmong(duel.me.total, duel.others.filter(stays).map((p) => p!.total));
 
 /** One match, from the waiting room to the final score. Mounted fresh for every match. */
-export function DuelScreen({ id, countries, units, onFinished }: Props) {
+export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props) {
   const connection = useDuel(id);
   const { duel, missing, offline, act } = connection;
   const [seen, setSeen] = useState(0);
@@ -60,10 +68,22 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
   const status = duel?.status;
   useEffect(() => {
     if (status === 'playing') played.current = true;
-    if (status === 'finished' && played.current) onFinished();
+    // Pixel Cities changes nothing on the server, and its progress may still be on its way there.
+    if (status === 'finished' && played.current && duel?.mode !== 'pixel') onFinished();
     // Once per match. onFinished is new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
+
+  const [awards, setAwards] = useState<Record<number, Award>>({});
+  const resolved = duel?.rounds.filter((r) => r.location).length;
+  useEffect(() => {
+    if (!duel || duel.mode !== 'pixel') return;
+    const given = awardDuel(duel);
+    setAwards(given.awards);
+    if (given.fresh) onPixel();
+    // Only when a round or the match is over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, resolved]);
 
   if (missing) {
     return <Page title="No such duel"><p>This room is closed, or it belongs to other players.</p><p><a href="#/duel">Set up a duel</a></p></Page>;
@@ -75,7 +95,7 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
   const away = duel.others.filter((p) => p?.away).map(nameOf);
   // The last result stays up after the match ends, until the player moves on.
   const showResult = round?.location && (duel.status === 'playing' || (duel.ended === 'played' && played.current && seen < round.n));
-  if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} />;
+  if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} awards={awards} />;
 
   return (
     <div className="game">
@@ -85,6 +105,7 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
           key={round.n}
           duel={duel}
           round={round}
+          award={awards[round.n]}
           countries={countries}
           units={units}
           now={connection.now}
@@ -316,10 +337,10 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
     <>
       <div inert={!started}>
         {quiz?.id === 'pixel' ? (
-          <PixelDuelStreet
-            cityId={round.locationId} countries={countries} paused={!started} open={started && !guessed} left={left}
+          <Suspense><PixelDuelStreet
+            duelId={duel.id} n={round.n} cityId={round.locationId} countries={countries} paused={!started} open={started && !guessed} left={left}
             onAnswer={(args) => void answer('duel_guess', args)} onReady={onReady} onUnavailable={onUnavailable} onQuit={exit}
-          />
+          /></Suspense>
         ) : quiz ? (
           <DuelQuestion
             quiz={quiz} round={round} countries={countries} units={units} seconds={duel.seconds!}
@@ -373,13 +394,15 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
 interface StreetResultProps {
   duel: Duel;
   round: DuelRound;
+  /** What a city in Pixel Cities gave. */
+  award?: Award;
   countries: Map<string, Country>;
   units: Settings['units'];
   now: () => number;
   onContinue: () => void;
 }
 
-function StreetResult({ duel, round, countries, units, now, onContinue }: StreetResultProps) {
+function StreetResult({ duel, round, award, countries, units, now, onContinue }: StreetResultProps) {
   const mine = useMemo(() => [asRound(round, round.mine)], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const theirs = useMemo(() => round.rivals.map((r) => [asRound(round, r.result)]), [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const thisRound = useMemo(() => [round], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -403,7 +426,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
 
   return (
     <div className="results">
-      {quiz?.id === 'pixel' ? <PixelDuelMap rounds={thisRound} countries={countries} besidePanel />
+      {quiz?.id === 'pixel' ? <Suspense fallback={<div className="map" />}><PixelDuelMap rounds={thisRound} countries={countries} besidePanel /></Suspense>
         : quiz && quiz.id !== 'capitals'
         ? <div className="map duel-shapes beside"><QuizAnswer quiz={quiz} round={round} countries={countries} units={units} opponent={soleRival(duel)} /></div>
         : <ResultMap rounds={mine} rivals={theirs} besidePanel />}
@@ -412,6 +435,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
         <div className="reveal-score">
           <h2>{a > b ? `Your ${thing.toLowerCase()}.` : group ? (place === 1 ? 'Shared first.' : `You came ${ordinal(place)}.`) : a < b ? `Their ${thing.toLowerCase()}.` : 'Even.'}</h2>
           <p>{placeOf(round, quiz, countries)}</p>
+          {award && <Suspense><PixelDuelBonus awards={[award]} /></Suspense>}
           {round.location!.videoBy && <p>Video by <VideoCredit place={round.location!} /></p>}
         </div>
         <div className="reveal-body">
@@ -433,6 +457,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
               ? <p role="status">Waiting for {!group ? soleRival(duel) : slow.length > 2 ? `${slow.length} players` : inWords(slow) || 'the others'}. Next {thing.toLowerCase()} in {wait} seconds at most.</p>
               : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? 'See the result' : `Next ${thing.toLowerCase()} (${wait})`}</button>}
           </div>
+          {award && award.garments.length > 0 && <Suspense><PixelDuelGarments names={award.garments} /></Suspense>}
         </div>
       </section>
     </div>
@@ -449,7 +474,7 @@ function headline(duel: Duel): string {
   return result === 'draw' ? 'A draw.' : `You ${result}${what}.`;
 }
 
-function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<string, Country>; units: Settings['units'] }) {
+function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries: Map<string, Country>; units: Settings['units']; awards: Record<number, Award> }) {
   const { me, others, next, seriesOver } = duel;
   const opponent = soleRival(duel);
   const [problem, setProblem] = useState('');
@@ -488,7 +513,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
 
   return (
     <div className="final">
-      {quiz?.id === 'pixel' ? <PixelDuelMap rounds={over} countries={countries} />
+      {quiz?.id === 'pixel' ? <Suspense fallback={<div className="map" />}><PixelDuelMap rounds={over} countries={countries} /></Suspense>
         : quiz && quiz.id !== 'capitals' ? <QuizAnswers quiz={quiz} rounds={over} countries={countries} opponent={opponent} />
         : over.length > 0 ? <ResultMap rounds={mine} rivals={theirs} /> : <div className="map" />}
       {duel.result === 'won' && <Confetti />}
@@ -527,6 +552,7 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
             </div>
           ))}
         </div>}
+        {Object.keys(awards).length > 0 && <Suspense><PixelDuelBonus awards={Object.values(awards)} /></Suspense>}
         <ol className="breakdown">
           {over.map((r, i) => {
             const [own, top] = [mine[i].score ?? 0, bestRival(r)];

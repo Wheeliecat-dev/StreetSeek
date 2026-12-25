@@ -86,7 +86,7 @@ export function merge(a: Part, b: Part): Part {
   };
 }
 
-function read<T>(key: string): T | null {
+export function read<T>(key: string): T | null {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
   } catch {
@@ -94,7 +94,7 @@ function read<T>(key: string): T | null {
   }
 }
 /** Returns whether it was saved. Storage may be full or blocked, and the game still works without it. */
-function write(key: string, value: unknown): boolean {
+export function write(key: string, value: unknown): boolean {
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));
@@ -121,7 +121,7 @@ export function loadPixel(): PixelProgress {
 const add = (part: Partial<Part>): boolean => write(KEY, merge(loadPart(), { ...EMPTY, ...part }));
 
 /** Saves a guess, with the ids of the clues that were found. Returns whether this is the first time the city was right. */
-export function saveVisit(id: string, { right, near }: Judged, seen: string[], of: number): boolean {
+export function saveVisit(id: string, { right, near }: Pick<Judged, 'right' | 'near'>, seen: string[], of: number): boolean {
   const before = loadPixel().cities[id];
   const step = Number(right);
   add({
@@ -156,6 +156,7 @@ export function dropBatch(id: string): void {
 export function clearPixel(): void {
   write(KEY, null);
   write(BATCH, null);
+  write('streetseek.pixel.duel', null);
 }
 
 export const loadRegion = (): Region => read<Region>(REGION) ?? 'all';

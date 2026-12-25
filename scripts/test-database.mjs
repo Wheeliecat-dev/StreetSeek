@@ -866,6 +866,52 @@ await test('Pixel Cities work as duels, judged as in the browser', async () => {
   await assert.rejects(as(cat, 'select * from private.pixel_places'), /permission denied/);
 });
 
+await test('a Pixel Cities duel fills the collection once, and only from the browser that walked', async () => {
+  const stored = new Map();
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v), removeItem: (k) => stored.delete(k),
+  } });
+  try {
+    const { awardDuel, cluesIn, saveGuessed, saveWalk } = await vite.ssrLoadModule('/src/lib/pixelDuel.ts');
+    const round = (n, locationId, country, mine) => ({ n, locationId, location: { country }, mine });
+    const rounds = [
+      round(1, 'lisbon', 'PT', { correct: true, guess: { country: 'PT' } }),
+      round(2, 'porto', 'PT', { correct: false, guess: { country: 'PT' } }),
+      round(3, 'rome', 'IT', { correct: false, guess: null }),
+    ];
+    const duel = { id: 'one', mode: 'pixel', status: 'playing', ended: null, rounds, me: { total: 8500 } };
+    assert.deepEqual(awardDuel(duel), { awards: {}, fresh: false }, 'not walked here');
+    saveWalk('one', 1, 'lisbon', ['tram', 'arms'], 12);
+    saveGuessed('one', 1);
+    saveWalk('one', 1, 'lisbon', ['tram', 'arms', 'menu'], 12); // Found while waiting for the others.
+    saveWalk('one', 2, 'tokyo', ['sign'], 10);
+    saveWalk('one', 2, 'porto', [], 10); // The first city did not load.
+    saveWalk('one', 3, 'rome', ['cat'], 10);
+    assert.deepEqual(cluesIn('one', 1, 'lisbon'), ['tram', 'arms', 'menu']);
+    const first = awardDuel(duel);
+    assert(first.fresh);
+    assert.deepEqual([first.awards[1].stamp, first.awards[1].found, first.awards[1].bonus], [true, 2, 167]);
+    assert(first.awards[1].garments.length > 0);
+    assert.deepEqual([first.awards[2].stamp, first.awards[2].bonus, first.awards[3].bonus], [false, 0, 100]);
+    assert.deepEqual(awardDuel(duel), { ...first, fresh: false }, 'a reload counts nothing twice');
+    const over = { ...duel, status: 'finished', ended: 'played' };
+    assert(awardDuel(over).fresh);
+    assert(!awardDuel(over).fresh);
+    const saved = pixel.loadPixel();
+    assert.deepEqual([saved.games, saved.best, saved.bonus, saved.bestRun, saved.run, saved.near, saved.blind], [1, 8500, 267, 1, 0, 1, 0]);
+    assert.deepEqual([saved.cities.lisbon.right, saved.cities.lisbon.seen, saved.cities.porto.right], [true, ['arms', 'menu', 'tram'], false]);
+    saveWalk('two', 1, 'lisbon', [], 12);
+    assert(!awardDuel({ ...duel, id: 'two', rounds: rounds.slice(0, 1) }).awards[1].stamp, 'a stamp is new only once');
+    assert.equal(awardDuel(over).fresh, false, 'an old duel gives nothing again');
+    awardDuel({ ...duel, id: 'two', status: 'finished', ended: 'forfeit', rounds: rounds.slice(0, 1) });
+    assert.equal(pixel.loadPixel().games, 1, 'a match that somebody left is no full game');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had);
+    else delete globalThis.localStorage;
+  }
+});
+
 await test('best of three goes on until somebody has two wins', async () => {
   let id = await opened('world', 90, 3);
   assert.equal((await match(id, [1, 2, 3, 4, 5])).seriesOver, false);

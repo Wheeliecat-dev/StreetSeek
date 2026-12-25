@@ -325,7 +325,7 @@ export const LANDINGS: Landing[] = [
       'You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.',
       'Look at the cars, the trams, the houses, the shops and the letters on the signs. Most clues narrow it down step by step, from the part of the world to the country and then the city. After your guess you read what every clue meant. Listen too: the bells, trams, trains and markets you hear fit the city.',
       'A game has five cities. The right city gives 5,000 points. The right country, a neighbour of it or a city close by gives a part. Every city you guess right adds a stamp to your collection, and there are 13 badges to earn.',
-      'Clues also give a detective bonus of up to 1,000 per city, which stays apart from your score. Did you miss some? Tap the stamp in your collection to walk through the city again. In a duel you and up to four friends get the same pixel cities on the same clock.',
+      'Clues also give a detective bonus of up to 1,000 per city, which stays apart from your score. Did you miss some? Tap the stamp in your collection to walk through the city again. In a duel you and up to four friends get the same pixel cities on the same clock, and what you earn there counts for your collection too.',
     ],
     faq: [
       ['Which cities are in the game?', 'More than 120, on every continent but Antarctica. You can play all of them, or only one part of the world. You find out which ones by playing.'],

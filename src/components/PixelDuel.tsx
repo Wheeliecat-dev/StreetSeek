@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { DuelRound } from '../lib/duel';
+import { readCharacter } from '../lib/character';
 import { COLORS, RIVALS } from '../lib/leaflet';
+import { cluesIn, saveGuessed, saveWalk, type Award } from '../lib/pixelDuel';
+import { GARMENTS, wearing } from '../lib/wardrobe';
 import { CITIES } from '../pixel/cities';
 import { loadWorld, type MapCity } from '../pixel/map.mjs';
 import type { Country } from '../types/game';
+import { WhoContext } from './AccountMenu';
+import { CharacterArt } from './CharacterArt';
 import { CityResultMap, type CityPair } from './PixelMaps';
 import { PixelStreet } from './PixelStreet';
 
 interface StreetProps {
+  duelId: string;
+  n: number;
   cityId: string;
   countries: Map<string, Country>;
   /** Before the start the street stands still and silent, behind the countdown. */
@@ -22,11 +29,16 @@ interface StreetProps {
   onQuit: () => void;
 }
 
-/** A pixel city in a duel. The server judges the guess, and nothing goes to the collection. */
-export function PixelDuelStreet({ cityId, countries, paused, open, left, onAnswer, onReady, onUnavailable, onQuit }: StreetProps) {
+/** A pixel city in a duel. The server judges the guess. This browser remembers the clues, for the collection. */
+export function PixelDuelStreet({ duelId, n, cityId, countries, paused, open, left, onAnswer, onReady, onUnavailable, onQuit }: StreetProps) {
   const city = CITIES.find((c) => c.id === cityId);
   const [guess, setGuess] = useState<MapCity | null>(null);
-  const submit = () => { if (guess) onAnswer({ p_latitude: guess.at[0], p_longitude: guess.at[1] }); };
+  const [known] = useState(() => cluesIn(duelId, n, cityId));
+  const submit = () => {
+    if (!guess) return;
+    saveGuessed(duelId, n);
+    onAnswer({ p_latitude: guess.at[0], p_longitude: guess.at[1] });
+  };
   useEffect(() => {
     // A city that was never locked in still counts when time is up.
     if (open && left === 0) submit();
@@ -41,8 +53,13 @@ export function PixelDuelStreet({ cityId, countries, paused, open, left, onAnswe
   return (
     <div className="pixel-game pixel-duel">
       <PixelStreet
-        city={city} countries={countries} paused={paused} guessing={open ? { guess, onChange: setGuess, onSubmit: submit } : undefined}
-        onOpen={onReady} onFail={onUnavailable} onQuit={onQuit}
+        city={city} countries={countries} paused={paused} known={known} guessing={open ? { guess, onChange: setGuess, onSubmit: submit } : undefined}
+        onOpen={({ CLUES }) => {
+          saveWalk(duelId, n, cityId, known, CLUES.length);
+          onReady();
+        }}
+        onFound={(seen, { CLUES }) => saveWalk(duelId, n, cityId, seen, CLUES.length)}
+        onFail={onUnavailable} onQuit={onQuit}
       />
     </div>
   );
@@ -69,4 +86,31 @@ export function PixelDuelMap({ rounds, countries, besidePanel }: { rounds: DuelR
     return () => { gone = true; };
   }, [rounds, countries]);
   return pairs.length ? <CityResultMap rounds={pairs} countries={countries} besidePanel={besidePanel} /> : <div className="map" />;
+}
+
+/** The stamp and the detective bonus of one round, or the bonus of a whole match. */
+export function PixelDuelBonus({ awards }: { awards: Award[] }) {
+  const sum = (of: (a: Award) => number) => awards.reduce((total, a) => total + of(a), 0);
+  const stamps = awards.filter((a) => a.stamp).length;
+  return (
+    <>
+      {stamps > 0 && <p>{stamps === 1 ? 'New stamp' : `${stamps} new stamps`} for your collection.</p>}
+      <p className="pixel-bonus"><b>+{sum((a) => a.bonus).toLocaleString('en')}</b> detective bonus, for {sum((a) => a.found)} of {sum((a) => a.of)} clues</p>
+    </>
+  );
+}
+
+/** The clothes that a guess earned. */
+export function PixelDuelGarments({ names }: { names: string[] }) {
+  const model = readCharacter(useContext(WhoContext)?.player.profile?.character);
+  return (
+    <section className="new-garments">
+      <h3>New for your wardrobe</h3>
+      <ul>
+        {GARMENTS.filter((g) => names.includes(g.name)).map((g) => (
+          <li key={g.name}><CharacterArt character={wearing(model, g)} head={g.part === 'hat'} /><b>{g.name}</b></li>
+        ))}
+      </ul>
+    </section>
+  );
 }

@@ -359,7 +359,7 @@ function Main({ data }: { data: GameData }) {
       );
     }
     if (accountsEnabled && route[0] === 'duel' && route[1] && account.player) {
-      return <DuelScreen key={route[1]} id={route[1]} countries={data.countries} units={settings.units} onFinished={() => void refreshAfterDuel()} />;
+      return <DuelScreen key={route[1]} id={route[1]} countries={data.countries} units={settings.units} onFinished={() => void refreshAfterDuel()} onPixel={checkPixel} />;
     }
     if (accountsEnabled && (route[0] === 'duel' || route[0] === 'join')) {
       return <DuelLobby key={route[1]} account={account} invitation={route[0] === 'join' ? route[1] : undefined} />;
