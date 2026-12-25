@@ -4,7 +4,7 @@ Shows at `/pixel-cities`, which has a card on the main page. Its home screen is 
 
 New cities are made in `video.local/pixel`. To put a finished one live:
 
-1. Copy its folder to `src/pixel`, and the shared modules (`gfx`, `common`, `parts`, `street`, `town`, `landmarks`, `sights`, `cars`) if they changed. Copy cities that are already live again when a shared module changed.
+1. Copy its folder to `src/pixel`, and the shared modules (`gfx`, `common`, `parts`, `street`, `town`, `scene`, `landmarks`, `sights`, `cars`) if they changed. Copy cities that are already live again when a shared module changed.
 2. For a new map, copy `map.mjs`, `score.mjs` and their three JSON files. Then change `/src/lib/` in the imports to `../lib/`.
 3. Add a line for the city to `cities.ts`, with the compass bearing of its z direction, and add its id to `regions.ts`, by country.
 4. Open the city on the dev server with `/pixel-cities?city=<id>`, press Play and run in the console: `await (await import('/src/pixel/test.js')).run()`. Nothing may be missing.

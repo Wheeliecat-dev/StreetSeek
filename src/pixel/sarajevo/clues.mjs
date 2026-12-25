@@ -1,8 +1,8 @@
 export const ANSWER = { lat: 43.8597, lng: 18.4313, country: 'BA', name: 'Sarajevo, Bosnia and Herzegovina' };
 export const CLUES = [
   { id: 'houses', wide: true, reach: 30, name: 'Little shops', see: 'Low wooden shops with red tiled roofs, one beside the other, with goods out on the shutters.', tell: 'An old Ottoman bazaar. The Turks ruled here for four centuries.' },
-  { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'SARAČI, with BAŠČARŠIJA below.', tell: 'Baščaršija is the old bazaar of Sarajevo. Sarači were the makers of saddles.' },
-  { id: 'mosque', city: true, reach: Infinity, name: 'Mosque', see: 'A grey dome, small domes before it, and one thin minaret of stone.', tell: 'The mosque of Gazi Husrev-beg from 1530, the largest old mosque of Bosnia.' },
+  { id: 'sign', city: true, reach: 14, name: 'Street sign', see: 'BAŠČARŠIJA.', tell: 'The old bazaar of Sarajevo and the square in the middle of it. The name means main market.' },
+  { id: 'mosque', city: true, reach: Infinity, name: 'Mosque', see: 'A grey dome, small domes before it, and one thin minaret of stone.', tell: 'The mosque of Gazi Husrev-beg from 1530, the largest historic mosque of Bosnia.' },
   { id: 'clock', city: true, reach: Infinity, name: 'Clock tower', see: 'Square, of stone. The hands do not show the time you expect.', tell: 'The Sahat-kula of Sarajevo. It keeps lunar time: at sunset it is always twelve.' },
   { id: 'fountain', city: true, reach: 25, name: 'Fountain', see: 'A small round house of dark carved wood, with a green dome. Pigeons all round it.', tell: 'The Sebilj. Who drinks from it, they say, comes back to Sarajevo.' },
   { id: 'rose', city: true, reach: 14, name: 'Red spots in the paving', see: 'A hole with smaller marks round it, filled with red.', tell: 'A Sarajevo rose: the mark of a shell from the siege of 1992 to 1995. The red stands for the people who died there.' },
