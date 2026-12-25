@@ -102,19 +102,33 @@ export function spread(world, { parts = 4, room = 8, ahead = true } = {}) {
 
   // Things that touch each other are one thing. Ground, wires, arcades and whatever runs along the street stay.
   const flatOut = (i) => i.y[1] - i.y[0] < 0.01, long = (i) => i.z[1] - i.z[0] > 26;
-  const aerial = (i) => i.y[0] > 4 && i.y[1] - i.y[0] < 1.5 && (i.x[1] - i.x[0] < 0.2 && i.z[1] - i.z[0] > 4 || i.x[1] - i.x[0] > 9 && i.z[1] - i.z[0] < 0.3);
+  // A ledge or balcony on a house looks like a wire, but it has the clue of the house.
+  const homes = new Set(items.filter((i) => i.clue && i.q.p && i.y[1] - i.y[0] > 5 && i.z[1] - i.z[0] > 3.5).map((i) => i.clue));
+  const aerial = (i) => !(homes.has(i.clue) && i.x[1] - i.x[0] < 0.2) && i.y[0] > 4 && i.y[1] - i.y[0] < 1.5 && (i.x[1] - i.x[0] < 0.2 && i.z[1] - i.z[0] > 4 || i.x[1] - i.x[0] > 9 && i.z[1] - i.z[0] < 0.3);
   // Ground that is laid in pieces, end to end
   const key = (i, z) => [i.x[0], i.x[1], i.y[0], z].map((v) => v.toFixed(2)).join(), ground = items.filter((i) => i.q.p && flatOut(i) && i.x[1] - i.x[0] > 4 && i.z[1] - i.z[0] > 5);
   const starts = new Set(ground.map((i) => key(i, i.z[0]))), ends = new Set(ground.map((i) => key(i, i.z[1]))), laid = new Set(ground.filter((i) => starts.has(key(i, i.z[1])) || ends.has(key(i, i.z[0]))));
-  const stays = (i) => long(i) || laid.has(i) || aerial(i) || i.clue === 'arcade' || i.clue === 'kerb';
+  // The sides of a long tram are longer than some houses, but they go where its front goes.
+  const wholeOf = new Map((quads.whole ?? []).flatMap((list) => list.map((q) => [q, list])));
+  const one = new Set(wholeOf.keys()), itemOf = new Map(items.map((i) => [i.q, i])), moving = new Set(one);
+  // The faces of a box stay together too. A box that runs along the street or across it stays, and any other box moves.
+  const fixed = new Set();
+  for (const list of quads.boxes ?? []) {
+    if (moving.has(list[0])) continue;
+    const faces = list.map((q) => itemOf.get(q)), runs = faces.some((i) => long(i) || (aerial(i) && i.x[1] - i.x[0] > 9));
+    for (const q of list) { wholeOf.set(q, list); (runs ? fixed : moving).add(q); }
+  }
+  const stays = (i) => i.clue === 'arcade' || i.clue === 'kerb' || fixed.has(i.q) || (!moving.has(i.q) && (long(i) || laid.has(i) || aerial(i)));
   const pole = (i) => i.q.p && i.y[1] - i.y[0] > 7 && i.x[1] - i.x[0] < 0.4 && i.z[1] - i.z[0] < 0.4;
-  const front = (i) => i.q.p && i.y[1] - i.y[0] > 5 && i.z[1] - i.z[0] > 3.5;
+  const front = (i) => !one.has(i.q) && i.q.p && i.y[1] - i.y[0] > 5 && i.z[1] - i.z[0] > 3.5;
   const loose = items.filter((i) => !stays(i) && !front(i)).sort((a, b) => a.z[0] - b.z[0]), up = new Map(loose.map((i) => [i, i]));
   const top = (i) => { let t = i; while (up.get(t) !== t) t = up.get(t); up.set(i, t); return t; };
   const touch = (a, b) => ['x', 'y', 'z'].every((k) => a[k][0] < b[k][1] + 0.06 && b[k][0] < a[k][1] + 0.06);
   const mates = (a, b) => a.clue && a.clue === b.clue && !wide.has(a.clue) && a.q.w && b.q.w && a.q.h < 2.4 && b.q.h < 2.4 && Math.abs(mid(a.x) - mid(b.x)) < 1.3;
   const big = (i) => (flatOut(i) && i.z[1] - i.z[0] > 5 && i.x[1] - i.x[0] > 4) || i.x[1] - i.x[0] > 6;
   for (let i = 0; i < loose.length; i++) for (let j = i + 1; j < loose.length && loose[j].z[0] < loose[i].z[1] + 1.3; j++) if (!big(loose[i]) && !big(loose[j]) && (touch(loose[i], loose[j]) || mates(loose[i], loose[j]))) up.set(top(loose[j]), top(loose[i]));
+  const firstOf = new Map();
+  for (const i of loose) { const list = wholeOf.get(i.q); if (!list) continue; if (firstOf.has(list)) up.set(top(i), top(firstOf.get(list))); else firstOf.set(list, i); }
   const groups = new Map();
   for (const i of loose) { const t = top(i); groups.set(t, [...(groups.get(t) ?? []), i]); }
   const zone = (x) => { const s = x[0] + x[1] > 0 ? 'R' : 'L', out = Math.max(Math.abs(x[0]), Math.abs(x[1])); return sides[s] && out > sides[s].X - 2 && x[0] * x[1] >= 0 ? s : 'road'; };
@@ -130,7 +144,7 @@ export function spread(world, { parts = 4, room = 8, ahead = true } = {}) {
   for (const g of groups.values()) {
     const z = range(g.flatMap((i) => i.z));
     if (g.some(pole)) continue;
-    if (z[1] - z[0] > 26) for (const i of g) jobs.push([[i], by([i])]);
+    if (z[1] - z[0] > 26) for (const p of Map.groupBy(g, (i) => wholeOf.get(i.q) ?? i).values()) { const at = Math.min(...p.flatMap((i) => i.z)); jobs.push([p, quads.whole?.includes(wholeOf.get(p[0].q)) && at > from && at < end ? even(at) : by(p)]); }
     else jobs.push([g, kerb(g) ? even(mid(z)) : by(g)]);
   }
   for (const i of items) if (front(i) && !stays(i)) jobs.push([[i], by([i])]);

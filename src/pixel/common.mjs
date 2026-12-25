@@ -25,19 +25,23 @@ const face = {
 };
 const LIGHT = { R: 1, L: 0.8, S: 0.9, N: 0.86 };
 
+/** Builds something that spread() must move in one piece, such as a tram or a station. */
+export function whole(K, build) { const lists = [K.quads, K.sprites, K.solid], from = lists.map((l) => l.length); build(); (K.quads.whole ??= []).push(lists.flatMap((l, i) => l.slice(from[i]))); }
+
 /** An empty place, with the tools to fill it. x is right, y is up, z is away from you at the start. Metres. */
 export function kit() {
   const quads = [], sprites = [], solid = [];
   /** One flat piece: corners from top left, clockwise. uv is how often the picture repeats. */
   function quad(tex, p, { light = 1, clue, sway = 0, uv = [1, 1], flat } = {}) { const q = { tex, p, light, clue, sway, uv, flat }; quads.push(q); return q; }
   const put = (P, tex, u, y, w, h, out, o) => quad(tex, [P(u, y + h, out), P(u + w, y + h, out), P(u + w, y, out), P(u, y, out)], o);
-  function box(P, tex, u, y, w, h, o0, o1, light, o = {}) {
+  function box(P, tex, u, y, w, h, o0, o1, light, o = {}) { const n = quads.length;
     put(P, tex, u, y, w, h, o1, { ...o, light });
     // A menu that stands free has its text on both sides.
     if (o.clue === 'menu' && o0 < 0) quad(tex, [P(u + w, y + h, o0), P(u, y + h, o0), P(u, y, o0), P(u + w, y, o0)], { ...o, light: light * 0.9 });
     quad(o.top ?? tex, [P(u, y + h, o0), P(u + w, y + h, o0), P(u + w, y + h, o1), P(u, y + h, o1)], { ...o, light });
     quad(o.top ?? tex, [P(u, y, o0), P(u + w, y, o0), P(u + w, y, o1), P(u, y, o1)], { ...o, light: light * 0.6 });
     for (const x of [u, u + w]) quad(o.side ?? tex, [P(x, y + h, o0), P(x, y + h, o1), P(x, y, o1), P(x, y, o0)], { ...o, light: light * 0.85 });
+    (quads.boxes ??= []).push(quads.slice(n));
   }
   const floor = (tex, x0, x1, z0, z1, y, w, d, o = {}) => quad(tex, [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], { uv: [(x1 - x0) / w, (z1 - z0) / d], flat: 1, ...o });
   /** A dark patch under something that stands on the ground. */

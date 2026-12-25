@@ -64,8 +64,10 @@ function newTram({ len, w, body, low, band, head, num, label, ink, lights }) {
 }
 const pantograph = texture(1.8, 2.3, 30, (s) => { const c = '#3b3848'; s.rect(0.5, 2.1, 0.8, 0.14, c); s.line(0.75, 2.1, 1.3, 1.1, 0.07, c); s.line(1.3, 1.1, 0.9, 0.1, 0.07, c); s.rect(0.1, 0.04, 1.6, 0.08, c); });
 /** Sets a wagon, boat or other long box down. Its front looks at you. */
-export function vehicle(K, t, x0, z0, { h = 3.4, y = 0.05, clue, w = t.w, len = t.len, solid = true } = {}) { const x1 = x0 + w, z1 = z0 + len, H = y + h, { quad } = K, c = { clue }; if (solid) { K.dark(x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3, y - 0.02); K.solid.push([x0, x1, z0, z1]); }
-  quad(t.front, [[x0, H, z0], [x1, H, z0], [x1, y, z0], [x0, y, z0]], { ...c, light: 0.97 }); quad(t.rear, [[x1, H, z1], [x0, H, z1], [x0, y, z1], [x1, y, z1]], { ...c, light: 0.9 }); quad(t.side, [[x1, H, z0], [x1, H, z1], [x1, y, z1], [x1, y, z0]], { ...c, light: 0.86 }); quad(t.side, [[x0, H, z1], [x0, H, z0], [x0, y, z0], [x0, y, z1]], c); quad(t.top, [[x0, H - 0.2, z1], [x1, H - 0.2, z1], [x1, H - 0.2, z0], [x0, H - 0.2, z0]], c); if (t.wire) K.sprite(pantograph, x0 + w / 2, H - 0.22, z0 + 7, 1.8, 5.62 - H + 0.22, c); }
+export function vehicle(K, t, x0, z0, { h = 3.4, y = 0.05, clue, w = t.w, len = t.len, solid = true } = {}) { const x1 = x0 + w, z1 = z0 + len, H = y + h, { quad } = K, c = { clue }, lists = [K.quads, K.sprites, K.solid], from = lists.map((l) => l.length); if (solid) { K.dark(x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3, y - 0.02); K.solid.push([x0, x1, z0, z1]); }
+  quad(t.front, [[x0, H, z0], [x1, H, z0], [x1, y, z0], [x0, y, z0]], { ...c, light: 0.97 }); quad(t.rear, [[x1, H, z1], [x0, H, z1], [x0, y, z1], [x1, y, z1]], { ...c, light: 0.9 }); quad(t.side, [[x1, H, z0], [x1, H, z1], [x1, y, z1], [x1, y, z0]], { ...c, light: 0.86 }); quad(t.side, [[x0, H, z1], [x0, H, z0], [x0, y, z0], [x0, y, z1]], c); quad(t.top, [[x0, H - 0.2, z1], [x1, H - 0.2, z1], [x1, H - 0.2, z0], [x0, H - 0.2, z0]], c); if (t.wire) K.sprite(pantograph, x0 + w / 2, H - 0.22, z0 + 7, 1.8, 5.62 - H + 0.22, c);
+  // For spread(), which must move all of it or nothing.
+  (K.quads.whole ??= []).push(lists.flatMap((l, i) => l.slice(from[i]))); }
 
 /** Something thin that stands on the ground and turns towards you. */
 export const post = (K, tex, x, z, w, h, clue, q = 0.2, y = 0.12) => { K.sprite(tex, x, y, z, w, h, { clue }); if (q) K.solid.push([x - q, x + q, z - q, z + q]); };
