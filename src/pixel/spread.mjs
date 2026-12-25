@@ -8,7 +8,7 @@ const done = new WeakSet();
 export const settle = (quads) => { done.add(quads); return quads; };
 
 /** The row of house fronts on one side, nearest first, or null where a side is open. */
-function row(items, s) {
+export function row(items, s) {
   const planes = new Map();
   for (const { q, x, y, z } of items) {
     if (!q?.p || x[0] * s <= 0 || x[1] - x[0] > 0.01 || y[1] - y[0] < 5 || z[1] - z[0] < 3.5 || z[1] - z[0] > 22) continue;

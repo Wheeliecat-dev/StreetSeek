@@ -41,10 +41,10 @@ const FLOATS = 7;
 
 const vertexShader = `#version 300 es
   layout(location=0) in vec3 at; layout(location=1) in vec2 uv; layout(location=2) in vec2 extra; // light, sway
-  uniform vec3 eye; uniform vec4 turn; uniform vec2 focus; uniform float time;
+  uniform vec3 eye; uniform vec4 turn, place; uniform vec2 spin; uniform vec2 focus; uniform float time;
   out vec2 vUv; out float light, far;
   void main() {
-    vec3 p = at; p.z += sin(time * 1.7 + at.x * .9) * extra.y; p.y += sin(time * 2.1 + at.x * 1.3) * extra.y * .3;
+    vec3 p = vec3(at.x * spin.y + at.z * spin.x, at.y, at.z * spin.y - at.x * spin.x) + place.xyz; p.z += sin(time * 1.7 + at.x * .9) * extra.y; p.y += sin(time * 2.1 + at.x * 1.3) * extra.y * .3;
     vec3 d = p - eye;
     float x = d.x * turn.y - d.z * turn.x, z = d.x * turn.x + d.z * turn.y, y = d.y * turn.w - z * turn.z;
     z = d.y * turn.z + z * turn.w;
@@ -81,7 +81,7 @@ export const openScenery = (container: HTMLElement, world: World): Street => ope
 
 /** Fills the container with a canvas. Throws when the browser has no WebGL 2. */
 export function openStreet(container: HTMLElement, world: World, events: StreetEvents, { scenery = false, known = [] }: StreetOptions = {}): Street {
-  const { CLUES, SKY, START, areas, groundAt, pigeons, quads, solid, sprites, tick } = world;
+  const { CLUES, SKY, START, areas, groundAt, movers = [], pigeons, quads, solid, sprites, tick } = world;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!context) throw new Error('This browser has no WebGL 2');
@@ -104,7 +104,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   gl.linkProgram(program);
   gl.useProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const U = { eye: uniform('eye'), turn: uniform('turn'), focus: uniform('focus'), time: uniform('time'), haze: uniform('haze'), fog: uniform('fog') };
+  const U = { eye: uniform('eye'), turn: uniform('turn'), focus: uniform('focus'), time: uniform('time'), haze: uniform('haze'), fog: uniform('fog'), place: uniform('place'), spin: uniform('spin') };
 
   const uploaded = new Map<Texture, WebGLTexture>();
   /** round: the picture repeats, across and down. If not, its edges must not mix with the other side. */
@@ -135,10 +135,12 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     });
     return { vao, buffer, count: data.length / FLOATS };
   }
-  const still = [...Map.groupBy(quads, (q) => q.tex)].map(([tex, list]) => ({
+  const build = (pieces: Quad[]) => [...Map.groupBy(pieces, (q) => q.tex)].map(([tex, list]) => ({
     tex: upload(tex, [0, 1].map((i) => list.some(({ uv = [1, 1] }) => uv[i] > 1.001 || uv[i] < 0))),
     ...mesh(new Float32Array(list.flatMap(corners))),
   }));
+  const still = build(quads);
+  const driving = movers.map((mover) => ({ mover, parts: build(mover.model) }));
   const moving = mesh(new Float32Array(sprites.length * 6 * FLOATS), gl.DYNAMIC_DRAW);
   [pigeonFly, ...sprites.map((s) => s.tex)].forEach((t) => upload(t));
 
@@ -205,7 +207,8 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     const d: Point = [(X * c + ahead * s) / n, (sp + Y * cp) / n, (-X * s + ahead * c) / n];
     const eye: Point = [me.x, me.y, me.z];
     let best: Hit | null = null;
-    const things: Quad[] = [...quads, ...sprites.map((t) => ({ tex: t.tex, clue: t.clue, p: spriteCorners(t) }))];
+    const driven = movers.flatMap(({ model, x, y, z, sin, cos }) => model.map((q) => ({ ...q, p: q.p.map(([a, b, c]): Point => [a * cos + c * sin + x, b + y, c * cos - a * sin + z]) })));
+    const things: Quad[] = [...quads, ...driven, ...sprites.map((t) => ({ tex: t.tex, clue: t.clue, p: spriteCorners(t) }))];
     for (const { p, uv = [1, 1], tex, clue, flat } of things) {
       const at = [[0, 0], [1, 0], [1, 1], [0, 1]];
       for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) {
@@ -390,6 +393,8 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     gl.uniform4f(U.turn, Math.sin(me.yaw), Math.cos(me.yaw), Math.sin(me.pitch), Math.cos(me.pitch));
     gl.uniform2f(U.focus, (f * high) / wide, f);
     gl.uniform1f(U.time, t);
+    gl.uniform4f(U.place, 0, 0, 0, 0);
+    gl.uniform2f(U.spin, 0, 1);
     const show = (m: { tex: WebGLTexture; vao: WebGLVertexArrayObject; count: number }) => {
       gl.bindTexture(gl.TEXTURE_2D, m.tex);
       gl.bindVertexArray(m.vao);
@@ -404,6 +409,13 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
     gl.uniform3f(U.fog, ...(SKY.fog ?? [0.84, 0.9, 0.93] as const));
     gl.uniform3f(U.eye, me.x, me.y, me.z);
     still.forEach(show);
+    for (const { mover, parts } of driving) {
+      gl.uniform4f(U.place, mover.x, mover.y, mover.z, 0);
+      gl.uniform2f(U.spin, mover.sin, mover.cos);
+      parts.forEach(show);
+    }
+    gl.uniform4f(U.place, 0, 0, 0, 0);
+    gl.uniform2f(U.spin, 0, 1);
     gl.bindVertexArray(moving.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, moving.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(sprites.flatMap((s) => corners({ p: spriteCorners(s), light: s.light }))));

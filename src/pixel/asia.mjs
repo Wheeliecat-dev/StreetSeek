@@ -73,7 +73,7 @@ export function dress(o, kind, c = '#ffffff', d = '#c9c4cc') { const p = person(
   if (kind === 'uniform') { s.rect(0.18, 0.72, 0.44, 0.05, INK); s.ell(0.4, 0.08, 0.2, 0.09, c); s.rect(0.22, 0.12, 0.36, 0.04, d); }
 }))); return p; }
 /** Six people for the walks of a street, with the same skin tones and the clothes given. */
-export const locals = (skin = '#e8bd94', hair = '#262531', extra = []) => { const c = [['#e9e6e0', '#c9c4cc'], ['#c4505c', '#9f3b48'], ['#5f8f6a', '#47705e'], ['#3f6fa3', '#2f5680'], ['#3b3848', '#262531'], ['#e3b54a', '#c08f2a']].map(([top, low], i) => person({ skin, hair: i === 3 ? '#8d8790' : hair, top, low, legs: i % 2 ? '#2b2a38' : '#3c4a78', has: ['bag', 'skirt', '', '', 'skirt', 'bag'][i] })); extra.forEach((p, i) => { if (p) c[i] = p; }); return c; };
+export const locals = (skin = '#e8bd94', hair = '#262531', extra = []) => { const c = [['#e9e6e0', '#c9c4cc'], ['#c4505c', '#9f3b48'], ['#5f8f6a', '#47705e'], ['#3f6fa3', '#2f5680'], ['#3b3848', '#262531'], ['#e3b54a', '#c08f2a']].map(([top, low], i) => person({ skin, hair: i === 3 ? '#8d8790' : hair, top, low, legs: i % 2 ? '#2b2a38' : '#3c4a78', has: ['bag', 'skirt', '', '', 'skirt', 'bag'][i] })).map(S.share); extra.forEach((p, i) => { if (p) c[i] = p; }); return c; };
 
 /** A stall with a name on the front and back, in any script. */
 export function stall(K, x, z, t, o) { cart(K, x, z, { ...o, name: '' }); const w = o.w ?? 2.1, d = o.d ?? 1, y = 0.12 + Math.max(0.12, (0.95 - t.h) / 2), q = (w - t.w) / 2; if (q < 0) console.log('stall too small', t.w, w); K.put(face.S(z, x), t.tex, q, y, t.w, t.h, 0.04, { clue: o.clue }); K.put(face.N(z + d, x, x + w), t.tex, q, y, t.w, t.h, 0.04, { clue: o.clue, light: 0.9 }); }
