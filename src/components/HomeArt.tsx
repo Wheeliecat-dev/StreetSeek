@@ -62,6 +62,20 @@ export function GlobeIcon() {
   );
 }
 
+/** Two houses under a sun, on a grid of ten by ten. */
+export function PixelIcon() {
+  return (
+    <svg viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M7 0h2v1h1v2h-1v1h-2v-1h-1v-2h1Z" fill="#ffc145" />
+      <path d="M1 3h1v-1h2v1h1v6h-4Z" fill="#ff8a3d" />
+      <path d="M5 5h4v4h-4Z" fill="#5cb5a5" />
+      <path d="M0 9h10v1h-10Z" fill="#6a4bd0" />
+      <path d="M2 4h1v1h-1ZM2 6h1v1h-1ZM4 4h.5v1h-.5ZM6 6h1v1h-1Z" fill="#f5f1ff" />
+      <path d="M3 7h1v2h-1ZM8 7h1v2h-1Z" fill="#180b34" />
+    </svg>
+  );
+}
+
 export function SatelliteIcon() {
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true">

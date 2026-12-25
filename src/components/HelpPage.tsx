@@ -12,7 +12,7 @@ import { CharacterArt } from './CharacterArt';
 import {
   AnywayScene, Arrow, LandScene, LinesScene, LockScene, LookScene, MarkScene, MiniCompass, PickScene, PointsMap, SignsScene, SunScene, TrafficScene,
 } from './HelpArt';
-import { CalendarIcon, FlagIcon, Flame, GlobeIcon, VideoIcon } from './HomeArt';
+import { CalendarIcon, FlagIcon, Flame, GlobeIcon, PixelIcon, VideoIcon } from './HomeArt';
 import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 import { QuizCards } from './QuizzesPage';
@@ -168,6 +168,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
   const modes: [ReactNode, string, ReactNode, string?][] = [
     [<VideoIcon />, 'Video walks', 'Watch somebody walk through a city. You cannot steer.'],
     [<GlobeIcon />, 'World, Europe, One country', 'Real streets. World can also be played without walking, or with a frozen view.'],
+    [<PixelIcon />, 'Pixel Cities', 'Walk through a small pixel city, find the clues and pick the city on the map.', '#/pixel-cities'],
     [<Flame />, 'Streak', `Name the country or continent, or land within ${formatDistance(STREAK_DISTANCE_KM, units)}, until you miss.`],
     [<FlagIcon />, 'Mini-games', 'Quizzes about flags, capitals, borders, anthems and more. The rules of each one are below.', '#/quizzes'],
     ...(accountsEnabled ? [

@@ -69,8 +69,12 @@ const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(h
 
 interface Hit { far: number; clue?: string; flat?: number | boolean; x: number; z: number }
 
+const NOBODY: StreetEvents = { onFound: () => {}, onNotice: () => {}, onAway: () => {}, onLost: () => {} };
+/** A street to look at: it turns slowly from side to side, and nobody can walk in it. */
+export const openScenery = (container: HTMLElement, world: World): Street => openStreet(container, world, NOBODY, true);
+
 /** Fills the container with a canvas. Throws when the browser has no WebGL 2. */
-export function openStreet(container: HTMLElement, world: World, events: StreetEvents): Street {
+export function openStreet(container: HTMLElement, world: World, events: StreetEvents, scenery = false): Street {
   const { CLUES, SKY, START, areas, groundAt, pigeons, quads, solid, sprites, tick } = world;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
@@ -158,6 +162,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   const found = new Set<string>();
   let playing = true;
   let away = false;
+  let turned = 0;
   let wide = 1;
   let high = 1;
   const resize = () => {
@@ -297,7 +302,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   }, { passive: false, signal });
   canvas.addEventListener('webglcontextlost', () => { if (!signal.aborted) events.onLost(); }, { signal });
   addEventListener('keydown', (e) => {
-    if (!playing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (scenery || !playing || e.ctrlKey || e.metaKey || e.altKey) return;
     const arrow = e.code.startsWith('Arrow');
     if (!WALK[e.code] && !arrow) return;
     const target = e.target as Element;
@@ -310,6 +315,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   addEventListener('blur', () => keys.clear(), { signal });
 
   function move(dt: number, t: number): void {
+    if (scenery) me.yaw = START.yaw + Math.sin((turned += dt) * 0.12) * 0.5;
     let right = 0;
     let ahead = 0;
     for (const key of keys) {
@@ -416,7 +422,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   observer.observe(container);
   resize();
   // For test.js, which taps every clue of a city.
-  if (import.meta.env.DEV) Object.assign(window, { lab: { me, look, tap, found, free, world } });
+  if (import.meta.env.DEV && !scenery) Object.assign(window, { lab: { me, look, tap, found, free, world } });
 
   return {
     zoomBy: (factor) => setZoom(me.wantZoom * factor),

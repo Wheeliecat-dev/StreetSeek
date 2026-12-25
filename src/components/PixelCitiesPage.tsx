@@ -3,17 +3,20 @@ import '../pixel.css';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
+import { freshest, savePixelGame, saveVisit } from '../lib/pixelProgress';
 import { play } from '../lib/sound';
+import { tally } from '../lib/tally';
 import { CITIES, type City, type Clue, type World } from '../pixel/cities';
 import { openStreet, type Street } from '../pixel/engine';
 import { cityOf, loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
+import { isIn, type Region } from '../pixel/regions';
 import { judge, type Judged } from '../pixel/score.mjs';
 import type { Country, Settings } from '../types/game';
 import { Confetti, CountUp } from './Flair';
 import { GameHeader } from './GameScreen';
 import { GuessFrame } from './GuessMap';
 import { Logo } from './Logo';
-import { Page } from './Page';
+import { PixelHome } from './PixelHome';
 import { Report } from './Report';
 import { RoundRings } from './RoundRings';
 import { ViewControls } from './ViewControls';
@@ -21,6 +24,8 @@ import { ViewControls } from './ViewControls';
 interface Props {
   countries: Map<string, Country>;
   units: Settings['units'];
+  /** Tells whether a game is going on, or the home screen shows. */
+  onPlaying: (playing: boolean) => void;
 }
 
 /** One city of a game. */
@@ -37,59 +42,65 @@ interface Result {
   judged: Judged;
   world: World;
   found: string[];
+  /** The first time that the player got this city right. */
+  stamp: boolean;
 }
 
 const stopAt = (city: City): Stop => ({ key: crypto.randomUUID(), city, result: null });
 
-/** A random city that this game has not shown yet. On the dev server, ?city=porto in the address picks the first one. */
-function pick(stops: Stop[]): City {
+/** A random city that this game has not shown yet, and if possible no earlier game either. On the dev server, ?city=porto in the address picks the first one. */
+function pick(stops: Stop[], region: Region): City {
   if (import.meta.env.DEV && !stops.length) {
     const asked = CITIES.find((c) => c.id === new URLSearchParams(location.search).get('city'));
     if (asked) return asked;
   }
-  const fresh = CITIES.filter((c) => !stops.some((s) => s.city === c));
-  const options = fresh.length ? fresh : CITIES;
+  const options = freshest(CITIES.filter((c) => isIn(c, region) && !stops.some((s) => s.city === c)));
   return options[Math.floor(Math.random() * options.length)];
 }
 
-/** A test that is not linked anywhere: results are not saved. */
-export default function PixelCitiesPage({ countries, units }: Props) {
+/** The home screen of Pixel Cities and its games. Results are saved in this browser only. */
+export default function PixelCitiesPage({ countries, units, onPlaying }: Props) {
+  const [region, setRegion] = useState<Region>('all');
   const [stops, setStops] = useState<Stop[]>([]);
   const [upcoming, setUpcoming] = useState<City | null>(null);
   const [over, setOver] = useState(false);
-  const start = () => {
-    setStops([stopAt(pick([]))]);
+  const start = (where: Region) => {
+    setRegion(where);
+    setStops([stopAt(pick([], where))]);
     setOver(false);
+    tally('start', 'pixel-cities');
   };
   const quit = () => {
     setStops([]);
     setOver(false);
   };
+  const active = stops.length > 0 && !over;
+  useEffect(() => {
+    onPlaying(active);
+    return () => onPlaying(false);
+  }, [active, onPlaying]);
   const finish = (result: Result) => {
     const done = stops.map((s, i) => (i === stops.length - 1 ? { ...s, result } : s));
     setStops(done);
-    if (done.length >= ROUNDS_PER_GAME) return;
+    if (done.length >= ROUNDS_PER_GAME) {
+      savePixelGame(done.reduce((sum, s) => sum + (s.result?.judged.total ?? 0), 0));
+      tally('finish', 'pixel-cities');
+      return;
+    }
     // The next city loads while the player reads the result.
-    const next = pick(done);
+    const next = pick(done, region);
     setUpcoming(next);
     next.load().catch(() => {});
   };
   const next = () => {
     if (stops.length >= ROUNDS_PER_GAME) setOver(true);
-    else setStops([...stops, stopAt(upcoming ?? pick(stops))]);
+    else setStops([...stops, stopAt(upcoming ?? pick(stops, region))]);
   };
 
   const stop = stops.at(-1);
   const results = useMemo(() => stops.flatMap((s) => s.result ?? []), [stops]);
-  if (!stop) {
-    return (
-      <Page title="Pixel Cities">
-        <p className="lede">You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map. The right city is worth 5,000 points. The right country, a neighbour of it or a city close by gives a part.</p>
-        <button className="btn primary challenge-play" onClick={start}>Play</button>
-      </Page>
-    );
-  }
-  if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={start} onMenu={quit} />;
+  if (!stop) return <PixelHome onPlay={start} />;
+  if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
       <GameHeader what="City" round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} onQuit={quit} />
@@ -188,7 +199,9 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
     if (!world || !guess || result) return;
     const answer = cityOf(await loadWorld(countries), world.ANSWER);
     setNotice(null);
-    onFinish({ key: stop.key, guess, answer, judged: judge(guess, answer), world, found });
+    const judged = judge(guess, answer);
+    const stamp = saveVisit(city.id, judged.right, found.length, world.CLUES.length);
+    onFinish({ key: stop.key, guess, answer, judged, world, found, stamp });
   };
 
   if (error) {
@@ -336,7 +349,7 @@ interface ResultsProps {
 const focusFirst = (button: HTMLButtonElement | null) => button?.focus({ preventScroll: true });
 
 function PixelResults({ result, last, countries, units, onLook, onNext }: ResultsProps) {
-  const { guess, answer, judged, world, found } = result;
+  const { guess, answer, judged, world, found, stamp } = result;
   const { right, near, total, land, close } = judged;
   const rounds = useMemo(() => [result], [result]);
   const distance = formatDistance(judged.km ?? 0, units);
@@ -353,6 +366,7 @@ function PixelResults({ result, last, countries, units, onLook, onNext }: Result
         <div className="reveal-score">
           <h2>{headline}</h2>
           <p className="score"><CountUp to={total} /></p>
+          {stamp && <p>New stamp for your collection.</p>}
           {!right && <p>{land > 0 && `${land.toLocaleString('en')} for ${near === 'same' ? 'the right country' : 'a neighbouring country'}, `}{close.toLocaleString('en')} for being {distance} away.</p>}
         </div>
         <div className="reveal-body">

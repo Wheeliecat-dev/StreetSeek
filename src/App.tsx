@@ -91,6 +91,8 @@ function Main({ data }: { data: GameData }) {
   const [guest, setGuest] = useState(loadGuest);
   const [game, setGame] = useState<Game | null>(null);
   const [record, setRecord] = useState(false);
+  /** Whether a game of Pixel Cities is going on. */
+  const [pixelGame, setPixelGame] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [toasts, setToasts] = useState<Unlock[]>([]);
@@ -115,9 +117,9 @@ function Main({ data }: { data: GameData }) {
   const { profile } = player;
   const who = useMemo(() => ({ account, player }), [account, player]);
   // An invitation must not cover a game that is being played.
-  const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked' && route[0] !== 'pixel-cities';
+  const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked' && !pixelGame;
   // A duel can start at any moment while its room is open. The page of a mini-game is the mini-game.
-  const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]) || route[0] === 'pixel-cities';
+  const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]) || pixelGame;
   useMenuMusic(settings.music, playing);
   const friends = useFriends(profile?.username, watching);
   useEffect(() => {
@@ -291,7 +293,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'pixel-cities') {
       return (
         <Suspense fallback={<div className="loader" role="status"><i />Loading Pixel Cities</div>}>
-          <PixelCitiesPage countries={data.countries} units={settings.units} />
+          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} />
         </Suspense>
       );
     }

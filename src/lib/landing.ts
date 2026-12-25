@@ -37,6 +37,7 @@ export const HOME: Landing = {
   text: [
     'Look around a real street and guess where on Earth you are. The closer your pin, the more points you get.',
     'A free geography game in your browser. Play the world, Europe or one country, keep a streak going, or duel a friend on the same streets. You can start without an account.',
+    'In Pixel Cities you walk through small cities made of pixels and look for clues.',
     'There are also ten geography quizzes about flags, capitals, borders, country shapes, anthems and more.',
   ],
 };
@@ -316,11 +317,20 @@ export const LANDINGS: Landing[] = [
     ],
   },
   {
-    path: 'pixel-cities', route: 'pixel-cities', name: 'Pixel Cities', unlisted: true,
+    path: 'pixel-cities', route: 'pixel-cities', name: 'Pixel Cities',
     title: 'Pixel Cities: walk through a small pixel city and guess where it is | StreetSeek',
-    description: 'Walk through a small pixel city, collect clues and pick the city on the map. Five cities per game.',
+    description: 'Walk through a small 3D pixel city, collect clues and pick the city on the map. More than 70 cities in Europe, Asia and beyond. Free in your browser.',
     heading: 'Pixel Cities',
-    text: ['You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.'],
+    text: [
+      'You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.',
+      'Look at the cars, the trams, the houses, the shops and the letters on the signs. Most clues narrow it down step by step, from the part of the world to the country and then the city. After your guess you read what every clue meant.',
+      'A game has five cities. The right city gives 5,000 points. The right country, a neighbour of it or a city close by gives a part. Every city you guess right adds a stamp to your collection.',
+    ],
+    faq: [
+      ['Which cities are in the game?', 'More than 70, most of them in Europe and Asia. You can play all of them, or only one of those two. You find out which ones by playing.'],
+      ['Is my progress saved?', 'Yes, in your own browser. Pixel Cities does not count for your statistics, badges or the leaderboards.'],
+      ['How do I walk?', 'Tap the ground to walk there, or use W, A, S and D. Drag to look around, and scroll or pinch to zoom.'],
+    ],
   },
 ];
 

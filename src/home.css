@@ -57,12 +57,14 @@
 .choice:nth-of-type(4) { animation-delay: .39s; }
 .choice:nth-of-type(5) { animation-delay: .47s; }
 .choice:nth-of-type(6) { animation-delay: .55s; }
+.choice:nth-of-type(7) { animation-delay: .63s; }
 .choice:hover { translate: 6px 0; }
 .choice:has(:checked) { background: var(--mist); color: var(--night); translate: 10px 0; box-shadow: 0 6px 0 var(--lamp), 0 14px 34px rgb(255 193 69 / .28); }
 .choice:has(input:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 3px; }
 .choice label { position: relative; display: flex; flex-direction: column; padding: 17px 104px 15px 22px; line-height: 1.3; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; }
 .choice b { font-size: 1.3rem; font-weight: 900; }
+.choice em { margin-left: 8px; padding: 4px 9px 2px; border-radius: 12px; background: var(--lamp); color: var(--night); font-size: .8rem; font-style: normal; vertical-align: 2px; }
 .choice span { color: var(--haze); }
 .choice:has(:checked) span { color: var(--plum); }
 .choice select { width: calc(100% - 28px); margin: 0 14px 14px; color: var(--mist); }
@@ -215,4 +217,9 @@
   .home-choices:has(.tiles) .choice:not(:has(.tiles)) span { display: none; }
   .home-choices:has(.tiles) .choice:not(:has(.tiles)) .art { width: 54px; height: 54px; }
   .home-choices:has(.tiles) .choice .tiles label { padding-block: 6px 4px; }
+}
+/* Seven choices in a low window, with the Play button still in sight. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .choice:not(:has(:checked)) span { display: none; }
+  .choice:not(:has(:checked)) .art { width: 54px; height: 54px; }
 }

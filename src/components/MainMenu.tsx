@@ -4,6 +4,7 @@ import { useFriendList } from '../lib/friends';
 import { outerRings, type GlobeFocus } from '../lib/globe';
 import { MODES, modeInfo, playableCountries } from '../lib/gameEngine';
 import { picturesAvailable } from '../lib/pictures';
+import { loadPixel } from '../lib/pixelProgress';
 import type { Player } from '../lib/player';
 import { isSliding } from '../lib/route';
 import { isMiniGame, type MiniGame } from '../lib/storage';
@@ -14,7 +15,7 @@ import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
 import {
-  AnthemIcon, CalendarIcon, CapitalIcon, FlagIcon, Flame, GlobeIcon, LandShape, NeighboursIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon,
+  AnthemIcon, CalendarIcon, CapitalIcon, FlagIcon, Flame, GlobeIcon, LandShape, NeighboursIcon, PixelIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon,
   VideoIcon, WhoIcon,
 } from './HomeArt';
 import { CharacterArt } from './CharacterArt';
@@ -43,7 +44,7 @@ interface Props {
 
 const TIMERS = [[0, 'No time limit'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']] as const;
 
-type Choice = ModeId | MiniGame;
+type Choice = ModeId | MiniGame | 'pixel-cities';
 
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
@@ -52,6 +53,7 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
   },
+  { name: 'Pixel Cities', description: 'Walk and find clues', variants: [['pixel-cities', 'Pixel Cities']] },
   { name: 'Europe', description: 'One continent', variants: [['europe', 'Europe']] },
   { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
   {
@@ -104,6 +106,8 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   const [country, setCountry] = useState(initial.country ?? suggested);
 
   const isGuest = useIsGuest();
+  /** Until the player has tried it. */
+  const [newMode] = useState(() => !Object.keys(loadPixel().cities).length);
   const [launching, setLaunching] = useState(false);
   /** Sliding in from ranked is entrance enough. */
   const [settled] = useState(isSliding);
@@ -158,6 +162,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     World: <GlobeIcon />,
     Europe: <LandShape countries={europe} within={EUROPE} />,
     'One country': chosen && <LandShape key={country} countries={chosen} />,
+    'Pixel Cities': <PixelIcon />,
     Streak: <Flame />,
     'Video walks': <VideoIcon />,
     'Mini-games': italy && <LandShape countries={italy} />,
@@ -177,7 +182,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
   const start = () => {
     const open = () => {
-      if (isMiniGame(mode)) location.hash = `#/${mode}`;
+      if (isMiniGame(mode) || mode === 'pixel-cities') location.hash = `#/${mode}`;
       else onPlay(mode === 'country' ? { mode, country } : { mode });
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return open();
@@ -211,7 +216,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
               <div key={name} className="choice">
                 <label>
                   <input type="radio" name="mode" checked={active} onChange={() => setMode(variants[0][0])} />
-                  <b>{name}</b>
+                  <b>{name}{newMode && name === 'Pixel Cities' && <em>New</em>}</b>
                   <span>{description}</span>
                   <i className="art">{art[name]}</i>
                 </label>

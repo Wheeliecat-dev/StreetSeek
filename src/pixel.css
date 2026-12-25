@@ -38,3 +38,38 @@
   .pixel-game .reveal { flex: none; }
   .pixel-game:has(.reveal) .game-header { inset: 0 0 auto; padding: 12px; background: var(--night); }
 }
+
+/* The home screen, with a street behind the top of the page. */
+.pixel-scenery { position: absolute; z-index: -1; inset: 0 0 auto; height: 680px; overflow: hidden; background: linear-gradient(#4f7fc4, #a9c9e8); pointer-events: none; animation: pixel-in .6s; }
+.pixel-scenery canvas { display: block; width: 100%; height: 100%; }
+.pixel-scenery::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(24 11 52 / .88), rgb(24 11 52 / .5) 130px, rgb(24 11 52 / .1) 60%, var(--dusk) 99%); }
+@keyframes pixel-in { from { opacity: 0; } }
+.page:has(.pixel-scenery) > .tram-ride { visibility: hidden; }
+.page:has(.pixel-scenery) > h1 { text-shadow: 0 4px 0 var(--night); }
+.page > .pixel-lede { width: fit-content; max-width: 27em; margin: 12px 0 20px; padding: 14px 22px 11px; border-radius: 22px; background: var(--night); color: var(--mist); }
+.pixel-start { width: fit-content; max-width: 100%; padding: 22px 26px; border-radius: 28px; background: var(--night); }
+.pixel-start .picks { margin: 0 0 18px; }
+.pixel-start .picks small { margin-left: 4px; font-size: .85em; font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+.pixel-start .pixel-play { width: 100%; min-height: 68px; border-radius: 34px; font-size: 1.6rem; font-weight: 900; }
+.pixel-start p { max-width: 28em; margin-top: 14px; color: var(--haze); }
+.pixel-collection { margin-top: 64px; }
+.pixel-collection h2 { margin-bottom: 8px; font-size: 1.7rem; }
+.pixel-collection progress { display: block; width: 100%; height: 14px; margin: 16px 0 24px; border: 0; border-radius: 7px; overflow: hidden; background: var(--night); appearance: none; }
+.pixel-collection progress::-webkit-progress-bar { background: var(--night); }
+.pixel-collection progress::-webkit-progress-value { background: var(--mint); }
+.pixel-collection progress::-moz-progress-bar { background: var(--mint); }
+.pixel-collection dl { display: flex; flex-wrap: wrap; gap: 12px 44px; margin-bottom: 24px; }
+.pixel-collection dl div { display: flex; flex-direction: column-reverse; }
+.pixel-collection dt { color: var(--haze); }
+.pixel-collection dd { color: var(--lamp); font-size: 1.9rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-bottom: 16px; list-style: none; }
+.stamps li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 142px; padding: 14px 10px 10px; border: 4px dotted var(--dusk); background: var(--mist); color: var(--night); line-height: 1.2; text-align: center; }
+.stamps img { width: 72px; height: 48px; margin-bottom: 10px; object-fit: contain; }
+.stamps span { font-size: .88rem; color: var(--plum); }
+.stamps .empty { background: var(--plum); color: var(--line); font-size: 2.6rem; font-weight: 900; }
+@media (max-width: 760px) {
+  .pixel-scenery { height: 760px; }
+  .pixel-start { padding: 18px; }
+  .stamps { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .pixel-scenery { animation: none; } }
