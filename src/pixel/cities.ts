@@ -1,5 +1,6 @@
 import { enliven } from './life.mjs';
 import { spread } from './spread.mjs';
+import { still } from './still.mjs';
 
 /** What a world.mjs exports. x is right, y is up, z is away from you at the start, all in metres. */
 export type Point = [number, number, number];
@@ -49,7 +50,7 @@ export interface City {
 }
 
 const city = (id: string, name: string, north: number, load: () => Promise<unknown>): City =>
-  ({ id, name, north, load: async () => enliven(spread((await load()) as World), id) });
+  ({ id, name, north, load: async () => still(enliven(spread((await load()) as World), id)) });
 
 export const CITIES: City[] = [
   city('lisbon', 'Lisbon', 218, () => import('./lisbon/world.mjs')),

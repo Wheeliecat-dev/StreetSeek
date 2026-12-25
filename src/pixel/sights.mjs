@@ -1,13 +1,13 @@
 // Well-known buildings of the cities made with town(). Drawn like landmarks.mjs: from the middle of the lower edge, up is minus.
 import { BOLD, INK, rnd } from './gfx.mjs';
-import { cross, dome, make, onion, spire, tier } from './landmarks.mjs';
+import { mound, cross, dome, make, onion, spire, tier } from './landmarks.mjs';
 
 const GOLD = '#f3b53a', clock = (s, x, y, r, back = '#ffffff', ink = '#3a3648', a = [0.1, -0.7], b = [0.5, 0.1]) => { s.ell(x, -y, r, r, back); s.ring(x, -y, r, Math.max(0.12, r * 0.15), ink); s.line(x, -y, x + a[0] * r, -y + a[1] * r, 0.16, ink); s.line(x, -y, x + b[0] * r, -y + b[1] * r, 0.16, ink); };
 const roof = (s, x, w, y0, y1, c, d, k = 0.6) => { s.poly([[x - w / 2, -y0], [x + w / 2, -y0], [x + w / 2 * k, -y1], [x - w / 2 * k, -y1]], c); s.poly([[x + w * 0.2, -y0], [x + w / 2, -y0], [x + w / 2 * k, -y1], [x + w * 0.2 * k, -y1]], d); };
 const grid = (s, x, w, y0, y1, dx, dy, c, k = 0.5) => { for (let y = y0 + dy * 0.3; y < y1 - dy * 0.3; y += dy) for (let X = x - w / 2 + dx * 0.25; X < x + w / 2 - dx * 0.4; X += dx) s.rect(X, -y - dy * 0.55, dx * k, dy * 0.55, c); };
 const minaret = (s, x, h, w = 1.5, c = '#f1ece0', d = '#cfc8ba', cap = '#7d8794') => { tier(s, x, w, 0, h * 0.62, c, d); s.rect(x - w * 0.8, -h * 0.64, w * 1.6, h * 0.025, d); tier(s, x, w * 0.75, h * 0.62, h * 0.8, c, d); spire(s, x, w * 1.1, h * 0.8, h, cap, '#646d7b'); };
 const crowd = (s, x, r, n, f) => { for (let i = 0; i < n; i++) f(x - r + (i * 2 * r) / (n - 1), i); };
-const rock = (s, w, h, cs, seed = 1) => { for (let i = 0; i < w * h * 0.16; i++) { const x = (rnd(i + seed) - 0.5) * w, t = h * (1 - (Math.abs(x) / (w / 2)) ** 2.4), y = rnd(i + 400 + seed) * t; s.ell(x, -y, 2.6, 1.9, cs[i % cs.length]); } s.rect(-w / 2, -2, w, 2, cs[0]); };
+const rock = (s, w, h, cs, seed = 1) => { mound(s, w / 2, (x) => h * (1 - (Math.abs(x) / (w / 2)) ** 2.4) - 1, cs[2]); for (let i = 0; i < w * h * 0.16; i++) { const x = (rnd(i + seed) - 0.5) * w, t = h * (1 - (Math.abs(x) / (w / 2)) ** 2.4), y = rnd(i + 400 + seed) * t; s.ell(x, -y, 2.6, 1.9, cs[i % cs.length]); } s.rect(-w / 2, -2, w, 2, cs[0]); };
 
 export const frankfurt = make(120, 110, (s) => { // the towers of the banks
   const T = [[-48, 11, 52, '#8fa3b8', '#6f8399'], [-34, 12, 70, '#b9a08f', '#96806f'], [-20, 10, 62, '#9fb4c9', '#7b91a8'], [16, 13, 66, '#7f93aa', '#637790'], [36, 11, 58, '#a9bccd', '#8599ad'], [50, 12, 44, '#c3b6ac', '#a09288']];

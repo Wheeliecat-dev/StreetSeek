@@ -29,3 +29,5 @@ For a new city:
 7. Let the tools find their way: windows drawn with `facade` or with the same glass colours, floors as flat quads with a clear colour (grass, sand, paving), roads in the normal asphalt colour with a free lane, and `areas` and `solid` that match what is drawn.
 
 Check it with `node src/pixel/density.mjs <id>`. It counts the people and the things that stand within 9 m, over every spot that can be walked to. Aim for 30 people, 30 things at a typical spot and 10 at the emptiest spots. `THIN` says what is below that: look at the place and add to it, unless the emptiness belongs there. `WRONG` must be solved: a closed alley, ground that can no longer be reached, something without a picture, or an id that is not in `LANDS`. Then look at the start, the middle and the end in the browser. Numbers do not show whether things look natural.
+
+Also run `node src/pixel/stuck.mjs <id>`. It finds boards, shops and sprites that stand in a wall, graphics on the ground that flicker because they overlap, and wide sprites that swing around with the camera.

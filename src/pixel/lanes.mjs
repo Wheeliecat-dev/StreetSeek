@@ -109,7 +109,9 @@ export function openRows(world, S, land, id) {
       const take = (own, z0, z1) => { for (const { i, wide } of own) if (!wide) gone.add(i.q); else if (i.q.p) { const lower = mid(i.z) < mid([z0, z1]); swaps.set(i.q, { ...i.q, p: i.q.p.map(([x, y, z]) => [x, y, lower ? Math.min(z, z0) : Math.max(z, z1)]) }); } };
       const things = (d0, d1, z0, z1, y, seed, n) => { // along the walls
         const list = [() => A.bin[seed % 3](), () => A.sacks(), () => A.pots[seed % 4](), () => A.bikes[seed % 5](), () => A.pots[(seed + 1) % 4](), () => A.seat(), () => A.cabinet()], size = [[0.6, 1.1], [1.1, 0.65], [0.7, 1.1], [1.7, 1.1], [0.8, 1.2], [0.5, 0.9], [0.8, 1.1]];
-        for (let i = 0; i < n; i++) { const k = (i * 3 + seed) % list.length, d = d0 + ((i + 0.6) * (d1 - d0)) / n, low = (i + seed) % 2; if (k === 3 && !land.bikes) continue; post(list[k](), d, low ? z0 + 0.38 : z1 - 0.38, ...size[k], y, 0.22); }
+        for (let i = 0; i < n; i++) { const k = (i * 3 + seed) % list.length, d = d0 + ((i + 0.6) * (d1 - d0)) / n, low = (i + seed) % 2; if (k === 3 && !land.bikes) continue; const [w, h] = size[k], off = Math.max(0.38, k === 3 ? 0 : w / 2 - 0.08), z = low ? z0 + off : z1 - off;
+          // A bike leans along the wall. As a sprite it would turn into it.
+          if (k === 3) { quad(list[k](), [[s * d - w / 2, y + h, z], [s * d + w / 2, y + h, z], [s * d + w / 2, y, z], [s * d - w / 2, y, z]]); K.solid.push([s * d - w / 2, s * d + w / 2, z - 0.15, z + 0.15]); } else post(list[k](), d, z, w, h, y, 0.22); }
       };
 
       const kinds = {
