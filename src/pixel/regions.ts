@@ -1,26 +1,34 @@
 import type { City } from './cities';
 
-export type Region = 'all' | 'europe' | 'asia';
-export const REGIONS: [Region, string][] = [['all', 'All cities'], ['europe', 'Europe'], ['asia', 'Asia']];
+export type Region = 'all' | 'europe' | 'asia' | 'americas' | 'africa' | 'oceania';
+export const REGIONS: [Region, string][] = [['all', 'All cities'], ['europe', 'Europe'], ['asia', 'Asia'], ['americas', 'Americas'], ['africa', 'Africa'], ['oceania', 'Oceania']];
 
 /** The cities of each part of the world by country, so that the home screen knows them without loading them. */
 const EUROPE: Record<string, string> = {
-  PT: 'lisbon porto', ES: 'madrid barcelona', FR: 'paris', GB: 'london', BE: 'brussels antwerp', NL: 'amsterdam rotterdam',
-  DE: 'berlin frankfurt munich', CH: 'zurich bern', AT: 'vienna', IT: 'rome', CZ: 'prague', SK: 'bratislava', HU: 'budapest',
+  PT: 'lisbon porto', ES: 'madrid barcelona', FR: 'paris', GB: 'london edinburgh', BE: 'brussels antwerp', NL: 'amsterdam rotterdam',
+  DE: 'berlin frankfurt munich', CH: 'zurich bern', AT: 'vienna', IT: 'rome venice naples', CZ: 'prague', SK: 'bratislava', HU: 'budapest',
   PL: 'warsaw', LT: 'vilnius', LV: 'riga', EE: 'tallinn', BY: 'minsk', UA: 'kyiv frankivsk', RU: 'petersburg moscow',
   DK: 'copenhagen', SE: 'stockholm', NO: 'oslo', FI: 'helsinki', RO: 'bucharest', BG: 'sofia', HR: 'zagreb', BA: 'sarajevo',
   ME: 'podgorica kotor', RS: 'belgrade nis', MK: 'skopje', AL: 'tirana', GR: 'athens thessaloniki', TR: 'istanbul ankara',
-  CY: 'nicosia', GE: 'tbilisi',
+  CY: 'nicosia', GE: 'tbilisi', IE: 'dublin', IS: 'reykjavik', SI: 'ljubljana', LU: 'luxembourg', MT: 'valletta', MD: 'chisinau', XK: 'pristina',
 };
 const ASIA: Record<string, string> = {
   JP: 'tokyo osaka', KR: 'seoul busan', KP: 'pyongyang', CN: 'beijing shanghai guangzhou shenzhen hongkong', TW: 'taipei',
   TH: 'bangkok', VN: 'hanoi saigon', KH: 'phnompenh', MY: 'kualalumpur', SG: 'singapore', ID: 'jakarta', PH: 'manila cebu',
-  IN: 'mumbai delhi kolkata', PK: 'karachi', BD: 'dhaka', SA: 'riyadh',
+  IN: 'mumbai delhi kolkata', PK: 'karachi', BD: 'dhaka', SA: 'riyadh', AE: 'dubai', JO: 'amman', LB: 'beirut',
+  UZ: 'tashkent', NP: 'kathmandu',
 };
-/** Too few for a choice of their own. */
-const ELSEWHERE: Record<string, string> = { US: 'vegas' };
+const AMERICAS: Record<string, string> = {
+  US: 'vegas newyork sanfrancisco neworleans chicago miami', CA: 'toronto montreal vancouver', MX: 'mexicocity', CU: 'havana',
+  BR: 'rio saopaulo salvador', AR: 'buenosaires', CL: 'santiago', PE: 'lima cusco', BO: 'lapaz', CO: 'bogota', EC: 'quito',
+};
+const AFRICA: Record<string, string> = {
+  EG: 'cairo', MA: 'marrakesh', TN: 'tunis', SN: 'dakar', GH: 'accra', NG: 'lagos', KE: 'nairobi', ET: 'addis', TZ: 'zanzibar',
+  ZA: 'capetown johannesburg',
+};
+const OCEANIA: Record<string, string> = { AU: 'sydney melbourne', NZ: 'auckland wellington' };
 
-export const PLACES: ReadonlyMap<string, { country: string; region: Region }> = new Map(([['europe', EUROPE], ['asia', ASIA], ['all', ELSEWHERE]] as const).flatMap(([region, countries]) =>
+export const PLACES: ReadonlyMap<string, { country: string; region: Region }> = new Map(([['europe', EUROPE], ['asia', ASIA], ['americas', AMERICAS], ['africa', AFRICA], ['oceania', OCEANIA]] as const).flatMap(([region, countries]) =>
   Object.entries(countries).flatMap(([country, ids]) => ids.split(' ').map((id) => [id, { country, region }] as const))));
 
 export const isIn = (city: City, region: Region): boolean => region === 'all' || PLACES.get(city.id)?.region === region;
