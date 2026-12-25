@@ -12,5 +12,5 @@ export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY
   bus: { body: '#c8202f', low: '#a81a27', head: 'KIZILAY', num: '' }, plate: { land: 'TR' }, cars: [['hatch', 'silver', '06 KLM 482'], ['suv', 'white', '06 AFT 71'], ['cab', 'yellow', '06 T 3180', { sign: 'TAKSİ' }], ['sedan', 'grey', '06 CD 9027'], ['crossover', 'blue', '06 BNR 55'], ['hatch', 'red', '06 HVE 614'], ['van', 'white', '42 PK 208']],
   tree: 'plane', treesR: [31, 46, 62, 80], treesL: [32, 58, 76], way: { rows: ['KUĞULU PARK'], back: '#2f7a4a', clue: 'swans', min: 2.5, extra: (s) => { s.ell(0.2, 0.36, 0.11, 0.07, '#ffffff'); s.bend([[0.12, 0.34], [0.06, 0.24], [0.11, 0.14]], 0.04, '#ffffff'); s.rect(0.11, 0.13, 0.06, 0.03, '#f2932e'); } },
   plaques: [['R', 1, 7.9, 3.3, ['TUNALI HİLMİ CAD.', 'ÇANKAYA'], 'sign'], ['L', 1, 7.2, 3.3, ['TUNALI HİLMİ CAD.', 'ÇANKAYA'], 'sign']], banners: [['R', 1, flag, 11, 5, 1.9, 1.25, 'founder']], sights: [[M.atakule, 1, 245, 'tower', { k: 1.05 }]], sky: (s) => { ridge(s, -80, 80, 7, '#b9b49a', 2, 0.3); village(s, -70, 70, 0.5, 5, 130, ['#e6ddcb', '#d9c4a6', '#f0ebe0']); },
-  more({ K }) { cart(K, 8, 15.6, { name: 'ANKARA SİMİDİ', back: '#c8202f', clue: 'simit', show: rings, w: 2.7 }); },
+  more({ K }) { cart(K, 6.5, 20, { name: 'ANKARA SİMİDİ', back: '#c8202f', clue: 'simit', show: rings, w: 2.7 }); },
 });

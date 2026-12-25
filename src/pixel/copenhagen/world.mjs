@@ -1,5 +1,5 @@
 // Overgaden neden Vandet, Christianshavn. z runs south-west along the canal, with the water on the left.
-import { S, bottles, bread, face, metro, stood, texture, things, town, water, writer } from '../asia.mjs';
+import { S, bottles, bread, metro, stood, texture, things, town, water, writer } from '../asia.mjs';
 import * as M from '../sights2.mjs';
 export { ANSWER, CLUES } from './clues.mjs';
 const w = writer({}, 'da');
@@ -14,5 +14,7 @@ export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY
   more({ K }) { K.sprite(cargo('#3b3848'), -4.9, 0.12, 9, 2.4, 1.25, { clue: 'cargo' }); K.sprite(cargo('#8a5a34'), -4.9, 0.12, 13.4, 2.4, 1.25, { clue: 'cargo' }); for (const z of [9, 13.4]) K.solid.push([-6, -3.8, z - 0.4, z + 0.4]);
     [[-11, 20, '#2f5f4a', '#d9a86c'], [-12, 34, '#8a3b2e', '#efe3c6'], [-11, 52, '#23407c', '#ffffff'], [-26, 30, '#5b3a2c', '#c4594a']].forEach(([x, z, c, d]) => K.sprite(boat(c, d), x, -1.75, z, 7, 3, { clue: 'canal' }));
     metro(K, 4.6, 7.6, { letter: 'M', back: '#c8202f', name: 'CHRISTIANSHAVN', clue: 'metro' }); stood(K, -4.4, 1.6, 2.1, w.tag([['2A', 20], ['TINGBJERG', 8]], { back: '#ffc52e', ink: '#1d1c26' }), 'stop');
-    K.sprite(texture(2.6, 2.4, 40, (s) => { s.poly([[0.1, 0.5], [2.5, 0.5], [2.2, 0.05], [0.4, 0.05]], '#c8202f'); for (let i = 0; i < 5; i++) s.rect(0.3 + i * 0.44, 0.1, 0.22, 0.4, '#ffffff'); s.rect(0.3, 0.5, 0.06, 1, '#8d8790'); s.rect(2.24, 0.5, 0.06, 1, '#8d8790'); s.rrect(0.15, 1.2, 2.3, 0.9, 0.1, '#c8202f'); s.ell(0.55, 2.12, 0.24, 0.24, '#2b2a38'); s.ell(2.05, 2.12, 0.24, 0.24, '#2b2a38'); s.ell(1.3, 0.86, 0.15, 0.17, '#f0c7a4'); s.rect(1.05, 1, 0.5, 0.22, '#ffffff'); s.rect(1.13, 0.64, 0.34, 0.12, '#ffffff'); }), -4.9, 0.12, 28.6, 2.6, 2.4, { clue: 'polser' }); K.solid.push([-6, -3.7, 28.2, 29]); const t = w.tag([['PØLSER', 14]], { back: '#ffffff', ink: '#c8202f' }); K.put(face.S(28.55, -4.9 - t.w / 2), t.tex, 0, 0.42, t.w, t.h, 0, { clue: 'polser' }); },
+    // The name is part of the picture, because the cart turns towards you.
+    const name = w.tag([['PØLSER', 14]], { back: '#ffffff', ink: '#c8202f' }).tex.levels[0];
+    K.sprite(texture(2.6, 2.4, 40, (s) => { s.poly([[0.1, 0.5], [2.5, 0.5], [2.2, 0.05], [0.4, 0.05]], '#c8202f'); for (let i = 0; i < 5; i++) s.rect(0.3 + i * 0.44, 0.1, 0.22, 0.4, '#ffffff'); s.rect(0.3, 0.5, 0.06, 1, '#8d8790'); s.rect(2.24, 0.5, 0.06, 1, '#8d8790'); s.rrect(0.15, 1.2, 2.3, 0.9, 0.1, '#c8202f'); s.ell(0.55, 2.12, 0.24, 0.24, '#2b2a38'); s.ell(2.05, 2.12, 0.24, 0.24, '#2b2a38'); s.ell(1.3, 0.86, 0.15, 0.17, '#f0c7a4'); s.rect(1.05, 1, 0.5, 0.22, '#ffffff'); s.rect(1.13, 0.64, 0.34, 0.12, '#ffffff'); const x0 = Math.round((s.w - name.w) / 2); for (let y = 0; y < name.h; y++) for (let x = 0; x < name.w; x++) { const i = (y * name.w + x) * 4; s.px(x0 + x, 64 + y, [name.d[i], name.d[i + 1], name.d[i + 2]]); } }), -4.9, 0.12, 28.6, 2.6, 2.4, { clue: 'polser' }); K.solid.push([-6, -3.7, 28.2, 29]); },
 });

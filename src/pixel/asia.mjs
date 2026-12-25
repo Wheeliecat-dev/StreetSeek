@@ -29,8 +29,8 @@ export function writer(G, lang) {
 export const onWall = (K, P, t, u, y, clue, light = 1, d = 0.07) => K.box(P, t.tex, u, y, t.w, t.h, 0.02, d, light, { clue, side: flat(t.edge ?? t.back), top: flat(t.edge ?? t.back) });
 /** Lets a sign stick out of a side wall, so that you can read it along the street. */
 export const out = (K, side, X, z, y, t, clue, d = 0.35) => { const x0 = side === 'R' ? X - d - t.w : -X + d; for (const [A, l] of [[face.S(z - 0.08, x0), 1], [face.N(z + 0.08, x0, x0 + t.w), 0.92]]) K.put(A, t.tex, 0, y, t.w, t.h, 0, { clue, light: l }); for (const x of [x0, x0 + t.w]) K.quad(flat(t.back), [[x, y + t.h, z - 0.08], [x, y + t.h, z + 0.08], [x, y, z + 0.08], [x, y, z - 0.08]], { clue, light: 0.85 }); K.quad(flat('#6d6b7a'), side === 'R' ? [[x0 + t.w, y + t.h - 0.1, z], [X, y + t.h - 0.1, z], [X, y + t.h - 0.2, z], [x0 + t.w, y + t.h - 0.2, z]] : [[-X, y + t.h - 0.1, z], [x0, y + t.h - 0.1, z], [x0, y + t.h - 0.2, z], [-X, y + t.h - 0.2, z]]); };
-/** A sign on a post, readable from both sides. */
-export const stood = (K, x, z, y, t, clue) => S.twoSided(K, t.tex, x, z, y, t.w, t.h, clue, 1);
+/** A sign on a post, readable from both sides. x is its left edge; a wide sign moves away from the houses, so that it never sticks in a wall. */
+export const stood = (K, x, z, y, t, clue) => S.twoSided(K, t.tex, K.X ? Math.min(x, K.X - 0.4 - t.w) : x, z, y, t.w, t.h, clue, 1);
 
 /** Paints a car: over(s, L, H) draws on both sides, roof is its colour from above, lit a picture for the taxi light (0.9 by 0.28). */
 export function auto(K, model, colour, x, z, dir, { sign, over, plate, roof, lit, y = 0.02, clue } = {}) { const n = K.quads.length, c = Array.isArray(colour) ? colour : PAINT[colour], t = make(model, ...c, { sign }); if (over) paintOn(t.side, 40, over); const m = t.shape, a = m.p[2], b = m.p[3], at = (d) => (dir > 0 ? z + m.L - d : z + d); if (roof) paintOn(t.side, 40, (s) => s.rect(a[0], m.H - Math.max(a[1], b[1]), b[0] - a[0], 0.13, roof)); if (lit) t.sign = lit; parking(K)(t, x, z, dir, y, plate); if (roof) K.quad(flat(roof), [[x, y + b[1] + 0.03, at(b[0])], [x + m.W, y + b[1] + 0.03, at(b[0])], [x + m.W, y + a[1] + 0.03, at(a[0])], [x, y + a[1] + 0.03, at(a[0])]]); if (clue) for (const q of K.quads.slice(n)) q.clue ??= clue; return t; }
@@ -96,7 +96,7 @@ export function city(o, w) {
     });
     const RZ = o.carsR ?? [-5.2, 12.2, 18.2, 32, 43], LZ = o.carsL ?? [10.6, 17.2, 51, 58, 66]; let nr = 0, nl = 0; (o.autos ?? []).forEach(([model, colour, plate, c = {}], i) => { const W = { hatch: 1.75, city: 1.62, estate: 1.8, electric: 1.85, crossover: 1.82, van: 1.95, sedan: 1.88, suv: 2, pickup: 2, cab: 1.8, coupe: 1.92 }[model], right = c.right ?? i % 2 === 0; auto(K, model, colour, c.x ?? (right ? ROAD - W - 0.15 : -ROAD + 0.15), c.z ?? (right ? RZ[nr++] : LZ[nl++]), (right ? 1 : -1) * (o.lht ? -1 : 1), { ...c, plate }); });
     if (o.lht && o.coach) S.vehicle(K, S.wagon({ len: 11, w: 2.5, bus: true, ...o.coach }), o.coach.x ?? 0.6, o.coach.z ?? 24, { clue: 'bus', h: 3.2 });
-    (o.riders ?? []).forEach((r, i) => K.stroll(r, (i % 2 ? -1 : 1) * (o.riderX ?? 1.3) * (1 + (i % 3) * 0.35), -48, 105, 0.02, { from: -30 + i * 23, dir: i % 2 ? 1 : -1, speed: 4 + (i % 3) }));
+    (o.riders ?? []).forEach((r, i) => K.stroll(r, o.riderX?.[i] ?? (i % 2 ? -1 : 1) * (o.riderX ?? 1.3) * (1 + (i % 3) * 0.35), -48, 105, 0.02, { from: -30 + i * 23, dir: i % 2 ? 1 : -1, speed: 4 + (i % 3) }));
     o.then?.(T);
   };
   const p = o.walkers ?? locals(), a = o.road === 0 ? 1.2 : (o.road ?? 5.6) + (o.walkOff ?? 1.65), b = a + 0.6, crowd = o.crowd ?? [[p[0], a, 26, 60, 34, -1], [p[1], a, -40, 14, 3.4, 1, 0.9], [p[2], b, 40, 80, 58, -1, 1.2], [p[3], -a, 14, 60, 22, -1], [p[4], -a - 0.1, -40, 3, -6, 1, 1.2], [p[5], -b, 30, 74, 46, 1], [p[1], -b, 62, 100, 80, -1], [p[0], a, 64, 110, 90, -1]];

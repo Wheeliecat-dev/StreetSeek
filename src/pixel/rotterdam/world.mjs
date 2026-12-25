@@ -25,7 +25,7 @@ S.shop(K, 'R', X, 16, 6, { name: 'FIETSEN', back: '#23406a', ink: '#ffffff', sho
 S.shop(K, 'R', X, 29, 6, { name: 'KOFFIE', back: '#2f5f48', ink: '#fff4e0', show: S.counter('#d9b36a') });
 { box(face.S(-1, 10.2, 11.65), S.menu([['KAPSALON'], ['9,50 €', 1], ['PATAT 4,00'], ['KROKET'], ['2,75 €', 1]]), 0, 0.14, 1.45, 1.32, -0.06, 0, 1, { clue: 'menu', side: S.flat('#8a5a34'), top: S.flat('#8a5a34') }); solid.push([10.2, 11.65, -1.1, -0.9]); }
 box(face.R(X, 8, 13), S.sign(3.1, 0.6, 40, '#23509a', '#ffffff', [['SCHIEDAMSEDIJK', 7, '#ffffff']]), 1, 3.1, 3.1, 0.6, 0.02, 0.08, 1, { clue: 'sign', side: S.flat('#ffffff'), top: S.flat('#ffffff') });
-{ const t = texture(2, 1.3, 30, (s, w, h) => { s.rect(0, 0, w, h, '#2f9f57'); s.rect(0, h / 3, w, h / 3, '#ffffff'); }); for (const z of [23, 25]) S.hang(K, t, face.R(X, z, z + 4), 2, 4.9, 2, 1.3, 'flag'); }
+{ const t = texture(2, 1.3, 30, (s, w, h) => { s.rect(0, 0, w, h, '#2f9f57'); s.rect(0, h / 3, w, h / 3, '#ffffff'); }); for (const z of [23, 26.8]) S.hang(K, t, face.R(X, z, z + 4), 2, 4.9, 2, 1.3, 'flag'); }
 { const arrow = (t, y) => [t, y, '#ffffff', 1, BOLD, 16], t = S.sign(2.6, 1.5, 40, '#2458a8', '#ffffff', [arrow('MAASTUNNEL', 8), arrow('EUROMAST', 25), arrow('CENTRUM', 42)], (s) => { for (const y of [0.33, 0.755, 1.18]) { s.rect(0.17, y - 0.1, 0.05, 0.25, '#ffffff'); s.poly([[0.08, y - 0.05], [0.31, y - 0.05], [0.195, y - 0.19]], '#ffffff'); } }); S.twoSided(K, t, 7.4, 14, 2.5, 2.6, 1.5, 'ways', 2); }
 
 // Road with tracks, red lane, pavement, quay

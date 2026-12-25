@@ -22,7 +22,7 @@ for (let i = 0; i < (TO - FROM) / A.WIDE; i++) { const zr = TO - i * A.WIDE, zl 
 const shop = (P, u, w, tex, sign, clue, light = 1) => { put(P, tex, u, 0.12, w, 2.9, 0.07, { clue, light }); box(P, sign, u, 3.08, w, 0.75, 0.02, 0.24, light, { clue, side: A.white, top: A.white }); };
 const r = (z) => TO - z, l = (z) => z - FROM;
 shop(R, r(5), 6.4, A.late, A.lateBoard, 'late'); shop(L, l(5), 6, A.imbiss, A.imbissBoard, 'imbiss', 0.92);
-sprite(A.bench, 8.7, 0.12, -0.3, 2, 0.9, { clue: 'late' }); sprite(A.crates, 8.8, 0.12, 2.6, 1, 1.1, { clue: 'late' }); solid.push([7.9, 9.5, -0.7, 3]);
+sprite(A.bench, 8.35, 0.12, -0.3, 2, 0.9, { clue: 'late' }); sprite(A.crates, 8.8, 0.12, 2.6, 1, 1.1, { clue: 'late' }); solid.push([7.6, 9.5, -0.7, 3]);
 box(face.S(4.4, -8.6, -7.25), A.menu, 0, 0.12, 1.35, 1.75, -0.06, 0, 0.98, { clue: 'menu', side: A.iron, top: A.iron }); solid.push([-8.6, -7.25, 4.3, 4.5]);
 
 // Street sign on its pole
@@ -51,7 +51,7 @@ const post = (tex, x, z, w, h, clue, q = 0.2) => { sprite(tex, x, 0.12, z, w, h,
 post(A.light, -5.3, 8.8, 0.6, 3, 'light'); post(A.light, 5.35, 8.7, 0.6, 3, 'light'); post(A.column, 6.3, 14.6, 1.5, 3.7, 'column', 0.7); post(A.bin, 5.6, -2.4, 0.62, 1.3, 'bin'); post(A.bin, -5.5, 14, 0.62, 1.3, 'bin');
 for (const [x, z] of [[5.7, 24], [-5.7, 1], [5.7, 52]]) post(A.lamp, x, z, 1.6, 7);
 for (const [x, z] of [[6, 32], [6, 44], [-6.6, 48], [6, 62], [-6, -12], [6, -14]]) { sprite(A.lime, x, 0.1, z, 4.8, 6.8); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); }
-for (const [x, z] of [[-8.8, 13.5], [8.7, 19], [8.7, 20.6]]) { sprite(A.bike, x, 0.12, z, 1.8, 1.1); solid.push([x - 0.5, x + 0.5, z - 0.3, z + 0.3]); }
+for (const [x, z] of [[-8.57, 13.5], [8.55, 19], [8.55, 20.6]]) { sprite(A.bike, x, 0.12, z, 1.8, 1.1); solid.push([x - 0.5, x + 0.5, z - 0.3, z + 0.3]); }
 sprite(A.guests[0], 8.4, 0.14, -0.4, 0.7, 1.3, { clue: 'late' }); sprite(A.guests[1], 9, 0.14, -0.4, 0.7, 1.3, { clue: 'late' }); stroll(A.people[0], 7, -14, 12, 0.12, { from: 3, dir: -1 }); stroll(A.people[1], -7, 6, 50, 0.12, { from: 20, dir: -1, light: 0.94 }); stroll(A.people[2], 7.6, 17, 60, 0.12, { from: 24 }); stroll(A.cyclist, 2.5, -40, 90, 0.02, { from: 40, dir: -1, speed: 4 });
 car(A.silverCar, 3.1, -1.6, 1, 0.02, A.plate); car(A.redCar, 3.1, 12, 1, 0.02, A.plate2); car(A.blackCar, 3.1, 17.5, 1, 0.02, A.plate3); car(A.blueCar, 3.1, 34, 1, 0.02); car(A.blackCar, -4.8, 11.5, -1, 0.02); car(A.silverCar, -4.8, 46, -1, 0.02);
 

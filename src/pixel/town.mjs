@@ -65,7 +65,7 @@ const TOPS = ['#3f6fa3', '#c4505c', '#3b3848', '#5f8f6a', '#e8d6b4', '#7a5c94'],
  * left: 'houses', 'quay' (width) or 'park'. gap: { side, after, len } leaves room for a building. end and back: 'close' or 'open'.
  */
 export function town(o) {
-  const K = kit(), car = parking(K), { quad, put, box, floor, sprite, solid } = K, ROAD = o.road ?? 5.6, X = o.X ?? (ROAD ? ROAD + 4.2 : 5.4), FROM = -62, TO = o.to ?? 128, quay = o.left === 'quay', square = o.left === 'square', park = o.left === 'park' || square, canal = o.left === 'canal', WIDE = o.width ?? 40;
+  const K = kit(), car = parking(K), { quad, put, box, floor, sprite, solid } = K, ROAD = o.road ?? 5.6, X = o.X ?? (ROAD ? ROAD + 4.2 : 5.4), FROM = -62, TO = o.to ?? 128, quay = o.left === 'quay', square = o.left === 'square', park = o.left === 'park' || square, canal = o.left === 'canal', WIDE = o.width ?? 40; K.X = X;
   const base = { w: 12, n: 4, floors: 4, ground: 4.2, floor: 3.4, ...o.base }, build = (hs, base) => hs.map((h) => { const a = { ...base, ...h }, f = S.facade(a); Object.assign(f, { n: a.n, floors: a.floors, ground: a.ground, floor: a.floor, roofC: a.roof ?? '#a8584a', paint: a.paint }); a.paint?.(f); o.paint?.(f, a); return f; }), list = build(o.houses, base), far = o.far ? build(o.far, { ...base, ...o.farBase }) : list, rows = [];
   const walls = { R: [], L: [] }, gapAt = {}, gaps = [].concat(o.gap ?? []);
   const deco = (side, light) => (P, f, i) => { for (const d of [].concat(o.deco ?? [])) d(P, f, i, light, K); };
@@ -100,7 +100,7 @@ export function town(o) {
   // Trees, lamps and what hangs or stands along the kerb
   const tree = TREES[o.tree], tx = ROAD ? ROAD + 0.6 : X - 2.3; if (tree) for (const [x, zs] of [[tx, o.treesR ?? [-13, 16.6, 30, 46, 62, 80, 100]], [-tx, o.treesL ?? (quay ? [] : [-9.5, 15.6, 29, 43, 58, 76, 96])]]) for (const z of zs) { sprite(tree, x, 0.1, z, (o.treeW ?? 4.4) * (o.tree === 'cypress' ? 0.5 : 1), o.treeH ?? 7); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); }
   const lampT = o.lamp ?? lampTex, lw = o.lamp ? o.lampW ?? 0.9 : 1.6, lh = o.lamp ? 4.4 : 7; for (const [x, z] of o.lamps ?? (ROAD ? [[tx, 4], [-tx, 21.8], [tx, 38], [-tx, 50]] : [[-X + 1.9, 11.5], [X - 1.9, 26]])) S.post(K, lampT, x, z, lw, lh);
-  for (const q of [].concat(o.way ?? [])) { const l = label(q.rows, q); S.twoSided(K, l.tex, q.x ?? (ROAD ? ROAD + 0.2 : X - 0.5 - l.w), q.z ?? 10.2, 2.5, l.w, l.h, q.clue ?? 'way', 1); }
+  for (const q of [].concat(o.way ?? [])) { const l = label(q.rows, q); S.twoSided(K, l.tex, Math.min(q.x ?? (ROAD ? ROAD + 0.2 : X), X - 0.4 - l.w), q.z ?? 10.2, 2.5, l.w, l.h, q.clue ?? 'way', 1); }
   // plaques: [side, house, u, y, lines, clue, look]. banners: [side, house, picture, u, y, w, h, clue]. metro: [x, z, look].
   for (const [side, i, u, y, lines, clue, look] of o.plaques ?? []) plaque(T, side, i, u, y, lines, clue, look); for (const [side, i, ...q] of o.banners ?? []) banner(K, side, walls[side][i].P, ...q); if (o.metro) metro(K, ...o.metro);
   for (const [m, x, z, clue, c] of o.sights ?? []) L.stand(K, m, x, z, clue, c);

@@ -39,7 +39,7 @@ export const groundAt = (x) => (Math.abs(x) > ROAD ? 0.12 : 0.02);
 
 const post = (tex, x, z, w, h, clue) => { sprite(tex, x, 0.12, z, w, h, { clue }); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); };
 for (const x of [-3.5, 3.5]) for (const z of [7.7, 11.3]) if ((x > 0) === (z < 9)) post(A.beacon, x, z, 0.6, 3.2, 'crossing');
-post(A.postbox, 3.7, 2.6, 0.8, 1.7, 'post'); post(A.stop, -3.6, -1, 0.9, 3.4, 'stop'); sprite(A.toLet, 6.3, 0.12, 14.4, 1.3, 3, { clue: 'board' }); sprite(A.fox, -6.1, 0.12, 24.1, 0.95, 0.86, { clue: 'fox' }); sprite(A.bins, 6.3, 0.12, 19.2, 1.4, 1.1); sprite(A.bins, -6.4, 0.12, -6, 1.4, 1.1);
+post(A.postbox, 3.7, 2.6, 0.8, 1.7, 'post'); post(A.stop, -3.6, -1, 0.9, 3.4, 'stop'); sprite(A.toLet, 5.95, 0.12, 14.4, 1.3, 3, { clue: 'board' }); sprite(A.fox, -6.1, 0.12, 24.1, 0.95, 0.86, { clue: 'fox' }); sprite(A.bins, 6.3, 0.12, 19.2, 1.4, 1.1); sprite(A.bins, -6.4, 0.12, -6, 1.4, 1.1);
 for (const [x, z] of [[4, 22], [-4, 30]]) post(A.lamp, x, z, 1.6, 7);
 for (const [x, z] of [[4, 40], [-4, 44], [4, 62], [-4, -18]]) { sprite(A.lime, x, 0.1, z, 4.6, 6.6); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); }
 sprite(A.walker, 4.6, 0.12, 12.5, 0.8, 1.8); sprite(A.walker, -4.7, 0.12, 20, 0.8, 1.8, { light: 0.92 }); solid.push([4.3, 4.9, 12.2, 12.8], [-5, -4.4, 19.7, 20.3]);
