@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { WhoContext } from './components/AccountMenu';
 import { AccountPage } from './components/AccountPage';
 import { AnthemPage } from './components/AnthemPage';
@@ -51,6 +51,9 @@ import { accountsEnabled } from './lib/supabase';
 import { tally, tallyCrash, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
+
+/** Loaded apart: nobody else needs the pixel world. */
+const PixelCitiesPage = lazy(() => import('./components/PixelCitiesPage'));
 
 export default function App() {
   const [data, setData] = useState<GameData | null>(null);
@@ -112,9 +115,9 @@ function Main({ data }: { data: GameData }) {
   const { profile } = player;
   const who = useMemo(() => ({ account, player }), [account, player]);
   // An invitation must not cover a game that is being played.
-  const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked';
+  const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked' && route[0] !== 'pixel-cities';
   // A duel can start at any moment while its room is open. The page of a mini-game is the mini-game.
-  const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]);
+  const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]) || route[0] === 'pixel-cities';
   useMenuMusic(settings.music, playing);
   const friends = useFriends(profile?.username, watching);
   useEffect(() => {
@@ -284,6 +287,13 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'outlines') return <OutlinePage countries={data.countries} />;
     if (landing?.modes && (route[0] !== 'satellite' || picturesAvailable)) {
       return <ModePage key={landing.path} landing={landing} modes={landing.modes} data={data} suggested={suggested} busy={busy} onPlay={(config) => void play(config)} />;
+    }
+    if (route[0] === 'pixel-cities') {
+      return (
+        <Suspense fallback={<div className="loader" role="status"><i />Loading Pixel Cities</div>}>
+          <PixelCitiesPage countries={data.countries} units={settings.units} />
+        </Suspense>
+      );
     }
     if (route[0] === 'flags') return <FlagPage countries={data.countries} />;
     if (route[0] === 'anthems') return <AnthemPage countries={data.countries} />;

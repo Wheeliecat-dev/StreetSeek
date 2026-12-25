@@ -61,7 +61,7 @@ export function GameScreen(props: Props) {
 
   return (
     <div className="game">
-      <GameHeader game={game} streak={streak} onQuit={onQuit} />
+      <GameHeader round={game.rounds.length} streak={streak} score={gameScore(game)} onQuit={onQuit} />
       {players.map((id) => (
         <VideoViewer
           key={id}
@@ -106,7 +106,16 @@ export function GameScreen(props: Props) {
   );
 }
 
-function GameHeader({ game, streak, onQuit }: { game: Game; streak: boolean; onQuit: () => void }) {
+interface HeaderProps {
+  /** What a round shows. */
+  what?: string;
+  round: number;
+  streak?: boolean;
+  score: number;
+  onQuit: () => void;
+}
+
+export function GameHeader({ what = 'Street', round, streak, score, onQuit }: HeaderProps) {
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen().catch(() => {});
@@ -115,8 +124,8 @@ function GameHeader({ game, streak, onQuit }: { game: Game; streak: boolean; onQ
     <header className="game-header">
       <button className="btn" onClick={onQuit}>Quit</button>
       <dl>
-        <div><dt>Street</dt><dd>{game.rounds.length}{!streak && ` of ${ROUNDS_PER_GAME}`}</dd></div>
-        <div className="total"><dt>{streak ? 'Streak' : 'Score'}</dt><dd>{gameScore(game).toLocaleString('en')}</dd></div>
+        <div><dt>{what}</dt><dd>{round}{!streak && ` of ${ROUNDS_PER_GAME}`}</dd></div>
+        <div className="total"><dt>{streak ? 'Streak' : 'Score'}</dt><dd>{score.toLocaleString('en')}</dd></div>
       </dl>
       <SoundButton />
       {document.fullscreenEnabled && (

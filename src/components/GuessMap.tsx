@@ -19,8 +19,6 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map>(null);
   const onChangeRef = useRef(onChange);
-  const [open, setOpen] = useState(false);
-  const closeTimer = useRef(0);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -62,6 +60,27 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
     return () => void layer.remove();
   }, [picked, pick, countries]);
 
+  const ready = pick ? Boolean(picked) : Boolean(guess);
+  const label = picked
+    ? `Lock in ${pick === 'continent' ? picked.continent : picked.name}`
+    : ready ? 'Lock in guess' : pick ? `Pick a ${pick}` : 'Mark the map';
+
+  return <GuessFrame container={container} ready={ready} label={label} onSubmit={onSubmit} />;
+}
+
+interface FrameProps {
+  /** Where the map goes. */
+  container: React.Ref<HTMLDivElement>;
+  ready: boolean;
+  label: string;
+  onSubmit: () => void;
+}
+
+/** The corner of the screen with a map that opens, and the button under it. */
+export function GuessFrame({ container, ready, label, onSubmit }: FrameProps) {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef(0);
+
   // Only a mouse opens the map by hovering. Touch uses the button.
   const hover = (next: boolean) => (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -70,11 +89,6 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
     else if (!e.buttons) closeTimer.current = window.setTimeout(() => setOpen(false), 450);
   };
   useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  const ready = pick ? Boolean(picked) : Boolean(guess);
-  const label = picked
-    ? `Lock in ${pick === 'continent' ? picked.continent : picked.name}`
-    : ready ? 'Lock in guess' : pick ? `Pick a ${pick}` : 'Mark the map';
 
   return (
     <section

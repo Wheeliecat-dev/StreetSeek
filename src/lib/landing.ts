@@ -23,6 +23,8 @@ export interface Landing {
   quiz?: boolean;
   /** The page that lists the mini-games. */
   hub?: boolean;
+  /** Still a test: works at its address, but no page, sitemap or search engine leads to it. */
+  unlisted?: boolean;
   /** Common questions with their answers. */
   faq?: [question: string, answer: string][];
 }
@@ -313,8 +315,17 @@ export const LANDINGS: Landing[] = [
       'StreetSeek is free and has no ads. You do not need an account, except for duels, ranked, friends and the leaderboards.',
     ],
   },
+  {
+    path: 'pixel-cities', route: 'pixel-cities', name: 'Pixel Cities', unlisted: true,
+    title: 'Pixel Cities: walk through a small pixel city and guess where it is | StreetSeek',
+    description: 'Walk through a small pixel city, collect clues and pick the city on the map. Five cities per game.',
+    heading: 'Pixel Cities',
+    text: ['You stand in an ordinary street of a real city, built out of pixels. Walk around, tap what looks like a clue, and pick the city on the map.'],
+  },
 ];
 
+/** The pages that others may link to. */
+export const LISTED = LANDINGS.filter((l) => !l.unlisted);
 export const QUIZ_LANDINGS = LANDINGS.filter((l) => l.quiz);
 
 /** The page for a route, such as ["flags"]. Screens below it, such as one duel, are not that page. */

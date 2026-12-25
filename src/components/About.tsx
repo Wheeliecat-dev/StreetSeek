@@ -1,12 +1,12 @@
-import { LANDINGS, type Landing } from '../lib/landing';
+import { LISTED, type Landing } from '../lib/landing';
 
 /** What the game on this page is, and the way to the others. */
 export function About({ landing }: { landing: Landing }) {
-  const others = LANDINGS.filter((l) => l !== landing);
+  const others = LISTED.filter((l) => l !== landing);
   const link = (l: Landing) => <li key={l.path}><a href={`${import.meta.env.BASE_URL}${l.path}`}>{l.name}</a></li>;
   return (
     <section className="about">
-      {!landing.guide && (
+      {!landing.guide && !landing.unlisted && (
         <>
           <h2>{landing.heading}</h2>
           {landing.text.map((t) => <p key={t}>{t}</p>)}

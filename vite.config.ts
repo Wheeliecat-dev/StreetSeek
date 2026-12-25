@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { HOME, LANDINGS, QUIZ_LANDINGS, type Landing } from './src/lib/landing.ts';
+import { HOME, LANDINGS, LISTED, QUIZ_LANDINGS, type Landing } from './src/lib/landing.ts';
 
 const SITE = 'https://streetseek.app/';
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -57,7 +57,7 @@ function fill(html: string, page: Landing): string {
     <meta property="og:description" content="${escape(page.description)}" />
     <meta property="og:url" content="${url}" />
     <script type="application/ld+json">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script>`;
-  const links = [HOME, ...LANDINGS].filter((l) => l !== page)
+  const links = [HOME, ...LISTED].filter((l) => l !== page)
     .map((l) => `<a href="/${l.path}">${escape(l === HOME ? 'Guess the street' : l.name)}</a>`).join('\n        ');
   const intro = `<h1>${escape(page.heading)}</h1>
       ${page.text.map((t) => `<p>${escape(t)}</p>`).join('\n      ')}
@@ -68,6 +68,8 @@ function fill(html: string, page: Landing): string {
   for (const mark of ['<!--head-->', '<!--intro-->']) {
     if (!html.includes(mark)) throw new Error(`index.html has no ${mark}`);
   }
+  const robots = '<meta name="robots" content="max-image-preview:large" />';
+  if (page.unlisted) html = html.replace(robots, '<meta name="robots" content="noindex" />');
   return html.replace('<!--head-->', () => head).replace('<!--intro-->', () => intro);
 }
 
@@ -91,7 +93,7 @@ function landingPages(): Plugin {
         mkdirSync(join(out, page.path), { recursive: true });
         writeFileSync(join(out, page.path, 'index.html'), fill(html, page));
       }
-      const urls = [HOME, ...LANDINGS].map((l) => l.path).concat('privacy.html');
+      const urls = [HOME, ...LISTED].map((l) => l.path).concat('privacy.html');
       writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
