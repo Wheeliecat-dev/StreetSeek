@@ -1,0 +1,15 @@
+// Schweizer Strasse in Sachsenhausen. z runs north-north-west, to the river and the towers.
+import { books, BOLD, S, banner, kiosk, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const st = { trim: '#b8705c', low: '#d8c7ad' }, bembel = (s, w) => { for (let r = 0; r < 3; r++) { s.rect(0.27, 1.02 + r * 0.55, w - 0.14, 0.06, '#8a5a34'); for (let i = 0; i < w * 2 - 1; i++) { const x = 0.55 + i * 0.48, y = 1.02 + r * 0.55; if ((i + r) % 3) { s.ell(x, y - 0.17, 0.15, 0.17, '#b3b9c2'); s.rect(x - 0.07, y - 0.4, 0.14, 0.14, '#b3b9c2'); s.ell(x, y - 0.17, 0.06, 0.07, '#2f57a8'); s.ring(x + 0.16, y - 0.24, 0.08, 0.03, '#9aa1ac'); } else { s.rect(x - 0.09, y - 0.32, 0.18, 0.32, '#f2cf6a'); for (let k = 0; k < 3; k++) s.line(x - 0.09, y - 0.3 + k * 0.1, x + 0.09, y - 0.22 + k * 0.1, 0.02, '#ffffff'); } } } };
+const dark = S.goods(['#8a5a34', '#c98a4e', '#6d4035'], 0.17, 0.1);
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  houses: [{ ...st, wall: '#eadcc2', seed: 1 }, { ...st, wall: '#c98a72', low: '#b5745e', trim: '#ead6bd', seed: 2 }, { ...st, wall: '#f0e6d2', low: '#dccfb8', seed: 3, floors: 5 }, { ...st, wall: '#d9c39a', low: '#c7af85', seed: 5 }, { wall: '#e8e4dd', low: '#d5d0c8', trim: '#bdb8b2', seed: 6, floors: 5, floor: 3.1 }, { ...st, wall: '#dfb79a', low: '#cda184', seed: 8 }],
+  R: [{ name: 'BÄCKEREI', back: '#7a3f2c', ink: '#ffe9b8', show: dark, clue: 'bakery', sign: ['SCHWEIZER STRASSE', 'SACHSENHAUSEN'] }, { name: 'BUCHLADEN', back: '#2f5d50', ink: '#ffffff', show: books }, { name: 'APFELWEIN', back: '#3f6b45', ink: '#ffffff', show: bembel, clue: 'cider', cafe: ['#3f6fa3', '#5c86b5'], menu: ['HEUTE', 'GRÜNE SOSSE', '13,50', 'HANDKÄS MIT MUSIK', '5,80', 'SCHOPPEN 0,3', '2,80'] }, null, { name: 'OPTIK', back: '#2b2a38', ink: '#ffffff' }],
+  L: [{ name: 'EIS', back: '#ffb3c4', ink: '#8a2f4a' }, { name: 'APOTHEKE', back: '#c8202f', ink: '#ffffff', show: S.counter() }, { name: 'WEINHANDLUNG', back: '#5b2438', ink: '#ffe9b8', show: S.bottles, w: 7 }, { name: 'FAHRRÄDER', back: '#e8b32e', ink: '#2b2a38', w: 6.6 }],
+  tram: { body: '#0b9fa6', low: '#0b8990', band: '#1d2a38', head: '16 OFFENBACH', num: '16', modern: true }, plate: { land: 'D' },
+  cars: [['estate', 'grey', 'F KL 4821'], ['hatch', 'white', 'F AM 603'], ['suv', 'black', 'F EZ 1190'], ['city', 'red', 'F SO 27'], ['cab', 'sand', 'F TX 885', { sign: 'TAXI' }], ['electric', 'silver', 'F RD 12E'], ['van', 'white', 'OF PK 730'], ['crossover', 'blue', 'F NU 951']],
+  tree: 'plane', bike: true, sights: [[M.frankfurt, -6, 330, 'towers', { k: 1.45 }], [M.domRed, 34, 300, 'dom', { k: 1.35 }]],
+  more({ K, X, walls }) { const { P } = walls.R[1]; banner(K, 'R', P, S.flag(1.5, 1, (s, w, h) => { for (let i = 0; i < 5; i++) s.rect(0, i * h / 5, w, h / 5, ['#1d1c26', '#ffffff', '#d8202f', '#ffffff', '#1d1c26'][i]); s.rect(0.3, 0.26, 0.9, 0.48, '#d8202f'); s.text(BOLD, 'SGE', w / 2, 0.36, '#ffffff', 1 / 30, 0.5); }), 9.4, 5.1, 1.5, 1, 'flag'); kiosk(K, X - 2.35, 25.6, { name: 'TRINKHALLE', back: '#2f57a8', clue: 'kiosk', w: 1.95, d: 3 }); },
+});

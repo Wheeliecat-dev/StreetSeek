@@ -73,6 +73,22 @@ Object.assign(WIDE, {
   Ш: ['1101011', '1101011', '1101011', '1101011', '1101011', '1101011', '1101011', '1101011', '1111111', '1111111'],
   Ю: ['1100110', '1101111', '1101011', '1101011', '1111011', '1111011', '1101011', '1101011', '1101111', '1100110'],
 });
+// More letters: Greek, more Cyrillic, Georgian, and Latin letters with a mark, which are made from the plain letter.
+Object.assign(F, {
+  Γ: F.Г, Δ: '04040A0A11111F', Θ: '0E11111F11110E', Λ: '04040A0A111111', '₺': '080E180E19090E', '₾': '0A0E151510081F', Ξ: '1F00000E00001F', Π: F.П, Σ: '1F10080408101F', Φ: F.Ф, Ψ: '1515150E040404', Ω: '0E1111110A0A1B',
+  Ђ: F.Ђ, Ъ: '180808 0E09090E'.replace(' ', ''), Ў: '110A0411110F0E', Ѓ: '02041F10101010', Ќ: '02041214181412', Ѕ: '0F10100E01011E', Ё: '0A001F101E101F', Đ: '0E09091D09090E', ẞ: '0E11121611111 6'.replace(' ', ''),
+  '%': '19190204081313', '(': '02040808080402', ')': '08040202020408',
+  პ: '0E0808 0E01110E'.replace(' ', ''), უ: '000E110101110E', რ: '0E151515010204', ი: '000E1111111111', ხ: '10101E11111 10E'.replace(' ', ''), ნ: '0204080E01110E', კ: '110909070111 0E'.replace(' ', ''), ა: '0E010101010 10E'.replace(' ', ''), ლ: '000A1515151511',
+  თ: '000E1515150D01', ბ: '0204 0E11111 10E'.replaceAll(' ', ''), ს: '1010101E11110E', ფ: '04040E15150E04', ქ: '0E11010F11150E', ო: '000A1515151111', ტ: '0E15150E01110E', ე: '0E1101 0701110E'.replace(' ', ''), ზ: '0E11010611110E', ჩ: '0818080E11110E', ღ: '0A151515110A04', ვ: '0E110107 01110E'.replace(' ', ''), გ: '0E11010F01010E', მ: '10 101E11110106'.replace(' ', ''), ჭ: '1C04040E11110E', ყ: '1111110F01110E', დ: '0E11110E15110E',
+});
+{
+  const TOP = { "'": '0204', '`': '0804', '^': '040A', v: '0A04', ':': '0A00', '.': '0400', o: '0604', '-': '0E00', u: '110E', '=': '0912', '~': '0D16' }, SHORT = { I: '0E0404040E', '': '' };
+  const make = (ch, base, mark) => { const r = F[base].match(/../g); F[ch] = mark === ',' ? [...r.slice(0, 3), ...r.slice(4), '04'].join('').replace(/(..)(..)$/, '$1$2') : TOP[mark] + (SHORT[base] ?? [0, 1, 3, 5, 6].map((i) => r[i]).join('')); };
+  for (const [marks, mark] of [['ŚS ŹZ ĆC ÁA ÍI ÝY ÚU ŃN ΆΑ ΈΕ ΉΗ ΊΙ ΌΟ ΎΥ ΏΩ', "'"], ['ČC ŘR ŠS ŽZ ĚE ĎD ŤT ŇN', 'v'], ['ÂA ÎI ÔO ÊE', '^'], ['ËE ЀЕ', ':'], ['İI ĖE', '.'], ['ŮU ÅA', 'o'], ['ĀA ĒE ĪI ŪU', '-'], ['ĂA ĞG', 'u'], ['ŐO ŰU', '='], ['ÕO', '~'], ['ÇC ŞS ȘS ȚT ĢG ĶK ĻL ŅN ĮI ŲU', ',']]) for (const [ch, base] of marks.split(' ')) if (F[base] ?? F[{ Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base]]) make(ch, F[base] ? base : { Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base], mark);
+}
+// The same shapes in Greek and Cyrillic as in Latin.
+for (const [a, b] of ['ΑA', 'ΒB', 'ΕE', 'ΖZ', 'ΗH', 'ΙI', 'ΚK', 'ΜM', 'ΝN', 'ΟO', 'ΡP', 'ΤT', 'ΥY', 'ΧX', 'ЅS']) { F[a] = F[b]; if (WIDE[b]) WIDE[a] = WIDE[b]; }
+WIDE.Π = WIDE.П; WIDE.Γ = WIDE.Г;
 // Letters that look the same in both alphabets.
 for (const [a, b] of ['АA', 'ВB', 'ЕE', 'ІI', 'КK', 'МM', 'НH', 'ОO', 'РP', 'СC', 'ТT', 'ХX']) { F[a] = F[b]; if (WIDE[b]) WIDE[a] = WIDE[b]; }
 for (const [ch, code] of Object.entries(F)) {
@@ -80,7 +96,7 @@ for (const [ch, code] of Object.entries(F)) {
   THIN.g[ch] = rows.map((r) => r.toString(2).padStart(5, '0'));
   BOLD.g[ch] = WIDE[ch] ?? [0, 0, 1, 2, 3, 3, 4, 5, 6, 6].map((i) => ((rows[i] << 1) | rows[i]).toString(2).padStart(6, '0'));
 }
-const advance = (font, ch) => (font === BOLD && ch === 'Ы' ? 9 : font === BOLD && 'MWМДЖШЮ'.includes(ch) ? 8 : font === BOLD && (ch === '.' || ch === ',' || ch === '!') ? 5 : ch === ' ' ? font.step - 1 : font.step);
+const advance = (font, ch) => (font === BOLD && ch === 'Ы' ? 9 : font === BOLD && 'MWМΜДЖШЮ'.includes(ch) ? 8 : font === BOLD && (ch === '.' || ch === ',' || ch === '!') ? 5 : ch === ' ' ? font.step - 1 : font.step);
 export const textWidth = (font, str, k = 1) => ([...str].reduce((n, ch) => n + advance(font, ch), 0) - 1) * k;
 
 export class Surf {

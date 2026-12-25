@@ -1,0 +1,13 @@
+// Odos Aiolou. z runs south, to the Acropolis.
+import { BOLD, S, balconies, books, coolers, kiosk, spit, texture, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const v = (wall, low, seed, o) => ({ wall, low, trim: '#fbf4e4', seed, ...o }), flat = { modern: true, floors: 6, floor: 3 }, low = { floors: 3, floor: 3.6 }, aek = { tex: texture(2.6, 1.3, 24, (s) => { s.rect(0.05, 0.05, 2.5, 1.2, '#ffc52e'); s.text(BOLD, 'ΑΕΚ', 1.3, 0.2, '#1d1c26', 0.09, 0.5); }), w: 2.6, h: 1.3, u: 7, y: 0.5, clue: 'fans' };
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  road: 0, X: 7, lamps: [[-5.1, 13.4], [5.1, 38]], to: 104, end: 'open', air: 'south', base: { w: 11, n: 4 }, deco: [balconies({ rail: '#5d5768', every: 2, cloth: '#5f8f7a' }), coolers], houses: [v('#f0d9b0', '#d9c096', 1, low), v('#e6e2d9', '#d0cbc0', 2, flat), v('#e8b59a', '#d39f83', 3, low), v('#ddd8cd', '#c6c0b3', 4, { ...flat, floors: 5 }), v('#f4e6c6', '#ddcfae', 5, low), v('#d6dbdc', '#bfc5c7', 6, flat)],
+  R: [{ name: 'ΣΟΥΒΛΑΚΙ', back: '#23509a', ink: '#ffffff', show: spit, clue: 'grill' }, { name: 'ΒΙΒΛΙΑ', back: '#5b3a2a', ink: '#ffe9b8', show: books, w: 5.6 }, { name: 'ΤΑΒΕΡΝΑ', back: '#2f6fa8', ink: '#ffffff', show: S.bottles, cafe: ['#ffffff', '#5f8fc0'], menu: ['ΚΑΛΑΜΑΚΙ', '2,50 €', 'ΦΡΑΠΕ', '3 €', 'ΧΩΡΙΑΤΙΚΗ', '8 €'] }, null, { name: 'ΠΑΠΟΥΤΣΙΑ', back: '#2b2a38', ink: '#ffffff' }],
+  L: [{ name: 'ΦΑΡΜΑΚΕΙΟ', back: '#2f8f5a', ink: '#ffffff', show: S.counter(), plants: false, wall: aek }, { name: 'ΕΛΙΕΣ', back: '#6b7a34', ink: '#ffffff', show: S.goods(['#3b3848', '#8fae4a', '#5b2f4a'], 0.1, 0.08) }, { name: 'ΚΑΦΕ', back: '#7a4a34', ink: '#ffffff', show: S.counter(), cafe: ['#ffffff'] }, { name: 'ΧΑΛΙΑ', back: '#a8303a', ink: '#ffe9b8', w: 5.6 }],
+  walk: ['#dcd5ca', '#cfc7bb', '#ada598', 0.5, 0.5], plate: { land: 'GR' }, cars: [['cab', 'yellow', 'TAE 4182', { x: 4.6, z: 24, dir: 1, sign: 'ΤΑΞΙ', clue: 'taxi' }], ['city', 'white', 'YKH 4821', { x: -5.8, z: 30, dir: -1 }]], tree: 'orange', treeW: 3, treeH: 4.6, treesR: [-7, 12, 34, 44, 54, 66], treesL: [-3, 9, 25, 40, 52, 64], metro: [-2.2, 12, { letter: 'Μ', back: '#2f8f5a', name: 'ΜΟΝΑΣΤΗΡΑΚΙ', clue: 'metro' }],
+  plaques: [['R', 1, 6.6, 3.3, ['ΟΔΟΣ ΑΙΟΛΟΥ', 'AIOLOU'], 'sign'], ['L', 1, 7.2, 3.3, ['ΟΔΟΣ ΑΙΟΛΟΥ', 'AIOLOU'], 'sign'], ['R', 3, 3, 3.3, ['ΟΔΟΣ ΑΙΟΛΟΥ', 'AIOLOU'], 'sign']], sights: [[M.parthenon, 0, 140, 'temple', { k: 1 }]], cats: [[3, 3], [-4, 16]],
+  more({ K }) { kiosk(K, -5.6, 17.5, { name: 'ΠΕΡΙΠΤΕΡΟ', back: '#e3b52e', ink: '#2b2a38', clue: 'kiosk', w: 2.8 }); for (const q of K.sprites) if (Math.abs(Math.abs(q.x) - 4.7) < 0.01 && q.h === 4.6) q.clue = 'trees'; },
+});

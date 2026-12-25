@@ -1,0 +1,17 @@
+// Kramgasse. z runs west, to the Zytglogge.
+import { INK, S, arches, banner, books, clothes, fountain, inArch, lantern, things, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const v = (wall, low, seed, o) => ({ wall, low, trim: '#c3c0a9', seed, roof: '#8f5a48', shutters: seed % 2 ? '#5d7f6a' : undefined, ...o });
+const cheese = things((s, x, y, i) => { s.ell(x, y - 0.2, 0.22, 0.2, '#e3b54a'); s.ell(x, y - 0.22, 0.17, 0.15, '#f7d97a'); for (const [a, b] of [[-0.07, -0.26], [0.05, -0.18], [0.02, -0.3]]) if (i % 3) s.ell(x + a, y + b, 0.03, 0.03, '#c9962e'); }), bears = things((s, x, y) => { s.rrect(x - 0.2, y - 0.34, 0.4, 0.34, 0.06, '#7a4326'); s.ell(x, y - 0.14, 0.09, 0.07, '#ffffff'); s.ell(x + 0.09, y - 0.22, 0.05, 0.05, '#ffffff'); });
+const armour = (s) => { s.rect(-0.2, -0.7, 0.16, 0.7, '#4a3628'); s.rect(0.06, -0.7, 0.16, 0.7, '#4a3628'); s.rrect(-0.28, -1.35, 0.56, 0.72, 0.12, '#c9ced6'); s.ell(0, -1.6, 0.22, 0.23, '#4a3628'); s.rect(0.1, -1.6, 0.22, 0.12, '#4a3628'); s.rect(-0.2, -1.84, 0.4, 0.12, '#f3b53a'); s.rect(-0.5, -2.35, 0.05, 2.2, '#8a5a34'); s.rect(-1.15, -2.3, 0.66, 0.5, '#d8202f'); s.poly([[-1.15, -1.95], [-1.15, -1.8], [-0.49, -2.15], [-0.49, -2.3]], '#ffc52e'); s.rect(-0.45, -1.1, 0.25, 0.14, '#c9ced6'); };
+const flag = S.flag(1.3, 1.5, (s, w, h) => { s.rect(0, 0, w, h, '#d8202f'); s.poly([[0, h * 0.75], [0, h], [w * 0.15, h], [w, h * 0.3], [w, 0], [w * 0.85, 0]], '#ffc52e'); s.at(w / 2, h * 0.52, 1.1, () => { for (let i = 0; i < 9; i++) s.ell(-0.3 + i * 0.07, 0.28 - i * 0.065, 0.13, 0.13, INK); s.ell(0.38, -0.33, 0.11, 0.1, INK); for (const [a, b] of [[-0.2, 0.36], [0, 0.18], [0.24, -0.02]]) s.line(a, b, a + 0.2, b + 0.16, 0.08, INK); }); });
+const G = '#2f7a4a';
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  to: 86, base: { w: 10, n: 2, floors: 4, ground: 4.4, floor: 3.3, door: 9, win: [2.4, 1.9] }, paint: arches('#b7b39a'), houses: [v('#b9b69e', '#a5a289', 1), v('#c6c2aa', '#b2ae95', 2, { w: 11 }), v('#aeb09c', '#9a9c88', 3), v('#c1bda6', '#ada991', 4, { floors: 5, floor: 3 }), v('#b4b096', '#a19d84', 5, { w: 9 })],
+  R: [{ wall: inArch('CHÄS', '#f0e2b8', '#7a2430', cheese, 'cheese') }, { sign: ['KRAMGASSE'], signO: { back: G }, menu: ['BERNER PLATTE', 'CHF 36.-', 'RÖSTI', 'CHF 19.-'], wall: inArch('KELLER', '#5b2f22', '#ffe9b8', S.bottles) }, { wall: inArch('LEBKUCHEN', '#a8482f', '#ffffff', bears, 'gingerbread', 4) }, { wall: inArch('BÜCHER', '#2f5d50', '#ffffff', books) }],
+  L: [{ wall: inArch('MODE', '#2b2a38', '#ffffff', clothes) }, { wall: inArch('DROGERIE', '#2f8f5a', '#ffffff', S.counter()) }, { sign: ['KRAMGASSE'], signO: { back: G }, wall: inArch('UHREN', '#33506a', '#ffe9b8', S.goods(['#f3b53a', '#c9ced6'], 0.1, 0.1)) }, { wall: inArch('CAFÉ', '#7a4a34', '#ffe9b8', S.counter()) }],
+  bus: { body: '#d8202f', low: '#b81a27', head: '12 PAUL KLEE', num: '12', z: 27 }, wires: true, plate: { strip: null }, zebra: false, cobble: ['#8f8d8a', '#838180', '#6b696c', 0.22, 0.22], tree: null, lamp: lantern, lampW: 0.9, lamps: [[7, -4], [-7, 10], [7, 40]],
+  cars: [['van', 'white', 'BE 318 207', { z: -5.4 }], ['estate', 'blue', 'BE 77 402', { right: false, z: 48 }]], bike: true, sights: [[M.zytglogge, 0, 92, 'clock', { k: 0.95 }]],
+  more({ K, walls }) { fountain(K, 1.4, 17, 'fountain', armour); for (const [side, i] of [['R', 1], ['L', 1], ['R', 3], ['L', 4]]) banner(K, side, walls[side][i].P, flag, 5, 5.2, 1.3, 1.5, 'flag'); },
+});

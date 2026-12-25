@@ -1,0 +1,14 @@
+// Obchodná. z runs south-west, to the castle.
+import { books, S, plaque, texture, things, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const v = (wall, low, seed, o) => ({ wall, low, trim: '#fbf6ea', seed, ...o }), rolls = things((s, x, y, i) => s.bend(i % 2 ? [[x - 0.16, y - 0.04], [x, y - 0.32], [x + 0.16, y - 0.04]] : [[x + 0.14, y - 0.28], [x - 0.2, y - 0.16], [x + 0.14, y - 0.05]], 0.1, '#c98a4e'));
+const cumil = texture(1.5, 0.75, 40, (s) => { s.ell(0.75, 0.68, 0.7, 0.1, '#3b3848'); s.rrect(0.3, 0.36, 0.9, 0.28, 0.1, '#8a6a42'); s.ell(0.75, 0.32, 0.17, 0.18, '#a07f50'); s.ell(0.75, 0.2, 0.2, 0.12, '#6d5232'); s.rect(0.5, 0.22, 0.5, 0.04, '#6d5232'); s.rrect(0.45, 0.46, 0.6, 0.12, 0.05, '#a07f50'); s.rect(0.68, 0.32, 0.03, 0.04, '#3b3848'); s.rect(0.8, 0.32, 0.03, 0.04, '#3b3848'); });
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  base: { w: 11, n: 4, floors: 3, floor: 3.3 }, houses: [v('#f0d9a8', '#dec592', 1), v('#e8e4dd', '#c9c4bc', 2, { modern: true, floors: 6, floor: 3, trim: '#d6d1c9', w: 13 }), v('#dfeadb', '#c9d8c5', 3), v('#f0c3ae', '#dfaf99', 4, { floors: 2, w: 10 }), v('#f7f2e6', '#e3dccd', 5), v('#d3dbe3', '#bfc9d3', 6, { w: 12 })],
+  R: [{ name: 'PEKÁREŇ', back: '#a8602e', ink: '#ffe9b8', show: rolls, clue: 'poppy', w: 6 }, { name: 'LEKÁREŇ', back: '#2f8f5a', ink: '#ffffff', show: S.counter(), clue: 'pharmacy' }, { name: 'REŠTAURÁCIA', back: '#5b3a2c', ink: '#ffffff', show: S.bottles, w: 7.2, cafe: ['#c4505c', '#e89aa0'], menu: ['BRYNDZOVÉ HALUŠKY', '8,90 €', 'KOFOLA', '2,20 €'] }, { name: 'KNIHY', back: '#33506a', ink: '#ffffff', show: books, w: 5.5 }],
+  L: [{ name: 'OBUV', back: '#2b2a38', ink: '#ffffff', w: 5.5 }, { name: 'POTRAVINY', back: '#c8202f', ink: '#ffffff' }, { name: 'KEBAB', back: '#ffc52e', ink: '#8a1f2a', show: S.counter() }, { name: 'ZLATNÍCTVO', back: '#5b2438', ink: '#ffe9b8' }, { name: 'BAR', back: '#3f5d7a', ink: '#ffffff', show: S.bottles, cafe: ['#5b3a2c'] }],
+  tram: { body: '#d8202f', low: '#b81a27', band: '#1d1c26', head: '3 RAČA', num: '3', modern: true }, plate: { land: 'SK' }, cars: [['hatch', 'white', 'BA 482 KL'], ['estate', 'silver', 'BL 719 CX'], ['suv', 'grey', 'BT 206 HD'], ['city', 'blue', 'AA 318 EB'], ['cab', 'white', 'BA 940 TX', { sign: 'TAXI' }], ['van', 'white', 'PK 533 DN']],
+  tree: 'lime', treesR: [46, 62, 80], treesL: [30, 58], sights: [[M.hrad, -12, 230, 'castle', { k: 0.95 }], [M.ufo, -90, 250, 'bridge', { k: 1.25 }]], gap: { side: 'L', after: 5, len: 18, behind: false },
+  more(T) { const { K } = T; for (const [side, i, u] of [['R', 0, 6.7], ['L', 1, 7], ['R', 1, 7.2]]) plaque(T, side, i, u, 3.2, ['OBCHODNÁ', 'STARÉ MESTO'], 'sign', { back: '#8a2430' }); K.sprite(cumil, 7, 0.1, 12, 1.4, 0.7, { clue: 'man' }); K.solid.push([6.5, 7.5, 11.7, 12.3]); },
+});

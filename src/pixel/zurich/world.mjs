@@ -1,0 +1,15 @@
+// Limmatquai. z runs north-north-west, down the river; the water is on the left.
+import { S, banner, ridge, sweets, texture, things, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const swan = texture(1.1, 0.8, 34, (s) => { s.ell(0.5, 0.58, 0.42, 0.18, '#ffffff'); s.poly([[0.1, 0.5], [0.02, 0.3], [0.5, 0.45]], '#eef0f4'); s.bend([[0.82, 0.55], [1, 0.3], [0.86, 0.12]], 0.08, '#ffffff'); s.ell(0.88, 0.13, 0.08, 0.07, '#ffffff'); s.rect(0.94, 0.12, 0.1, 0.05, '#f2832e'); }), gold = things((s, x, y) => s.poly([[x - 0.2, y], [x + 0.2, y], [x + 0.13, y - 0.16], [x - 0.13, y - 0.16]], '#e8b32e'), 1.7);
+const v = { trim: '#f4efe4' };
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  left: 'quay', width: 46, base: { w: 10, n: 4, floors: 5, floor: 3.1, win: [0.9, 1.6] }, houses: [{ ...v, wall: '#e6cfa3', low: '#d3ba8b', shutters: '#5d7f6a', seed: 1 }, { ...v, wall: '#f4efe6', low: '#ded8cc', shutters: '#8a3b3f', seed: 2 }, { ...v, wall: '#c9d3cf', low: '#b3c0bb', seed: 3, w: 12 }, { ...v, wall: '#e8b99a', low: '#d6a383', shutters: '#6d5a50', seed: 4 }, { ...v, wall: '#d9c7b0', low: '#c5b198', shutters: '#5b6f8a', seed: 5, w: 11, floors: 4 }],
+  R: [{ name: 'CONFISERIE', back: '#6b2a3a', ink: '#ffe9b8', show: sweets, clue: 'chocolate' }, { sign: ['LIMMATQUAI'], menu: ['ZÜRI GSCHNÄTZLETS', 'CHF 42.-', 'RÖSTI', 'CHF 18.50'] }, { name: 'PRIVATBANK', back: '#22314a', ink: '#e8d6a0', show: gold, clue: 'bank' }, { name: 'UHREN', back: '#1d1c26', ink: '#e8b32e' }, { name: 'ZUNFTHAUS', back: '#5d4a38', ink: '#ffffff', show: S.bottles, cafe: ['#ffffff'] }],
+  tram: { body: '#2464ae', low: '#2464ae', band: '#e9edf2', head: '4 TIEFENBRUNNEN', num: '4', z: 20, w: 2.95 }, plate: { strip: null }, treesR: [-13, 46, 62, 80], tree: 'plane',
+  cars: [['electric', 'grey', 'ZH 482 610', { right: true }], ['suv', 'black', 'ZH 90 114', { right: true }], ['estate', 'silver', 'ZH 731 208', { right: true }], ['coupe', 'red', 'ZG 4 417', { right: true }], ['sedan', 'white', 'ZH 615 093', { right: false, z: 52 }]],
+  gap: { side: 'R', after: 3, len: 16 }, gapGround: S.flat('#b9b3b0'), sights: [[M.twins, 25, 27, 'minster', { k: 0.78 }], [M.olaf, -66, 74, 'spire', { k: 0.5 }]], sky: (s) => { ridge(s, -150, -20, 7, '#8fa89f', 2, 0.25); ridge(s, -110, -45, 9, '#6f927f', 5, 0.3); s.rect(-79, -11.5, 0.5, 4, '#8d6f78'); ridge(s, -30, 180, 3.4, '#9db4a4', 3); },
+  way: { rows: ['UETLIBERG 2 H'], back: '#ffcf1f', ink: '#1d1c26', clue: 'mountain', x: 6, z: 10 }, crowd: [[0, 7.3, 26, 60, 34, -1], [3, 7.3, -40, 14, 3.4, 1, 0.9], [5, 7.9, 40, 80, 58, -1, 1.2], [4, -7.6, 14, 60, 22, -1], [2, -7.7, -40, 3, -6, 1, 1.2], [1, -8.3, 30, 74, 46, 1]],
+  more({ K, walls }) { banner(K, 'R', walls.R[1].P, S.flag(1.4, 1.4, (s, w, h) => { s.rect(0, 0, w, h, '#ffffff'); s.poly([[0, 0], [w, h], [0, h]], '#1f6fb8'); }), 8, 5.2, 1.4, 1.4, 'flag'); for (const [x, z] of [[-12, 6], [-13.5, 9], [-12.4, 24]]) K.sprite(swan, x, -1.42, z, 1.1, 0.8); },
+});

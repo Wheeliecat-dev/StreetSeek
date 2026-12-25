@@ -1,0 +1,14 @@
+// Westbahnstrasse in Neubau. z runs east, to the centre.
+import { S, bread, kiosk, plaque, things, town } from '../town.mjs';
+import * as M from '../sights.mjs';
+export { ANSWER, CLUES } from './clues.mjs';
+const v = (wall, low, seed, o) => ({ wall, low, trim: '#fffaf0', seed, ...o }), cake = things((s, x, y) => { s.rect(x - 0.2, y - 0.2, 0.4, 0.2, '#4a2a22'); s.ell(x, y - 0.2, 0.2, 0.06, '#6b3f30'); s.ell(x, y - 0.21, 0.06, 0.03, '#e3b54a'); });
+export const { quads, sprites, solid, tick, pigeons, areas, START, groundAt, SKY } = town({
+  base: { w: 12, n: 5, floors: 5, ground: 4.4, floor: 3.5, win: [1, 1.9] }, houses: [v('#f3e6c3', '#e2d3ab', 1), v('#e8d8b8', '#d6c49f', 2), v('#f7f1e4', '#e4dccb', 3, { w: 14 }), v('#e9cf96', '#d7bb7e', 4), v('#d9d6cc', '#c6c2b6', 5), v('#efdccb', '#dcc6b2', 6, { w: 13 })],
+  R: [{ name: 'KONDITOREI', back: '#f0dcc8', ink: '#6b2a3a', show: cake, clue: 'cake' }, { name: 'TRAFIK', back: '#d8202f', ink: '#ffffff', show: S.goods(['#ffffff', '#d8202f', '#2f57a8'], 0.09, 0.17), clue: 'tobacco', w: 5 }, { name: 'KAFFEEHAUS', back: '#3a2a26', ink: '#e8c98a', show: S.counter(), clue: 'cafe', cafe: ['#f4f1ea'] }, null, { name: 'FAHRRÄDER', back: '#33506a', ink: '#ffffff', w: 6.6 }],
+  L: [{ name: 'BÄCKEREI', back: '#c98a4e', ink: '#ffffff', show: bread }, { name: 'APOTHEKE', back: '#2f8f5a', ink: '#ffffff', show: S.counter() }, { name: 'FOTO', back: '#1d1c26', ink: '#ffc52e' }, { name: 'BEISL', back: '#4d6a4a', ink: '#ffffff', show: S.bottles, cafe: ['#ffffff', '#c4505c'] }],
+  tram: { body: '#f4f1ea', low: '#d8202f', band: '#d8202f', head: '49 HÜTTELDORF', num: '49', z: 22, w: 2.6 }, plate: { land: 'A', extra: (s, u) => { s.rect(12 * u, 1.6 * u, 77 * u, u, '#d8202f'); s.rect(12 * u, 16.4 * u, 77 * u, u, '#d8202f'); } },
+  cars: [['estate', 'silver', 'W 48213 K'], ['hatch', 'blue', 'W 7051 T'], ['suv', 'grey', 'W 30986 B'], ['electric', 'white', 'W 6120 E'], ['cab', 'black', 'W 2214 TX', { sign: 'TAXI' }], ['crossover', 'red', 'W 91547 F'], ['van', 'white', 'WN 382 AS']], tree: 'lime', treesR: [46, 62, 80], treesL: [30, 58],
+  sights: [[M.steffl, -1, 220, 'steffl', { k: 1.35 }]],
+  more(T) { const { K, X } = T; for (const [side, i, u] of [['R', 1, 5.9], ['L', 1, 7], ['L', 3, 6.9]]) plaque(T, side, i, u, 3.3, ['7., WESTBAHNSTRASSE'], 'sign', { back: '#1f4f9e' }); kiosk(K, X - 2.35, 25.4, { name: 'WÜRSTELSTAND', back: '#a8303a', clue: 'stand', w: 1.95, d: 3.6, show: (s, w) => { s.rect(0.2, 0.75, w - 0.4, 0.05, '#8a5a34'); for (let i = 0; i < 5; i++) s.rrect(0.25 + i * 0.3, 0.6, 0.24, 0.1, 0.05, '#a8502e'); } }); const m = S.sign(1.75, 1.6, 48, '#2b2a38', '#8a5a34', ['KÄSEKRAINER', '5,90', 'SEMMEL', '1,20', 'MELANGE', '5,40'].map((t, i) => [t, 6 + i * 11, i % 2 ? '#ffdf94' : '#ffffff'])); S.twoSided(K, m, 7.9, 23.6, 0.3, 1.75, 1.6, 'menu'); K.solid.push([7.9, 9.65, 23.4, 23.8]); },
+});
