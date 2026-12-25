@@ -14,6 +14,8 @@ const engine = await vite.ssrLoadModule('/src/lib/gameEngine.ts');
 const badges = await vite.ssrLoadModule('/src/lib/achievements.ts');
 const geo = await vite.ssrLoadModule('/src/lib/geo.ts');
 const scrambling = await vite.ssrLoadModule('/src/lib/scramble.ts');
+const pixel = await vite.ssrLoadModule('/src/lib/pixelProgress.ts');
+const { PIXEL_BADGES } = await vite.ssrLoadModule('/src/lib/pixelBadges.ts');
 const { xpOf } = await vite.ssrLoadModule('/src/lib/xp.ts');
 
 const { locations } = JSON.parse(readFileSync('public/data/locations.json', 'utf8'));
@@ -273,6 +275,55 @@ await test('browser and database agree on every metric, badge and XP', async () 
   assert.deepEqual(unlocks.map(key).sort(), expected.map(key).sort());
   assert.equal(xp, xpOf(guestGames, expected, all));
   console.log(`    ${Object.keys(local).length} metrics, ${expected.length} badge tiers, ${xp} XP`);
+});
+
+await test('progress in Pixel Cities adds up in the account as in the browser', async () => {
+  const empty = { cities: {}, games: 0, best: 0, run: 0, bestRun: 0, blind: 0, near: 0, badges: [], lead: 0, missed: false };
+  const save = (user, n, part) => call(user, 'save_pixel', `30000000-0000-4000-8000-${String(n).padStart(12, '0')}`, JSON.stringify(part));
+  const plain = ({ lead, missed, badges: _, ...rest }) => rest;
+  const { xp } = await call(bob, 'my_player');
+  const visit = () => {
+    const right = random() < 0.7;
+    const step = Number(right);
+    return {
+      ...empty, run: step, bestRun: step, lead: step, missed: !right, blind: Number(right && random() < 0.3), near: Number(!right && random() < 0.5),
+      games: Number(random() < 0.2), best: Math.floor(random() * 25001),
+      cities: { [pick(['lisbon', 'porto', 'rome', 'tokyo'])]: { right, clues: Math.floor(random() * 13), of: 12 + Math.floor(random() * 2), last: Math.floor(random() * 1e6) } },
+    };
+  };
+  let whole = empty;
+  for (let n = 0; n < 40; n++) {
+    const part = Array.from({ length: Math.floor(random() * 6) }, visit).reduce(pixel.merge, empty);
+    whole = pixel.merge(whole, part);
+    const state = await save(bob, n, part);
+    assert.deepEqual(plain(state), plain(whole));
+    // Sent again because the answer got lost.
+    if (n % 5 === 0) assert.deepEqual(await save(bob, n, part), state);
+  }
+  assert(whole.bestRun > 2 && whole.near && whole.blind);
+
+  const at = '2026-01-01T00:00:00.000Z';
+  const badge = (id, tier) => ({ id, tier, at });
+  const earned = await save(bob, 100, { ...empty, badges: [badge('pixel-stamps', 1), badge('pixel-stamps', 1), badge('pixel-stamps', 2), badge('pixel-stamps', 9), badge('dead-on', 1), badge('nonsense', 1)] });
+  assert.deepEqual(earned.badges.map((b) => [b.id, b.tier]), [['pixel-stamps', 1], ['pixel-stamps', 2]]);
+  assert.equal(Date.parse(earned.badges[0].at), Date.parse(at));
+  const mine = await call(bob, 'my_player');
+  assert.deepEqual(mine.pixel, earned);
+  assert(mine.unlocks.some((u) => u.id === 'pixel-stamps') && !mine.unlocks.some((u) => u.id === 'dead-on' && u.at === at));
+  assert.equal(mine.xp, xp);
+  await db.query('select private.award($1)', [bob]);
+  assert.equal((await call(bob, 'my_player')).xp, xp);
+  await as(bob, `update public.profiles set showcase = '{pixel-stamps}'`);
+  await as(bob, `update public.profiles set showcase = '{}'`);
+
+  const wild = await save(ann, 1, { ...empty, games: -5, best: 1e9, cities: { 'Bad Name': {}, rome: { right: true, clues: 1e6, of: null, last: 1e20 } } });
+  assert.deepEqual([wild.games, wild.best, Object.keys(wild.cities), wild.cities.rome.clues], [0, 25000, ['rome'], 100]);
+  assert(wild.cities.rome.last <= Date.now() + 1000);
+  await assert.rejects(save(ann, 2, []), /Invalid progress/);
+  await assert.rejects(save(null, 3, empty), /permission denied/);
+  await assert.rejects(as(bob, 'select * from private.pixel_cities'), /permission denied/);
+  const { rows } = await db.query(`select id, jsonb_array_length(tiers) n from public.achievement_definitions where category = 'cities' order by id`);
+  assert.deepEqual(rows.map((r) => [r.id, r.n]), PIXEL_BADGES.map((b) => [b.id, b.tiers.length]).sort());
 });
 
 // Leaderboards: players with known results, written straight into the tables.
@@ -1410,8 +1461,9 @@ await test('deleting an account removes everything', async () => {
   const { rows: [left] } = await db.query(`select
     (select count(*)::int from public.profiles where id = $1) p,
     (select count(*)::int from private.games where user_id = $1) g,
-    (select count(*)::int from public.player_achievements where user_id = $1) a`, [bob]);
-  assert.deepEqual(left, { p: 0, g: 0, a: 0 });
+    (select count(*)::int from public.player_achievements where user_id = $1) a,
+    (select count(*)::int from private.pixel_cities where user_id = $1) c`, [bob]);
+  assert.deepEqual(left, { p: 0, g: 0, a: 0, c: 0 });
   assert.equal((await call(ann, 'my_player')).profile.username.length, 17);
 });
 

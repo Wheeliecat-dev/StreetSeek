@@ -16,7 +16,7 @@
 .profile-edit { margin: -6px 0 22px; }
 
 .creator { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px 32px; margin-bottom: 22px; }
-.creator-stage { display: grid; justify-items: center; align-content: center; gap: 18px; padding: 22px 16px; border-radius: 24px; background: linear-gradient(#a48ce0, #7c60c6); }
+.creator-stage { position: sticky; top: 20px; align-self: start; display: grid; justify-items: center; align-content: center; gap: 18px; min-height: 420px; padding: 22px 16px; border-radius: 24px; background: linear-gradient(#a48ce0, #7c60c6); }
 .creator-stage > div { width: 170px; animation: character-jump .35s cubic-bezier(.3, 1.6, .5, 1); }
 .creator-options { display: grid; align-content: start; gap: 20px; min-height: 420px; }
 .creator-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -25,12 +25,16 @@
 .creator-tabs button[aria-pressed=true] { background: var(--mist); color: var(--night); }
 .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; min-width: 0; border: 0; }
 .looks legend { margin-bottom: 8px; padding: 0; color: var(--haze); font-weight: 600; }
-.looks label { position: relative; padding: 10px 8px 0; border-radius: 20px; background: #8468cc; overflow: hidden; cursor: pointer; transition: background .15s; }
+.looks label { position: relative; display: flex; flex-direction: column; padding: 10px 8px 0; border-radius: 20px; background: #8468cc; overflow: hidden; cursor: pointer; transition: background .15s; }
 .looks label:hover { background: #9a80dc; }
 .looks label:has(:checked) { background: #a48ce0; box-shadow: 0 0 0 3px var(--lamp); }
 .looks label:has(:focus-visible) { outline: 3px solid var(--mist); outline-offset: 4px; }
 .looks input { position: absolute; opacity: 0; }
 .looks .character * { animation: none; }
+.looks label.locked { background: var(--night); cursor: not-allowed; }
+.looks .locked .character { opacity: .4; }
+.garment-name { position: relative; flex: 1; margin: 0 -8px; padding: 6px 6px 5px; background: var(--night); color: var(--haze); font-size: .8rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.garment-name b { display: block; color: var(--mist); }
 .creator-foot { grid-column: 1 / -1; display: grid; gap: 16px; }
 
 /* The arm turns around the shoulder at 20,-52, the head around the neck at 0,-60. */
@@ -56,10 +60,11 @@
 @media (max-width: 760px) {
   .stage .home-character { width: 72px; margin: -88px 0 0 -36px; }
   .creator { grid-template-columns: minmax(0, 1fr); }
-  .creator-stage { position: sticky; top: 8px; z-index: 2; grid-template-columns: auto auto; align-items: center; padding: 12px; }
+  .creator-stage { position: sticky; top: 8px; z-index: 2; grid-template-columns: auto auto; align-items: center; align-self: auto; min-height: 0; padding: 12px; }
   .creator-stage > div { width: 96px; }
   .creator-options { min-height: 0; }
   .looks { grid-template-columns: repeat(4, 1fr); }
+  .looks:has(.garment-name) { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .character *, .creator-stage > div { animation: none !important; }

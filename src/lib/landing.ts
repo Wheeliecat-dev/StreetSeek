@@ -328,7 +328,7 @@ export const LANDINGS: Landing[] = [
     ],
     faq: [
       ['Which cities are in the game?', 'More than 120, on every continent but Antarctica. You can play all of them, or only one part of the world. You find out which ones by playing.'],
-      ['Is my progress saved?', 'Yes, in your own browser. That goes for your stamps, scores and badges. Pixel Cities does not count for your statistics, XP or the leaderboards.'],
+      ['Is my progress saved?', 'Yes. Your stamps, scores and badges are kept in your browser, or in your account when you sign in. Pixel Cities does not count for your statistics, XP or the leaderboards.'],
       ['How do I walk?', 'Tap the ground to walk there, or use W, A, S and D. Drag to look around, and scroll or pinch to zoom.'],
     ],
   },

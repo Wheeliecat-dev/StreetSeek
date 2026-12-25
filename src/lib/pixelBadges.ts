@@ -13,9 +13,10 @@ const badge = (
 });
 
 /**
- * The badges of Pixel Cities. They are not in achievements.json, because the
- * server does not know them: like the stamps, they stay in the browser. For the
- * same reason they give no XP and cannot be shown on a profile.
+ * The badges of Pixel Cities. The browser awards them, because the game runs
+ * there, and the account only stores them. Nobody can verify them, so they give
+ * no XP. They are not in achievements.json, because their goals follow the
+ * cities. After a change here, load the database seed again (see README).
  */
 export const PIXEL_BADGES: Achievement[] = [
   badge('stamps', 'Stamp Collector', 'Guess {goal} cities right in Pixel Cities', 'globe', 'cities',
@@ -64,7 +65,7 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
   };
 }
 
-/** Saves the badges that the progress in this browser has earned by now, and returns the new ones. */
+/** Saves the badges that the progress has earned by now, and returns the new ones. */
 export function awardPixel(): Unlock[] {
   const progress = loadPixel();
   const fresh = newUnlocks(PIXEL_BADGES, pixelMetrics(progress), progress.badges);

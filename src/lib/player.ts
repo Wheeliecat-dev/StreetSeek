@@ -1,5 +1,6 @@
 import type { GameRecord } from '../types/game';
 import type { Unlock } from './achievements';
+import type { PixelProgress } from './pixelProgress';
 
 export type Visibility = 'public' | 'private';
 
@@ -25,5 +26,7 @@ export interface Player {
   games: GameRecord[];
   unlocks: Unlock[];
   xp: number;
+  /** The part of Pixel Cities that is in the account. Guests have theirs in the browser. */
+  pixel?: PixelProgress;
   profile: Profile | null;
 }

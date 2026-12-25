@@ -43,7 +43,7 @@ import { useMenuMusic } from './lib/music';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
 import { awardPixel, PIXEL_BADGES, pixelMetrics } from './lib/pixelBadges';
-import { clearPixel, loadPixel } from './lib/pixelProgress';
+import { clearPixel, loadPixel, setPixelAccount } from './lib/pixelProgress';
 import { SHOWCASE_LIMIT, type Player } from './lib/player';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
@@ -130,18 +130,23 @@ function Main({ data }: { data: GameData }) {
     const code = takeInvitation();
     if (code) location.hash = `#/friend/${encodeURIComponent(code)}`;
   }, [account.status]);
+  const { status, savePixel } = account;
+  const saved = account.player?.pixel ?? null;
+  const pixelReady = status === 'guest' || status === 'off' || Boolean(saved);
   const checkPixel = useCallback(() => {
-    const fresh = awardPixel();
+    // Until the account has loaded, badges it already has would look new.
+    const fresh = pixelReady ? awardPixel() : [];
     setPixel(loadPixel());
     // Older progress can earn several tiers of a badge at once. Only the highest is news.
     const news = fresh.filter((u) => !fresh.some((other) => other.id === u.id && other.tier > u.tier));
     if (news.length) setToasts((q) => [...q, ...news]);
-  }, []);
-  // Progress from before these badges existed counts too.
-  const showsPixel = route[0] === 'pixel-cities' || route[0] === 'badges';
+    if (status === 'signed-in') void savePixel();
+  }, [pixelReady, status, savePixel]);
+  // Also after a save: progress of two devices together can earn a badge.
   useEffect(() => {
-    if (showsPixel) checkPixel();
-  }, [showsPixel, checkPixel]);
+    setPixelAccount(saved);
+    checkPixel();
+  }, [saved, checkPixel]);
   const allBadges = useMemo(() => [...achievements, ...PIXEL_BADGES], [achievements]);
   const pixelNumbers = useMemo(() => pixelMetrics(pixel), [pixel]);
   const dismiss = useCallback(() => setToasts((q) => q.slice(1)), []);
@@ -310,7 +315,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'pixel-cities') {
       return (
         <Suspense fallback={<div className="loader" role="status"><i />Loading Pixel Cities</div>}>
-          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} badges={pixel.badges} onProgress={checkPixel} />
+          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} progress={pixel} signedIn={Boolean(profile)} onProgress={checkPixel} />
         </Suspense>
       );
     }
@@ -342,7 +347,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'badges') {
       return (
         <BadgesPage
-          player={{ ...player, unlocks: [...player.unlocks, ...pixel.badges] }}
+          player={{ ...player, unlocks: [...player.unlocks.filter((u) => !pixel.badges.some((b) => b.id === u.id)), ...pixel.badges] }}
           achievements={allBadges}
           world={world}
           extra={pixelNumbers}
@@ -377,7 +382,7 @@ function Main({ data }: { data: GameData }) {
       return <AccountPage account={account} countries={data.countries} guestGames={guest.games} onImport={importGuest} music={settings.music} onMusic={(music) => changeSettings({ ...settings, music })} />;
     }
     if (accountsEnabled && route[0] === 'u' && route[1]) {
-      return <ProfilePage username={route[1]} account={account} achievements={achievements} countries={data.countries} />;
+      return <ProfilePage username={route[1]} account={account} achievements={allBadges} countries={data.countries} />;
     }
     return (
       <MainMenu
