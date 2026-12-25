@@ -55,8 +55,37 @@ function lanesOf(S, land, slim) {
   return found;
 }
 
+/** The free lanes of the roads in an open place. A road there can also run across the view. */
+function openLanes(S, land, slim) {
+  const { items, solid, START, strollers, trails, roads, over } = S, found = [], half = slim ? 0.5 : 1.02, side = (i, k) => (k ? i.z : i.x);
+  const from = (r) => Math.hypot(Math.max(r.x[0] - START.x, 0, START.x - r.x[1]), Math.max(r.z[0] - START.z, 0, START.z - r.z[1]));
+  for (const r of roads.toSorted((a, b) => from(a) - from(b))) {
+    if (found.length >= 4 || from(r) > 60) break;
+    const along = r.x[1] - r.x[0] > r.z[1] - r.z[0] ? 0 : 1, across = 1 - along, [w0, w1] = side(r, across), ends = side(r, along), here = along ? START.z + 8 : START.x;
+    // Two roads with traffic that cross would let cars drive through each other.
+    if (found.some((l) => l.road !== r && over(l.road.x, r.x) && over(l.road.z, r.z))) continue;
+    for (const dir of [1, -1]) {
+      const s = (land.lht ? -1 : 1) * dir * (along ? 1 : -1), w = w1 - w0; let best = null;
+      for (const k of w < 5.4 && !slim ? [0.5] : [0.75, 0.7, 0.8, 0.65, 0.85]) {
+        const c = s > 0 ? w0 + w * k : w1 - w * k, lane = [c - half - 0.12, c + half + 0.12];
+        if (c - half < w0 || c + half > w1 || found.some((l) => l.road === r && Math.abs(l.x - c) < half * 2 + 0.2)) continue;
+        if (Math.abs((across ? START.z : START.x) - c) < half + 0.9 && (along || Math.abs(START.x) < 200)) continue;
+        if (strollers.some((g) => { const [x, z] = trails.get(g); return over(across ? z : x, lane, 0.5) && over(across ? x : z, ends); })) continue;
+        const blocks = [...solid.map((b) => ({ x: [b[0], b[1]], z: [b[2], b[3]] })), ...items.filter((i) => !i.box && i.y[1] - i.y[0] > 0.5 && i.y[0] < 2.6 && i.y[1] > r.y[0] + 0.4)].filter((i) => over(side(i, across), lane)).map((i) => side(i, along)).filter((i) => over(i, ends));
+        const a = Math.max(ends[0], ...blocks.filter((b) => mid(b) < here).map((b) => b[1] + 3)), b = Math.min(ends[1], ...blocks.filter((q) => mid(q) >= here).map((q) => q[0] - 3));
+        if (blocks.some((q) => q[0] < here && q[1] > here) || here - a < 50 || b - here < 50) continue;
+        best = { c, a, b }; break;
+      }
+      if (!best) continue;
+      const line = [[best.a, best.c], [best.b, best.c]].map(([p, q]) => (along ? [q, p] : [p, q]));
+      found.push({ x: best.c, path: route(dir > 0 ? line : line.toReversed()), dir, slim, road: r, y: r.y[0] });
+    }
+  }
+  return found;
+}
+
 export function traffic(S, land, seed) {
-  const wide = lanesOf(S, land), lanes = wide.length || (!land.bikes && !land.moto) ? wide : lanesOf(S, land, true), movers = [], sprites = [], boxes = [], runs = [];
+  const find = S.open ? openLanes : lanesOf, wide = find(S, land), lanes = wide.length || (!land.bikes && !land.moto) ? wide : find(S, land, true), movers = [], sprites = [], boxes = [], runs = [];
   lanes.forEach((lane, k) => {
     const kinds = land.cars, n = lane.slim ? 4 : land.traffic ?? 5, list = [];
     for (let i = 0; i < n; i++) {
@@ -82,7 +111,7 @@ export function traffic(S, land, seed) {
     }
   };
   function place(v, me) {
-    const p = v.lane.path.at(v.s), y = Math.abs(p.x) < 25 ? S.groundAt(p.x, p.z) : 0, level = y > -0.2 && y < 0.09 ? y : 0;
+    const p = v.lane.path.at(v.s), y = v.lane.y ?? (Math.abs(p.x) < 25 ? S.groundAt(p.x, p.z) : 0), level = y > -0.2 && y < 0.09 ? y : 0;
     if (v.mover) Object.assign(v.mover, { x: p.x, y: level + 0.01, z: p.z, sin: p.dx, cos: p.dz });
     else { Object.assign(v.sprite, { x: p.x, y: level, z: p.z }); v.sprite.tex = ((me.x - p.x) * p.dx + (me.z - p.z) * p.dz > 0 ? v.who.front : v.who.back)[Math.floor(v.gone * 1.2 || 0) % 2]; }
     const a = v.model ? v.model.W / 2 : 0.35, l = v.L / 2, hx = Math.abs(p.dz) * a + Math.abs(p.dx) * l, hz = Math.abs(p.dz) * l + Math.abs(p.dx) * a;

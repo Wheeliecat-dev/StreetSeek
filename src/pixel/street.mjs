@@ -74,6 +74,9 @@ export const post = (K, tex, x, z, w, h, clue, q = 0.2, y = 0.12) => { K.sprite(
 /** A sign you can read from both sides, on two poles or hanging. */
 export const twoSided = (K, tex, x0, z, y, w, h, clue, pole) => { for (const d of [-0.05, 0.05]) { const [a, b] = d < 0 ? [x0, x0 + w] : [x0 + w, x0]; K.quad(tex, [[a, y + h, z + d], [b, y + h, z + d], [b, y, z + d], [a, y, z + d]], { clue }); } if (pole) for (const x of pole === 2 ? [x0 + 0.1, x0 + w - 0.1] : [x0 + w / 2]) { K.box(face.S(z, x - 0.05, x + 0.05), flat('#6d6b7a'), 0, 0, 0.1, y + 0.05, -0.04, 0.04, 0.95); K.solid.push([x - 0.1, x + 0.1, z - 0.1, z + 0.1]); } };
 export const folk = [person({ top: '#3f6fa3', low: '#2f5680', has: 'bag' }), person({ top: '#c4505c', low: '#9f3b48', legs: '#2b2a38', hair: '#8a4a1f', has: 'skirt' }), person({ top: '#5f8f6a', low: '#47705e', skin: '#8a5a3c', hair: '#262531' }), person({ top: '#e8d6b4', low: '#cbb48c', legs: '#5b3a2c', hair: '#b9b1b0', has: 'skirt' }), person({ top: '#7a5c94', low: '#5f4577', hair: '#d9b36a' }), person({ top: '#3b3848', low: '#262531', hair: '#262531', skin: '#d9a47c', has: 'bag' })];
+/** The six people that many cities share. life.mjs gives them faces and clothes that fit the country. */
+export const shared = new WeakMap(), share = (p, i) => { for (const v of ['front', 'back']) p[v].forEach((t, k) => shared.set(t, [i, v, k])); return p; };
+folk.forEach(share);
 /** walks: [person, x, z0, z1, from, dir = 1, speed = 1.1, y = 0.12] */
 export const crowd = (K, walks) => walks.forEach(([i, x, z0, z1, from, dir = 1, speed = 1.1, y = 0.12]) => K.stroll(typeof i === 'number' ? folk[i] : i, x, z0, z1, y, { from, dir, speed }));
 /** Road in the middle, pavements beside it. */

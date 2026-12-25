@@ -45,7 +45,7 @@ function blind(w, h, colour, seed, { door = true, dense = 0.5 } = {}) {
 
 /** Returns what to take out of the world, what to put in, and where you can walk then. */
 export function openRows(world, S, land, id) {
-  const { items, narrow, sides, over, groundAt, areas, START, solid } = S, K0 = [];
+  const { items, narrow, rows: sides, over, groundAt, areas, START, solid } = S, K0 = [];
   const gone = new Set(), swaps = new Map(), rooms = [], used = [], spots = [], runs = [];
   const seed0 = [...id].reduce((t, c) => t * 31 + c.charCodeAt(0), 7) % 9973, end = Math.max(...areas.map((a) => a[3]));
   let count = 0;
