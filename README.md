@@ -142,18 +142,22 @@ Wikimedia blocks fast downloads for ten minutes at a time. The script then waits
 
 ### Duels
 
-Two signed-in players share a room code or link, and play five streets on the same clock. One match or best of
+Two to five signed-in players share a room code or link, and play five streets on the same clock. One match or best of
 three, with a rematch afterwards. The server decides everything:
 
+- A match starts when the host starts it, or when the room is full. Nobody can join after that.
 - A room opens with video walks unless the host picks another game mode.
-- The clock starts when both have the street on screen, or after 25 seconds.
-- Nobody sees the location or the other guess until both have guessed or time is up.
+- The clock starts when everybody has the street on screen, or after 25 seconds.
+- Nobody sees the location or another guess until everybody has guessed or time is up.
 - A mark that is not locked in still counts when time is up. No mark scores zero.
-- Someone who is gone for 90 seconds loses the match, and so does someone who leaves.
+- Someone who is gone for 90 seconds is out of the match, and so is someone who leaves. The others play on. The last one
+  who stays wins.
+- A rematch starts when everybody has accepted, or earlier if the player who asked for it starts it.
+- In a best of three, a match without a single winner counts for nobody. After three matches it is over.
 - Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
-Most mini-games work in duels too. Both players get the same question, worth 5,000 points at most:
+Most mini-games work in duels too. All players get the same question, worth 5,000 points at most:
 
 | Mini-game | Points |
 | --- | --- |

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLinked, neighboursOf, routeBetween } from '../lib/borders';
 import { capitalsOf } from '../lib/capitals';
 import { cluesAbout } from '../lib/clues';
-import type { DuelRound, Quiz, Result } from '../lib/duel';
+import { bestRival, type DuelRound, type Quiz, type Result } from '../lib/duel';
 import { placeName } from '../lib/format';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
@@ -267,7 +267,8 @@ export function describe(quiz: Quiz, round: DuelRound, result: Result | null, co
 interface AnswerProps {
   quiz: Quiz;
   countries: Map<string, Country>;
-  opponent: string;
+  /** The name of the opponent, or null in a group. */
+  opponent: string | null;
 }
 
 /** What the colours on a map mean. */
@@ -297,11 +298,11 @@ function HiddenAnswer({ round, secret, countries, units }: { round: DuelRound; s
 }
 
 /** Neighbours or stops on a route, in the colours of who named them. */
-function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound; country: Country; countries: Map<string, Country>; opponent: string }) {
+function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound; country: Country; countries: Map<string, Country>; opponent: string | null }) {
   const { marks, view, missed } = useMemo(() => {
     const route = round.to ? routeBetween(country.code, round.to) : null;
     const right = route ? route.example : [...neighboursOf(country.code)];
-    const [mine, theirs] = [round.mine?.list ?? [], round.theirs?.list ?? []];
+    const [mine, theirs] = [round.mine?.list ?? [], round.rivals.flatMap((r) => r.result?.list ?? [])];
     return {
       marks: lightUp(countries, [
         [right, COLORS.line], [theirs, COLORS.rival], [mine, COLORS.guess], [mine.filter((c) => theirs.includes(c)), COLORS.caught],
@@ -313,8 +314,11 @@ function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound
   }, [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div>
-      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries you both named" />
-      <Key colors={[[COLORS.caught, 'Both of you'], [COLORS.guess, 'Only you'], [COLORS.rival, `Only ${opponent}`], ...(missed ? [[COLORS.line, 'Neither of you'] as [string, string]] : [])]} />
+      <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries you all named" />
+      <Key colors={[
+        [COLORS.caught, opponent ? 'Both of you' : 'You and others'], [COLORS.guess, 'Only you'], [COLORS.rival, `Only ${opponent ?? 'others'}`],
+        ...(missed ? [[COLORS.line, opponent ? 'Neither of you' : 'Nobody'] as [string, string]] : []),
+      ]} />
     </div>
   );
 }
@@ -323,7 +327,7 @@ function NamedAnswer({ round, country, countries, opponent }: { round: DuelRound
 export function QuizAnswers({ quiz, rounds, countries, opponent }: AnswerProps & { rounds: DuelRound[] }) {
   const { marks, view } = useMemo(() => {
     const places = (keep: (lead: number) => boolean) => rounds
-      .filter((r) => keep((r.mine?.score ?? 0) - (r.theirs?.score ?? 0)))
+      .filter((r) => keep((r.mine?.score ?? 0) - bestRival(r)))
       .flatMap((r) => [r.location!.country, ...(r.to ? [r.to] : [])]);
     return {
       marks: lightUp(countries, [[places((lead) => lead === 0), COLORS.actual], [places((lead) => lead > 0), COLORS.guess], [places((lead) => lead < 0), COLORS.rival]]),
@@ -343,7 +347,7 @@ export function QuizAnswers({ quiz, rounds, countries, opponent }: AnswerProps &
   return (
     <div className="duel-map">
       <QuizMap countries={countries} marks={marks} view={view} label="Map of the countries in this match" />
-      <Key colors={[[COLORS.guess, 'You did better'], [COLORS.rival, `${opponent} did better`], [COLORS.actual, 'Even']]} />
+      <Key colors={[[COLORS.guess, opponent ? 'You did better' : 'You did best'], [COLORS.rival, `${opponent ?? 'Somebody else'} did better`], [COLORS.actual, 'Even']]} />
     </div>
   );
 }

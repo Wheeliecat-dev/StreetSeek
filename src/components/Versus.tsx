@@ -52,7 +52,7 @@ export function Versus({ duel, countdown }: { duel: Duel; countdown: number | nu
       {sides && (
         <>
           <Half player={duel.me} side={sides.me} />
-          <Half player={duel.opponent} side={sides.opponent} rival />
+          <Half player={duel.others[0]} side={sides.opponent} rival />
           <div className="versus-middle" aria-hidden="true">
             <i /><i />
             <b key={countdown}>{countdown === null ? 'VS' : countdown || 'Go'}</b>

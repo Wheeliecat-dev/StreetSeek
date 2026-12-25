@@ -400,6 +400,7 @@ const passes = async (id, time) => {
   await db.query(`update private.duels set host_seen = host_seen - $2::interval, guest_seen = guest_seen - $2::interval where id = $1`, [id, time]);
   await db.query(`update private.duel_rounds set issued_at = issued_at - $2::interval, starts_at = starts_at - $2::interval,
     resolved_at = resolved_at - $2::interval where duel = $1`, [id, time]);
+  await db.query('update private.duel_seats set seen = seen - $2::interval where duel = $1', [id, time]);
 };
 const present = (id) => db.query('update private.duels set host_seen = clock_timestamp(), guest_seen = clock_timestamp() where id = $1', [id]);
 const latest = (state) => state.rounds.at(-1);
@@ -736,7 +737,7 @@ await test('best of three goes on until somebody has two wins', async () => {
   assert.equal((await match(id, [1, 2, 3, 4, 5])).seriesOver, false);
   for (const [exact, wins, over] of [[[], [1, 1], false], [[1, 2, 3, 4, 5], [2, 1], true]]) {
     const next = await call(cat, 'duel_again', id);
-    assert.deepEqual((await call(dan, 'duel_state', id)).next, { id: next, joined: false });
+    assert.deepEqual((await call(dan, 'duel_state', id)).next, { id: next, by: 'rank_301', joined: false, started: false });
     await assert.rejects(call(eve, 'duel_again', id), /Duel not found/);
     assert.equal(await call(dan, 'duel_again', id), next);
     id = next;
@@ -803,6 +804,182 @@ await test('deleting an account leaves the other player their match', async () =
   await call(cat, 'leave_duel', id);
   await assert.rejects(call(cat, 'duel_again', id), /gone/);
   assert((await call(cat, 'my_duels')).recent.length > 0);
+});
+
+// Rooms for up to five.
+// Older duels must not count for the limit on new ones.
+await db.query("update private.duels set created_at = created_at - interval '11 minutes'");
+const crowd = [cat, eve, await player(331), await player(332), await player(333)];
+const [, , flo, hal, zoe] = crowd;
+const whoIs = async (id) => (await db.query('select username from public.profiles where id = $1', [id])).rows[0].username;
+const room = async (guests, mode = 'flags', bestOf = 1) => {
+  const id = await call(cat, 'create_duel', mode, 60, bestOf, 5);
+  const { code } = await call(cat, 'duel_state', id);
+  for (const p of guests) assert.equal(await call(p, 'join_duel', code), id);
+  return { id, code };
+};
+/** Everybody loads the current round and the countdown passes. */
+const allLoad = async (id, players) => {
+  const r = latest(await call(players[0], 'duel_state', id));
+  for (const p of players) await call(p, 'duel_loaded', id, r.n, r.locationId);
+  await passes(id, '4 seconds');
+  return r;
+};
+/** Plays the rest of a flags match. `right` are the players who know every flag. */
+const playFlags = async (id, players, right) => {
+  for (let n = latest(await call(players[0], 'duel_state', id)).n; n <= 5; n++) {
+    const r = await allLoad(id, players);
+    for (const p of players) await call(p, 'duel_name', id, n, right.includes(p) ? r.locationId : null);
+    if (n < 5) for (const p of players) await call(p, 'duel_continue', id, n);
+  }
+};
+
+await test('a room gathers players until the host starts, and people can leave it', async () => {
+  const { id, code } = await room([eve, flo]);
+  let state = await call(flo, 'duel_state', id);
+  assert.deepEqual([state.status, state.size, state.hosting, state.others.map((p) => p.username)],
+    ['waiting', 5, false, [await whoIs(cat), await whoIs(eve)]]);
+  assert.equal((await call(cat, 'duel_state', id)).hosting, true);
+  await assert.rejects(call(eve, 'start_duel', id), /Only the host/);
+  await assert.rejects(call(hal, 'start_duel', id), /Duel not found/);
+  await assert.rejects(call(null, 'start_duel', id), /permission denied/);
+  await call(eve, 'leave_duel', id);
+  await assert.rejects(call(eve, 'duel_state', id), /Duel not found/);
+  await call(flo, 'leave_duel', id);
+  await assert.rejects(call(cat, 'start_duel', id), /Nobody has joined/);
+  await call(hal, 'join_duel', code);
+  await call(zoe, 'join_duel', code);
+  state = await call(cat, 'start_duel', id);
+  assert.deepEqual([state.status, state.others.length], ['playing', 2]);
+  await assert.rejects(call(eve, 'join_duel', code), /already started/);
+  await assert.rejects(call(eve, 'duel_state', id), /Duel not found/);
+  await assert.rejects(call(cat, 'create_duel', 'flags', 60, 1, 6), /check constraint/);
+
+  const closed = await room([eve]);
+  await call(cat, 'leave_duel', closed.id);
+  await assert.rejects(call(eve, 'duel_state', closed.id), /Duel not found/);
+  const deserted = await room([eve]);
+  await db.query("update private.duels set host_seen = now() - interval '91 seconds' where id = $1", [deserted.id]);
+  await assert.rejects(call(eve, 'duel_state', deserted.id), /Duel not found/);
+});
+
+await test('five players fill a room, play the same streets and all get their history', async () => {
+  const { id } = await room(crowd.slice(1), 'world');
+  assert.equal((await call(cat, 'duel_state', id)).status, 'playing', 'a full room starts by itself');
+  const places = new Set();
+  for (let n = 1; n <= 5; n++) {
+    const first = latest(await call(cat, 'duel_state', id));
+    for (const p of crowd.slice(0, 4)) await call(p, 'duel_loaded', id, n, first.locationId);
+    assert.equal(latest(await call(cat, 'duel_state', id)).startsAt, null, 'the clock waits for the fifth');
+    const r = await allLoad(id, crowd);
+    places.add(r.locationId);
+    const spot = await answer(r.locationId);
+    // The later in the list, the further off.
+    for (const [i, p] of crowd.entries()) {
+      const seen = latest(await call(p, 'duel_state', id));
+      assert.equal(seen.location, null);
+      assert.equal(seen.rivals.filter((x) => x.guessed).length, i);
+      assert(seen.rivals.every((x) => x.result === null), 'no guess leaks');
+      await call(p, 'duel_guess', id, n, spot.latitude - 4 * i * Math.sign(spot.latitude), spot.longitude);
+    }
+    const done = latest(await call(zoe, 'duel_state', id));
+    assert.equal(done.location.id, spot.id);
+    const scores = done.rivals.map((x) => x.result.score);
+    assert.deepEqual(scores, scores.toSorted((a, b) => b - a));
+    assert(scores.at(-1) > done.mine.score);
+    for (const p of crowd) if (n < 5) await call(p, 'duel_continue', id, n);
+  }
+  assert.equal(places.size, 5);
+  const ends = [];
+  for (const p of crowd) {
+    const end = await call(p, 'duel_state', id);
+    ends.push(end.result);
+    assert.equal(end.me.total, end.rounds.reduce((sum, r) => sum + r.mine.score, 0));
+    end.others.forEach((o, i) => assert.equal(o.total, end.rounds.reduce((sum, r) => sum + r.rivals[i].result.score, 0)));
+  }
+  assert.deepEqual(ends, ['won', 'lost', 'lost', 'lost', 'lost']);
+  const { rows } = await db.query('select count(*)::int as games, bool_and(finished) as finished from private.games where duel = $1', [id]);
+  assert.deepEqual(rows[0], { games: 5, finished: true });
+  const [recent] = (await call(zoe, 'my_duels')).recent;
+  assert.deepEqual([recent.id, recent.result, recent.opponent, recent.more], [id, 'lost', await whoIs(cat), 3]);
+});
+
+await test('a group plays on without somebody who leaves or disappears, until one is left', async () => {
+  const { id } = await room([eve, flo, hal]);
+  await call(cat, 'start_duel', id);
+  const r = await allLoad(id, [cat, eve, flo, hal]);
+  await call(cat, 'duel_name', id, 1, r.locationId);
+  await call(eve, 'duel_name', id, 1, null);
+  await call(flo, 'duel_name', id, 1, null);
+  await call(hal, 'leave_duel', id);
+  const gone = await call(hal, 'duel_state', id);
+  assert.deepEqual([gone.status, gone.ended, gone.result, gone.canGoOn], ['finished', 'forfeit', 'lost', false]);
+  await assert.rejects(call(hal, 'duel_again', id), /not over/);
+  let state = await call(cat, 'duel_state', id);
+  assert(latest(state).location, 'nobody waits for the one who left');
+  assert.deepEqual([state.status, state.others.map((p) => p.left)], ['playing', [false, false, true]]);
+  await db.query("update private.duel_seats set seen = now() - interval '91 seconds' where duel = $1 and side = 'third'", [id]);
+  state = await call(cat, 'duel_state', id);
+  assert.deepEqual([state.status, state.others.map((p) => p.left)], ['playing', [false, true, true]]);
+  await call(eve, 'leave_duel', id);
+  state = await call(cat, 'duel_state', id);
+  assert.deepEqual([state.status, state.ended, state.result, state.canGoOn], ['finished', 'forfeit', 'won', true]);
+});
+
+await test('a shared first place is a draw for those who share it, and a loss for the others', async () => {
+  const { id } = await room([eve, flo]);
+  await call(cat, 'start_duel', id);
+  await playFlags(id, [cat, eve, flo], []);
+  assert.equal((await call(flo, 'duel_state', id)).result, 'draw', 'all without points');
+  const again = await room([eve, flo]);
+  await call(cat, 'start_duel', again.id);
+  await playFlags(again.id, [cat, eve, flo], [flo]);
+  await db.query("update private.duels set winner = 'draw', tied = '{host,third}' where id = $1", [again.id]);
+  const results = [];
+  for (const p of [cat, eve, flo]) results.push((await call(p, 'duel_state', again.id)).result);
+  assert.deepEqual(results, ['draw', 'lost', 'draw']);
+});
+
+await test('a group goes on to the next match, and the host need not wait for everybody', async () => {
+  const { id } = await room([eve, flo], 'flags', 3);
+  await call(cat, 'start_duel', id);
+  await playFlags(id, [cat, eve, flo], [flo]);
+  const next = await call(eve, 'duel_again', id);
+  assert.equal(await call(flo, 'duel_again', id), next);
+  let state = await call(flo, 'duel_state', next);
+  assert.deepEqual([state.status, state.size, state.match, state.code, state.me.wins], ['waiting', 3, 2, null, 1]);
+  assert.equal((await call(cat, 'duel_state', id)).next.by, await whoIs(eve));
+  assert.equal(await call(cat, 'duel_again', id), next);
+  assert.equal((await call(cat, 'duel_state', next)).status, 'playing', 'starts when all are in');
+  await playFlags(next, [eve, flo, cat], [flo]);
+  state = await call(flo, 'duel_state', next);
+  assert.deepEqual([state.seriesOver, state.result, state.me.wins], [true, 'won', 2]);
+
+  const rematch = await call(cat, 'duel_again', next);
+  await call(eve, 'duel_again', next);
+  await call(cat, 'start_duel', rematch);
+  assert.equal((await call(flo, 'duel_state', next)).next.started, true);
+  await assert.rejects(call(flo, 'duel_again', next), /without you/);
+  await call(cat, 'leave_duel', rematch);
+});
+
+await test('a room with nobody at the door does not block a rematch, and friends keep their score in groups', async () => {
+  const { id } = await room([eve, flo]);
+  await call(cat, 'start_duel', id);
+  await call(cat, 'add_friend', (await call(flo, 'my_friends')).code);
+  const score = async () => (await call(cat, 'my_friends')).friends.find((f) => f.username === 'rank_331');
+  const before = await score();
+  await playFlags(id, [cat, eve, flo], [flo]);
+  assert.equal((await score()).lost, before.lost + 1);
+  assert.equal((await score()).won, before.won);
+  const left = await call(eve, 'duel_again', id);
+  await db.query("update private.duels set host_seen = now() - interval '91 seconds' where id = $1", [left]);
+  const fresh = await call(cat, 'duel_again', id);
+  assert.notEqual(fresh, left);
+  assert.equal(await call(flo, 'duel_again', id), fresh);
+  const { id: mine } = await room([flo]);
+  await assert.rejects(call(flo, 'invite_friend', mine, await whoIs(cat)), /not open to others/);
+  await call(cat, 'leave_duel', mine);
 });
 
 // Ranked.

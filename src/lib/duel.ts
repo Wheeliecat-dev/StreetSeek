@@ -66,11 +66,15 @@ export const duelModeName = (mode: DuelMode): string => (isQuiz(mode) ? QUIZZES[
 export const thingOf = (mode: DuelMode): string => quizOf(mode)?.thing ?? 'Street';
 export const DUEL_TIMES = [30, 60, 90, 120, 180, 300];
 
+/** How many players fit in a room. The server allows no more either. */
+export const ROOM_SIZE = 5;
+
 export type Outcome = 'won' | 'lost' | 'draw';
 
 export interface DuelPlayer {
   username: string;
   avatarColor: string;
+  character: string | null;
   xp: number;
   /** Points in this match. */
   total: number;
@@ -80,6 +84,10 @@ export interface DuelPlayer {
   rating: number | null;
   /** Rank points won or lost, once the match is over. Only for yourself. */
   ratingChange?: number | null;
+  /** Walked out, or was away for too long. */
+  left: boolean;
+  /** Has not been heard from for a moment. */
+  away: boolean;
 }
 
 export interface Result {
@@ -94,6 +102,14 @@ export interface Result {
   ms: number;
 }
 
+/** One of the other players in a round. */
+export interface Rival {
+  guessed: boolean;
+  continued: boolean;
+  /** Filled in once the round is over for everybody. */
+  result: Result | null;
+}
+
 /** Times are server times in milliseconds. */
 export interface DuelRound {
   n: number;
@@ -105,14 +121,13 @@ export interface DuelRound {
   startsAt: number | null;
   endsAt: number | null;
   guessed: boolean;
-  opponentGuessed: boolean;
   continued: boolean;
-  opponentContinued: boolean;
   nextAt: number | null;
-  /** Filled in once the street is over for both. */
+  /** Filled in once the street is over for everybody. */
   location: GameLocation | null;
   mine: Result | null;
-  theirs: Result | null;
+  /** In the same order as the others in the duel. */
+  rivals: Rival[];
 }
 
 export interface Duel {
@@ -124,17 +139,22 @@ export interface Duel {
   ranked: boolean;
   bestOf: 1 | 3;
   match: number;
+  /** How many players the room takes. */
+  size: number;
+  /** Whether this player opened the room. */
+  hosting: boolean;
   now: number;
   status: 'waiting' | 'playing' | 'finished';
   ended: 'played' | 'forfeit' | 'abandoned' | null;
   result: Outcome | null;
   seriesOver: boolean;
   me: DuelPlayer;
-  /** null while waiting, or when their account is gone. */
-  opponent: DuelPlayer | null;
-  opponentAway: boolean;
+  /** Everybody else, the host first. null when their account is gone. */
+  others: (DuelPlayer | null)[];
   rounds: DuelRound[];
-  next: { id: string; joined: boolean } | null;
+  /** Whether this player can ask for the next match or a rematch. */
+  canGoOn: boolean;
+  next: { id: string; by: string | null; joined: boolean; started: boolean } | null;
 }
 
 export interface DuelRecord {
@@ -148,15 +168,17 @@ export interface DuelRecord {
     mode: DuelMode;
     result: Outcome;
     ended: Duel['ended'];
+    /** In a group, the best of the others. */
     opponent: string | null;
+    /** How many others there were besides that one. */
+    more: number;
     mine: number;
     theirs: number;
   }[];
 }
 
-/** One side of a finished street, in the shape the maps and result lists use. */
-export function asRound(r: DuelRound, side: 'mine' | 'theirs'): Round {
-  const result = r[side];
+/** One player's side of a finished street, in the shape the maps and result lists use. */
+export function asRound(r: DuelRound, result: Result | null): Round {
   return {
     ...newRound({ id: r.locationId, heading: r.heading }, r.location),
     finished: true,
@@ -168,6 +190,9 @@ export function asRound(r: DuelRound, side: 'mine' | 'theirs'): Round {
     ms: result?.ms ?? 0,
   };
 }
+
+/** The most points any of the others got in a round. */
+export const bestRival = (r: DuelRound): number => Math.max(0, ...r.rivals.map((x) => x.result?.score ?? 0));
 
 /** Finished duels are only watched for a rematch, so they poll less often. */
 const POLL_MS = 1000;

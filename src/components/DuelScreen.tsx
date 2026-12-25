@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { asRound, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound } from '../lib/duel';
+import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { formatDistance } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { leagueOf, signed } from '../lib/league';
+import { COLORS, RIVALS } from '../lib/leaflet';
 import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, ModeId, Settings } from '../types/game';
-import { Arena, FaceOff } from './Arena';
+import { Arena, Lineup } from './Arena';
 import { timeName } from './DuelLobby';
 import { DuelQuestion, QuizAnswer, QuizAnswers, describe, placeOf } from './DuelQuiz';
 import { Confetti, CountUp } from './Flair';
@@ -37,6 +38,16 @@ type Connection = ReturnType<typeof useDuel>;
 const exit = () => { location.hash = '#/duel'; };
 const points = (n: number) => n.toLocaleString('en');
 const nameOf = (p: DuelPlayer | null) => p?.username ?? 'Deleted player';
+/** Somebody whose account is gone left too. */
+const stays = (p: DuelPlayer | null) => Boolean(p && !p.left);
+/** The one opponent by name, or null in a group. */
+const soleRival = (duel: Duel) => (duel.others.length > 1 ? null : nameOf(duel.others[0] ?? null));
+const inWords = (names: string[]) => (names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+const ordinal = (n: number) => `${n}${['', 'st', 'nd', 'rd'][n] ?? 'th'}`;
+/** 1 for the most points. Equal scores share a place. */
+const placeAmong = (score: number, others: number[]) => 1 + others.filter((o) => o > score).length;
+/** Your place in the match. Those who left do not count. */
+const placeIn = (duel: Duel) => placeAmong(duel.me.total, duel.others.filter(stays).map((p) => p!.total));
 
 /** One match, from the waiting room to the final score. Mounted fresh for every match. */
 export function DuelScreen({ id, countries, units, onFinished }: Props) {
@@ -60,6 +71,7 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
   if (duel.status === 'waiting') return <WaitingRoom duel={duel} />;
 
   const round = duel.rounds.at(-1);
+  const away = duel.others.filter((p) => p?.away).map(nameOf);
   // The last result stays up after the match ends, until the player moves on.
   const showResult = round?.location && (duel.status === 'playing' || (duel.ended === 'played' && played.current && seen < round.n));
   if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} />;
@@ -84,9 +96,9 @@ export function DuelScreen({ id, countries, units, onFinished }: Props) {
         ? <DuelStreet key={`${round.n}-${round.locationId}`} duel={duel} round={round} connection={connection} countries={countries} units={units} />
         : !duel.ranked && <div className="loader" role="status"><i /><span>Loading</span></div>}
       {duel.ranked && duel.rounds.length <= 1 && !showResult && <MatchIntro duel={duel} startsAt={round?.startsAt ?? null} now={connection.now} />}
-      {(offline || duel.opponentAway) && (
+      {(offline || away.length > 0) && (
         <p className="notice duel-notice" role="status">
-          {offline ? 'Connection lost. Trying again.' : `${nameOf(duel.opponent)} lost connection. They have 90 seconds to return.`}
+          {offline ? 'Connection lost. Trying again.' : `${inWords(away)} lost connection. They have 90 seconds to return.`}
         </p>
       )}
     </div>
@@ -97,35 +109,64 @@ function MatchIntro({ duel, startsAt, now }: { duel: Duel; startsAt: number | nu
   return <Versus duel={duel} countdown={useSecondsTo(startsAt, now)} />;
 }
 
-function Avatar({ player }: { player: DuelPlayer | null }) {
-  return <i className="dot" style={{ background: player?.avatarColor }} aria-hidden="true" />;
+/** The rim matches the marks on the map. */
+function Avatar({ player, rim }: { player: DuelPlayer | null; rim?: string }) {
+  return <i className="dot" style={{ background: player?.avatarColor, borderColor: rim }} aria-hidden="true" />;
 }
 
 function WaitingRoom({ duel }: { duel: Duel }) {
   const [copied, setCopied] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [problem, setProblem] = useState('');
+  const { hosting, others } = duel;
+  const host = nameOf(others[0] ?? null);
+  const here = useRef(others.length);
+  useEffect(() => {
+    if (others.length > here.current) play('rival');
+    here.current = others.length;
+  }, [others.length]);
   const link = `${location.origin}${import.meta.env.BASE_URL}#/join/${duel.code}`;
   const close = () => void rpc('leave_duel', { p_duel: duel.id }).catch(() => {}).then(exit);
+  // The next poll shows the match.
+  const start = () => {
+    setStarting(true);
+    setProblem('');
+    rpc('start_duel', { p_duel: duel.id }).catch((e: Error) => {
+      setProblem(e.message);
+      setStarting(false);
+    });
+  };
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {});
 
   return (
-    <Arena title={duel.code ? 'Your room is open' : 'Waiting for your opponent'}>
+    <Arena title={!duel.code ? `Waiting for ${duel.size > 2 ? 'the others' : 'your opponent'}` : hosting ? 'Your room is open' : `The room of ${host}`}>
       <div className="arena-body duel-room">
-        <FaceOff waiting />
-        <p role="status">{duel.code ? 'The duel starts as soon as your friend joins. Keep this page open.' : 'The match starts as soon as they accept. Keep this page open.'}</p>
+        <Lineup duel={duel} />
+        <p role="status">
+          {!hosting ? `The duel starts when ${host} starts it, or when all ${duel.size} places are taken. Keep this page open.`
+            : duel.size === 2 ? 'The match starts as soon as your opponent joins. Keep this page open.'
+            : others.length ? `${others.length + 1} of ${duel.size} players are here. Start now, or wait for more.`
+            : duel.code ? `Up to ${duel.size - 1} friends can join. Keep this page open.`
+            : 'The match starts when everybody has accepted. Keep this page open.'}
+        </p>
+        {problem && <p className="form-error" role="alert">{problem}</p>}
+        {hosting && others.length > 0 && (
+          <button className="btn primary arena-find" disabled={starting} onClick={start}>Start with {others.length + 1} players</button>
+        )}
         {duel.code && (
           <>
             <p className="room-code" aria-label={`Room code ${[...duel.code].join(' ')}`}>{duel.code}</p>
             <div className="duel-link">
               <input readOnly aria-label="Invitation link" value={link} onFocus={(e) => e.target.select()} />
-              <button className="btn primary" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+              <button className={others.length && hosting ? 'btn' : 'btn primary'} onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
             </div>
           </>
         )}
         <p className="dim">
           {duelModeName(duel.mode)}, {timeName(duel.seconds!)} per round, {duel.bestOf === 3 ? `match ${duel.match} in a best of three` : 'one match'}.
         </p>
-        {duel.code && <InviteFriends duel={duel.id} />}
-        <button className="btn quiet" onClick={close}>Close the room</button>
+        {duel.code && hosting && <InviteFriends duel={duel.id} joined={others.map(nameOf)} />}
+        <button className="btn quiet" onClick={close}>{hosting ? 'Close the room' : 'Leave the room'}</button>
       </div>
     </Arena>
   );
@@ -134,7 +175,7 @@ function WaitingRoom({ duel }: { duel: Duel }) {
 const ANSWER_MS = 8000;
 
 /** Friends to ask into the room, with their answers. */
-function InviteFriends({ duel }: { duel: string }) {
+function InviteFriends({ duel, joined }: { duel: string; joined: string[] }) {
   const friends = useFriendList();
   const [problem, setProblem] = useState('');
   const { list, reload } = friends!;
@@ -154,7 +195,7 @@ function InviteFriends({ duel }: { duel: string }) {
   };
   return (
     <section className="card form">
-      <h2>Invite a friend</h2>
+      <h2>Invite friends</h2>
       <p>Friends who have StreetSeek open see your invitation. Send the others the link.</p>
       {problem && <p className="form-error" role="alert">{problem}</p>}
       <ul className="friend-picks">
@@ -162,7 +203,7 @@ function InviteFriends({ duel }: { duel: string }) {
           <li key={f.username}>
             <span className="friend-face"><CharacterArt character={readCharacter(f.character)} head /></span>
             <b>{f.username}</b>
-            {f.invited
+            {joined.includes(f.username) ? <span role="status">Here</span> : f.invited
               ? <span role="status">{f.invited === 'waiting' ? 'Invited' : 'Not now'}</span>
               : <button className="btn" onClick={() => invite(f.username)} aria-label={`Invite ${f.username}`}>Invite</button>}
           </li>
@@ -174,9 +215,10 @@ function InviteFriends({ duel }: { duel: string }) {
 
 function DuelHeader({ duel }: { duel: Duel }) {
   const [leaving, setLeaving] = useState(false);
+  const group = duel.others.length > 1;
   const leave = () => void rpc('leave_duel', { p_duel: duel.id }).then(duel.ranked ? () => { location.hash = '#/ranked'; } : exit, () => setLeaving(false));
   return (
-    <header className="game-header duel-header">
+    <header className={`game-header duel-header${group ? ' duel-group' : ''}`}>
       {leaving ? (
         <>
           <button className="btn light" onClick={leave}>Leave and lose</button>
@@ -185,8 +227,9 @@ function DuelHeader({ duel }: { duel: Duel }) {
       ) : <button className="btn" onClick={() => setLeaving(true)}>Leave</button>}
       <dl>
         <div className="duel-street"><dt>{thingOf(duel.mode)}</dt><dd>{Math.max(1, duel.rounds.length)} of {ROUNDS_PER_GAME}</dd></div>
-        {[duel.me, duel.opponent].map((p, i) => (
-          <div key={i} className="duel-side"><dt><Avatar player={p} />{i === 0 && <b className="duel-you">You</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
+        {group && <div className="duel-place"><dt>Place</dt><dd>{placeIn(duel)} of {1 + duel.others.filter(stays).length}</dd></div>}
+        {[duel.me, ...duel.others].map((p, i) => (
+          <div key={i} className={`duel-side${i && !stays(p) ? ' left' : ''}`} title={i ? `${nameOf(p)}${stays(p) ? '' : ', left'}` : undefined}><dt><Avatar player={p} rim={i ? RIVALS[i - 1] : COLORS.guess} />{i === 0 && <b className="duel-you">You</b>}<span>{nameOf(p)}</span></dt><dd>{points(p?.total ?? 0)}</dd></div>
         ))}
       </dl>
       <SoundButton />
@@ -253,11 +296,15 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
   useEffect(() => {
     if (started && !guessed && left !== null && left > 0 && left <= 10) play('tick');
   }, [started, guessed, left]);
+  const playing = round.rivals.map((r, i) => ({ ...r, player: duel.others[i] })).filter((r) => stays(r.player));
+  const lockedIn = playing.filter((r) => r.guessed).length;
   useEffect(() => {
-    if (round.opponentGuessed) play('rival');
-  }, [round.opponentGuessed]);
+    if (lockedIn) play('rival');
+  }, [lockedIn]);
 
-  const opponent = nameOf(duel.opponent);
+  const opponent = soleRival(duel);
+  const thinking = playing.filter((r) => !r.guessed).map((r) => nameOf(r.player));
+  const waitingFor = opponent ?? (thinking.length > 2 ? `${thinking.length} players` : inWords(thinking) || 'the others');
   const onReady = () => {
     setLoaded(true);
     const wait = introduced ? Math.max(0, INTRO_MS - (performance.now() - openedAt)) : 0;
@@ -274,7 +321,7 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
             onAnswer={(call, args) => void answer(call, args)} onReady={onReady} onUnavailable={onUnavailable}
           />
         ) : video ? (
-          // The shared seed starts the video at the same moment for both.
+          // The shared seed starts the video at the same moment for everybody.
           <VideoViewer placeId={round.locationId} seed={`${duel.id}-${round.n}`} silent={!started} onReady={onReady} onUnavailable={onUnavailable} />
         ) : satellite ? (
           <SatelliteViewer placeId={round.locationId} onReady={onReady} onUnavailable={onUnavailable} />
@@ -297,7 +344,7 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
           {quiz && round.n === 1 && <p className="duel-rules">{quiz.rules}</p>}
           {countdown !== null
             ? <p className="score" key={countdown}>{countdown}</p>
-            : <p>{loaded ? `Waiting for ${opponent} to load the ${thingOf(duel.mode).toLowerCase()}` : `Loading the ${thingOf(duel.mode).toLowerCase()}`}</p>}
+            : <p>{loaded ? `Waiting for ${opponent ?? 'the others'} to load the ${thingOf(duel.mode).toLowerCase()}` : `Loading the ${thingOf(duel.mode).toLowerCase()}`}</p>}
         </div>
       )}
       {started && left !== null && (
@@ -306,9 +353,11 @@ function DuelStreet({ duel, round, connection, countries, units }: StreetProps) 
         </div>
       )}
       {!quiz && started && !guessed && <GuessMap countries={countries} guess={guess} onChange={setGuess} onSubmit={submit} />}
-      {started && (guessed || round.opponentGuessed) && (
+      {started && (guessed || lockedIn > 0) && (
         <p className={`notice duel-status ${quiz ? 'duel-quiz-round' : ''}`} role="status">
-          {guessed ? `Locked in. Waiting for ${opponent}.` : `${opponent} has locked in.${duel.ranked ? ' Finish your guess.' : ''}`}
+          {guessed ? `Locked in. Waiting for ${waitingFor}.`
+            : opponent ? `${opponent} has locked in.${duel.ranked ? ' Finish your guess.' : ''}`
+            : `${lockedIn} of ${playing.length} others ${lockedIn === 1 ? 'has' : 'have'} locked in.`}
         </p>
       )}
     </>
@@ -325,34 +374,43 @@ interface StreetResultProps {
 }
 
 function StreetResult({ duel, round, countries, units, now, onContinue }: StreetResultProps) {
-  const mine = useMemo(() => [asRound(round, 'mine')], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
-  const theirs = useMemo(() => [asRound(round, 'theirs')], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = useMemo(() => [asRound(round, round.mine)], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theirs = useMemo(() => round.rivals.map((r) => [asRound(round, r.result)]), [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const wait = useSecondsTo(duel.status === 'playing' ? round.nextAt : null, now);
-  const [a, b] = [mine[0].score ?? 0, theirs[0].score ?? 0];
+  const [a, b] = [mine[0].score ?? 0, bestRival(round)];
   const last = duel.status === 'finished';
 
   useEffect(() => play(a > b ? 'great' : a < b ? 'miss' : 'good'), [a, b]);
 
   const quiz = quizOf(duel.mode);
   const thing = thingOf(duel.mode);
+  const group = duel.others.length > 1;
+  // In a group the best comes first. Those who left are not shown.
+  const sides = [
+    { player: duel.me as DuelPlayer | null, r: mine[0], result: round.mine, color: COLORS.guess },
+    ...duel.others.map((player, i) => ({ player, r: theirs[i][0], result: round.rivals[i].result, color: RIVALS[i] })),
+  ].filter((s, i) => !group || i === 0 || stays(s.player));
+  if (group) sides.sort((x, y) => (y.r.score ?? 0) - (x.r.score ?? 0));
+  const place = placeAmong(a, sides.map((s) => s.r.score ?? 0));
+  const slow = duel.others.filter((p, i) => stays(p) && !round.rivals[i].continued).map(nameOf);
 
   return (
     <div className="results">
       {quiz && quiz.id !== 'capitals'
-        ? <div className="map duel-shapes beside"><QuizAnswer quiz={quiz} round={round} countries={countries} units={units} opponent={nameOf(duel.opponent)} /></div>
+        ? <div className="map duel-shapes beside"><QuizAnswer quiz={quiz} round={round} countries={countries} units={units} opponent={soleRival(duel)} /></div>
         : <ResultMap rounds={mine} rivals={theirs} besidePanel />}
       {a > b && <Confetti />}
       <section className="reveal" aria-live="polite">
         <div className="reveal-score">
-          <h2>{a > b ? `Your ${thing.toLowerCase()}.` : a < b ? `Their ${thing.toLowerCase()}.` : 'Even.'}</h2>
+          <h2>{a > b ? `Your ${thing.toLowerCase()}.` : group ? (place === 1 ? 'Shared first.' : `You came ${ordinal(place)}.`) : a < b ? `Their ${thing.toLowerCase()}.` : 'Even.'}</h2>
           <p>{placeOf(round, quiz, countries)}</p>
           {round.location!.videoBy && <p>Video by <VideoCredit place={round.location!} /></p>}
         </div>
         <div className="reveal-body">
-          <dl className="duel-guesses">
-            {[{ player: duel.me, r: mine[0], result: round.mine, key: 'key-guess' }, { player: duel.opponent, r: theirs[0], result: round.theirs, key: 'key-rival' }].map(({ player, r, result, key }) => (
-              <div key={key}>
-                <dt><i className={`key ${key}`} />{nameOf(player)}</dt>
+          <dl className={`duel-guesses${group ? ' many' : ''}`}>
+            {sides.map(({ player, r, result, color }) => (
+              <div key={color}>
+                <dt><i className="key" style={{ border: `4px solid ${color}` }} />{nameOf(player)}</dt>
                 <dd>{points(r.score ?? 0)}</dd>
                 <dd className="duel-detail">
                   {quiz && quiz.id !== 'capitals' ? describe(quiz, round, result, countries)
@@ -364,7 +422,7 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
           </dl>
           <div>
             {!last && round.continued
-              ? <p role="status">Waiting for {nameOf(duel.opponent)}. Next {thing.toLowerCase()} in {wait} seconds at most.</p>
+              ? <p role="status">Waiting for {!group ? soleRival(duel) : slow.length > 2 ? `${slow.length} players` : inWords(slow) || 'the others'}. Next {thing.toLowerCase()} in {wait} seconds at most.</p>
               : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? 'See the result' : `Next ${thing.toLowerCase()} (${wait})`}</button>}
           </div>
         </div>
@@ -373,19 +431,24 @@ function StreetResult({ duel, round, countries, units, now, onContinue }: Street
   );
 }
 
-function headline({ ended, result, bestOf, seriesOver }: Duel): string {
+function headline(duel: Duel): string {
+  const { ended, result, bestOf, seriesOver } = duel;
   if (ended === 'abandoned' || !result) return 'The duel stopped.';
+  if (duel.others.length > 1 && ended === 'played' && result !== 'won') {
+    return result === 'draw' ? 'You share first place.' : `You came ${ordinal(placeIn(duel))}.`;
+  }
   const what = bestOf === 3 && !seriesOver ? ' this match' : bestOf === 3 && ended === 'played' ? ' the last match' : '';
   return result === 'draw' ? 'A draw.' : `You ${result}${what}.`;
 }
 
 function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<string, Country>; units: Settings['units'] }) {
-  const { me, opponent, next, seriesOver } = duel;
+  const { me, others, next, seriesOver } = duel;
+  const opponent = soleRival(duel);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const over = duel.rounds.filter((r) => r.location);
-  const mine = useMemo(() => over.map((r) => asRound(r, 'mine')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const theirs = useMemo(() => over.map((r) => asRound(r, 'theirs')), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = useMemo(() => over.map((r) => asRound(r, r.mine)), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const theirs = useMemo(() => others.map((_, i) => over.map((r) => asRound(r, r.rivals[i].result))), [over.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => play(duel.result === 'won' ? 'win' : duel.result === 'lost' ? 'miss' : 'finish'), [duel.result]);
 
@@ -403,22 +466,27 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
   const after = duel.ranked ? leagueOf(me.rating! + (me.ratingChange ?? 0)) : null;
   const quiz = quizOf(duel.mode);
   /** For the points of one side: how far off, or what they named. */
-  const detail = (round: DuelRound, side: 'mine' | 'theirs') => {
-    const result = round[side];
+  const detail = (round: DuelRound, result: Result | null) => {
     if (quiz && quiz.id !== 'capitals') return describe(quiz, round, result, countries);
     return result?.km == null ? 'No guess' : formatDistance(result.km, units);
   };
+  const totalOf = (rounds: typeof mine) => rounds.reduce((sum, r) => sum + (r.score ?? 0), 0);
+  /** Everybody in the order of the result. Those who left come last. */
+  const ranking = [{ player: me as DuelPlayer | null, total: totalOf(mine), color: COLORS.guess, here: !me.left },
+    ...others.map((player, i) => ({ player, total: totalOf(theirs[i]), color: RIVALS[i], here: stays(player) }))]
+    .sort((x, y) => Number(y.here) - Number(x.here) || y.total - x.total);
+  const missed = Boolean(next?.started && !next.joined);
   const label = seriesOver ? (next && !next.joined ? 'Accept the rematch' : 'Rematch') : 'Next match';
 
   return (
     <div className="final">
-      {quiz && quiz.id !== 'capitals' ? <QuizAnswers quiz={quiz} rounds={over} countries={countries} opponent={nameOf(opponent)} />
+      {quiz && quiz.id !== 'capitals' ? <QuizAnswers quiz={quiz} rounds={over} countries={countries} opponent={opponent} />
         : over.length > 0 ? <ResultMap rounds={mine} rivals={theirs} /> : <div className="map" />}
       {duel.result === 'won' && <Confetti />}
       <section className="final-panel">
         <h1>{headline(duel)}</h1>
-        {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${nameOf(opponent)} left the duel.` : 'You left the duel.'}</p>}
-        {duel.ended === 'abandoned' && <p className="lede">You were both away for too long, so nobody won.</p>}
+        {duel.ended === 'forfeit' && <p className="lede">{duel.result === 'won' ? `${opponent ?? 'Everybody else'} left the duel.` : 'You left the duel.'}</p>}
+        {duel.ended === 'abandoned' && <p className="lede">{opponent ? 'You were both' : 'Everybody was'} away for too long, so nobody won.</p>}
         {after && before && (
           <p className="ranked-change">
             <LeagueShield league={after} />
@@ -429,29 +497,46 @@ function DuelResult({ duel, countries, units }: { duel: Duel; countries: Map<str
             </span>
           </p>
         )}
-        <div className="score-card duel-card">
-          {[me, opponent].map((p, i) => (
+        {!opponent && (
+          <ol className="score-card duel-ranking">
+            {ranking.map(({ player: p, total, color, here }) => (
+              <li key={color} className={p === me ? 'own' : undefined}>
+                <b>{here ? placeAmong(total, ranking.filter((x) => x.here).map((x) => x.total)) : ''}</b>
+                <span className="duel-name"><Avatar player={p} rim={color} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</span>
+                <span className="dim">{!here ? 'Left' : duel.bestOf === 3 && p ? `${p.wins} won` : ''}</span>
+                <b className="duel-points">{points(total)}</b>
+              </li>
+            ))}
+          </ol>
+        )}
+        {opponent && <div className="score-card duel-card">
+          {[me, others[0] ?? null].map((p, i) => (
             <div key={i}>
-              <p className="duel-name"><Avatar player={p} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</p>
-              <p className="score"><CountUp to={(i ? theirs : mine).reduce((sum, r) => sum + (r.score ?? 0), 0)} ms={1100} /></p>
+              <p className="duel-name"><Avatar player={p} rim={i ? RIVALS[0] : COLORS.guess} />{p ? <a href={`#/u/${p.username}`}>{p.username}</a> : nameOf(p)}</p>
+              <p className="score"><CountUp to={totalOf(i ? theirs[0] : mine)} ms={1100} /></p>
               <p>{p && `Level ${levelOf(p.xp).level}`}{duel.bestOf === 3 && p && `, ${p.wins} ${p.wins === 1 ? 'match' : 'matches'} won`}</p>
             </div>
           ))}
-        </div>
+        </div>}
         <ol className="breakdown">
-          {over.map((r, i) => (
-            <li key={r.n}>
+          {over.map((r, i) => {
+            const [own, top] = [mine[i].score ?? 0, bestRival(r)];
+            const best = r.rivals.findIndex((x) => (x.result?.score ?? 0) === top);
+            return <li key={r.n}>
               <span>{placeOf(r, quiz, countries)}</span>
-              <span className={(mine[i].score ?? 0) > (theirs[i].score ?? 0) ? 'duel-better' : 'dim'} title={detail(r, 'mine')}>{points(mine[i].score ?? 0)}</span>
-              <span className={(theirs[i].score ?? 0) > (mine[i].score ?? 0) ? 'duel-better' : 'dim'} title={detail(r, 'theirs')}>{points(theirs[i].score ?? 0)}</span>
-            </li>
-          ))}
+              <span className={own > top ? 'duel-better' : 'dim'} title={detail(r, r.mine)}>{!opponent && <Avatar player={me} rim={COLORS.guess} />}{points(own)}</span>
+              <span className={top > own ? 'duel-better' : 'dim'} title={`${opponent ? '' : `${nameOf(others[best])}: `}${detail(r, r.rivals[best]?.result ?? null)}`}>
+                {!opponent && <Avatar player={others[best]} rim={RIVALS[best]} />}{points(top)}
+              </span>
+            </li>;
+          })}
         </ol>
-        {next && !next.joined && <p role="status" className="form-note">{nameOf(opponent)} {seriesOver ? 'wants a rematch.' : 'is ready for the next match.'}</p>}
+        {missed && <p role="status" className="form-note">The next match has started without you.</p>}
+        {next && !next.joined && !missed && <p role="status" className="form-note">{next.by ?? 'Somebody'} {seriesOver ? 'wants a rematch.' : 'is ready for the next match.'}</p>}
         {problem && <p className="form-error" role="alert">{problem}</p>}
         <div className="row">
           {duel.ranked ? <a className="btn primary" href="#/ranked/find">Find a new match</a>
-            : opponent && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
+            : duel.canGoOn && !missed && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
           <a className="btn" href={duel.ranked ? '#/ranked' : '#/duel'}>Leave</a>
         </div>
       </section>

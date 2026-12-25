@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react';
 import { readCharacter } from '../lib/character';
-import type { Outcome } from '../lib/duel';
+import type { Duel, Outcome } from '../lib/duel';
 import { landingFor } from '../lib/landing';
 import { useRoute } from '../lib/route';
 import { About } from './About';
@@ -43,16 +43,37 @@ export function ArenaFoot() {
 }
 
 /** The player facing a friend, or a shadow with a question mark for somebody unknown. */
-export function FaceOff({ rival, waiting = false }: { rival?: string | null; waiting?: boolean }) {
+export function FaceOff({ rival }: { rival?: string | null }) {
   const own = useContext(WhoContext)?.player.profile?.character;
   return (
-    <div className={`face-off${waiting ? ' waiting' : ''}`} aria-hidden="true">
+    <div className="face-off" aria-hidden="true">
       <span><CharacterArt character={readCharacter(own)} /></span>
       <b>VS</b>
       {rival === undefined
         ? <span className="unknown"><CharacterArt character={readCharacter(null)} /><i>?</i></span>
         : <span><CharacterArt character={readCharacter(rival)} /></span>}
     </div>
+  );
+}
+
+/** Everybody in a room that has not started, and a shadow for every free place. */
+export function Lineup({ duel }: { duel: Duel }) {
+  const players = [duel.me, ...duel.others];
+  const free = Math.max(0, duel.size - players.length);
+  return (
+    <ul className="lineup" aria-label={`${players.length} of ${duel.size} players are here`}>
+      {players.map((p, i) => (
+        <li key={p?.username ?? i}>
+          <span><CharacterArt character={readCharacter(p?.character)} /></span>
+          <b>{i ? p?.username ?? 'Deleted player' : 'You'}</b>
+        </li>
+      ))}
+      {Array.from({ length: free }, (_, i) => (
+        <li key={`free-${i}`} className="unknown" aria-hidden="true">
+          <span><CharacterArt character={readCharacter(null)} /><i>?</i></span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

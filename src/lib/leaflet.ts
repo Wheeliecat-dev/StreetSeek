@@ -5,8 +5,10 @@ const TILES = import.meta.env.VITE_MAP_TILES;
 const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
 
-/** Map overlay colours. Orchid is always the guess, Lamp always the real street, pink the opponent. */
+/** Map overlay colours. Orchid is always the guess, Lamp always the real street, pink the first opponent. */
 export const COLORS = { guess: '#b99dff', actual: '#ffc145', rival: '#ff9ec4', caught: '#8fe3cb', line: '#f5f1ff' };
+/** One colour for each of the others in a duel, on the map and next to their names. */
+export const RIVALS = [COLORS.rival, '#6fc3ff', '#8fe3cb', '#ff8f5e'];
 
 /**
  * Fetches the English map ahead of the first round. A tab that stays open while a new
@@ -49,9 +51,9 @@ export function createMap(container: HTMLElement): { map: L.Map; destroy: () => 
 }
 
 /** The guess is an orchid ring; the real street is a light that switches on. */
-export function marker(position: LatLng, kind: 'guess' | 'actual' | 'rival', options: L.MarkerOptions = {}): L.Marker {
+export function marker(position: LatLng, kind: 'guess' | 'actual' | 'rival', options: L.MarkerOptions = {}, color?: string): L.Marker {
   return L.marker(position, {
-    icon: L.divIcon({ className: `marker marker-${kind}`, html: '<i></i>', iconSize: [40, 40], iconAnchor: [20, 20] }),
+    icon: L.divIcon({ className: `marker marker-${kind}`, html: color ? `<i style="--rival:${color}"></i>` : '<i></i>', iconSize: [40, 40], iconAnchor: [20, 20] }),
     alt: { guess: 'Your guess', actual: 'Actual location', rival: 'Opponent’s guess' }[kind],
     ...options,
   });

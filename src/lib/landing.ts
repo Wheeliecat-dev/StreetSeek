@@ -92,11 +92,11 @@ export const LANDINGS: Landing[] = [
   },
   {
     path: 'duels', route: 'duel', name: 'Geography duels',
-    title: 'Geography duels: play 1v1 with a friend online | StreetSeek',
-    description: 'Challenge a friend to a 1v1 geography game. You both see the same places on the same clock, and the most points win. Free, with an account for both players.',
+    title: 'Geography duels: play online with up to 5 people | StreetSeek',
+    description: 'Challenge up to four friends to a geography game. You all see the same places on the same clock, and the most points win. Free, with an account for every player.',
     heading: 'Geography duels: same places, same clock',
     text: [
-      'In a duel two players get the same rounds at the same time, and the most points win. Open a room, send your friend the link or the code, and start as soon as you are both there. Duels are free, but both players need an account.',
+      'In a duel two to five players get the same rounds at the same time, and the most points win. Open a room, send your friends the link or the code, and start as soon as everybody is there. Duels are free, but every player needs an account.',
       'You choose what to play: real streets in the whole world or only in Europe, walking videos from cities, satellite pictures or one of seven quizzes, about flags, outlines, capitals, borders and hidden countries. You also set the time per round, from 30 seconds to five minutes, and whether you play one match or the best of three.',
       'After every round you see both guesses next to the right answer, so you find out who recognised the road signs and who was just lucky. Afterwards you can ask for a rematch.',
       'Nobody around to play with? In ranked you meet an opponent of about your own strength, win or lose rank points, and climb from Bronze to Diamond.',

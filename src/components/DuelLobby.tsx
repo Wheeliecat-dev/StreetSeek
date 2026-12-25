@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
-import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, type DuelMode, type DuelRecord } from '../lib/duel';
+import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, ROOM_SIZE, type DuelMode, type DuelRecord } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { rpc } from '../lib/supabase';
 import { SignIn } from './AccountPage';
@@ -20,7 +20,7 @@ export function DuelLobby({ account, invitation, friend }: { account: Account; i
       <Arena title="Duel a friend">
         <div className="arena-body">
           <p className="lede">
-            {invitation ? 'You are invited to a duel. Sign in or create an account to accept.' : 'Duels need an account, so both players know who they are up against.'}
+            {invitation ? 'You are invited to a duel. Sign in or create an account to accept.' : 'Duels need an account, so everybody knows who they are up against.'}
           </p>
           <SignIn />
           <ArenaFoot />
@@ -79,7 +79,7 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
     <Arena title={friend ? `Invite ${friend}` : 'Duel a friend'}>
       <div className="arena-body duel-lobby">
         <FaceOff rival={friend && (friends?.list?.find((f) => f.username === friend)?.character ?? null)} />
-        <p className="lede">You both get the same five rounds and the same clock. The most points win.</p>
+        <p className="lede">Play with up to {ROOM_SIZE} people. Everybody gets the same five rounds and the same clock, and the most points win.</p>
         {record?.active && (
           <p className="duel-active">Your duel is still going. <a className="btn primary" href={`#/duel/${record.active}`}>Return to it</a></p>
         )}
@@ -87,7 +87,7 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
         <form
           className="card form"
           onSubmit={go('open', async () => {
-            const id = await rpc<string>('create_duel', { p_mode: mode, p_seconds: seconds, p_best_of: bestOf });
+            const id = await rpc<string>('create_duel', { p_mode: mode, p_seconds: seconds, p_best_of: bestOf, p_size: ROOM_SIZE });
             if (friend) await rpc('invite_friend', { p_duel: id, p_username: friend });
             return id;
           })}
@@ -122,7 +122,7 @@ function Rooms({ invitation, friend }: { invitation?: string; friend?: string })
                 <tbody>
                   {record.recent.map((d) => (
                     <tr key={d.id}>
-                      <th scope="row"><a href={`#/duel/${d.id}`}>{d.opponent ?? 'Deleted player'}</a></th>
+                      <th scope="row"><a href={`#/duel/${d.id}`}>{d.opponent ?? 'Deleted player'}</a>{d.more > 0 && ` and ${d.more} more`}</th>
                       <td className="board-extra">{duelModeName(d.mode)}</td>
                       <td>{RESULTS[d.result]}{d.ended === 'forfeit' && ', left early'}</td>
                       <td><b>{d.mine.toLocaleString('en')}</b> to {d.theirs.toLocaleString('en')}</td>

@@ -78,8 +78,16 @@
 .face-off .unknown .character { filter: brightness(0); opacity: .45; }
 .face-off .unknown .character * { animation: none; }
 .face-off .unknown i { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mist); font-size: 3rem; font-style: normal; font-weight: 900; }
-.face-off.waiting > .unknown::after { content: ""; position: absolute; inset: 0; border: 3px solid #ff9ec4; border-radius: inherit; animation: face-ring 2s ease-out infinite; }
-.face-off.waiting .unknown i { animation: arena-float 2s ease-in-out infinite; }
+/* Everybody in a room, before the start */
+.lineup { display: flex; justify-content: center; gap: 14px; width: 100%; list-style: none; }
+.lineup li { flex: 0 1 112px; min-width: 0; display: grid; align-content: start; justify-items: center; gap: 8px; text-align: center; }
+.lineup span { position: relative; width: 100%; padding: 10% 15% 0; border-radius: 50% 50% 30px 30px; background: linear-gradient(rgb(184 67 127 / .65), rgb(184 67 127 / .12)); animation: versus-jump .55s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.lineup li:first-child span { background: linear-gradient(rgb(142 108 240 / .55), rgb(106 75 208 / .12)); }
+.lineup .unknown span { background: linear-gradient(rgb(142 108 240 / .22), rgb(106 75 208 / .06)); }
+.lineup b { max-width: 100%; line-height: 1.2; overflow-wrap: anywhere; }
+.lineup .unknown .character { filter: brightness(0); opacity: .35; }
+.lineup .unknown .character * { animation: none; }
+.lineup .unknown i { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mist); font-size: 2rem; font-style: normal; font-weight: 900; animation: arena-float 2s ease-in-out infinite; }
 
 .duel-lobby, .duel-room { gap: 18px; }
 .duel-lobby .lede { margin: 0; text-wrap: balance; }
@@ -209,6 +217,8 @@
   .arena-find, .duel-lobby .arena-find { align-self: stretch; }
   .pills label { font-size: .95rem; }
   .face-off > span { width: 100px; }
+  .lineup { gap: 8px; }
+  .lineup b { font-size: .85rem; }
   .duel-link .btn { flex: 1 0 100%; }
 }
 @media (max-width: 420px) {

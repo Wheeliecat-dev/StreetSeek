@@ -153,9 +153,9 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .duel-header dt { display: flex; align-items: center; gap: 8px; }
 .duel-side span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
 .duel-side dd { color: var(--lamp); }
-/* The rims match the marks on the map. */
-.duel-side .dot { border-color: var(--orchid); }
-.duel-side + .duel-side .dot { border-color: #ff9ec4; }
+.duel-side.left { opacity: .45; }
+.duel-group .duel-side span { max-width: 5.5em; }
+.duel-group .duel-place { display: none; }
 .duel-you { display: none; }
 .duel-cover { position: absolute; z-index: 15; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: var(--dusk); text-align: center; }
 .duel-cover h2 { font-size: 2.6rem; }
@@ -163,11 +163,20 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .notice { z-index: 24; }
 .duel-status { width: max-content; max-width: calc(100vw - 40px); }
 .duel-notice { top: 196px; z-index: 40; width: max-content; max-width: calc(100vw - 40px); background: var(--mist); color: var(--night); }
-.key-rival { border: 4px solid #ff9ec4; }
-.marker-rival i { inset: 4px; border: 5px solid #ff9ec4; background: radial-gradient(circle, var(--night) 0 3px, rgb(255 158 196 / .3) 4px); box-shadow: 0 0 0 2px var(--night); }
+.marker-rival i { inset: 4px; border: 5px solid var(--rival, #ff9ec4); background: radial-gradient(circle, var(--night) 0 3px, color-mix(in srgb, var(--rival, #ff9ec4) 30%, transparent) 4px); box-shadow: 0 0 0 2px var(--night); }
 .duel-guesses .duel-detail { color: var(--haze); font-size: 1rem; font-weight: 400; }
+.duel-guesses.many { gap: 14px; }
+.duel-guesses.many > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; }
+.duel-guesses.many dt { overflow-wrap: anywhere; }
+.duel-guesses.many .duel-detail { grid-column: 1 / -1; padding-left: 26px; }
 .duel-next { width: 100%; font-variant-numeric: tabular-nums; }
 .duel-card { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.duel-ranking { list-style: none; padding: 14px 24px; }
+.duel-ranking li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.duel-ranking li:last-child { border-bottom: 0; }
+.duel-ranking .own, .duel-ranking .own a { color: var(--lamp); }
+.duel-points { color: var(--mist); font-size: 1.3rem; font-weight: 900; }
+.breakdown .dot { width: 14px; height: 14px; margin-right: 8px; }
 .duel-card .score { margin: 12px 0 8px; font-size: 2.6rem; }
 .duel-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .duel-name a { color: var(--mist); }
@@ -176,6 +185,10 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 @media (max-width: 760px) {
   .duel-header .duel-street, .duel-side span { display: none; }
   .duel-you { display: inline; }
+  /* Five scores do not fit, so a phone shows your own and your place. */
+  .duel-group .duel-side:not(.duel-place + .duel-side) { display: none; }
+  .duel-group .duel-place { display: flex; }
+  .duel-group .duel-side dt { display: none; }
   .duel-status { top: 182px; }
   .duel-notice { top: 240px; }
 }
@@ -186,9 +199,25 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
   .duel-header ~ div .loader.small, .duel-header ~ div .notice, .duel-status { top: 194px; }
   .duel-notice { top: 252px; }
 }
+@media (max-width: 480px) {
+  .duel-header .round-btn { flex: none; }
+  .duel-header .btn { padding-inline: 12px; }
+  .duel-header dl { gap: 10px; padding-inline: 14px; font-size: .95rem; }
+  .duel-header .duel-side, .duel-header dt { gap: 6px; }
+  .duel-ranking { padding-inline: 16px; }
+  .duel-ranking li { gap: 8px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .duel-group .duel-side span { display: none; }
+  .duel-group .duel-side:not(.duel-place + .duel-side) dt { gap: 0; }
+  .duel-group .duel-you { display: inline; }
+}
 /* Both names make this header too wide to sit beside the result panel on a tablet. */
 @media (min-width: 761px) and (max-width: 1200px) {
   .duel-header ~ div .reveal { top: 84px; }
+}
+@media (min-width: 761px) and (max-width: 1600px) {
+  .duel-group ~ div .reveal { top: 84px; }
 }
 
 /* Ranked */
