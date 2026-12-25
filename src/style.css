@@ -119,6 +119,12 @@ select { width: 100%; min-height: 48px; padding: 8px 18px; border: 0; border-rad
 .loader.small { inset: 136px auto auto 50%; translate: -50% 0; padding: 10px; border-radius: 50%; background: var(--night); }
 .loader.small i { width: 32px; height: 32px; border-width: 5px; background: radial-gradient(circle at 68% 62%, var(--lamp) 0 3px, transparent 4px); }
 .loader.small span { position: absolute; clip-path: inset(50%); }
+.video-loader { gap: 20px; font-size: 1.2rem; font-weight: 700; }
+.video-loader > svg { width: 132px; height: 132px; color: var(--mist); }
+.video-loader-track, .video-loader-fill { fill: none; stroke: var(--plum); stroke-width: 7; }
+.video-loader-fill { stroke: var(--lamp); stroke-linecap: round; stroke-dasharray: 100 200; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: center; }
+.video-loader .logo-dot { transform-box: fill-box; transform-origin: center; animation: beat 1.2s ease-in-out infinite alternate; }
+@keyframes beat { from { scale: .8; } to { scale: 1.12; } }
 @keyframes spin { to { rotate: 1turn; } }
 
 .guess-map { position: absolute; z-index: 20; right: 20px; bottom: 20px; width: 320px; height: 280px; display: flex; flex-direction: column; gap: 10px; transition: width .22s ease, height .22s ease; }

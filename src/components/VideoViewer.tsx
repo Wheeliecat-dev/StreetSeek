@@ -3,6 +3,7 @@ import { videoOf } from '../lib/scramble';
 import { useSoundOn } from '../lib/sound';
 import { ENDED, loadYouTube, PAUSED, PLAYING, type YouTubePlayer } from '../lib/youtube';
 import type { GameLocation } from '../types/game';
+import { VideoLoader, type VideoStage } from './VideoLoader';
 
 interface Props {
   placeId: string;
@@ -46,6 +47,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
   const container = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer>(null);
   const [covered, setCovered] = useState(true);
+  const [step, setStep] = useState<{ stage: VideoStage }>({ stage: 'connecting' });
   const soundOn = useSoundOn();
   /** The browser refused to play with sound. */
   const blocked = useRef(false);
@@ -94,6 +96,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
             titles.observe(created.getIframe(), { attributeFilter: ['title'] });
             // Asked for here and not above, to keep the address of the video out of the page.
             created.loadVideoById({ videoId: youtubeId, startSeconds: start });
+            setStep({ stage: 'fetching' });
           },
           // Subtitles often name the place.
           onApiChange: () => created.unloadModule('captions'),
@@ -104,11 +107,13 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
             if (data === PLAYING && hidden) {
               clearTimeout(reveal);
               reveal = window.setTimeout(show, TITLE_MS);
+              setStep({ stage: 'playing' });
             } else if (data === PAUSED) {
               // A stopped video shows its title too.
               clearTimeout(reveal);
               hidden = true;
               setCovered(true);
+              setStep({ stage: 'fetching' });
               // Browsers may stop a video that starts to make sound. Muted, it may go on.
               blocked.current = true;
               created.mute();
@@ -116,6 +121,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
             } else if (data === ENDED) {
               hidden = true;
               setCovered(true);
+              setStep({ stage: 'fetching' });
               created.seekTo(start, true);
               created.playVideo();
             }
@@ -158,7 +164,7 @@ export function VideoViewer({ placeId, seed, silent = false, waiting = false, on
   return (
     <div className={`panorama video ${waiting ? 'waiting' : ''}`} inert={waiting} role="application" aria-label="Walking video">
       <div className="video-frame" ref={container} />
-      {covered && <div className="video-cover"><div className="loader" role="status"><i /><span>Loading video</span></div></div>}
+      {covered && <div className="video-cover"><VideoLoader step={step} playingMs={TITLE_MS} /></div>}
       <p className="credit">YouTube video, credited after your guess</p>
     </div>
   );
