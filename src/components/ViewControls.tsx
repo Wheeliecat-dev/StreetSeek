@@ -1,9 +1,10 @@
 import type { Ref } from 'react';
 
 interface Props {
-  needle: Ref<SVGSVGElement>;
+  needle?: Ref<SVGSVGElement>;
   canPan: boolean;
-  onNorth: () => void;
+  /** Absent in Pixel Cities, which has no compass. */
+  onNorth?: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   /** Absent while the player is still at the start. */
@@ -13,17 +14,19 @@ interface Props {
 export function ViewControls({ needle, canPan, onNorth, onZoomIn, onZoomOut, onReturn }: Props) {
   return (
     <div className="view-controls">
-      <button
-        className="round-btn"
-        disabled={!canPan}
-        onClick={onNorth}
-        aria-label={canPan ? 'Compass: face north' : 'Compass'}
-        title={canPan ? 'Face north' : 'Compass'}
-      >
-        <svg ref={needle} viewBox="0 0 24 24" aria-hidden="true">
-          <path className="north" d="M12 2 16 12H8Z" /><path className="south" d="M12 22 8 12h8Z" />
-        </svg>
-      </button>
+      {onNorth && (
+        <button
+          className="round-btn"
+          disabled={!canPan}
+          onClick={onNorth}
+          aria-label={canPan ? 'Compass: face north' : 'Compass'}
+          title={canPan ? 'Face north' : 'Compass'}
+        >
+          <svg ref={needle} viewBox="0 0 24 24" aria-hidden="true">
+            <path className="north" d="M12 2 16 12H8Z" /><path className="south" d="M12 22 8 12h8Z" />
+          </svg>
+        </button>
+      )}
       {canPan && (
         <>
           <button className="round-btn" onClick={onZoomIn} aria-label="Zoom in" title="Zoom in">+</button>

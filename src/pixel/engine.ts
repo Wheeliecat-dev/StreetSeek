@@ -5,7 +5,6 @@ import { rgb } from './gfx.mjs';
 /** Draws one city with WebGL, and lets you walk, look around and tap clues. */
 export interface Street {
   zoomBy: (factor: number) => void;
-  faceNorth: () => void;
   returnToStart: () => void;
   /** Stops walking and drawing, for example behind the results. */
   pause: (on: boolean) => void;
@@ -17,8 +16,6 @@ export interface StreetEvents {
   onFound: (clue: Clue, x: number, y: number) => void;
   /** Something to tell the player, such as that a clue is too far away. */
   onNotice: (title: string, text: string, ms?: number) => void;
-  /** For every drawn frame: the compass bearing of the view, from 0 to 360. */
-  onTurn: (bearing: number) => void;
   /** The player left the start, or is back there. */
   onAway: (away: boolean) => void;
   /** The browser took the graphics away. */
@@ -73,7 +70,7 @@ const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(h
 interface Hit { far: number; clue?: string; flat?: number | boolean; x: number; z: number }
 
 /** Fills the container with a canvas. Throws when the browser has no WebGL 2. */
-export function openStreet(container: HTMLElement, world: World, north: number, events: StreetEvents): Street {
+export function openStreet(container: HTMLElement, world: World, events: StreetEvents): Street {
   const { CLUES, SKY, START, areas, groundAt, pigeons, quads, solid, sprites, tick } = world;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
@@ -155,7 +152,7 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
   // The player
   const me = {
     x: START.x, z: START.z, yaw: START.yaw, pitch: START.pitch, y: groundAt(START.x, START.z) + EYES,
-    zoom: 1, wantZoom: 1, wantYaw: null as number | null, step: 0, to: null as [number, number] | null,
+    zoom: 1, wantZoom: 1, step: 0, to: null as [number, number] | null,
   };
   const keys = new Set<string>();
   const found = new Set<string>();
@@ -289,7 +286,6 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
     }
     if (dragged < 6) return;
     const k = 2 / high / focus();
-    me.wantYaw = null;
     me.yaw -= dx * k;
     me.pitch = clamp(me.pitch + dy * k, -MAX_PITCH, MAX_PITCH);
   }, { signal });
@@ -321,14 +317,8 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
         right += WALK[key][0];
         ahead += WALK[key][1];
       } else {
-        me.wantYaw = null;
         me.yaw += (key === 'ArrowLeft' ? -1 : 1) * dt * TURN_SPEED;
       }
-    }
-    if (me.wantYaw !== null) {
-      const left = me.wantYaw - me.yaw;
-      me.yaw += left * Math.min(1, dt * 9);
-      if (Math.abs(left) < 0.002) me.wantYaw = null;
     }
     let dx = right * Math.cos(me.yaw) + ahead * Math.sin(me.yaw);
     let dz = ahead * Math.cos(me.yaw) - right * Math.sin(me.yaw);
@@ -409,8 +399,6 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
       gl.bindTexture(gl.TEXTURE_2D, upload(s.tex));
       gl.drawArrays(gl.TRIANGLES, i * 6, 6);
     });
-    const bearing = (me.yaw * 180) / Math.PI + north;
-    events.onTurn(((bearing % 360) + 360) % 360);
   }
 
   let last = performance.now() / 1000;
@@ -432,12 +420,7 @@ export function openStreet(container: HTMLElement, world: World, north: number, 
 
   return {
     zoomBy: (factor) => setZoom(me.wantZoom * factor),
-    faceNorth: () => {
-      // The short way round.
-      const to = (-north * Math.PI) / 180;
-      me.wantYaw = to + Math.round((me.yaw - to) / (Math.PI * 2)) * Math.PI * 2;
-    },
-    returnToStart: () => Object.assign(me, { ...START, to: null, wantYaw: null, wantZoom: 1 }),
+    returnToStart: () => Object.assign(me, { ...START, to: null, wantZoom: 1 }),
     pause: (on) => {
       playing = !on;
       if (on) keys.clear();

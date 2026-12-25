@@ -36,9 +36,9 @@ export interface World {
 
 export interface City {
   id: string;
-  /** Only for the debug menu. */
+  /** Only for whoever reads this list. */
   name: string;
-  /** The compass bearing of the z direction, in degrees. Where something known is on the horizon, it is really there. */
+  /** The compass bearing of the z direction, in degrees. The game shows no compass, so it is only a note. Where something known is on the horizon, it is really there. */
   north: number;
   load: () => Promise<World>;
 }

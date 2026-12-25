@@ -22,12 +22,12 @@ const remake = (w, quads, at) => {
   const tick = (dt, me) => { for (const { s, a } of all) [s.x, s.z, s.y] = a; w.tick(dt, me); for (const o of all) { const { s } = o; o.a = [s.x, s.z, s.y]; [s.x, s.z, s.y] = at(...o.a); } };
   return { ...w, quads, tick, pigeons: w.pigeons.map((g) => { const [x, z, y] = at(...g.home); return Object.assign(g, { home: [x, z, y] }); }) };
 };
-/** A street that goes up and down. rise(z) is the height; houses stay level on a foot of stone. */
-export function hill(w, rise, { foot = '#a39a93' } = {}) {
+/** A street that goes up and down. rise(z) is the height; houses stay level on a foot of stone, lift metres higher than the middle of their front. */
+export function hill(w, rise, { foot = '#a39a93', lift = 0 } = {}) {
   const quads = [], houseAt = (side, x, z) => w.rows.find((r) => r.side === side && Math.abs(r.x - x) < 13 && z >= r.z - 0.02 && z <= r.z + r.w + 0.02);
-  for (const q of w.quads) { const [x0, x1] = spanOf(q, 0), [z0, z1] = spanOf(q, 2), far = Math.max(-x0, x1), side = x0 + x1 > 0 ? 'R' : 'L', near = side === 'R' ? x1 : -x0, m = (z0 + z1) / 2, h = z1 - z0 < 14 && near > w.X - (spanOf(q, 1)[0] > 2.4 ? 1.7 : 0.31) && far < 80 && houseAt(side, near, m);
-    if (h) { const d = rise(h.z + h.w / 2); quads.push({ ...q, p: q.p.map(([x, y, z]) => [x, y + d, z]) }); } else for (const c of cut(q)) quads.push({ ...c, p: c.p.map(([x, y, z]) => [x, y + rise(z), z]) }); }
-  for (const r of w.rows) { const d = rise(r.z + r.w / 2), P = r.side === 'R' ? face.R(r.x, r.z, r.z + r.w) : face.L(-r.x, r.z); quads.push({ tex: flat(foot), light: r.side === 'R' ? 0.95 : 0.8, uv: [1, 1], sway: 0, p: [P(0, d, 0), P(r.w, d, 0), P(r.w, d - 1.6, 0), P(0, d - 1.6, 0)] }); }
+  for (const q of w.quads) { const [x0, x1] = spanOf(q, 0), [z0, z1] = spanOf(q, 2), far = Math.max(-x0, x1), side = x0 + x1 > 0 ? 'R' : 'L', near = side === 'R' ? x1 : -x0, m = (z0 + z1) / 2, h = q.clue !== 'menu' && z1 - z0 < 14 && near > w.X - (spanOf(q, 1)[0] > 2.4 ? 1.7 : 0.31) && far < 80 && houseAt(side, near, m);
+    if (h) { const d = rise(h.z + h.w / 2) + lift; quads.push({ ...q, p: q.p.map(([x, y, z]) => [x, y + d, z]) }); } else for (const c of cut(q)) quads.push({ ...c, p: c.p.map(([x, y, z]) => [x, y + rise(z), z]) }); }
+  for (const r of w.rows) { const d = rise(r.z + r.w / 2) + lift, P = r.side === 'R' ? face.R(r.x, r.z, r.z + r.w) : face.L(-r.x, r.z); quads.push({ tex: flat(foot), light: r.side === 'R' ? 0.95 : 0.8, uv: [1, 1], sway: 0, p: [P(0, d, 0), P(r.w, d, 0), P(r.w, d - 1.6, 0), P(0, d - 1.6, 0)] }); }
   const g = w.groundAt; return { ...remake(w, quads, (x, z, y = 0) => [x, z, y + rise(z)]), groundAt: (x, z) => g(x, z) + rise(z) };
 }
 /** A smooth slope through points [z, height]. */

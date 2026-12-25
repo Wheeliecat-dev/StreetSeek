@@ -9,7 +9,6 @@ import { openStreet, type Street } from '../pixel/engine';
 import { cityOf, loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
 import { judge, type Judged } from '../pixel/score.mjs';
 import type { Country, Settings } from '../types/game';
-import { Compass, turnCompass } from './Compass';
 import { Confetti, CountUp } from './Flair';
 import { GameHeader } from './GameScreen';
 import { GuessFrame } from './GuessMap';
@@ -42,8 +41,12 @@ interface Result {
 
 const stopAt = (city: City): Stop => ({ key: crypto.randomUUID(), city, result: null });
 
-/** A random city that this game has not shown yet. */
+/** A random city that this game has not shown yet. On the dev server, ?city=porto in the address picks the first one. */
 function pick(stops: Stop[]): City {
+  if (import.meta.env.DEV && !stops.length) {
+    const asked = CITIES.find((c) => c.id === new URLSearchParams(location.search).get('city'));
+    if (asked) return asked;
+  }
   const fresh = CITIES.filter((c) => !stops.some((s) => s.city === c));
   const options = fresh.length ? fresh : CITIES;
   return options[Math.floor(Math.random() * options.length)];
@@ -101,29 +104,7 @@ export default function PixelCitiesPage({ countries, units }: Props) {
         onNext={next}
         onQuit={quit}
       />
-      <DebugMenu onPick={(city) => setStops([...stops.slice(0, -1), stopAt(city)])} />
     </div>
-  );
-}
-
-/** For testing: swaps the current city for any other. */
-function DebugMenu({ onPick }: { onPick: (city: City) => void }) {
-  return (
-    <label className="pixel-debug">
-      <span>Debug</span>
-      {/* Always back to the first line, so that it does not tell where the player is. */}
-      <select
-        value=""
-        onChange={(e) => {
-          const city = CITIES.find((c) => c.id === e.target.value);
-          e.target.blur();
-          if (city) onPick(city);
-        }}
-      >
-        <option value="" disabled>Choose a city</option>
-        {CITIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
-    </label>
   );
 }
 
@@ -141,8 +122,6 @@ interface RoundProps {
 function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQuit }: RoundProps) {
   const { city, result } = stop;
   const container = useRef<HTMLDivElement>(null);
-  const compass = useRef<HTMLDivElement>(null);
-  const needle = useRef<SVGSVGElement>(null);
   const street = useRef<Street>(null);
   const [world, setWorld] = useState<World | null>(null);
   const [error, setError] = useState('');
@@ -176,7 +155,7 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
     if (!world) return;
     const collected: string[] = [];
     try {
-      const opened = openStreet(container.current!, world, city.north, {
+      const opened = openStreet(container.current!, world, {
         onFound: (clue, x, y) => {
           collected.push(clue.id);
           setFound([...collected]);
@@ -185,10 +164,6 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
           tell(`${clue.name}, clue ${collected.length} of ${world.CLUES.length}`, clue.see, 6000);
         },
         onNotice: tell,
-        onTurn: (bearing) => {
-          if (compass.current) turnCompass(compass.current, bearing);
-          if (needle.current) needle.current.style.transform = `rotate(${-bearing}deg)`;
-        },
         onAway: setAway,
         onLost: () => setError('The browser stopped drawing the street.'),
       });
@@ -236,11 +211,8 @@ function PixelRound({ stop, first, last, countries, units, onFinish, onNext, onQ
       {world && !paused && (
         <>
           {ring && <i key={ring.id} className="pixel-ring" style={{ left: ring.x, top: ring.y }} />}
-          <Compass ref={compass} />
           <ViewControls
-            needle={needle}
             canPan
-            onNorth={() => street.current?.faceNorth()}
             onZoomIn={() => street.current?.zoomBy(1.6)}
             onZoomOut={() => street.current?.zoomBy(1 / 1.6)}
             onReturn={away ? () => street.current?.returnToStart() : undefined}
