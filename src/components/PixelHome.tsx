@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import type { Unlock } from '../lib/achievements';
 import { readCharacter } from '../lib/character';
 import { PIXEL_BADGES } from '../lib/pixelBadges';
-import { loadPixel, savePixelRegion, type PixelProgress } from '../lib/pixelProgress';
+import { loadRegion, saveRegion, type PixelProgress } from '../lib/pixelProgress';
 import { flagUrl } from '../lib/quizzes';
 import { accountsEnabled } from '../lib/supabase';
 import { earnedGarments, GARMENTS, placeOf, WARDROBE, wearing } from '../lib/wardrobe';
@@ -19,15 +19,21 @@ import { Page } from './Page';
 const PLACES = 12;
 const EMPTY_PLACES = 4;
 
+interface Props {
+  onPlay: (region: Region) => void;
+  progress: PixelProgress;
+  signedIn: boolean;
+  countries: Map<string, Country>;
+}
+
 /** The home screen of Pixel Cities: a living street, the choice of cities and the collection. */
-export function PixelHome({ onPlay, badges, countries }: { onPlay: (region: Region) => void; badges: Unlock[]; countries: Map<string, Country> }) {
-  const [progress] = useState(loadPixel);
-  const [region, setRegion] = useState(progress.region);
+export function PixelHome({ onPlay, progress, signedIn, countries }: Props) {
+  const [region, setRegion] = useState(loadRegion);
   const found = CITIES.filter((c) => progress.cities[c.id]?.right);
   const clues = Object.values(progress.cities).reduce((sum, v) => sum + v.clues, 0);
   const choose = (next: Region) => {
     setRegion(next);
-    savePixelRegion(next);
+    saveRegion(next);
   };
   return (
     <Page title="Pixel Cities">
@@ -47,9 +53,9 @@ export function PixelHome({ onPlay, badges, countries }: { onPlay: (region: Regi
         <button className="btn primary pixel-play" onClick={() => onPlay(region)}>Play</button>
         <p>Five cities per game. The right city is worth 5,000 points, and the right country or a city close by gives a part.</p>
       </section>
-      <Collection progress={progress} found={found} clues={clues} />
+      <Collection progress={progress} found={found} clues={clues} signedIn={signedIn} />
       <Wardrobe progress={progress} countries={countries} />
-      <Badges unlocks={badges} />
+      <Badges unlocks={progress.badges} />
     </Page>
   );
 }
@@ -103,7 +109,7 @@ function Badges({ unlocks }: { unlocks: Unlock[] }) {
   );
 }
 
-function Collection({ progress, found, clues }: { progress: PixelProgress; found: City[]; clues: number }) {
+function Collection({ progress, found, clues, signedIn }: { progress: PixelProgress; found: City[]; clues: number; signedIn: boolean }) {
   const left = CITIES.length - found.length;
   const empty = Math.min(left, Math.max(EMPTY_PLACES, PLACES - found.length));
   return (
@@ -111,7 +117,8 @@ function Collection({ progress, found, clues }: { progress: PixelProgress; found
       <h2>Your cities</h2>
       <p className="dim">
         {found.length ? `You found ${found.length} of ${CITIES.length} cities.` : `Guess a city right to get its stamp. There are ${CITIES.length} to find.`}
-        {' '}Your progress is kept in this browser.
+        {' '}{signedIn ? 'Your progress is kept in your account.'
+          : accountsEnabled ? <>Your progress is kept in this browser. <a href="#/account">Sign in</a> to keep it in an account.</> : 'Your progress is kept in this browser.'}
       </p>
       <progress value={found.length} max={CITIES.length} aria-label="Cities found" />
       {progress.games > 0 && (

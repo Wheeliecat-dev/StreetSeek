@@ -4367,6 +4367,19 @@ insert into public.achievement_definitions (id, name, description, category, ico
 ('panic-guess', 'Panic Guess', 'Guess within two seconds', 'unusual', 'star', 'panic', '[{"goal":1,"rarity":"common"}]', true),
 ('lucky-shot', 'Lucky Shot', 'Score 4,500 in under five seconds', 'unusual', 'star', 'quick_4500_5', '[{"goal":1,"rarity":"epic"}]', true),
 ('almost-there', 'Almost There', 'Miss a Bullseye by less than 50 metres', 'unusual', 'star', 'almost', '[{"goal":1,"rarity":"rare"}]', true),
-('home-sweet-home', 'Home Sweet Home', 'Score 5,000 in your home country', 'unusual', 'star', 'home_perfect', '[{"goal":1,"rarity":"rare"}]', false)
+('home-sweet-home', 'Home Sweet Home', 'Score 5,000 in your home country', 'unusual', 'star', 'home_perfect', '[{"goal":1,"rarity":"rare"}]', false),
+('pixel-stamps', 'Stamp Collector', 'Guess {goal} cities right in Pixel Cities', 'cities', 'globe', 'pixel_cities', '[{"goal":1,"rarity":"common"},{"goal":10,"rarity":"uncommon"},{"goal":25,"rarity":"rare"},{"goal":50,"rarity":"epic"},{"goal":126,"rarity":"legendary"}]', false),
+('pixel-europe', 'Grand Tour', 'Guess {goal} pixel cities in Europe right', 'cities', 'globe', 'pixel_europe', '[{"goal":5,"rarity":"common"},{"goal":20,"rarity":"rare"},{"goal":59,"rarity":"epic"}]', false),
+('pixel-asia', 'Silk Road', 'Guess {goal} pixel cities in Asia right', 'cities', 'globe', 'pixel_asia', '[{"goal":5,"rarity":"common"},{"goal":12,"rarity":"rare"},{"goal":31,"rarity":"epic"}]', false),
+('pixel-twins', 'Twin Cities', 'Get every city right in {goal} countries that have two or more pixel cities', 'cities', 'peak', 'pixel_families', '[{"goal":1,"rarity":"uncommon"},{"goal":6,"rarity":"rare"},{"goal":27,"rarity":"epic"}]', false),
+('pixel-clues', 'Sharp Eyes', 'Find {goal} different clues in Pixel Cities', 'cities', 'star', 'pixel_clues', '[{"goal":10,"rarity":"common"},{"goal":100,"rarity":"uncommon"},{"goal":300,"rarity":"rare"},{"goal":600,"rarity":"epic"}]', false),
+('pixel-every-clue', 'No Stone Unturned', 'Find every clue in {goal} cities', 'cities', 'star', 'pixel_complete', '[{"goal":1,"rarity":"uncommon"},{"goal":10,"rarity":"rare"},{"goal":30,"rarity":"epic"}]', false),
+('pixel-games', 'Pixel Pedestrian', 'Finish {goal} games of Pixel Cities', 'cities', 'globe', 'pixel_games', '[{"goal":1,"rarity":"common"},{"goal":10,"rarity":"uncommon"},{"goal":50,"rarity":"rare"}]', false),
+('pixel-score', 'City Slicker', 'Score {goal} in a game of Pixel Cities', 'cities', 'target', 'pixel_best', '[{"goal":10000,"rarity":"common"},{"goal":15000,"rarity":"uncommon"},{"goal":20000,"rarity":"rare"}]', false),
+('pixel-perfect', 'Local Guide', 'Get all five cities right in a game of Pixel Cities', 'cities', 'target', 'pixel_best', '[{"goal":25000,"rarity":"legendary"}]', false),
+('pixel-run', 'Street Smart', 'Guess {goal} pixel cities right in a row', 'cities', 'flame', 'pixel_run', '[{"goal":2,"rarity":"common"},{"goal":4,"rarity":"uncommon"},{"goal":8,"rarity":"rare"},{"goal":15,"rarity":"epic"}]', false),
+('pixel-gut', 'Gut Feeling', 'Guess a pixel city right without finding a clue, {goal} times', 'cities', 'bolt', 'pixel_blind', '[{"goal":1,"rarity":"uncommon"},{"goal":5,"rarity":"rare"},{"goal":20,"rarity":"epic"}]', false),
+('pixel-near', 'Wrong Stop', 'Pick the wrong city in the right country, {goal} times', 'cities', 'star', 'pixel_near', '[{"goal":1,"rarity":"common"},{"goal":10,"rarity":"uncommon"}]', false),
+('pixel-vegas', 'Jackpot', 'Guess the pixel city of Las Vegas right', 'cities', 'star', 'pixel_vegas', '[{"goal":1,"rarity":"rare"}]', true)
 on conflict (id) do update set name = excluded.name, description = excluded.description, category = excluded.category, icon = excluded.icon, metric = excluded.metric, tiers = excluded.tiers, secret = excluded.secret;
 commit;

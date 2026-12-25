@@ -6,6 +6,7 @@
  *   npm run db:seed
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'vite';
 import { scramble, videoPlaceId } from '../src/lib/scramble.ts';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -22,7 +23,10 @@ const update = (key, columns) =>
 
 const { features } = json('public/data/countries.json');
 const { locations } = json('public/data/locations.json');
-const achievements = json('src/data/achievements.json');
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
+const { PIXEL_BADGES } = await vite.ssrLoadModule('/src/lib/pixelBadges.ts');
+await vite.close();
+const achievements = [...json('src/data/achievements.json'), ...PIXEL_BADGES];
 const videos = json('data/videos.json').map((v) => ({
   id: videoPlaceId(v.id, v.seconds), country: v.country, latitude: v.latitude, longitude: v.longitude,
   place: v.place, heading: 0, difficulty: 'medium', videoBy: v.channel,

@@ -43,7 +43,7 @@ npm run dev
 - **Music:** 8-bit tunes for the menus, off until you turn them on in the player on the home screen or in Settings. They stop when a game starts.
 - **Score:** `5000 × e^(-distance / 2000 km)` per round, 25,000 per game.
 
-Finished streets earn XP and count towards 35 badges, most with several tiers. Pixel Cities has 13 more, which stay in the browser. Levels are only for show.
+Finished streets earn XP and count towards 35 badges, most with several tiers. Pixel Cities has 13 more, without XP, because the browser awards them. Levels are only for show.
 Right guesses in Pixel Cities also earn clothes for the character, one to three pieces per region. `src/lib/wardrobe.ts` says where each comes from, and `src/components/Costumes.tsx` draws them.
 A guest's history and settings are kept in the browser's local storage. Signing in is offered with the results,
 on the statistics page and on the home screen, which also offers to move a guest's games to the account.
@@ -75,7 +75,7 @@ streets, times the rounds, scores the guesses and awards the badges.
 
 Confirmation, sign-in and reset links must be opened in the browser that asked for them.
 
-After changing places, videos, borders or `src/data/achievements.json`, run `npm run db:seed` and load the
+After changing places, videos, borders, `src/data/achievements.json` or the badges in `src/lib/pixelBadges.ts`, run `npm run db:seed` and load the
 result. `db push` does not run a seed again once it has been loaded, so use:
 
 ```bash

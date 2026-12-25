@@ -4,6 +4,7 @@ import type { GameRecord } from '../types/game';
 import type { Unlock } from './achievements';
 import { SHOWCASE_LIMIT, type Player, type Profile } from './player';
 import { askGoogle, finishGoogle } from './google';
+import { dropBatch, takeBatch, type PixelProgress } from './pixelProgress';
 import { clearGuest } from './storage';
 import { accountsEnabled, rpc, supabase } from './supabase';
 
@@ -44,6 +45,8 @@ export interface Account {
   applyRound: (game: GameRecord, unlocked: Unlock[], xp: number) => void;
   saveProfile: (changes: ProfileChanges) => Promise<void>;
   importGuest: (games: GameRecord[]) => Promise<{ added: number; unlocked: Unlock[] }>;
+  /** Moves the progress in Pixel Cities from this browser to the account. What fails stays here for the next time. */
+  savePixel: () => Promise<void>;
   setPassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
   remove: () => Promise<void>;
@@ -61,6 +64,7 @@ export function useAccount(): Account {
   const [status, setStatus] = useState<Account['status']>(accountsEnabled ? 'loading' : 'off');
   const [recovering, setRecovering] = useState(false);
   const userId = useRef<string | null>(null);
+  const savingPixel = useRef(false);
 
   const load = useCallback(async (): Promise<Player | null> => {
     const id = userId.current;
@@ -104,6 +108,29 @@ export function useAccount(): Account {
     };
   }, [load]);
 
+  const savePixel = useCallback(async () => {
+    if (savingPixel.current) return;
+    savingPixel.current = true;
+    const id = userId.current;
+    try {
+      // More may have been added while the last batch was on its way.
+      for (let batch = takeBatch(); batch && id && userId.current === id; batch = takeBatch()) {
+        const saved = await rpc<PixelProgress>('save_pixel', { p_batch: batch.id, p_progress: batch.progress });
+        dropBatch(batch.id);
+        // A badge the database does not know yet stays until the page closes. Otherwise it would be earned again at once.
+        const unknown = batch.progress.badges.filter((u) => !saved.badges.some((s) => s.id === u.id && s.tier === u.tier));
+        const pixel = { ...saved, badges: [...saved.badges, ...unknown] };
+        if (userId.current !== id) return;
+        const badges = new Set(pixel.badges.map((u) => u.id));
+        setPlayer((p) => p && { ...p, pixel, unlocks: [...p.unlocks.filter((u) => !badges.has(u.id)), ...pixel.badges] });
+      }
+    } catch {
+      // Offline, for example. The batch waits in the browser.
+    } finally {
+      savingPixel.current = false;
+    }
+  }, []);
+
   return useMemo<Account>(() => ({
     status, email: user?.email ?? null, player, recovering,
     reload: load,
@@ -124,6 +151,7 @@ export function useAccount(): Account {
       await load();
       return result;
     },
+    savePixel,
     setPassword: async (password) => {
       const { error } = await (await supabase()).auth.updateUser({ password });
       if (error) throw new Error(error.message);
@@ -137,7 +165,7 @@ export function useAccount(): Account {
       await rpc('delete_account');
       await (await supabase()).auth.signOut({ scope: 'local' });
     },
-  }), [status, user, player, recovering, load]);
+  }), [status, user, player, recovering, load, savePixel]);
 }
 
 const home = () => window.location.origin + import.meta.env.BASE_URL;

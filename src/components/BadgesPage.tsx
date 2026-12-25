@@ -72,8 +72,7 @@ export function BadgesPage({ player, achievements, world, extra, home, countries
     <ul className="badge-grid">
       {items.map((c) => (
         <BadgeCard key={c.achievement.id} {...c}>
-          {onShowcase && c.achievement.category === 'cities' && c.tier > 0 && <p className="dim">Kept in this browser</p>}
-          {onShowcase && c.achievement.category !== 'cities' && c.tier > 0 && (showcase.includes(c.achievement.id)
+          {onShowcase && c.tier > 0 && (showcase.includes(c.achievement.id)
             ? <button className="btn quiet" onClick={() => onShowcase(showcase.filter((id) => id !== c.achievement.id))}>Remove from profile</button>
             : showcase.length < SHOWCASE_LIMIT
               && <button className="btn quiet" onClick={() => onShowcase([...showcase, c.achievement.id])}>Show on profile</button>)}

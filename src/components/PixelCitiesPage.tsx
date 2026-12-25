@@ -3,7 +3,7 @@ import '../pixel.css';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
-import { freshest, loadPixel, savePixelGame, saveVisit } from '../lib/pixelProgress';
+import { freshest, loadPixel, savePixelGame, saveVisit, type PixelProgress } from '../lib/pixelProgress';
 import { readCharacter } from '../lib/character';
 import { play } from '../lib/sound';
 import { tally } from '../lib/tally';
@@ -13,7 +13,6 @@ import { openStreet, type Street } from '../pixel/engine';
 import { cityOf, loadWorld, pixelMap, type MapCity, type PixelMap } from '../pixel/map.mjs';
 import { isIn, type Region } from '../pixel/regions';
 import { judge, type Judged } from '../pixel/score.mjs';
-import type { Unlock } from '../lib/achievements';
 import type { Country, Settings } from '../types/game';
 import { WhoContext } from './AccountMenu';
 import { CharacterArt } from './CharacterArt';
@@ -31,7 +30,8 @@ interface Props {
   units: Settings['units'];
   /** Tells whether a game is going on, or the home screen shows. */
   onPlaying: (playing: boolean) => void;
-  badges: Unlock[];
+  progress: PixelProgress;
+  signedIn: boolean;
   /** Called when a guess has been saved, which may have earned a badge. */
   onProgress: () => void;
 }
@@ -68,8 +68,8 @@ function pick(stops: Stop[], region: Region): City {
   return options[Math.floor(Math.random() * options.length)];
 }
 
-/** The home screen of Pixel Cities and its games. Results are saved in this browser only. */
-export default function PixelCitiesPage({ countries, units, onPlaying, badges, onProgress }: Props) {
+/** The home screen of Pixel Cities and its games. Results are saved in this browser, and from there in the account. */
+export default function PixelCitiesPage({ countries, units, onPlaying, progress, signedIn, onProgress }: Props) {
   const [region, setRegion] = useState<Region>('all');
   const [stops, setStops] = useState<Stop[]>([]);
   const [upcoming, setUpcoming] = useState<City | null>(null);
@@ -111,7 +111,7 @@ export default function PixelCitiesPage({ countries, units, onPlaying, badges, o
 
   const stop = stops.at(-1);
   const results = useMemo(() => stops.flatMap((s) => s.result ?? []), [stops]);
-  if (!stop) return <PixelHome onPlay={start} badges={badges} countries={countries} />;
+  if (!stop) return <PixelHome onPlay={start} progress={progress} signedIn={signedIn} countries={countries} />;
   if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
