@@ -1,3 +1,4 @@
+import { enliven } from './life.mjs';
 import { spread } from './spread.mjs';
 
 /** What a world.mjs exports. x is right, y is up, z is away from you at the start, all in metres. */
@@ -32,6 +33,8 @@ export interface World {
   sprites: Sprite[];
   pigeons: { i: number; home: Point; up: number; s: Sprite }[];
   groundAt: (x: number, z: number) => number;
+  /** What drives around. A model is built around the origin with its front to +z, and sin and cos turn it. */
+  movers?: { model: Quad[]; x: number; y: number; z: number; sin: number; cos: number }[];
   /** Moves the people. */
   tick?: (seconds: number, me: { x: number; z: number }) => void;
 }
@@ -46,7 +49,7 @@ export interface City {
 }
 
 const city = (id: string, name: string, north: number, load: () => Promise<unknown>): City =>
-  ({ id, name, north, load: async () => spread((await load()) as World) });
+  ({ id, name, north, load: async () => enliven(spread((await load()) as World), id) });
 
 export const CITIES: City[] = [
   city('lisbon', 'Lisbon', 218, () => import('./lisbon/world.mjs')),
