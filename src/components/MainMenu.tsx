@@ -49,11 +49,11 @@ type Choice = ModeId | MiniGame | 'pixel-cities';
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
   { name: 'Video walks', description: 'Five cities on video', variants: [['video', 'Video walks']] },
+  { name: 'Pixel Cities', description: 'Walk and find clues', variants: [['pixel-cities', 'Pixel Cities']] },
   {
     name: 'World', description: 'Five streets, anywhere', label: 'Movement',
     variants: [['world', 'Walk around'], ['no-move', 'Look, no walking'], ['nmpz', 'Frozen view']],
   },
-  { name: 'Pixel Cities', description: 'Walk and find clues', variants: [['pixel-cities', 'Pixel Cities']] },
   { name: 'Europe', description: 'One continent', variants: [['europe', 'Europe']] },
   { name: 'One country', description: 'Five streets, your pick', variants: [['country', 'One country']] },
   {
