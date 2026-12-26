@@ -22,7 +22,9 @@ export const PARTS = {
     'Lace collar', 'Cojoc', 'Aran sweater', 'Suzani coat', 'Shinsengumi haori', 'Longyi', 'Karakou', 'Aloha shirt', 'Huipil', 'Gomesi',
     'Dirndl', 'Kashubian vest', 'Sinh', 'Pollera',
     'Fallera dress', 'Faroese sweater', 'Carabinier’s tunic', 'Áo dài', 'Kebaya', 'Gho', 'Terracotta armour',
-    'Prison stripes', 'Palenquera dress', 'Koto', 'Umushanana', 'Libaas', 'Zigzag sulu'],
+    'Prison stripes', 'Palenquera dress', 'Koto', 'Umushanana', 'Libaas', 'Zigzag sulu',
+    'Student cape', 'Juliet gown', 'Styrian jacket', 'Gákti', 'Knight’s surcoat', 'Count’s cape', 'Space suit', 'Denim jacket', 'Bisht',
+    'Sabai', 'Krama', 'Attus robe', 'Phulkari', 'Rhinestone suit', 'Junkanoo costume', 'Capulana', 'Sega dress', 'Pareo'],
   clothesColour: ['Yellow', 'Red', 'Pink', 'Purple', 'Blue', 'Green', 'White', 'Midnight'],
   hat: ['None', 'Cap', 'Beanie', 'Explorer', 'Flower', 'Headphones', 'Crown',
     // From here on earned in Pixel Cities, see lib/wardrobe.
@@ -32,7 +34,9 @@ export const PARTS = {
     'Cordobés hat', 'Florentine straw hat', 'Lajkonik hat', 'Sou’wester', 'Jester’s cap', 'Dalmatian cap', 'Capeline', 'Elf hat', 'Carapuça', 'Kumma',
     'Alsatian bow', 'Coppola', 'Txapela', 'Kukeri mask', 'Pagri', 'Herero hat',
     'Guard’s kepi', 'Barretina', 'Polar hood', 'Goliard hat', 'Dwarf cap', 'Traffic cone', 'Nutcracker hat', 'Stovepipe hat',
-    'Kalpak', 'Telpek', 'Felt hat', 'Blangkon', 'Sombrero vueltiao', 'Red tuque', 'Nemes', 'Carnival plumes'],
+    'Kalpak', 'Telpek', 'Felt hat', 'Blangkon', 'Sombrero vueltiao', 'Red tuque', 'Nemes', 'Carnival plumes',
+    'Verdiales hat', 'Bersagliere hat', 'Viking helmet', 'Christkind crown', 'Kornet', 'Pearl earring scarf', 'Ak-kalpak', 'Panda hood',
+    'Kathakali crown', 'Tricorne', 'Tehuana headdress', 'Pava', 'Rasta tam', 'Chonete', 'Tiare crown', 'Jebala hat'],
   glasses: ['None', 'Round', 'Square', 'Sunglasses'],
 } as const;
 

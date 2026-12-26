@@ -37,6 +37,7 @@ const F = {
   Ћ: '1E08080E090909', Ђ: '1E08080E090902', Ј: '0702020202120C', Љ: '0C14141E151516', Њ: '1414141E151516', Џ: '11111111111F04', $: '040F140E051E04', '&': '0C12140815120D', Щ: '15151515151F01', Ґ: '011F1010101010',
   Ы: '11111119151519', Э: '0E11010F01110E', Ф: '040E1515150E04', '₽': '0E09090E081C08', '£': '0609081C08081F',
   Ä: '0A000E111F1111', Ö: '0A000E1111110E', Ü: '0A00111111110E', È: '08041F101E101F', Ì: '08041F0404041F',
+  Ø: '0D121515150916', Æ: '0F14141F141417',
 };
 export const THIN = { w: 5, h: 7, step: 6, g: {} };
 /** The same letters with double strokes, ten rows high. */
@@ -84,7 +85,7 @@ Object.assign(F, {
 {
   const TOP = { "'": '0204', '`': '0804', '^': '040A', v: '0A04', ':': '0A00', '.': '0400', o: '0604', '-': '0E00', u: '110E', '=': '0912', '~': '0D16' }, SHORT = { I: '0E0404040E', '': '' };
   const make = (ch, base, mark) => { const r = F[base].match(/../g); F[ch] = mark === ',' ? [...r.slice(0, 3), ...r.slice(4), '04'].join('').replace(/(..)(..)$/, '$1$2') : TOP[mark] + (SHORT[base] ?? [0, 1, 3, 5, 6].map((i) => r[i]).join('')); };
-  for (const [marks, mark] of [['ŚS ŹZ ĆC ÁA ÍI ÝY ÚU ŃN ΆΑ ΈΕ ΉΗ ΊΙ ΌΟ ΎΥ ΏΩ', "'"], ['ČC ŘR ŠS ŽZ ĚE ĎD ŤT ŇN', 'v'], ['ÂA ÎI ÔO ÊE', '^'], ['ËE ЀЕ', ':'], ['İI ĖE', '.'], ['ŮU ÅA', 'o'], ['ĀA ĒE ĪI ŪU', '-'], ['ĂA ĞG', 'u'], ['ŐO ŰU', '='], ['ÕO', '~'], ['ÇC ŞS ȘS ȚT ĢG ĶK ĻL ŅN ĮI ŲU', ',']]) for (const [ch, base] of marks.split(' ')) if (F[base] ?? F[{ Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base]]) make(ch, F[base] ? base : { Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base], mark);
+  for (const [marks, mark] of [['ŚS ŹZ ĆC ÁA ÍI ÝY ÚU ŃN ΆΑ ΈΕ ΉΗ ΊΙ ΌΟ ΎΥ ΏΩ', "'"], ['ČC ŘR ŠS ŽZ ĚE ĎD ŤT ŇN', 'v'], ['ÂA ÎI ÔO ÊE', '^'], ['ËE ЀЕ', ':'], ['İI ĖE', '.'], ['ŮU ÅA', 'o'], ['ĀA ĒE ĪI ŪU', '-'], ['ĂA ĞG', 'u'], ['ŐO ŰU', '='], ['ÕO ÑN', '~'], ['ÙU ÒO ÀA', '`'], ['ÇC ŞS ȘS ȚT ĢG ĶK ĻL ŅN ĮI ŲU', ',']]) for (const [ch, base] of marks.split(' ')) if (F[base] ?? F[{ Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base]]) make(ch, F[base] ? base : { Α: 'A', Ε: 'E', Η: 'H', Ι: 'I', Ο: 'O', Υ: 'Y' }[base], mark);
 }
 // The same shapes in Greek and Cyrillic as in Latin.
 for (const [a, b] of ['ΑA', 'ΒB', 'ΕE', 'ΖZ', 'ΗH', 'ΙI', 'ΚK', 'ΜM', 'ΝN', 'ΟO', 'ΡP', 'ΤT', 'ΥY', 'ΧX', 'ЅS']) { F[a] = F[b]; if (WIDE[b]) WIDE[a] = WIDE[b]; }

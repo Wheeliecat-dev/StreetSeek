@@ -98,3 +98,21 @@ export const man = (s, x, y, k = 1, { skin = '#e8b48c', top = '#3f6fa3', legs = 
 };
 /** People drawn with man(), as something to put down: list of [x, options]. */
 export const people = (list, W = 1.2, h = 2, extra) => texture(W, h, 40, (s) => { for (const [x, o] of list) man(s, x, h, 1, o); extra?.(s, W, h); });
+
+/** A wide public building seen from the front: rows of n windows, a roof, a gabled middle part (ped) and a door. extra draws on top. */
+export const hall = (W, H, c, { n = 9, rows = 3, roof, rh = 4, trim = '#fbf4e4', glass = '#5d6a84', arch, ped, door = '#4a3f3a', extra, ppm = 9, up = 4 } = {}) => make(W + 4, H + (roof ? rh : 0) + up + (ped ? 4 : 0), (s) => {
+  s.rect(-W / 2, -H, W, H, c); const b = W / n, h = H / rows; if (roof) s.poly([[-W / 2 - 0.6, -H], [W / 2 + 0.6, -H], [W / 2 - rh * 0.7, -H - rh], [-W / 2 + rh * 0.7, -H - rh]], roof);
+  if (ped) { s.rect(-ped / 2, -H - 0.8, ped, H + 0.8, trim); s.rect(-ped / 2 + 0.5, -H, ped - 1, H, c); s.poly([[-ped / 2 - 0.6, -H - 0.8], [ped / 2 + 0.6, -H - 0.8], [0, -H - 0.8 - ped * 0.24]], trim); s.poly([[-ped / 2 + 1, -H - 1.1], [ped / 2 - 1, -H - 1.1], [0, -H - 0.8 - ped * 0.19]], c); }
+  for (let r = 0; r < rows; r++) { s.rect(-W / 2, -(r + 1) * h, W, 0.35, trim); for (let i = 0; i < n; i++) { const x = -W / 2 + (i + 0.5) * b, w = b * 0.42, y = -r * h - h * 0.2, k = h * 0.56; if (r === 0 && Math.abs(x) < b * 0.6) { s.rect(x - w * 0.7, -h * 0.75, w * 1.4, h * 0.75, door); if (arch) s.ell(x, -h * 0.75, w * 0.7, w * 0.7, door); continue; } s.rect(x - w / 2 - 0.2, y - k - 0.2, w + 0.4, k + 0.4, trim); s.rect(x - w / 2, y - k, w, k, glass); if (arch) { s.ell(x, y - k, w / 2 + 0.2, w / 2 + 0.2, trim); s.ell(x, y - k, w / 2, w / 2, glass); } } }
+  extra?.(s);
+}, ppm);
+/** Rounded hills behind each other, the last colour in front, with trees or roofs from dots. */
+export const hills = (W, H, colours, { seed = 1, dots, n = 90 } = {}) => make(W, H, (s) => { colours.forEach((c, k) => { const h = H * (0.95 - k * 0.27), p = [[-W / 2, 0]]; for (let i = 0; i <= 20; i++) p.push([-W / 2 + (i * W) / 20, -Math.min(H, h * (0.55 + 0.42 * Math.sin(i * (0.5 + k * 0.13) + seed + k * 2) ** 2) * Math.min(1, 0.35 + Math.min(i, 20 - i) / 6))]); s.poly([...p, [W / 2, 0]], c); }); if (dots) for (let i = 0; i < n; i++) { const w = W / 70 + rnd(i) * (W / 90); s.rect(-W / 2 + rnd(i + seed) * (W - w), -rnd(i + 40) * H * 0.38 - w, w, w * 0.8, dots[i % dots.length]); } }, 5);
+/** A street with houses on one or both sides. w: half its width, g: paving, road: [x0, x1]. */
+export const lane = (T, H, { w = 5.6, g, road, left, right, from = -22, back = 60, end = 130, rx = w, to = right ? rx + back : rx, asphalt = S.asphalt(8, null) } = {}) => { T.floor(g, -w - back, to, -80, end, 0, [3, 3]); if (road) T.floor(asphalt, road[0], road[1], -80, end, 0.02, [8, 8]); if (left) houses(T, 'L', -w, from, H, left, {}); if (right) houses(T, 'R', rx, from, H, right, {}); };
+/** Water to the right of x, with a wall and an edge you cannot cross. */
+export const quay = (T, { x = 7, to = 60, y = -1.8, c = ['#4f8a94', '#5a96a0', '#74aab0'], wall = '#a89c8c', a = -14, b = 60, rail, clue } = {}) => { T.water(x, to, -140, 220, y, S.pave(...c, 4, 0.6), clue); T.plane(S.pave(wall, wall, '#7a7068', 1.4, 0.7), x, 220, x, -140, y, 0, [3, 2]); T.solid.push([x - 0.4, x + 0.4, a, b]); if (rail) T.rail(x - 0.3, a, x - 0.3, b, 0, rail, 1); };
+/** A tram, or with bus a bus. */
+export const tram = (T, x, z, clue, o) => S.vehicle(T.K, S.wagon({ len: 11, w: 2.4, body: '#d8283a', low: '#b01f2f', band: '#ffffff', modern: true, wire: !o.bus, ...o }), x, z, { clue, y: o.y ?? 0.05 });
+/** People of bronze or stone on a plinth, seen from the front. men: [x, options for man()]. label is a drawing on the plinth. */
+export const statue = (men, { W = 2.4, H = 4.2, plinth = 1.7, c = '#6a7f74', dark = '#55685f', base = '#b8b0a4', k = 1.3, extra } = {}) => texture(W, H, 30, (s) => { const y = H - plinth; s.rect(0.1, y, W - 0.2, plinth, base); s.rect(0, y, W, 0.16, '#d0c8bc'); s.rect(0, H - 0.25, W, 0.25, '#9a9286'); for (const [x, o] of men) man(s, x, y, k, { skin: c, top: c, legs: dark, hair: dark, sleeve: dark, ...o }); extra?.(s, y); });
