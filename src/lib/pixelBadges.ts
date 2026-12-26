@@ -1,9 +1,13 @@
 import { cityCountry, citiesIn, PLACES } from '../pixel/regions';
 import { newUnlocks, type Achievement, type Icon, type Rarity, type Unlock } from './achievements';
 import { loadPixel, savePixelBadges, type PixelProgress } from './pixelProgress';
+import { earnedGarments, GARMENTS } from './wardrobe';
 
 /** The cities of every country that has more than one, by country. */
 const FAMILIES = [...Map.groupBy(PLACES.keys(), (id) => cityCountry(id)!).values()].filter((ids) => ids.length > 1);
+
+/** Cities that once were the capital of their country, or of what stood there before it. */
+const OLD_CAPITALS = ['kyoto', 'krakow', 'florence', 'yangon', 'antigua', 'samarkand', 'rio', 'salvador', 'petersburg', 'istanbul', 'lagos', 'karachi', 'kolkata', 'cusco', 'marrakesh', 'auckland', 'newyork'];
 
 const badge = (
   id: string, name: string, description: string, icon: Icon, metric: string, tiers: [goal: number, rarity: Rarity][], secret = false,
@@ -25,6 +29,15 @@ export const PIXEL_BADGES: Achievement[] = [
     [[5, 'common'], [20, 'rare'], [citiesIn('europe'), 'epic']]),
   badge('asia', 'Silk Road', 'Guess {goal} pixel cities in Asia right', 'globe', 'asia',
     [[5, 'common'], [12, 'rare'], [citiesIn('asia'), 'epic']]),
+  badge('americas', 'New World', 'Guess {goal} pixel cities in the Americas right', 'globe', 'americas',
+    [[4, 'common'], [10, 'rare'], [citiesIn('americas'), 'epic']]),
+  badge('africa', 'Cape to Cairo', 'Guess {goal} pixel cities in Africa right', 'globe', 'africa',
+    [[3, 'common'], [7, 'rare'], [citiesIn('africa'), 'epic']]),
+  badge('oceania', 'Down Under', 'Guess all {goal} pixel cities in Oceania right', 'globe', 'oceania', [[citiesIn('oceania'), 'rare']]),
+  badge('old-capitals', 'Crown Jewels', 'Guess {goal} pixel cities right that once were a capital', 'peak', 'old_capitals',
+    [[3, 'uncommon'], [8, 'rare'], [OLD_CAPITALS.length, 'epic']]),
+  badge('wardrobe', 'Dressed for the Trip', 'Earn {goal} clothes and hats in Pixel Cities', 'star', 'wardrobe',
+    [[3, 'common'], [12, 'uncommon'], [30, 'rare'], [GARMENTS.length, 'legendary']]),
   badge('twins', 'Twin Cities', 'Get every city right in {goal} countries that have two or more pixel cities', 'peak', 'families',
     [[1, 'uncommon'], [6, 'rare'], [FAMILIES.length, 'epic']]),
   badge('clues', 'Sharp Eyes', 'Find {goal} different clues in Pixel Cities', 'star', 'clues',
@@ -43,6 +56,8 @@ export const PIXEL_BADGES: Achievement[] = [
   badge('near', 'Wrong Stop', 'Pick the wrong city in the right country, {goal} times', 'star', 'near',
     [[1, 'common'], [10, 'uncommon']]),
   badge('vegas', 'Jackpot', 'Guess the pixel city of Las Vegas right', 'star', 'vegas', [[1, 'rare']], true),
+  badge('rovaniemi', 'On the Nice List', 'Guess the pixel city of Rovaniemi right', 'star', 'rovaniemi', [[1, 'rare']], true),
+  badge('honolulu', 'Hang Loose', 'Guess the pixel city of Honolulu right', 'star', 'honolulu', [[1, 'rare']], true),
 ];
 
 export function pixelMetrics({ cities, games, best, bestRun, blind, near }: PixelProgress): Record<string, number> {
@@ -53,6 +68,11 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_cities: right.size,
     pixel_europe: inRegion('europe'),
     pixel_asia: inRegion('asia'),
+    pixel_americas: inRegion('americas'),
+    pixel_africa: inRegion('africa'),
+    pixel_oceania: inRegion('oceania'),
+    pixel_old_capitals: OLD_CAPITALS.filter((id) => right.has(id)).length,
+    pixel_wardrobe: earnedGarments({ cities }).size,
     pixel_families: FAMILIES.filter((ids) => ids.every((id) => right.has(id))).length,
     pixel_clues: visits.reduce((sum, [, v]) => sum + v.clues, 0),
     pixel_complete: visits.filter(([, v]) => v.of > 0 && v.clues >= v.of).length,
@@ -62,6 +82,8 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_blind: blind,
     pixel_near: near,
     pixel_vegas: Number(right.has('vegas')),
+    pixel_rovaniemi: Number(right.has('rovaniemi')),
+    pixel_honolulu: Number(right.has('honolulu')),
   };
 }
 

@@ -1,0 +1,36 @@
+// Small things that several places share: shelves of goods, a horse and carriage, café tables, house looks in a row.
+import { INK, S, block, flat, rnd, texture } from './lands.mjs';
+
+/** Goods on shelves in a shop window (rows, from y down) or on a stall (rows: 1): draw(s, x, y, i) puts one thing on y. */
+export const shelf = (draw, { step = 0.6, rows = 3, y = 0.95, dy = 0.68, wood = '#8a5a34' } = {}) => (s, W) => { for (let r = 0; r < rows; r++) { if (rows > 1) s.rect(0.12, y + r * dy, W - 0.24, 0.06, wood); for (let x = step * 0.7, i = 0; x < W - step * 0.45; x += step, i++) draw(s, x, y + r * dy, i + r); } };
+/** The same for the table of a stall. */
+export const table = (draw, step = 0.5) => shelf(draw, { step, rows: 1, y: 0.46 });
+/** Looks of houses from a list of wall colours; o is what they share, and [colour, more] changes one of them. */
+export const looks = (o, list) => list.map((q, i) => { const [wall, more] = Array.isArray(q) ? q : [q]; return { wall, low: wall, seed: i + 1, ...o, ...more, ...(o.paints ? { paint: o.paints(wall, i, more) } : {}) }; });
+/** An open carriage with its horses, seen from the side; it looks to the left. */
+export const carriage = ({ horse = '#6d4a34', dark = '#3b2a22', body = '#2b2a38', wheel = '#c8283a', seat = '#a8283a', hat = '#2b2a38', coat = '#3b3848', plume, two } = {}) => texture(5.4, 2.4, 32, (s) => {
+  const nag = (d, c) => { s.ell(1.6 + d, 1.2, 0.72, 0.34, c); s.poly([[0.95 + d, 1.3], [1.2 + d, 0.9], [0.78 + d, 0.42], [0.55 + d, 0.6]], c); s.poly([[0.85 + d, 0.36], [0.62 + d, 0.34], [0.26 + d, 0.76], [0.42 + d, 0.9], [0.78 + d, 0.66]], c); s.line(0.86 + d, 0.36, 1.16 + d, 0.9, 0.12, dark); s.rect(0.76 + d, 0.22, 0.07, 0.18, c); for (const x of [1.02, 1.22, 1.92, 2.12]) { s.rect(x + d, 1.36, 0.12, 0.94, c); s.rect(x + d, 2.2, 0.14, 0.12, dark); } s.bend([[2.26 + d, 1.05], [2.48 + d, 1.3], [2.4 + d, 1.8]], 0.13, dark); s.line(1.2 + d, 0.95, 1.32 + d, 1.5, 0.07, wheel); s.rect(1.5 + d, 0.88, 0.4, 0.1, wheel); if (plume) { s.ell(0.8 + d, 0.12, 0.08, 0.13, plume); } };
+  if (two) nag(0.22, dark); nag(0, horse); s.line(1.3, 1.35, 3.3, 1.62, 0.06, '#5b3a2c');
+  s.poly([[2.95, 1.15], [3.3, 1.15], [3.45, 1.5], [4.9, 1.5], [5.15, 0.85], [5.3, 0.9], [5.1, 1.85], [3.2, 1.85]], body); s.rect(3.9, 1.22, 0.9, 0.3, seat); s.poly([[4.55, 1.2], [5.3, 1.1], [5.34, 0.42], [4.9, 0.32]], dark);
+  s.rrect(3, 0.62, 0.4, 0.62, 0.1, coat); s.ell(3.2, 0.46, 0.14, 0.17, '#e8bd94'); s.rect(2.98, 0.3, 0.44, 0.06, hat); s.rect(3.08, 0.14, 0.25, 0.18, hat); s.line(3.05, 0.85, 1.05, 0.72, 0.03, INK); for (const [x, c, h] of [[3.95, '#e8d6b4', '#8a4a1f'], [4.4, '#5f8f6a', '#5b3a2c']]) { s.rrect(x - 0.17, 0.82, 0.36, 0.5, 0.08, c); s.ell(x, 0.66, 0.13, 0.16, '#e8bd94'); s.ell(x, 0.56, 0.15, 0.1, h); }
+  for (const [x, r] of [[3.35, 0.36], [4.75, 0.48]]) { s.ring(x, 2.36 - r, r, 0.08, wheel); for (let a = 0; a < 6; a++) s.line(x, 2.36 - r, x + Math.cos(a * 1.05) * r, 2.36 - r + Math.sin(a * 1.05) * r, 0.04, wheel); }
+});
+/** Puts a wide picture on the ground that turns towards you, with room around it that you cannot walk through. */
+export const prop = (T, tex, x, z, w, h, clue, q = w * 0.38) => { T.K.sprite(tex, x, T.at(x, z), z, w, h, { clue }); T.solid.push([x - q, x + q, z - 0.35, z + 0.35]); };
+/** Tables outside a café: [x, z] of each, with a parasol over every second one. */
+export const cafe = (T, list, cloth = ['#ffffff'], shade) => list.forEach(([x, z], i) => { T.table(x, z, cloth); if (shade && i % 2 === 0) T.parasol(x + 0.1, z + 0.35, shade); });
+/** People who stand: [who, x, z, 1 for a back]. */
+export const stand = (T, list) => list.forEach(([i, x, z, b]) => T.stand(i, x, z, undefined, !!b));
+/** A wall you look over, with a flat top. */
+export const wall = (T, x0, x1, z0, z1, h, c = '#cfc6b4', cap = '#e0d8c8', clue) => T.block(x0, x1, z0, z1, T.at((x0 + x1) / 2, (z0 + z1) / 2), T.at((x0 + x1) / 2, (z0 + z1) / 2) + h, { front: typeof c === 'string' ? flat(c) : c, side: typeof c === 'string' ? flat(c) : c, top: flat(cap), clue });
+/** Flowers in buckets. */
+export const flowers = texture(1.8, 1.1, 30, (s) => { for (let i = 0; i < 4; i++) { const x = 0.24 + i * 0.44, c = ['#e4525c', '#f2c23c', '#c86ab0', '#ffffff'][i]; s.poly([[x - 0.17, 0.6], [x + 0.17, 0.6], [x + 0.12, 1.1], [x - 0.12, 1.1]], '#8d97a6'); for (let k = 0; k < 9; k++) { const a = x + (rnd(i * 9 + k) - 0.5) * 0.4, b = 0.12 + rnd(i * 9 + k + 40) * 0.4; s.line(x, 0.62, a, b, 0.025, '#4c8a50'); s.ell(a, b, 0.075, 0.07, c); } } });
+/** Wooden boxes on top of each other. */
+export const crates = (c = '#c08a50', d = '#8a5a34', fill) => texture(1.5, 1.2, 28, (s) => { for (const [x, y] of [[0, 0.62], [0.76, 0.62], [0.36, 0.06]]) { if (fill) for (let i = 0; i < 6; i++) s.ell(x + 0.1 + i * 0.105, y + 0.05, 0.08, 0.08, fill); s.rect(x, y + 0.06, 0.72, 0.5, d); for (const k of [0.09, 0.26, 0.43]) s.rect(x + 0.02, y + k, 0.68, 0.12, c); } });
+/** A bicycle from the side. */
+export const bike = (c = '#3b3848', box) => texture(1.7, 1.1, 40, (s) => { for (const x of [0.32, 1.38]) { s.ring(x, 0.78, 0.31, 0.05, INK); s.ell(x, 0.78, 0.04, 0.04, INK); } for (const [a, b, e, f] of [[0.32, 0.78, 0.62, 0.35], [0.62, 0.35, 1.12, 0.35], [0.62, 0.35, 0.82, 0.78], [0.82, 0.78, 1.12, 0.35], [1.38, 0.78, 1.1, 0.2]]) s.line(a, b, e, f, 0.07, c); s.rect(0.48, 0.24, 0.3, 0.07, INK); s.rect(1.02, 0.14, 0.24, 0.05, INK); if (box) s.rrect(1.2, 0.2, 0.36, 0.26, 0.04, box); });
+/** A swan on the water. */
+export const swan = texture(1.5, 1.1, 34, (s) => { s.ell(0.85, 0.82, 0.56, 0.25, '#ffffff'); s.poly([[1.1, 0.7], [1.5, 0.45], [1.36, 0.92]], '#f4f1ea'); s.ell(0.95, 0.75, 0.4, 0.15, '#e4e0e6'); s.bend([[0.42, 0.8], [0.2, 0.55], [0.42, 0.3]], 0.13, '#ffffff'); s.ell(0.36, 0.22, 0.14, 0.11, '#ffffff'); s.poly([[0.24, 0.18], [0.04, 0.27], [0.26, 0.29]], '#f2932e'); s.ell(0.3, 0.19, 0.03, 0.03, INK); });
+/** A long low boat with rows of guests, along z (or along x with across). */
+export const tourBoat = (K, x, z, { L = 9, W = 2.6, c = '#2f5a48', line = '#ffffff', name, y = -1.6, clue, w, roof } = {}) => { const H = roof ? 2.5 : 1.9, o = H - 1.9, top = ['#3f6fa3', '#c4505c', '#e8d6b4', '#5f8f6a', '#e3b54a'], side = texture(L, H, 26, (s) => { for (let i = 0; i < L * 1.15 - 2; i++) { const a = 0.9 + i * 0.86; s.rrect(a, o + 0.42, 0.5, 0.7, 0.1, top[i % 5]); s.ell(a + 0.25, o + 0.24, 0.17, 0.2, i % 3 ? '#e8bd94' : '#c98f66'); s.ell(a + 0.25, o + 0.12, 0.18, 0.11, ['#5b3a2c', '#2b2a38', '#d9b36a'][i % 3]); } s.poly([[0, o + 0.9], [L, o + 0.9], [L - 0.5, H], [0.5, H]], c); s.rect(0, o + 0.9, L, 0.12, line); if (roof) { s.rect(0.2, 0, L - 0.4, 0.16, roof); for (let a = 0.3; a < L; a += (L - 0.7) / 4) s.rect(a, 0.1, 0.07, o + 0.9, line); } if (name) w.W.text(s, name, L / 2, o + 1.2, line, 1 / 26, 0.5, 10); }), end = texture(W, H, 26, (s) => { for (const a of [0.55, 1.3, 2.05]) { s.rrect(a - 0.25, o + 0.42, 0.5, 0.6, 0.1, top[Math.round(a * 2) % 5]); s.ell(a, o + 0.24, 0.17, 0.2, '#e8bd94'); } s.poly([[0, o + 0.9], [W, o + 0.9], [W - 0.4, H], [0.4, H]], c); s.rect(0, o + 0.9, W, 0.12, line); if (roof) { s.rect(0, 0, W, 0.16, roof); for (const a of [0.05, W - 0.12]) s.rect(a, 0.1, 0.07, o + 0.9, line); } }); S.vehicle(K, { w: W, len: L, front: end, rear: end, side, top: flat(roof ?? '#b98a5c') }, x, z, { h: H, y, clue, solid: false }); };
+export { block };

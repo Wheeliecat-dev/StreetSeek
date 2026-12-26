@@ -409,6 +409,119 @@ export const COSTUMES: Partial<Record<string, Costume>> = {
       </Garment>
     ),
   },
+  'Lace collar': {
+    legs: '#2c2a3c',
+    draw: ({ id }) => (
+      <Garment id={id} fill="#3a4a6e" shape={BELL} cuff={WHITE}>
+        <path d="M-29-62Q-34-46-25-43-23-37-17-39-13-33-7-36 0-31 7-36 13-33 17-39 23-37 25-43 34-46 29-62Z" fill={WHITE} />
+        <path d="M-22-58Q0-42 22-58" fill="none" stroke="#a9b0cc" strokeWidth="1.500" strokeDasharray="2.500 2" />
+        {at([[-21, -46], [-12, -42], [0, -40], [12, -42], [21, -46]], () => <><circle r="2.600" fill="none" stroke="#a9b0cc" strokeWidth="1.300" /><circle r=".9" fill="#a9b0cc" /></>)}
+        <path d="M-34-10H34" stroke={WHITE} strokeWidth="2.500" strokeDasharray="4 2.500" />
+      </Garment>
+    ),
+  },
+  Cojoc: {
+    legs: '#e9e2d2',
+    draw: ({ id }) => (
+      <Garment id={id} fill={WHITE} cuff={RED}>
+        <path d="M-26-10V-64H-9Q-8-40-3-17V-10ZM26-10V-64H9Q8-40 3-17V-10Z" fill="#c98d56" />
+        <path d="M-9-64Q-8-40-3-17M9-64Q8-40 3-17M-26-18.500H26" fill="none" stroke="#fbf0da" strokeWidth="5" strokeDasharray="1 3" strokeLinecap="round" />
+        {at([[-17, -46], [17, -46]], () => flower(RED, GOLD, 3))}
+        {at([[-15, -29], [15, -29]], () => flower('#2f4f8f', WHITE, 2.4))}
+        <path d="M-21-38q4 4 8 0M21-38q-4 4-8 0" stroke="#3f7f46" strokeWidth="2" fill="none" strokeLinecap="round" />
+      </Garment>
+    ),
+  },
+  'Aran sweater': {
+    legs: '#4a5568',
+    draw: ({ id }) => (
+      <Garment id={id} fill="#f1e6cd" cuff="#d8c8a4" wide={13}>
+        {at([[-15, 0], [15, 0]], () => <path d="M-3-58q6 4 0 8t0 8 0 8 0 8 0 8M3-58q-6 4 0 8t0 8 0 8 0 8 0 8" fill="none" stroke="#c2ae84" strokeWidth="1.800" />)}
+        {at([[0, -47], [0, -37], [0, -27]], () => <path d="M0-5 5 0 0 5-5 0ZM0-1.500V1.500" fill="none" stroke="#c2ae84" strokeWidth="1.800" />)}
+        <path d="M-8.500-58V-20M8.500-58V-20" stroke="#d8c8a4" strokeWidth="1.500" />
+        <path d="M-26-19.500H26" stroke="#d0bd94" strokeWidth="5" strokeDasharray="2 1.500" />
+        <path d="M-14-60Q0-48 14-60" fill="none" stroke="#d8c8a4" strokeWidth="5" />
+      </Garment>
+    ),
+  },
+  'Suzani coat': {
+    legs: '#7b2238',
+    draw: ({ id }) => (
+      <Garment id={id} fill="#f6ead0" shape={ROBE} cuff={RED} wide={13}>
+        {at([[-15, -47], [15, -47], [-16, -17], [16, -17]], () => <><circle r="7.500" fill="#2f6a4a" /><circle r="6" fill={RED} /><circle r="3.300" fill={GOLD} /><circle r="1.500" fill="#7b2238" /></>)}
+        {at([[-14, -32], [14, -32]], () => flower('#2f4f8f', GOLD, 2.4))}
+        <path d="M-24-37q5 1 5 6M24-37q-5 1-5 6" fill="none" stroke="#2f6a4a" strokeWidth="2" />
+        <path d="M-6-64V-4M6-64V-4" stroke={RED} strokeWidth="2.500" /><path d="M-4.500-64H4.500V0H-4.500Z" fill="#2f4f8f" />
+        <path d="M-28-9Q0-5 28-9" fill="none" stroke={RED} strokeWidth="3" />
+      </Garment>
+    ),
+  },
+  'Shinsengumi haori': {
+    legs: '#4b4d5c',
+    draw: ({ id }) => (
+      <Garment id={id} fill="#6fb6dc" shape={ROBE} cuff={WHITE} wide={16}>
+        <path d="M-7-64H7L5-4H-5Z" fill="#2f3040" /><path d="M-9-62 0-49 9-62" fill="none" stroke={WHITE} strokeWidth="3.500" />
+        <path d="M-9-64-6-2M9-64 6-2" stroke={WHITE} strokeWidth="2.500" />
+        <path d="M-30-13-26-24-22-15-18-24-14-14-10-24-7-14ZM30-13 26-24 22-15 18-24 14-14 10-24 7-14Z" fill={WHITE} />
+        <path d="M-8-38H8" stroke={WHITE} strokeWidth="2" /><circle cy="-38" r="2.500" fill={WHITE} />
+      </Garment>
+    ),
+  },
+  Longyi: {
+    coloured: true,
+    draw: ({ colour, id }) => (
+      <Garment id={id} fill={WHITE} shape={ROBE}>
+        <path d="M-14-62Q0-54 14-62M0-57V-34" fill="none" stroke="#c9c2dd" strokeWidth="2" />{at([[0, -51], [0, -44], [0, -37]], () => <path d="M-4 0H4" stroke="#a89fc4" strokeWidth="1.800" />)}
+        <path d="M-30-32H30V0H-30Z" fill={colour} />
+        <path d="M-20-32V0M-10-32V0M10-32V0M20-32V0M-30-24H30M-30-15H30" stroke="#180b34" strokeOpacity=".35" strokeWidth="2.200" /><path d="M-15-32V0M15-32V0M-30-19.500H30" stroke={WHITE} strokeOpacity=".7" strokeWidth="1.200" />
+        <path d="M-5-32Q0-37 5-32L3-20H-3Z" fill={colour} stroke="#180b34" strokeOpacity=".45" strokeWidth="1.500" />
+      </Garment>
+    ),
+  },
+  Karakou: {
+    legs: '#f1e2bd',
+    draw: ({ id }) => (
+      <Garment id={id} fill="#7a1f3d" cuff={GOLD}>
+        <path d="M-26-22H26V-10H-26Z" fill="#f1e2bd" />
+        <path d="M-15-62Q-10-46 0-44 10-46 15-62" fill="none" stroke={GOLD} strokeWidth="3" /><path d="M0-44V-22" stroke={GOLD} strokeWidth="2.500" /><path d="M-26-22.500H26" stroke={GOLD} strokeWidth="3" />
+        {[-1, 1].map((s) => <path key={s} d={`M${s * 5}-26q${s * 9} 0 ${s * 9}-7t${s * -6}-3q${s * -3} 4 ${s * 2} 4M${s * 17}-27q${s * 5}-8 0-14t${s * 2}-12`} fill="none" stroke={GOLD} strokeWidth="1.900" strokeLinecap="round" />)}
+        {at([[-9, -41], [9, -41], [-20, -33], [20, -33]], () => <circle r="1.700" fill="#ffe6a3" />)}
+      </Garment>
+    ),
+  },
+  'Aloha shirt': {
+    coloured: true, legs: '#e6d3ad',
+    draw: ({ colour, id }) => (
+      <Garment id={id} fill={colour}>
+        {at([[-14, -46, 20], [15, -38, -30], [-9, -27, 60], [13, -22, 10]], () => <><path d="M3 2Q12 0 14 8 6 9 3 2ZM-3 2Q-12 0-14 8-6 9-3 2Z" fill="#2f8f5b" />{flower(colour === '#f5f1ff' ? '#ff5f8f' : WHITE, GOLD, 3.4)}</>)}
+        <path d="M0-52V-17" stroke="#180b34" strokeOpacity=".3" strokeWidth="1.500" />{buttons([-44, -35, -26], WHITE, 1.4)}
+        <path d="M-14-63 0-51-10-45ZM14-63 0-51 10-45Z" fill={colour} stroke="#180b34" strokeOpacity=".35" strokeWidth="1.500" />
+      </Garment>
+    ),
+  },
+  Huipil: {
+    draw: ({ id }) => (
+      <Garment id={id} fill="#c8285a" shape={ROBE} cuff="#3fb0a4" wide={15}>
+        <path d="M-30-26H30V0H-30Z" fill="#23356b" /><path d="M-30-18H30M-30-10H30" stroke="#6f86c9" strokeWidth="1.500" strokeDasharray="3 2" />
+        <path d="M-30-28.500H30" stroke={GOLD} strokeWidth="5" /><path d="M-30-28.500H30" stroke="#3f8f57" strokeWidth="2" strokeDasharray="4 3" />
+        {at([[-18, -46], [-9, -46], [0, -46], [9, -46], [18, -46], [-18, -36], [-9, -36], [0, -36], [9, -36], [18, -36]], (i) => <path d="M0-4.500 4 0 0 4.500-4 0Z" fill={[GOLD, '#3fb0a4', WHITE, '#7a4fc0'][(i + (i > 4 ? 1 : 0)) % 4]} />)}
+        <path d="M-15-61Q0-46 15-61" fill="none" stroke={GOLD} strokeWidth="3.500" /><path d="M-15-61Q0-46 15-61" fill="none" stroke="#23356b" strokeWidth="1.500" strokeDasharray="2 2" />
+      </Garment>
+    ),
+  },
+  Gomesi: {
+    coloured: true,
+    draw: ({ colour, id }) => (
+      <>
+        <Garment id={id} fill={colour} shape={ROBE}>
+          <path d="M-9-64V-53H9V-64Z" fill="#180b34" fillOpacity=".22" />
+          {at([[-14, -46], [2, -46], [15, -42], [-17, -14], [16, -16], [-19, -22]], () => flower(colour === '#f5f1ff' ? '#ff5f8f' : WHITE, GOLD, 1.7))}
+          <path d="M-28-36H28V-26H-28Z" fill={GOLD} /><path d="M-28-33H28M-28-29H28" stroke="#c98a1c" strokeWidth="1.300" /><path d="M-5-28H6L9-6H-4Z" fill={GOLD} stroke="#c98a1c" strokeWidth="1.300" />
+        </Garment>
+        <path d="M-14-60-34-71Q-38-57-30-46L-20-48ZM14-60 34-71Q38-57 30-46L20-48Z" fill={colour} stroke="#180b34" strokeOpacity=".25" strokeWidth="1.500" strokeLinejoin="round" />{at([[-17, -55], [17, -55]], () => <circle r="1.800" fill={GOLD} />)}
+      </>
+    ),
+  },
 };
 
 /** Clothes that come in one colour only, so there is nothing to choose. */
@@ -674,5 +787,102 @@ export const FOLK_HATS: Partial<Record<string, FolkHat>> = {
         </>
       );
     },
+  },
+  'Cordobés hat': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-33-108-31-141Q0-148 31-141L33-108Z" fill="#2b2733" /><path d="M-31-141Q0-134 31-141" fill="none" stroke="#4b4558" strokeWidth="2" /><path d="M-33-117Q0-111 33-117V-107H-33Z" fill={RED} />
+        <path d="M-63-108Q0-119 63-108 60-99 0-99-60-99-63-108Z" fill="#37313f" /><path d="M-60-105Q0-98 60-105" fill="none" stroke="#1d1a24" strokeWidth="2" />
+      </>
+    ),
+  },
+  'Florentine straw hat': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-35-106Q-36-143 0-144 36-143 35-106Z" fill="#f0d48a" /><path d="M-32-126Q0-134 32-126M-27-136Q0-142 27-136" fill="none" stroke="#cfa954" strokeWidth="1.800" strokeDasharray="4 2" />
+        <path d="M-35-119Q0-126 35-119V-106Q0-112-35-106Z" fill="#c43b50" />
+        <path d="M-64-101Q-40-116 0-114 40-116 64-101 50-91 0-100-50-91-64-101Z" fill="#f7e0a0" /><path d="M-58-101Q0-112 58-101" fill="none" stroke="#cfa954" strokeWidth="1.800" strokeDasharray="4 2" />
+        {at([[22, -116], [33, -111], [28, -122]], (i) => flower([WHITE, '#ff9ec4', '#ffdf7a'][i], GOLD, 3.4))}
+      </>
+    ),
+  },
+  'Lajkonik hat': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-33-108Q-20-128-3-152H3Q20-128 33-108Z" fill={RED} /><path d="M-22-122Q0-114 22-122M-13-136Q0-130 13-136" fill="none" stroke={GOLD} strokeWidth="3" />
+        {at([[-14, -115], [0, -112], [14, -115], [0, -126]], () => <circle r="2.500" fill="#4fa3dc" />)}
+        <path d="M4-165A8 8 0 1 0 8-153 7 7 0 0 1 4-165Z" fill={GOLD} />
+        <path d="M-43-112Q0-124 43-112 47-104 42-98 0-108-42-98-47-104-43-112Z" fill={GOLD} /><path d="M-36-114-30-101M-20-117-14-104M-3-118 3-105M14-117 20-104M30-115 35-102" stroke="#2f8f5b" strokeWidth="4" strokeLinecap="round" />
+      </>
+    ),
+  },
+  'Sou’wester': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-40-104Q-40-144 0-146 40-144 40-104Z" fill="#ffc932" /><path d="M0-146V-110M-20-140Q-26-124-25-108M20-140Q26-124 25-108" fill="none" stroke="#d99a14" strokeWidth="2" />
+        <path d="M-41-110Q0-120 41-110 57-101 60-76 48-80 41-94 0-106-41-94-48-80-60-76-57-101-41-110Z" fill="#ffd65a" stroke="#d99a14" strokeWidth="1.800" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  'Jester’s cap': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-40-103Q-42-136-14-140-40-150-60-128-66-118-62-106-52-122-40-116Z" fill={RED} /><path d="M40-103Q42-136 14-140 40-150 60-128 66-118 62-106 52-122 40-116Z" fill={WHITE} />
+        <path d="M-40-103Q-38-140 0-142V-108Z" fill={RED} /><path d="M40-103Q38-140 0-142V-108Z" fill={WHITE} /><path d="M-13-136Q-8-160 6-161 0-150 13-136 6-128 0-128-7-128-13-136Z" fill="#d3283c" /><path d="M0-128Q7-128 13-136 0-150 6-161 0-160-3-157 0-145 0-128Z" fill="#a51c2e" />
+        <path d="M-42-110q7-8 14 0 7-8 14 0 7-8 14 0 7-8 14 0 7-8 14 0 7-8 14 0V-100Q0-110-42-100Z" fill={GOLD} />
+        {at([[-62, -104], [62, -104], [7, -162]], () => <><circle r="5" fill={GOLD} stroke="#c98a1c" strokeWidth="1.500" /><path d="M-2.500 1H2.500" stroke="#7a4a10" strokeWidth="1.500" /></>)}
+      </>
+    ),
+  },
+  'Dalmatian cap': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-36-106-33-128Q0-138 33-128L36-106Q0-116-36-106Z" fill="#d6303f" /><path d="M-33-128Q0-119 33-128" fill="none" stroke="#a51c2e" strokeWidth="2.200" /><path d="M-35-111Q0-121 35-111" fill="none" stroke={DARK} strokeWidth="3.500" strokeDasharray="5 2" />
+        <path d="M31-126Q41-124 41-112" fill="none" stroke={DARK} strokeWidth="2.500" /><path d="M36-114H46L48-92H45L44-98 42-91 40-98 38-91 35-93Z" fill={DARK} />
+      </>
+    ),
+  },
+  Capeline: {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-64-105Q-30-126 0-127 30-126 64-105 40-95 0-102-40-95-64-105Z" fill="#f6e3ae" /><path d="M-54-105Q0-123 54-105M-38-110Q0-124 38-110M-22-116Q0-125 22-116" fill="none" stroke="#cda95a" strokeWidth="1.800" strokeDasharray="5 2" />
+        <path d="M-29-113Q0-126 29-113L26-119Q0-131-26-119Z" fill={DARK} /><path d="M-8-122-22-131-20-119ZM8-122 22-131 20-119Z" fill={DARK} /><circle cy="-122" r="3.500" fill="#4b4558" />
+      </>
+    ),
+  },
+  'Elf hat': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-38-106Q-30-138 0-150 26-160 47-146 32-146 29-134 40-120 38-106Z" fill="#2f9a55" /><path d="M29-134Q14-140 4-134" fill="none" stroke="#1f7040" strokeWidth="2.500" strokeLinecap="round" />
+        <path d="M-42-99-44-113-33-107-28-120-18-110-10-122-1-112 9-122 18-110 28-120 34-107 44-113 42-99Q0-110-42-99Z" fill={RED} /><circle cx="48" cy="-143" r="5.500" fill={GOLD} stroke="#c98a1c" strokeWidth="1.500" />
+      </>
+    ),
+  },
+  'Carapuça': {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-3-134Q-2-152 7-164 11-164 9-158 4-148 5-134Z" fill="#23407c" /><path d="M-37-106Q-36-137 0-138 36-137 37-106Q0-117-37-106Z" fill="#2f55a4" />
+        <path d="M0-138V-113M-19-133Q-23-120-22-110M19-133Q23-120 22-110" fill="none" stroke="#1c3468" strokeWidth="2" /><path d="M-38-106Q0-117 38-106" fill="none" stroke={RED} strokeWidth="5" strokeLinecap="round" />
+      </>
+    ),
+  },
+  Kumma: {
+    covers: true,
+    draw: () => (
+      <>
+        <path d="M-38-104-35-138Q0-148 35-138L38-104Q0-115-38-104Z" fill={WHITE} /><path d="M-35-138Q0-129 35-138" fill="none" stroke="#c9b48a" strokeWidth="2.200" />
+        <path d="M-37-109Q0-120 37-109" fill="none" stroke="#b5762c" strokeWidth="2.500" strokeDasharray="3 2" /><path d="M-36-129Q0-120 36-129" fill="none" stroke="#b5762c" strokeWidth="2" strokeDasharray="3 2" />
+        {at([[-27, -119], [-14, -117], [0, -116], [14, -117], [27, -119]], (i) => <><path d="M0-6Q5 0 0 6-5 0 0-6Z" fill={i % 2 ? '#2f7a8f' : '#c98a3c'} /><circle r="1.300" fill={WHITE} /></>)}
+      </>
+    ),
   },
 };
