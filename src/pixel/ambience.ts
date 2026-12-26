@@ -241,6 +241,7 @@ type CallId = keyof typeof CALLS;
 
 /** Everything you hear in each city: what goes on all the time, then what calls. It follows the scene, not only the city. */
 const PLACES: Record<string, string> = {
+  strasbourg: 'water bells birds bike', salzburg: 'street bells doves', palermo: 'crowd scooter bells', bilbao: 'water tram gulls', gdansk: 'water gulls bells boat', plovdiv: 'wind birds cicadas', jaipur: 'traffic horn birds', luangprabang: 'temple birds boat cicadas', panama: 'waves gulls traffic', windhoek: 'crowd birds splash',
   algiers: 'wind gulls prayer dishes', antigua: 'street bells guitar birds', bruges: 'water bells bike', cologne: 'water train bells', florence: 'crowd bells dishes', funchal: 'wind birds cable', galway: 'crowd pipes gulls', gothenburg: 'water tram gulls', honolulu: 'waves guitar gulls',
   kampala: 'traffic horn birds drums', krakow: 'crowd bells doves accordion', kyoto: 'wind temple birds', muscat: 'water gulls prayer', nice: 'waves gulls cicadas', rovaniemi: 'wind bells', samarkand: 'crowd birds prayer', seville: 'street guitar bells cicadas', sibiu: 'street doves bells', split: 'water gulls bells boat', yangon: 'crowd train temple birds',
   antananarivo: 'crowd horn birds', baku: 'water gulls splash', colombo: 'waves horn birds ball', hamburg: 'water gulls boat bells', marseille: 'water gulls boat cicadas', medellin: 'street birds scooter guitar', montevideo: 'street drums doves', nuuk: 'wind gulls boat', ulaanbaatar: 'wind birds', yerevan: 'crowd splash birds',

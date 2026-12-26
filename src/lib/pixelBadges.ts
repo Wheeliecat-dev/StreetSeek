@@ -3,11 +3,13 @@ import { newUnlocks, type Achievement, type Icon, type Rarity, type Unlock } fro
 import { loadPixel, savePixelBadges, type PixelProgress } from './pixelProgress';
 import { earnedGarments, GARMENTS } from './wardrobe';
 
+const COUNTRIES = new Set([...PLACES.keys()].map(cityCountry)).size;
+
 /** The cities of every country that has more than one, by country. */
 const FAMILIES = [...Map.groupBy(PLACES.keys(), (id) => cityCountry(id)!).values()].filter((ids) => ids.length > 1);
 
 /** Cities that once were the capital of their country, or of what stood there before it. */
-const OLD_CAPITALS = ['kyoto', 'krakow', 'florence', 'yangon', 'antigua', 'samarkand', 'rio', 'salvador', 'petersburg', 'istanbul', 'lagos', 'karachi', 'kolkata', 'cusco', 'marrakesh', 'auckland', 'newyork'];
+const OLD_CAPITALS = ['kyoto', 'krakow', 'florence', 'yangon', 'antigua', 'samarkand', 'rio', 'salvador', 'petersburg', 'istanbul', 'lagos', 'karachi', 'kolkata', 'cusco', 'marrakesh', 'auckland', 'newyork', 'palermo', 'luangprabang'];
 
 const badge = (
   id: string, name: string, description: string, icon: Icon, metric: string, tiers: [goal: number, rarity: Rarity][], secret = false,
@@ -34,6 +36,8 @@ export const PIXEL_BADGES: Achievement[] = [
   badge('africa', 'Cape to Cairo', 'Guess {goal} pixel cities in Africa right', 'globe', 'africa',
     [[3, 'common'], [7, 'rare'], [citiesIn('africa'), 'epic']]),
   badge('oceania', 'Down Under', 'Guess all {goal} pixel cities in Oceania right', 'globe', 'oceania', [[citiesIn('oceania'), 'rare']]),
+  badge('countries', 'Passport Stamps', 'Guess pixel cities right in {goal} different countries', 'globe', 'countries',
+    [[5, 'common'], [20, 'uncommon'], [45, 'rare'], [COUNTRIES, 'legendary']]),
   badge('old-capitals', 'Crown Jewels', 'Guess {goal} pixel cities right that once were a capital', 'peak', 'old_capitals',
     [[3, 'uncommon'], [8, 'rare'], [OLD_CAPITALS.length, 'epic']]),
   badge('wardrobe', 'Dressed for the Trip', 'Earn {goal} clothes and hats in Pixel Cities', 'star', 'wardrobe',
@@ -58,6 +62,8 @@ export const PIXEL_BADGES: Achievement[] = [
   badge('vegas', 'Jackpot', 'Guess the pixel city of Las Vegas right', 'star', 'vegas', [[1, 'rare']], true),
   badge('rovaniemi', 'On the Nice List', 'Guess the pixel city of Rovaniemi right', 'star', 'rovaniemi', [[1, 'rare']], true),
   badge('honolulu', 'Hang Loose', 'Guess the pixel city of Honolulu right', 'star', 'honolulu', [[1, 'rare']], true),
+  badge('salzburg', 'Rock Me Amadeus', 'Guess the pixel city of Salzburg right', 'star', 'salzburg', [[1, 'rare']], true),
+  badge('panama', 'Shortcut', 'Guess the pixel city of Panama City right', 'star', 'panama', [[1, 'rare']], true),
 ];
 
 export function pixelMetrics({ cities, games, best, bestRun, blind, near }: PixelProgress): Record<string, number> {
@@ -71,6 +77,7 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_americas: inRegion('americas'),
     pixel_africa: inRegion('africa'),
     pixel_oceania: inRegion('oceania'),
+    pixel_countries: new Set([...right].map(cityCountry)).size,
     pixel_old_capitals: OLD_CAPITALS.filter((id) => right.has(id)).length,
     pixel_wardrobe: earnedGarments({ cities }).size,
     pixel_families: FAMILIES.filter((ids) => ids.every((id) => right.has(id))).length,
@@ -84,6 +91,8 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_vegas: Number(right.has('vegas')),
     pixel_rovaniemi: Number(right.has('rovaniemi')),
     pixel_honolulu: Number(right.has('honolulu')),
+    pixel_salzburg: Number(right.has('salzburg')),
+    pixel_panama: Number(right.has('panama')),
   };
 }
 
