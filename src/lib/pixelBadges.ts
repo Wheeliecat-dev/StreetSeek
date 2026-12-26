@@ -9,7 +9,10 @@ const COUNTRIES = new Set([...PLACES.keys()].map(cityCountry)).size;
 const FAMILIES = [...Map.groupBy(PLACES.keys(), (id) => cityCountry(id)!).values()].filter((ids) => ids.length > 1);
 
 /** Cities that once were the capital of their country, or of what stood there before it. */
-const OLD_CAPITALS = ['kyoto', 'krakow', 'florence', 'yangon', 'antigua', 'samarkand', 'rio', 'salvador', 'petersburg', 'istanbul', 'lagos', 'karachi', 'kolkata', 'cusco', 'marrakesh', 'auckland', 'newyork', 'palermo', 'luangprabang'];
+const OLD_CAPITALS = ['kyoto', 'krakow', 'florence', 'yangon', 'antigua', 'samarkand', 'rio', 'salvador', 'petersburg', 'istanbul', 'lagos', 'karachi', 'kolkata', 'cusco', 'marrakesh', 'auckland', 'newyork', 'palermo', 'luangprabang', 'granada', 'xian', 'isfahan', 'lahore', 'almaty', 'yogyakarta', 'fes', 'luxor'];
+
+/** Cities in the smallest countries of the game. */
+const TINY = ['monaco', 'sanmarino', 'vaduz', 'andorra', 'male'];
 
 const badge = (
   id: string, name: string, description: string, icon: Icon, metric: string, tiers: [goal: number, rarity: Rarity][], secret = false,
@@ -40,6 +43,8 @@ export const PIXEL_BADGES: Achievement[] = [
     [[5, 'common'], [20, 'uncommon'], [45, 'rare'], [COUNTRIES, 'legendary']]),
   badge('old-capitals', 'Crown Jewels', 'Guess {goal} pixel cities right that once were a capital', 'peak', 'old_capitals',
     [[3, 'uncommon'], [8, 'rare'], [OLD_CAPITALS.length, 'epic']]),
+  badge('tiny', 'Small World', 'Guess {goal} pixel cities in the smallest countries right', 'globe', 'tiny',
+    [[1, 'common'], [3, 'uncommon'], [TINY.length, 'rare']]),
   badge('wardrobe', 'Dressed for the Trip', 'Earn {goal} clothes and hats in Pixel Cities', 'star', 'wardrobe',
     [[3, 'common'], [12, 'uncommon'], [30, 'rare'], [GARMENTS.length, 'legendary']]),
   badge('twins', 'Twin Cities', 'Get every city right in {goal} countries that have two or more pixel cities', 'peak', 'families',
@@ -64,6 +69,9 @@ export const PIXEL_BADGES: Achievement[] = [
   badge('honolulu', 'Hang Loose', 'Guess the pixel city of Honolulu right', 'star', 'honolulu', [[1, 'rare']], true),
   badge('salzburg', 'Rock Me Amadeus', 'Guess the pixel city of Salzburg right', 'star', 'salzburg', [[1, 'rare']], true),
   badge('panama', 'Shortcut', 'Guess the pixel city of Panama City right', 'star', 'panama', [[1, 'rare']], true),
+  badge('ushuaia', 'End of the World', 'Guess the pixel city of Ushuaia right', 'star', 'ushuaia', [[1, 'rare']], true),
+  badge('longyearbyen', 'Polar Bear Country', 'Guess the pixel city of Longyearbyen right', 'star', 'longyearbyen', [[1, 'rare']], true),
+  badge('glasgow', 'Conehead', 'Guess the pixel city of Glasgow right', 'star', 'glasgow', [[1, 'rare']], true),
 ];
 
 export function pixelMetrics({ cities, games, best, bestRun, blind, near }: PixelProgress): Record<string, number> {
@@ -79,6 +87,7 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_oceania: inRegion('oceania'),
     pixel_countries: new Set([...right].map(cityCountry)).size,
     pixel_old_capitals: OLD_CAPITALS.filter((id) => right.has(id)).length,
+    pixel_tiny: TINY.filter((id) => right.has(id)).length,
     pixel_wardrobe: earnedGarments({ cities }).size,
     pixel_families: FAMILIES.filter((ids) => ids.every((id) => right.has(id))).length,
     pixel_clues: visits.reduce((sum, [, v]) => sum + v.clues, 0),
@@ -93,6 +102,9 @@ export function pixelMetrics({ cities, games, best, bestRun, blind, near }: Pixe
     pixel_honolulu: Number(right.has('honolulu')),
     pixel_salzburg: Number(right.has('salzburg')),
     pixel_panama: Number(right.has('panama')),
+    pixel_ushuaia: Number(right.has('ushuaia')),
+    pixel_longyearbyen: Number(right.has('longyearbyen')),
+    pixel_glasgow: Number(right.has('glasgow')),
   };
 }
 
