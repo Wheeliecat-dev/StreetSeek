@@ -118,7 +118,9 @@ export function spread(world, { parts = 4, room = 8, ahead = true } = {}) {
     const faces = list.map((q) => itemOf.get(q)), runs = faces.some((i) => long(i) || (aerial(i) && i.x[1] - i.x[0] > 9));
     for (const q of list) { wholeOf.set(q, list); (runs ? fixed : moving).add(q); }
   }
-  const stays = (i) => i.clue === 'arcade' || i.clue === 'kerb' || fixed.has(i.q) || (!moving.has(i.q) && (long(i) || laid.has(i) || aerial(i)));
+  // A bridge across the street, [x0, x1, z0, z1], stays where the height of the ground and the gap in the railings are.
+  const bridge = quads.bridge, over = (x, z) => bridge && x > bridge[0] && x < bridge[1] && z > bridge[2] && z < bridge[3];
+  const stays = (i) => over(mid(i.x), mid(i.z)) || i.clue === 'arcade' || i.clue === 'kerb' || fixed.has(i.q) || (!moving.has(i.q) && (long(i) || laid.has(i) || aerial(i)));
   const pole = (i) => i.q.p && i.y[1] - i.y[0] > 7 && i.x[1] - i.x[0] < 0.4 && i.z[1] - i.z[0] < 0.4;
   const front = (i) => !one.has(i.q) && i.q.p && i.y[1] - i.y[0] > 5 && i.z[1] - i.z[0] > 3.5;
   const loose = items.filter((i) => !stays(i) && !front(i)).sort((a, b) => a.z[0] - b.z[0]), up = new Map(loose.map((i) => [i, i]));
@@ -174,7 +176,7 @@ export function spread(world, { parts = 4, room = 8, ahead = true } = {}) {
   const last = main(end - 0.1);
   for (const [g, d] of jobs) if (d) for (const { q, box } of g) { if (box) { q[2] += d; q[3] += d; } else if (q.p) q.p = q.p.map(([x, y, z]) => [x, y, z + d]); else q.z += d; }
   for (const r of world.rows ?? []) { const s = sides[r.side]; if (s && Math.abs(r.x - s.X) < 1) r.z += moves[r.side](r.z + r.w / 2); }
-  for (const a of areas) { const small = a[3] - a[2] < 12, d = main(mid([a[2], a[3]])); a[3] += small ? d : a[3] === end ? last : main(a[3] - 0.1); a[2] += small ? d : main(a[2]); }
+  for (const a of areas) { if (over(mid(a), mid([a[2], a[3]]))) continue; const small = a[3] - a[2] < 12, d = main(mid([a[2], a[3]])); a[3] += small ? d : a[3] === end ? last : main(a[3] - 0.1); a[2] += small ? d : main(a[2]); }
   for (const p of pigeons) { const d = main(p.home[1]); p.home = [p.home[0], p.home[1] + d, p.home[2]]; p.s.z += d; }
   START.z += main(START.z);
   return world;

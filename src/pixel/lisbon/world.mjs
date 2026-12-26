@@ -75,7 +75,7 @@ floor(A.flatStone, 6, 10, 12, 15, 0.12, 2, 2, { light: 0.86 }); floor(A.flatSton
 for (let i = 0; i < 8; i++) { const x = 10 + i * 0.4, y = 0.12 + (i + 1) * 0.17; quad(A.flatStone, [[x, y, 15], [x, y, 12], [x, y - 0.17, 12], [x, y - 0.17, 15]], { light: 0.72, uv: [1.5, 0.09] }); floor(A.flatStone, x, x + 0.4, 12, 15, y, 2, 2, { light: 0.94 }); }
 quad(A.river, [[-300, -4, 500], [300, -4, 500], [300, -4, 46], [-300, -4, 46]], { uv: [40, 30] });
 put(face.S(46, -6), A.parapet, 0, 0, 12, 1, 0, { light: 0.95 });
-export const groundAt = (x, z) => (x > 6 ? (x < 10 ? 0.12 : 0.12 + Math.min(8, Math.floor((x - 10) / 0.4) + 1) * 0.17) : z > -8 && Math.abs(x) > 3.6 ? 0.12 : 0);
+export const groundAt = (x, z) => (x > 6 && z > -8 ? (x < 10 ? 0.12 : 0.12 + Math.min(8, Math.floor((x - 10) / 0.4) + 1) * 0.17) : z > -8 && Math.abs(x) > 3.6 ? 0.12 : 0);
 
 // Tram 28, waiting at its stop
 dark(-3.3, -0.1, 13.6, 23);

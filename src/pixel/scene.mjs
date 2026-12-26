@@ -59,11 +59,11 @@ export function scene(o, build) {
     /** Shop, sign, picture, tables on a wall H = { P, w, light }. */
     front(H, it) {
       const { P, light } = H, W = it.w ?? 6.2, u0 = it.u ?? 0.4, c = { clue: it.clue };
-      if (it.name) { if (H.w < u0 + W) console.log('shop wider than its house', it.name); if (textWidth(BOLD, it.name, 2) > W * 40 - 6) console.log('too wide:', it.name); const Q = (u, y, d) => P(u + u0, y, d); put(Q, place(W, it.back, it.show ?? S.goods(['#e4525c', '#ffc52e', '#4c9b57'])), 0, 0.06, W, 2.9, 0.07, { ...c, light }); box(Q, board(it.name, W, it.back, it.ink ?? '#ffffff'), 0, 3.02, W, 0.75, 0.02, 0.24, light, { ...c, side: flat(it.back), top: flat(it.back) }); if (it.awning) quad(cloth(it.awning), [Q(0, 3, 0.25), Q(W, 3, 0.25), Q(W, 2.5, 1.4), Q(0, 2.5, 1.4)], { ...c, light, uv: [W / 1.6, 1] }); if (it.plants !== false) { const p = P(u0 + W + 0.45, 0, 0.5); S.post(K, plant, p[0], p[2], 0.7, 1.2, undefined, 0.2, p[1]); } }
+      if (it.name) { if (H.w < u0 + W) console.log('shop wider than its house', it.name); if (textWidth(BOLD, it.name, 2) > W * 40 - 6) console.log('too wide:', it.name); const Q = (u, y, d) => P(u + u0, y, d); put(Q, place(W, it.back, it.show ?? S.goods(['#e4525c', '#ffc52e', '#4c9b57'])), 0, 0.06, W, 2.9, 0.07, { ...c, light }); box(Q, board(it.name, W, it.back, it.ink ?? '#ffffff'), 0, 3.02, W, 0.75, 0.02, 0.24, light, { ...c, side: flat(it.back), top: flat(it.back) }); if (it.awning) quad(cloth(it.awning), [Q(0, 3, 0.25), Q(W, 3, 0.25), Q(W, 2.5, 1.4), Q(0, 2.5, 1.4)], { ...c, light, uv: [W / 1.6, 1] }); if (it.plants !== false) { const p = P(u0 + W + 0.45, 0, 0.5); S.post(K, plant, p[0], p[2], 0.7, 1.2, undefined, 0.2, at(p[0], p[2])); } }
       if (it.sign) T.sign(H, it.su ?? (it.name ? u0 + W + 0.5 : 0.5), it.sy ?? 3.1, it.sign, it.signClue ?? 'sign', it.signO);
       if (it.wall) { const q = it.wall; if ((q.u ?? 0.5) + q.w > H.w) console.log('picture does not fit', q.clue); put(P, q.tex, q.u ?? 0.5, q.y ?? 1.2, q.w, q.h, q.d ?? 0.06, { clue: q.clue, light }); }
-      if (it.cafe) for (const k of [1.3, 4.3]) { const p = P(u0 + k, 0, 1.7); T.table(p[0], p[2], it.cafe, it.clue, p[1]); }
-      if (it.menu) { const p = P(it.mu ?? u0 + W + 1.1, 0, 1); T.menu(p[0] - 0.7, p[2], it.menu, p[1]); }
+      if (it.cafe) for (const k of [1.3, 4.3]) { const p = P(u0 + k, 0, 1.7); T.table(p[0], p[2], it.cafe, it.clue); }
+      if (it.menu) { const p = P(it.mu ?? u0 + W + 1.1, 0, 1); T.menu(p[0] - 0.7, p[2], it.menu); }
     },
     sign(H, u, y, lines, clue, look) { const l = label(lines, look); if (H.w && u + l.w > H.w) console.log('sign does not fit', lines[0], (H.w - u - l.w).toFixed(2)); box(H.P, l.tex, u, y, l.w, l.h, 0.02, 0.08, H.light ?? 1, { clue, side: flat(l.edge), top: flat(l.edge) }); return l; },
     /** A signpost: { rows, x, z, clue, back, ink, high }. */

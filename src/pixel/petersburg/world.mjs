@@ -64,6 +64,7 @@ for (let i = 0; i < 8; i++) { const a = W0 + i * 1.75, b = a + 1.75, p = rise(a)
 for (const z of [B0 - 0.03, B1 + 0.03]) quad(A.bridgeSide, [[W0, 1.04, z], [E0, 1.04, z], [E0, WATER, z], [W0, WATER, z]], { light: 0.95 });
 const griffin = texture(2.4, 3.2, 34, (s) => { const c = '#3f3d4a', d = '#5d5a6a', g = '#f3b53a', h = '#c98a1f'; s.rect(0.3, 2.75, 1.8, 0.45, '#b9a5aa'); s.rect(0.3, 2.75, 1.8, 0.08, '#d3c2c4'); s.poly([[0.5, 2.75], [0.75, 1.9], [1.35, 1.4], [1.85, 1.6], [1.95, 2.75]], c); s.rect(1.6, 1.7, 0.25, 1.05, d); s.rect(0.55, 2.5, 0.6, 0.25, d); s.ell(1.7, 1.25, 0.32, 0.36, c); s.rect(1.85, 1.25, 0.22, 0.2, d); s.ell(1.78, 1.17, 0.05, 0.05, '#ffffff'); s.poly([[1.45, 1.05], [1.55, 0.8], [1.66, 1]], c); s.poly([[1.35, 1.95], [0.15, 1.35], [0.2, 0.55], [0.75, 0.75], [1.5, 1.45]], g); for (const [x, y] of [[0.2, 0.95], [0.42, 0.72], [0.72, 0.85]]) s.line(1.3, 1.75, x, y, 0.05, h); s.rect(1.66, 0.55, 0.06, 0.4, c); s.ell(1.69, 0.36, 0.24, 0.24, '#fff3c0'); });
 for (const x of [E0 + 0.1, W0 - 0.1]) for (const z of [B0 - 0.3, B1 + 0.3]) { sprite(griffin, x, 0.12, z, 2.4, 3.2, { clue: 'griffins' }); solid.push([x - 0.2, x + 0.2, z - 0.2, z + 0.2]); }
+quads.bridge = [W0 - 0.8, E0 + 0.7, B0 - 0.6, B1 + 0.6];
 export const groundAt = (x, z) => (x > W0 && x < E0 && z >= B0 && z <= B1 ? rise(x) : (x > 6.5 && x < R) || (x > E0 - 0.1 && x < 0.8) || (x > -17 && x < W0 + 0.1) || x < -21 ? 0.12 : 0.03);
 
 // The boat

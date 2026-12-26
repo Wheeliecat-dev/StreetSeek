@@ -67,11 +67,11 @@ export function enliven(world, id) {
   const groundAt = (x, z) => { for (const s of [S.rows.R?.X, S.rows.L?.X]) if (s && Math.abs(x) > s - 0.05) { const i = inner(x, z); if (i >= 0) return levels[i]; } return world.groundAt(x, z); };
   const mouth = (z, x, m = 0.5) => used.some((u) => z > u[2] - m && z < u[3] + m && x * mid(u) > 0);
   const mine = (x, z, m = 0.3) => solid.some(([a, b, c, d]) => x > a - m && x < b + m && z > c - m && z < d + m);
-  const stands = (x, z, m = 0.3) => (S.inside(x, z, 0.05) || Boolean(inRoom(x, z))) && !S.blocked(x, z, m) && !mine(x, z, m);
+  const stands = (x, z, m = 0.3) => (S.inside(x, z, 0.05) || Boolean(inRoom(x, z))) && !S.blocked(x, z, m) && !mine(x, z, m) && (Boolean(inRoom(x, z)) || S.firm(x, z));
   const walkX = range(world.areas.flatMap((a) => (a[3] === end ? [a[0], a[1]] : []))), rows = Object.values(sides).filter(Boolean).flatMap((s) => s.houses).flat(), [r0, r1] = rows.length ? range(rows) : [0, 0];
   // A street goes on beyond where you can walk, and so do the people.
   const paved = (x, z) => rows.length > 0 && z > r0 + 2 && z < r1 - 2 && x > walkX[0] && x < walkX[1] && (z > end || z < START.z) && Math.abs(world.groundAt(x, z) - world.groundAt(x, end - 2)) < 0.02;
-  const passes = (x, z, m = 0.3) => (S.inside(x, z, 0.05) || Boolean(inRoom(x, z)) || paved(x, z)) && !S.blocked(x, z, m) && !mine(x, z, m);
+  const passes = (x, z, m = 0.3) => (S.inside(x, z, 0.05) || Boolean(inRoom(x, z)) || paved(x, z)) && !S.blocked(x, z, m) && !mine(x, z, m) && S.firm(x, z);
   /** Can you still pass here, next to something that stands between a and b? */
   const passable = (z, a, b) => { let best = 0, run = 0; for (let x = walkX[0]; x <= walkX[1]; x += 0.15) { run = !(x > a - 0.3 && x < b + 0.3) && stands(x, z, 0.3) ? run + 0.15 : 0; best = Math.max(best, run); } return best > 0.9; };
 
@@ -180,7 +180,7 @@ export function enliven(world, id) {
       if ((!edge && (g.kind !== 'grass' || roll() > 0.3)) || !leaves(x, z, 0.35)) continue;
       const r = roll();
       if (r < 0.3 && free(x, z, 1.05) && leaves(x, z, 0.9)) { sprite(benchTex, x, g.y, z, 1.8, 0.9); solid.push([x - 0.85, x + 0.85, z - 0.3, z + 0.3]); if (roll() < 0.75) sat(x - 0.35, z - 0.12, g.y); if (roll() < 0.45) sat(x + 0.38, z - 0.12, g.y); }
-      else if (g.kind === 'sand') { if (r > 0.6) continue; post(A.pots[seed % 4](), x, z, 0.75, 1.15, g.y); } else if (r < 0.3 + land.bikes * 0.25) post(A.bikes[n % 5](), x, z, 1.65, 1.05, g.y, 0.4); else if (r > 1 - land.moto * 0.2 && g.kind === 'paved') post(A.moto[n % 4](), x, z, 1.6, 1.05, g.y, 0.4); else { const [t, w, h] = g.kind === 'grass' ? list[0] : pick(list); if (g.kind === 'grass' && r < 0.75) continue; post(t(), x, z, w, h, g.y); }
+      else if (g.kind === 'sand') { if (r > 0.6) continue; post(A.pots[seed % 4](), x, z, 0.75, 1.15, g.y); } else if (r < 0.3 + land.bikes * 0.25 && !([[-0.8, 0], [0.8, 0], [0, -0.8], [0, 0.8]].every(([a, b]) => S.firm(x + a, z + b)))) continue; else if (r < 0.3 + land.bikes * 0.25) post(A.bikes[n % 5](), x, z, 1.65, 1.05, g.y, 0.4); else if (r > 1 - land.moto * 0.2 && g.kind === 'paved') post(A.moto[n % 4](), x, z, 1.6, 1.05, g.y, 0.4); else { const [t, w, h] = g.kind === 'grass' ? list[0] : pick(list); if (g.kind === 'grass' && r < 0.75) continue; post(t(), x, z, w, h, g.y); }
       placed.push([x, z]); left--;
     }
     // People who sit on the grass or the beach
@@ -239,11 +239,17 @@ export function enliven(world, id) {
   // The same six people walk in every city that does not have its own, so they get faces that fit the country.
   const passers = world.sprites.filter((s) => !s.clue && !gone.has(s)), local = () => { for (const s of passers) { const who = shared.get(s.tex); if (who) s.tex = folk[(who[0] * 2 + seed) % 12][who[1]][who[2]]; } };
 
+  // Walkers of the city itself only know the height where they start. On a slope or on steps they follow the ground.
+  const birds = K.flock(flocks); for (const p of [...(world.pigeons ?? []), ...birds]) { const y = world.groundAt(p.home[0], p.home[1]); if (Math.abs(p.home[2] - y) < 0.8) p.s.y = p.home[2] = y; }
+  // A group on a bridge or a slope does not stand level either.
+  for (const s of K.sprites) if (s.h > 1.5 && s.h < 2.1 && s.w > 0.7 && s.w < 0.9 && Math.abs(s.y - groundAt(s.x, s.z)) < 0.4) s.y = groundAt(s.x, s.z);
+  const grounded = S.strollers.filter((s) => s.h > 1.2 && s.h < 2.3 && s.w < 1.4 && Math.abs(s.y - world.groundAt(s.x, s.z)) < 0.4), follow = () => { for (const s of grounded) s.y = world.groundAt(s.x, s.z); };
+
   const quads = [...world.quads.filter((q) => !gone.has(q)).map((q) => swaps.get(q) ?? q), ...K.quads], old = world.tick;
   const alive = {
     ...world, quads, sprites: [...world.sprites.filter((s) => !gone.has(s)), ...K.sprites, ...(drive?.sprites ?? [])], solid: [...world.solid.filter((b) => !gone.has(b)), ...solid, ...(drive?.boxes ?? [])],
-    areas: [...world.areas, ...rooms], groundAt, pigeons: [...(world.pigeons ?? []), ...K.flock(flocks)], movers: drive?.movers ?? [],
-    tick: (dt, me) => { old?.(dt, me); drive?.step(dt, me); for (const a of acts) a(dt, me); local(); }, life: { opened: open.K0, lanes: drive?.lanes ?? [], shops, fronts: homes.length, people: acts.length },
+    areas: [...world.areas, ...rooms], groundAt, pigeons: [...(world.pigeons ?? []), ...birds], movers: drive?.movers ?? [],
+    tick: (dt, me) => { old?.(dt, me); drive?.step(dt, me); for (const a of acts) a(dt, me); follow(); local(); }, life: { opened: open.K0, lanes: drive?.lanes ?? [], shops, fronts: homes.length, people: acts.length },
   };
   if (world.quads.open) quads.open = world.quads.open;
   for (const a of acts) a(0, START);

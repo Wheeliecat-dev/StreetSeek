@@ -1,5 +1,5 @@
 import type { Clue, Point, Quad, Sprite, Texture, World } from './cities';
-import { pigeon, pigeonFly } from './common.mjs';
+import { pigeon, pigeonDown, pigeonFly } from './common.mjs';
 import { rgb } from './gfx.mjs';
 import { t } from '../lib/language';
 
@@ -143,7 +143,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
   const still = build(quads);
   const driving = movers.map((mover) => ({ mover, parts: build(mover.model) }));
   const moving = mesh(new Float32Array(sprites.length * 6 * FLOATS), gl.DYNAMIC_DRAW);
-  [pigeonFly, ...sprites.map((s) => s.tex)].forEach((t) => upload(t));
+  [pigeonFly, pigeonDown, ...sprites.map((s) => s.tex)].forEach((t) => upload(t));
 
   const sky = (() => {
     const AROUND = 48;
@@ -379,7 +379,7 @@ export function openStreet(container: HTMLElement, world: World, events: StreetE
       p.s.x = p.home[0] + fly * 2.2 * (p.i % 2 ? 1 : -1);
       p.s.z = p.home[1] + fly * 2.4;
       p.s.y = p.home[2] + (fly ? fly * 3.2 : Math.max(0, Math.sin(t * 3 + p.i * 2) - 0.8) * 0.25);
-      p.s.tex = fly && Math.floor(t * 9 + p.i) % 2 ? pigeonFly : pigeon;
+      p.s.tex = !fly ? pigeon : Math.floor(t * 9 + p.i) % 2 ? pigeonFly : pigeonDown;
     }
   }
 

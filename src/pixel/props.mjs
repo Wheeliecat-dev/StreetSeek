@@ -15,8 +15,8 @@ export const carriage = ({ horse = '#6d4a34', dark = '#3b2a22', body = '#2b2a38'
   s.rrect(3, 0.62, 0.4, 0.62, 0.1, coat); s.ell(3.2, 0.46, 0.14, 0.17, '#e8bd94'); s.rect(2.98, 0.3, 0.44, 0.06, hat); s.rect(3.08, 0.14, 0.25, 0.18, hat); s.line(3.05, 0.85, 1.05, 0.72, 0.03, INK); for (const [x, c, h] of [[3.95, '#e8d6b4', '#8a4a1f'], [4.4, '#5f8f6a', '#5b3a2c']]) { s.rrect(x - 0.17, 0.82, 0.36, 0.5, 0.08, c); s.ell(x, 0.66, 0.13, 0.16, '#e8bd94'); s.ell(x, 0.56, 0.15, 0.1, h); }
   for (const [x, r] of [[3.35, 0.36], [4.75, 0.48]]) { s.ring(x, 2.36 - r, r, 0.08, wheel); for (let a = 0; a < 6; a++) s.line(x, 2.36 - r, x + Math.cos(a * 1.05) * r, 2.36 - r + Math.sin(a * 1.05) * r, 0.04, wheel); }
 });
-/** Puts a wide picture on the ground that turns towards you, with room around it that you cannot walk through. */
-export const prop = (T, tex, x, z, w, h, clue, q = w * 0.38) => { T.K.sprite(tex, x, T.at(x, z), z, w, h, { clue }); T.solid.push([x - q, x + q, z - 0.35, z + 0.35]); };
+/** Puts a wide picture on the ground that turns towards you, with room around it that you cannot walk through. On water, y is the height of the water minus what is under it. */
+export const prop = (T, tex, x, z, w, h, clue, q = w * 0.38, y = T.at(x, z)) => { T.K.sprite(tex, x, y, z, w, h, { clue }); T.solid.push([x - q, x + q, z - 0.35, z + 0.35]); };
 /** Tables outside a café: [x, z] of each, with a parasol over every second one. */
 export const cafe = (T, list, cloth = ['#ffffff'], shade) => list.forEach(([x, z], i) => { T.table(x, z, cloth); if (shade && i % 2 === 0) T.parasol(x + 0.1, z + 0.35, shade); });
 /** People who stand: [who, x, z, 1 for a back]. */

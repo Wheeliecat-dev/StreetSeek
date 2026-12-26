@@ -72,6 +72,8 @@ export function openRows(world, S, land, id) {
           const d0 = near(i), d1 = far(i);
           if (d1 < X - 1.7 || d1 < 0) continue;
           if (S.flatOut(i) && i.y[0] < 0.3) continue;
+          // On a slope the pavement is not level, but it is still the ground.
+          if (i.q.p && i.y[1] - i.y[0] < 0.5 && i.x[1] - i.x[0] > 1.5 && i.z[1] - i.z[0] > 1.5 && i.y[0] < level(mid(i.z)) + 0.2) continue;
           if (i.y[0] >= top) continue;
           if (d0 === 0 && i.x[0] * i.x[1] < 0) { if (i.y[0] > 4 && i.y[1] - i.y[0] < 2) continue; return null; }
           if (d0 > X + deep + 0.2) continue;

@@ -40,9 +40,12 @@ export function survey(world) {
   const floors = items.filter((i) => i.q.p && flatOut(i)).map((i) => ({ ...i, area: (i.x[1] - i.x[0]) * (i.z[1] - i.z[0]) }));
   /** What you stand on here: { y, kind }, or null where there is no ground, only the sky or a gap. */
   const ground = (x, z) => { const y = groundAt(x, z); let best = null; for (const f of floors) if (x >= f.x[0] && x <= f.x[1] && z >= f.z[0] && z <= f.z[1] && f.y[0] < y + 0.12 && f.area > 3 && (!best || f.y[0] >= best.y[0])) best = f; return best && best.y[0] > y - 0.06 ? { y: Math.max(y, best.y[0]), kind: spot(best.q, x, z) } : null; };
+  /** Is there a floor at height y, and not only water or a street far below? Where nothing at all is drawn, the ground of the sky counts. */
+  const tops = items.filter((i) => i.q.p && (i.x[1] - i.x[0]) * (i.z[1] - i.z[0]) > 3 && (flatOut(i) || i.y[1] - i.y[0] < 0.5 * Math.max(i.x[1] - i.x[0], i.z[1] - i.z[0])));
+  const firm = (x, z, y = groundAt(x, z)) => { let low = false; for (const f of tops) if (x >= f.x[0] && x <= f.x[1] && z >= f.z[0] && z <= f.z[1]) { if (f.y[1] >= y - 0.25 && f.y[0] <= y + 0.25) return true; if (f.y[1] < y) low = true; } return !low; };
   const roads = !quads.open ? [] : floors.filter((f) => { const [a, b] = [f.x[1] - f.x[0], f.z[1] - f.z[0]]; return f.y[0] > -0.1 && f.y[0] < 0.1 && Math.max(a, b) >= 50 && Math.min(a, b) >= 3.6 && Math.min(a, b) <= 16 && matter(f.q.tex) === 'road'; });
   const strollers = [...free].filter((s) => !pigeons.some((p) => p.s === s));
-  return { items, clues, narrow, wide, clear, taken, blocked, inside, sides, rows, roads, ground, trails, open: Boolean(quads.open), flatOut, strollers, over, groundAt, solid, areas, START };
+  return { items, clues, narrow, wide, clear, taken, blocked, inside, sides, rows, roads, ground, firm, trails, open: Boolean(quads.open), flatOut, strollers, over, groundAt, solid, areas, START };
 }
 
 /** What a floor is made of, by its average colour. */

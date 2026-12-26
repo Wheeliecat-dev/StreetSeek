@@ -38,6 +38,7 @@ const rail = texture(1.5, 1, 30, (s, w, h) => { const c = '#2f3a3c'; s.rect(0, 0
 for (let i = 0; i < 8; i++) { const a = W0 + i * 1.5, b = a + 1.5, p = rise(a), q = rise(b); quad(brick, [[a, p, B1], [b, q, B1], [b, q, B0], [a, p, B0]], { uv: [0.5, 1.7], flat: 1 }); for (const z of [B0, B1]) quad(rail, [[a, p + 1, z], [b, q + 1, z], [b, q, z], [a, p, z]], { light: 0.95 }); }
 for (const z of [B0 - 0.02, B1 + 0.02]) for (let i = 0; i < 8; i++) { const a = W0 + i * 1.5, b = a + 1.5; quad(archPart(i), [[a, rise(a), z], [b, rise(b), z], [b, WATER, z], [a, WATER, z]], { light: 0.95 }); }
 function archPart(i) { return texture(1.5, 2.48, 26, (s, w, h) => { const k = (x) => rise(W0 + i * 1.5 + x) - WATER; s.rect(0, 0, w, h, '#8f4f45'); for (let y = 0, r = 0; y < h; y += 0.16, r++) { s.rect(0, y, w, 0.03, '#77403a'); for (let x = (r % 2) * 0.25; x < w; x += 0.5) s.rect(x, y, 0.03, 0.16, '#77403a'); } for (let x = 0; x < w; x += 1 / 26) { const d = W0 + i * 1.5 + x - mid, top = k(x); for (const [R, H, c] of [[4.2, 1.95, '#e9dfca'], [3.9, 1.65, '#2c3a44']]) if (Math.abs(d) < R) { const y = H * Math.sqrt(1 - (d / R) ** 2), t = h * (1 - y / top); s.rect(x, t, 1.2 / 26, h - t, c); } } }); }
+quads.bridge = [W0 - 0.8, E0 + 0.6, B0 - 0.6, B1 + 0.6];
 export const groundAt = (x, z) => (x > W0 && x < E0 && z > B0 && z < B1 ? rise(x) : x > 4.4 || x < -16.4 ? 0.12 : 0.03);
 
 // Houseboat, with flowers on its roof

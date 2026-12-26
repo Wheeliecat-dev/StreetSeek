@@ -111,7 +111,9 @@ export function traffic(S, land, seed) {
     }
   };
   function place(v, me) {
-    const p = v.lane.path.at(v.s), y = v.lane.y ?? (Math.abs(p.x) < 25 ? S.groundAt(p.x, p.z) : 0), level = y > -0.2 && y < 0.09 ? y : 0;
+    const p = v.lane.path.at(v.s), y = v.lane.y ?? (Math.abs(p.x) < 25 ? S.groundAt(p.x, p.z) : 0); let level = y > -0.2 && y < 0.09 ? y : 0;
+    // Far away, where a lane turns back, there may be water or nothing under it. There it cannot be seen.
+    const spot = Math.round(v.s), dry = (v.lane.dry ??= new Map()); if (!dry.has(spot)) dry.set(spot, Math.abs(p.z) < 45 || S.firm(p.x, p.z, level)); if (!dry.get(spot)) level = -60;
     if (v.mover) Object.assign(v.mover, { x: p.x, y: level + 0.01, z: p.z, sin: p.dx, cos: p.dz });
     else { Object.assign(v.sprite, { x: p.x, y: level, z: p.z }); v.sprite.tex = ((me.x - p.x) * p.dx + (me.z - p.z) * p.dz > 0 ? v.who.front : v.who.back)[Math.floor(v.gone * 1.2 || 0) % 2]; }
     const a = v.model ? v.model.W / 2 : 0.35, l = v.L / 2, hx = Math.abs(p.dz) * a + Math.abs(p.dx) * l, hz = Math.abs(p.dz) * l + Math.abs(p.dx) * a;
