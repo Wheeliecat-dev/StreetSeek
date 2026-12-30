@@ -63,8 +63,9 @@ export function HomeStage({ data, focus, resident, friends, onFriend, space }: P
     const instance = (globe.current = new Globe(canvas.current!, data, reducedMotion()));
     const element = stage.current!;
     const layout = () => {
+      if (!space.current) return;
       // Offsets, unlike getBoundingClientRect, ignore the entrance animation.
-      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = space.current!;
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = space.current;
       const radius = Math.min(offsetWidth * 0.5, offsetHeight * 0.62, 470);
       const x = offsetLeft + offsetWidth / 2;
       const top = offsetTop + Math.max(radius * 0.42, offsetHeight * 0.36);

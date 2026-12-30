@@ -276,3 +276,9 @@
   .game-header:not(.duel-header) dl { gap: 10px; }
   .game-header:not(.duel-header) dl > div:first-child:not(:only-child) dt { position: absolute; clip-path: inset(50%); }
 }
+
+@media (max-width: 340px) {
+  .game-header { gap: 4px; }
+  .game-header > .btn { padding-inline: 9px; font-size: .8rem; }
+  .game-header:not(.duel-header) dl { gap: 7px; padding-inline: 8px; font-size: .75rem; }
+}
