@@ -39,7 +39,7 @@ import { loadGameData, loadVideoPlaces } from './lib/data';
 import { FriendsContext, takeInvitation, useFriends } from './lib/friends';
 import { currentRound, gameScore, modeInfo, suggestCountry, toRecord, totalScore } from './lib/gameEngine';
 import { HOME, landingFor } from './lib/landing';
-import { LANGUAGE, rich, t } from './lib/language';
+import { rich, t, translated } from './lib/language';
 import { useMenuMusic } from './lib/music';
 import { OnlineSession } from './lib/onlineSession';
 import { picturesAvailable } from './lib/pictures';
@@ -87,7 +87,7 @@ export default function App() {
 function Main({ data }: { data: GameData }) {
   const route = useRoute();
   const landing = landingFor(route);
-  useEffect(() => { document.title = landing && LANGUAGE !== 'en' ? `${t(landing.name)} | StreetSeek` : t((landing ?? HOME).title); }, [landing]);
+  useEffect(() => { const { name, title } = landing ?? HOME; document.title = translated(title) ? t(title) : `${t(name)} | StreetSeek`; }, [landing]);
   useEffect(tallySource, []);
   useEffect(() => tally('view', route[0] || 'home'), [route[0]]);
   const [settings, setSettings] = useState(loadSettings);

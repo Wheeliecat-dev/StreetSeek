@@ -81,7 +81,7 @@ async function textsInData() {
     ],
     // These show in English until somebody translates them.
     optional: [
-      ...capitals, ...LISTED.flatMap((l) => [l.heading, ...l.text, ...(l.faq ?? []).flat()]),
+      ...capitals, HOME.description, HOME.heading, ...HOME.text, ...LISTED.flatMap((l) => [l.title, l.heading, ...l.text, ...(l.faq ?? []).flat()]),
       ...[...countries.values()].flatMap((c) => [...cluesAbout(c).filter((h) => !own.has(h) && !h.startsWith('It lies in ')), ...['flags', 'outlines', 'anthems'].flatMap((q) => hintsFor(q, c.code))]),
     ],
   };

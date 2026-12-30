@@ -318,7 +318,10 @@ node scripts/check-languages.mjs uk     # also the texts that Ukrainian misses
 ```
 
 To add a language, add it to `LANGUAGES` in `src/lib/language.ts` and make its JSON file. The clues in Pixel Cities, the
-privacy page and the longer texts for search engines are only in English.
+privacy page and most of the longer texts for search engines are only in English.
+
+The home page and five others also have an address in every language, such as `/nl/vlaggenquiz`. They are listed in
+`src/lib/localPages.ts`. The build stops when a text of such a page has no translation.
 
 ## Structure
 

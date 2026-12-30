@@ -1,10 +1,10 @@
 import { LISTED, type Landing } from '../lib/landing';
-import { t, translated } from '../lib/language';
+import { pageUrl, t, translated } from '../lib/language';
 
 /** What the game on this page is, and the way to the others. */
 export function About({ landing }: { landing: Landing }) {
   const others = LISTED.filter((l) => l !== landing);
-  const link = (l: Landing) => <li key={l.path}><a href={`${import.meta.env.BASE_URL}${l.path}`}>{t(l.name)}</a></li>;
+  const link = (l: Landing) => <li key={l.path}><a href={pageUrl(l.path)}>{t(l.name)}</a></li>;
   return (
     <section className="about">
       {!landing.guide && !landing.unlisted && translated(landing.text[0]) && (
@@ -21,7 +21,7 @@ export function About({ landing }: { landing: Landing }) {
       )}
       <h2>{landing.guide ? t('All geography games') : t('More geography games')}</h2>
       <ul>
-        <li><a href={import.meta.env.BASE_URL}>{t('Guess the street')}</a></li>
+        <li><a href={pageUrl('')}>{t('Guess the street')}</a></li>
         {others.map(link)}
       </ul>
     </section>

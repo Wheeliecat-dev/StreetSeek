@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { QUIZ_LANDINGS, type Landing } from '../lib/landing';
-import { t } from '../lib/language';
+import { pageUrl, t } from '../lib/language';
 import { picturesAvailable } from '../lib/pictures';
 import { AnthemIcon, CapitalIcon, FlagIcon, GlobeIcon, NeighboursIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon, WhoIcon } from './HomeArt';
 import { Page } from './Page';
@@ -19,7 +19,7 @@ export function QuizCards({ heading: Heading, about }: { heading: 'h2' | 'h3'; a
       {QUIZ_LANDINGS.filter((l) => l.route !== 'satellite' || picturesAvailable).map((l) => (
         <li key={l.path}>
           <span className="help-icon" aria-hidden="true">{ICONS[l.route] ?? <GlobeIcon />}</span>
-          <div><Heading><a href={`${import.meta.env.BASE_URL}${l.path}`}>{t(l.name)}</a></Heading><p>{about(l)}</p></div>
+          <div><Heading><a href={pageUrl(l.path)}>{t(l.name)}</a></Heading><p>{about(l)}</p></div>
         </li>
       ))}
     </ul>

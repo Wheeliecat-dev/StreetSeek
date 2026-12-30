@@ -1,5 +1,5 @@
 import { landingFor } from '../lib/landing';
-import { t } from '../lib/language';
+import { pageUrl, t } from '../lib/language';
 import { useRoute } from '../lib/route';
 import { accountsEnabled } from '../lib/supabase';
 import { About } from './About';
@@ -27,7 +27,7 @@ export function Page({ title, children }: { title: string; children: React.React
       <h1>{title}</h1>
       {children}
       {landing && <About landing={landing} />}
-      <footer className="page-footer"><a href={`${import.meta.env.BASE_URL}geography-quizzes`}>{t('Geography quizzes')}</a><a href="/privacy.html">{t('Privacy')}</a><Report /><LanguageSelect /></footer>
+      <footer className="page-footer"><a href={pageUrl('geography-quizzes')}>{t('Geography quizzes')}</a><a href="/privacy.html">{t('Privacy')}</a><Report /><LanguageSelect /></footer>
     </main>
   );
 }

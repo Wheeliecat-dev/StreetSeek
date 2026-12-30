@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { LANDINGS } from './landing';
+import { localPage } from './localPages';
 
 const BASE = import.meta.env.BASE_URL;
 
 const read = (): string => {
   const { hash, pathname } = window.location;
   if (hash) return hash;
-  const path = pathname.slice(BASE.length).replace(/\/$/, '');
+  const address = pathname.slice(BASE.length).replace(/\/$/, '');
+  const path = localPage(address)?.path ?? address;
   return LANDINGS.find((l) => l.path === path)?.route ?? '';
 };
 const split = (hash: string): string[] => hash.replace(/^#?\/?/, '').split('/').map(decodeURIComponent);

@@ -1,4 +1,5 @@
 import { cloneElement, createElement, Fragment, type ReactElement, type ReactNode } from 'react';
+import { localPage, pathIn } from './localPages';
 
 /**
  * The language of the game. English text in the code is also the key of its translations, which are in
@@ -10,15 +11,25 @@ export type Language = keyof typeof LANGUAGES;
 const KEY = 'streetseek.language';
 const isLanguage = (code: string | null | undefined): code is Language => Boolean(code && Object.hasOwn(LANGUAGES, code));
 
-/** What the player chose, or else the first language of the device that the game speaks. */
+/** The page under one of the addresses of localPages.ts, such as /nl/vlaggenquiz. */
+const addressed = () => localPage(location.pathname.slice(import.meta.env.BASE_URL.length));
+
+/** The language in the address, or what the player chose, or else the first language of the device that the game speaks. */
 function pickLanguage(): Language {
   // The scripts load parts of the game outside a browser.
   if (typeof document === 'undefined') return 'en';
+  const asked = addressed()?.language;
   try {
     const saved = localStorage.getItem(KEY);
+    if (isLanguage(asked)) {
+      // Other pages have no language in their address, and should not switch back.
+      if (!saved) localStorage.setItem(KEY, asked);
+      return asked;
+    }
     if (isLanguage(saved)) return saved;
   } catch {
-    // Storage may be blocked. The device still tells which language fits.
+    // Storage may be blocked. The address and the device still tell which language fits.
+    if (isLanguage(asked)) return asked;
   }
   return navigator.languages.map((l) => l.toLowerCase().split('-')[0]).find(isLanguage) ?? 'en';
 }
@@ -48,7 +59,10 @@ export function changeLanguage(language: Language): void {
   } catch {
     return;
   }
-  location.reload();
+  // The language in an address goes before the choice.
+  const page = addressed();
+  if (page) location.href = import.meta.env.BASE_URL + pathIn(language, page.path);
+  else location.reload();
 }
 
 export type Values = Record<string, string | number | false | null | undefined>;
@@ -70,6 +84,9 @@ function plural(value: number, forms: string[]): string {
 export function t(text: string, values?: Values): string {
   return fill(texts[text] || text, values, !texts[text]);
 }
+
+/** The address of a page of landing.ts, in the player's language when it has one. */
+export const pageUrl = (path: string): string => import.meta.env.BASE_URL + pathIn(LANGUAGE, path);
 
 /** Whether a text can be read in the player's language. Long background texts are left out otherwise. */
 export const translated = (text: string): boolean => LANGUAGE === 'en' || Boolean(texts[text]);
