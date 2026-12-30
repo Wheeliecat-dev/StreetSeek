@@ -79,7 +79,7 @@ async function textsInData() {
   const sounds = [...readFileSync('src/pixel/ambience.ts', 'utf8').matchAll(/\bname: '([^']+)'/g)].map((m) => m[1]);
   return {
     needed: [
-      ...LANDMARKS.map((l) => l.name),
+      ...LANDMARKS.flatMap((l) => [l.name, ...l.tips]),
       HOME.title, ...LANDINGS.flatMap((l) => [l.name, l.description]),
       ...[...json('src/data/achievements.json'), ...PIXEL_BADGES].flatMap((a) => [a.name, a.description]),
       ...RARITIES, ...CATEGORIES, ...TIER_NAMES, ...LEAGUES.map((l) => l.name), ...REGIONS.map(([, name]) => name),

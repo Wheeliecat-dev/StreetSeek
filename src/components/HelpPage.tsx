@@ -62,7 +62,7 @@ const QUIZ_RULES: Record<string, string> = {
   same: t('Look around in two streets. Are they in the same country or not? One mistake ends the game.'),
   capitals: t('Pin the capital on a map without names. The closer your pin, the more points, up to {maxRoundScore}. Five capitals per game.', { maxRoundScore: MAX_ROUND_SCORE }),
   neighbours: t('Name every country that borders this one. You get 20 seconds, plus eight for each neighbour. Five countries per game.'),
-  landmarks: t('Name the landmark, its city and its country. Every right answer gives points, and you can type them in one by one or all at once. Five landmarks per game.'),
+  landmarks: t('Name the landmark, its city and its country. Every right answer gives points, and you can type them in one by one or all at once. Three mistakes end the round, but what you found still counts. Five landmarks per game.'),
   satellite: t('You see a place from above. Drag and zoom to look for clues, then put your pin on the map. Five places per game.'),
 };
 
@@ -73,7 +73,7 @@ const FAQ: [string, ReactNode][] = [
   ] as [string, ReactNode][] : []),
   [t('What happens when time runs out?'), t('Your mark on the map counts, even if you did not lock it in. Without a mark you score zero, and a streak ends. In a duel, a country name you typed counts too.')],
   [t('How exact should my mark be in a video walk?'), t('The right city is enough for almost all points. The distance is measured to the middle of the area where the video was filmed, not to the exact street.')],
-  [t('Do hints cost points?'), t('No. Use as many as you like in Outlines, Flags and Anthems. Who am I? is the exception: every further clue costs a point.')],
+  [t('Do hints cost points?'), t('No. Use as many as you like in Outlines, Flags, Anthems and Landmarks. Who am I? is the exception: every further clue costs a point.')],
   [t('Do the mini-games count for my statistics?'), t('Only the satellite game does. Of the others, just your best score is kept, in this browser.')],
   ...(accountsEnabled ? [
     [t('When does the next daily challenge start?'), t('At midnight UTC. Your days in a row are counted in UTC too.')],

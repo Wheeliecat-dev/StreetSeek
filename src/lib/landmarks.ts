@@ -4,6 +4,10 @@ import { meansOneOf } from './countryNames';
 import { t } from './language';
 
 export type Answer = 'name' | 'city' | 'country';
+export const ANSWER_NAMES: Record<Answer, string> = { name: t('Landmark'), city: t('City'), country: t('Country') };
+
+/** The last of these ends the round. */
+export const MISTAKES = 3;
 
 /** The hardest answer is worth the most. A landmark outside a city shares its points over two answers. */
 const WORTH: Record<Answer, number> = { name: 2500, city: 1500, country: 1000 };

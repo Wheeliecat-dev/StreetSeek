@@ -171,6 +171,7 @@ Pixel Cities and most mini-games work in duels too. All players get the same que
 | Who am I? | The same, with the clues spread over the round. One answer |
 | Warmer, colder | The same, for the moment you find the country. As many guesses as you like |
 | Capitals | By the distance of the pin, as for streets |
+| Landmarks | 2,500 for the name, 1,500 for the city and 1,000 for the country, or 3,000 and 2,000 outside a city. At the end of the round half of that is left. Hints are free, and three mistakes end the round |
 | Pixel Cities | 5,000 for the right city, and a part for the right country or a city close by, as in the solo game. The detective bonus stays apart |
 | Neighbours | 4,000 shared between all neighbours, and up to 1,000 for speed if you name every one |
 | Border route | 4,500 for a shortest route, 500 less for each extra country, and up to 500 for speed |
@@ -181,6 +182,8 @@ Pixel Cities and most mini-games work in duels too. All players get the same que
   (`src/lib/pixelDuel.ts`).
 - `private.quiz_pool()` lists the countries, and `private.capitals` and `private.borders` hold what the server needs to
   check the answers. `npm run db:test` checks that they match the lists in `src/lib`.
+- `private.landmarks` does that for Landmarks. A new landmark in `src/landmarks/models.mjs` needs a migration that adds
+  it there. The browser reads the typed names and sends which answers were right.
 - `private.pixel_places` and `private.map_cities` do that for Pixel Cities. `npm run db:seed` fills them from `src/pixel`,
   so load the seed after every new city, or duels do not pick it.
 

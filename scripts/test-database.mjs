@@ -895,6 +895,60 @@ await test('Pixel Cities work as duels, judged as in the browser', async () => {
   await assert.rejects(as(cat, 'select * from private.pixel_places'), /permission denied/);
 });
 
+await test('landmarks work as duels, with the points of the browser', async () => {
+  const { LANDMARKS } = await vite.ssrLoadModule('/src/landmarks/models.mjs');
+  const { answersOf, landmarkScore } = await vite.ssrLoadModule('/src/lib/landmarks.ts');
+  const { rows: known } = await db.query('select id, name, country, in_city from private.landmarks order by id collate "C"');
+  assert.deepEqual(known, LANDMARKS.map((l) => ({ id: l.id, name: l.name, country: l.codes[0], in_city: Boolean(l.city) })).sort((a, b) => (a.id < b.id ? -1 : 1)));
+  for (const l of [LANDMARKS.find((x) => x.city), LANDMARKS.find((x) => !x.city)]) {
+    for (const found of [[], ['name'], ['country'], ['name', 'country'], answersOf(l)]) {
+      const { rows: [{ score }] } = await db.query('select private.landmark_score($1, $2) score', [found, Boolean(l.city)]);
+      assert.equal(score, landmarkScore(l, found), `${l.id} ${found}`);
+    }
+  }
+
+  // The tests open more duels than a player may in ten minutes.
+  await db.query("update private.duels set created_at = created_at - interval '11 minutes'");
+  const before = await call(cat, 'my_player');
+  const id = await opened('landmarks', 60, 1);
+  const first = latest(await call(cat, 'duel_state', id)).locationId;
+  assert.notEqual(latest(await call(cat, 'duel_replace', id, 1, first)).locationId, first);
+  let state;
+  for (let n = 1; n <= 5; n++) {
+    const r = latest(await call(cat, 'duel_state', id));
+    const landmark = LANDMARKS.find((l) => l.id === r.locationId);
+    assert.deepEqual([r.n, r.location, r.mine, r.theirs], [n, null, null, null]);
+    for (const p of [cat, dan]) await call(p, 'duel_loaded', id, n, r.locationId);
+    await passes(id, '34 seconds');
+    const waiting = latest(await call(cat, 'duel_landmark', id, n, answersOf(landmark)));
+    assert.deepEqual([waiting.guessed, waiting.mine, waiting.location], [true, null, null]);
+    await call(cat, 'duel_landmark', id, n, []); // Too late to change it.
+    if (n === 5) await passes(id, '64 seconds');
+    state = await call(dan, 'duel_landmark', id, n, ['country', 'nonsense', 'country']);
+    const { theirs, mine, location } = latest(state);
+    assert.deepEqual([theirs.found, theirs.correct, theirs.named, theirs.km], [answersOf(landmark), true, null, null]);
+    // In the last round the clock moves on after the answer, so it counts as given at the end.
+    assert(Math.abs(theirs.score - (n === 5 ? 2500 : 3750)) < 50, `half the time costs a quarter: ${theirs.score}`);
+    if (n === 5) assert.deepEqual([mine.found, mine.score], [null, 0], 'too late');
+    else {
+      assert.deepEqual([mine.found, mine.correct], [['country'], false]);
+      assert(Math.abs(mine.score - landmarkScore(landmark, ['country']) * 0.75) < 20);
+    }
+    assert.deepEqual([location.place, location.country], [landmark.name, landmark.codes[0]]);
+    if (n < 5) await both(id, n);
+  }
+  assert.deepEqual([state.status, state.result], ['finished', 'lost']);
+  assert.equal(new Set(state.rounds.map((r) => r.locationId)).size, 5);
+  const after = await call(cat, 'my_player');
+  assert.deepEqual([after.games.length, after.xp], [before.games.length, before.xp]);
+  await assert.rejects(call(eve, 'duel_landmark', id, 1, []), /Duel not found/);
+  await assert.rejects(call(null, 'duel_landmark', id, 1, []), /permission denied/);
+  await assert.rejects(as(cat, 'select * from private.landmarks'), /permission denied/);
+  const flags = await opened('flags', 60, 1);
+  await call(cat, 'duel_state', flags);
+  assert.equal(latest(await call(cat, 'duel_landmark', flags, 1, ['name'])).guessed, false, 'a landmark does not answer a flag');
+});
+
 await test('a Pixel Cities duel fills the collection once, and only from the browser that walked', async () => {
   const stored = new Map();
   const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');

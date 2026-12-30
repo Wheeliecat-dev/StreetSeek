@@ -323,7 +323,8 @@ export const LANDINGS: Landing[] = [
     heading: 'Landmark quiz: what is this, and where?',
     text: [
       'A famous building, statue or mountain draws itself in glowing lines. Turn it around, then type what you know: the name, the city or the country. A game has five landmarks.',
-      'Every right answer counts by itself, so you also get points when you only know the country. After a right answer you can go on with the others, or type everything at once. A landmark is worth up to 5,000 points.',
+      'Every right answer counts by itself, so you also get points when you only know the country. After a right answer you can go on with the others, or type everything at once. A landmark is worth up to 5,000 points, and the third mistake ends the round.',
+      'Every landmark has three free hints. The first is a fact that only some people know, and the last nearly gives it away. There are 55 landmarks in all, from Kinderdijk to the Moai.',
       'Spelling is no problem: small typos and other common names, such as Cervino for the Matterhorn, are understood. Your best score is kept in your browser.',
     ],
   },

@@ -4,6 +4,7 @@ import { PLACES } from '../pixel/regions';
 import { neighboursOf } from './borders';
 import { capitalsOf } from './capitals';
 import { modeInfo, newRound } from './gameEngine';
+import type { Answer } from './landmarks';
 import { t } from './language';
 import { outlineCountries } from './outlines';
 import { states } from './quizzes';
@@ -55,6 +56,10 @@ const QUIZZES = {
     name: t('Border route'), thing: t('Route'), title: t('Which way over land?'), pool: (all) => states(all.values()).filter((c) => neighboursOf(c.code).size),
     rules: t('Name the countries between start and finish. The shorter your route, the more points. Time only decides between equal routes.'),
   },
+  landmarks: {
+    name: t('Landmarks'), thing: t('Landmark'), title: t('Which landmark is this?'), pool: () => [],
+    rules: t('Name the landmark, its city and its country. Each gives points, and the sooner you lock in, the more they are worth. Hints are free, and three mistakes end the round.'),
+  },
   // Walked through like a street, but judged like a question.
   pixel: {
     name: 'Pixel Cities', thing: t('City'), title: t('Which city is this?'),
@@ -67,6 +72,7 @@ export type DuelMode = ModeId | DuelQuiz;
 
 /** The first one is the default. */
 export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz', 'pixel'];
+// Landmarks joins once the server has migration 20261230250000_landmark_duels.
 export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'capitals', 'whoami', 'warmer', 'neighbours', 'route', 'satellite'];
 
 const isQuiz = (mode: DuelMode): mode is DuelQuiz => mode in QUIZZES;
@@ -107,6 +113,8 @@ export interface Result {
   named?: string | null;
   /** Everything they named, in the quizzes that take more than one country. */
   list?: string[] | null;
+  /** What they knew about a landmark. */
+  found?: Answer[] | null;
   km: number | null;
   score: number;
   correct: boolean;
@@ -124,7 +132,7 @@ export interface Rival {
 /** Times are server times in milliseconds. */
 export interface DuelRound {
   n: number;
-  /** In quizzes, the code of the country it is about. In Pixel Cities, the id of the city. */
+  /** In quizzes, the code of the country it is about. In Pixel Cities, the id of the city, and in Landmarks of the landmark. */
   locationId: string;
   /** Where a border route ends. */
   to?: string | null;

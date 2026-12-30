@@ -17,6 +17,8 @@ export interface Landmark {
   codes: string[];
   at: LatLng;
   yaw: number;
+  /** Free, and each one gives away more than the one before. */
+  tips: [string, string, string];
   build: () => Model;
 }
 export const LANDMARKS: Landmark[];

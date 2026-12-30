@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isLinked, neighboursOf, routeBetween } from '../lib/borders';
 import { capitalsOf } from '../lib/capitals';
 import { cluesAbout } from '../lib/clues';
 import { bestRival, type DuelRound, type Quiz, type Result } from '../lib/duel';
 import { formatDistance, placeName } from '../lib/format';
-import { LANGUAGE, t } from '../lib/language';
+import { ANSWER_NAMES } from '../lib/landmarks';
+import { LANGUAGE, listed, t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
 import { cornersOf } from '../lib/mainland';
 import { states } from '../lib/quizzes';
@@ -19,7 +20,12 @@ import { cornersOfRoute, notAStop, onRoute, routeColors } from './RoutePage';
 import { HeatMap, Tries, TryHint, tryOf, type Try } from './WarmerPage';
 import { Clues } from './WhoPage';
 
-interface QuestionProps {
+/** Loaded apart: other duels do not need the models. */
+const LandmarkQuestion = lazy(() => import('./LandmarkDuel').then((m) => ({ default: m.LandmarkQuestion })));
+const LandmarkAnswer = lazy(() => import('./LandmarkDuel').then((m) => ({ default: m.LandmarkAnswer })));
+const LandmarkGallery = lazy(() => import('./LandmarkDuel').then((m) => ({ default: m.LandmarkGallery })));
+
+export interface QuestionProps {
   quiz: Quiz;
   round: DuelRound;
   countries: Map<string, Country>;
@@ -39,9 +45,9 @@ interface QuestionProps {
 /** A mini-game round that is being played. */
 export function DuelQuestion(props: QuestionProps) {
   const { quiz, onReady } = props;
-  // Only flags have something to load.
+  // Only flags and landmarks have something to load.
   useEffect(() => {
-    if (quiz.id !== 'flags') onReady();
+    if (quiz.id !== 'flags' && quiz.id !== 'landmarks') onReady();
     // Once per question. The callbacks are new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -50,12 +56,13 @@ export function DuelQuestion(props: QuestionProps) {
     case 'warmer': return <HiddenQuestion {...props} />;
     case 'neighbours': return <NeighbourQuestion {...props} />;
     case 'route': return <RouteQuestion {...props} />;
+    case 'landmarks': return <Suspense><LandmarkQuestion {...props} /></Suspense>;
     default: return <NameQuestion {...props} />;
   }
 }
 
 /** What to look at on one side, what to do on the other. */
-function Sides({ look, title, children }: { look: ReactNode; title: string; children: ReactNode }) {
+export function Sides({ look, title, children }: { look: ReactNode; title: string; children: ReactNode }) {
   return (
     <div className="duel-quiz">
       <div className="quiz">
@@ -67,7 +74,7 @@ function Sides({ look, title, children }: { look: ReactNode; title: string; chil
 }
 
 /** Hands in what is there when time is up. */
-function useTimeUp(left: number | null, send: () => void) {
+export function useTimeUp(left: number | null, send: () => void) {
   useEffect(() => {
     if (left === 0) send();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -242,6 +249,7 @@ function RouteQuestion({ round, countries, left, open, onAnswer }: QuestionProps
 export function placeOf(round: DuelRound, quiz: Quiz | null, countries: Map<string, Country>): string {
   const { country, place } = round.location!;
   if (quiz?.id === 'capitals' || quiz?.id === 'pixel') return `${place}, ${namesOf([country], countries)}`;
+  if (quiz?.id === 'landmarks') return `${t(place!)}, ${namesOf([country], countries)}`;
   if (quiz?.id === 'route') return t('{from} to {to}', { from: namesOf([country], countries), to: namesOf([round.to!], countries) });
   return placeName(round.location!, countries);
 }
@@ -255,6 +263,10 @@ export function describe(quiz: Quiz, round: DuelRound, result: Result | null, co
   const { country } = round.location!;
   const seconds = ((result?.ms ?? 0) / 1000).toLocaleString(LANGUAGE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const after = t('after {seconds} seconds', { seconds });
+  if (quiz.id === 'landmarks') {
+    const found = result?.found ?? [];
+    return found.length ? `${listed(found.map((a) => ANSWER_NAMES[a]))}, ${after}` : t('Nothing found');
+  }
   if (quiz.id === 'neighbours') {
     const all = neighboursOf(country);
     const found = list.filter((c) => all.has(c)).length;
@@ -292,6 +304,7 @@ export function QuizAnswer({ quiz, round, countries, units, opponent }: AnswerPr
     case 'warmer': return <HiddenAnswer round={round} secret={country} countries={countries} units={units} />;
     case 'neighbours':
     case 'route': return <NamedAnswer round={round} country={country} countries={countries} opponent={opponent} />;
+    case 'landmarks': return <Suspense><LandmarkAnswer round={round} countries={countries} /></Suspense>;
     default: return <Outline country={country} shown />;
   }
 }
@@ -341,6 +354,7 @@ export function QuizAnswers({ quiz, rounds, countries, opponent }: AnswerProps &
       view: cornersOf(places(() => true).flatMap((c) => countries.get(c) ?? [])),
     };
   }, [rounds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (quiz.id === 'landmarks') return <Suspense fallback={<div className="map" />}><LandmarkGallery rounds={rounds} /></Suspense>;
   if (quiz.id === 'flags' || quiz.id === 'outlines') {
     return (
       <div className="map duel-shapes">
