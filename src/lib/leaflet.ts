@@ -35,7 +35,17 @@ export function createMap(container: HTMLElement): { map: L.Map; destroy: () => 
     // Loaded apart, because the menu and the panorama do not need it.
     import('./englishMap')
       .then(({ englishLayer }) => englishLayer())
-      .then((layer) => { if (!removed) layer.addTo(map); })
+      .then((layer) => {
+        if (removed) return;
+        try {
+          layer.addTo(map);
+        } catch (error) {
+          // Without WebGL the layer stops halfway, and its own clean-up fails on what is missing.
+          layer.onRemove = () => layer;
+          layer.remove();
+          throw error;
+        }
+      })
       // Local names are better than no map.
       .catch(() => { if (!removed) addTiles(OSM_TILES); });
   }
