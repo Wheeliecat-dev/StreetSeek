@@ -707,6 +707,7 @@
  "© {author}, {license}, via {imagery}": "© {author}, {license}, via {imagery}",
  "City": "Ville",
  "Where are you?": "Où es-tu ?",
+ "Drag to look around. Tap the ground to walk. Tap anything that looks like a clue.": "Fais glisser pour regarder. Touche le sol pour marcher. Touche tout ce qui ressemble à un indice.",
  "Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.": "Fais glisser pour regarder. Touche le sol pour marcher, ou utilise W A S D. Touche tout ce qui ressemble à un indice.",
  "Back to the result": "Retour au résultat",
  "Back in {city}": "De retour ici : {city}",

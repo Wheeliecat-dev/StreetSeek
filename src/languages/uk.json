@@ -707,6 +707,7 @@
  "© {author}, {license}, via {imagery}": "© {author}, {license}, через {imagery}",
  "City": "Місто",
  "Where are you?": "Де ти?",
+ "Drag to look around. Tap the ground to walk. Tap anything that looks like a clue.": "Перетягуй, щоб роздивлятися. Торкнись землі, щоб іти. Торкайся всього, що схоже на підказку.",
  "Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.": "Перетягуй, щоб роздивлятися. Торкнись землі, щоб іти, або натискай W A S D. Торкайся всього, що схоже на підказку.",
  "Back to the result": "Назад до результату",
  "Back in {city}": "Знову тут: {city}",

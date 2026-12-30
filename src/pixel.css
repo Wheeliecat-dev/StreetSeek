@@ -21,7 +21,10 @@
 .pixel-game .reveal-body { justify-content: flex-start; }
 .pixel-game .reveal-body .row .btn { flex: 1; white-space: nowrap; }
 
-.pixel-notice { position: absolute; z-index: 16; top: 84px; left: 50%; translate: -50% 0; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 22px; border-radius: 24px; background: var(--night); text-align: center; pointer-events: none; transition: opacity .2s; }
+.pixel-notice { position: absolute; z-index: 16; top: 84px; left: 50%; translate: -50% 0; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 52px 12px 22px; border-radius: 24px; background: var(--night); pointer-events: none; transition: opacity .2s; }
+.pixel-notice.brief { padding-right: 22px; }
+.pixel-notice button { position: absolute; top: 2px; right: 4px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; pointer-events: auto; }
+.pixel-notice button:hover { color: var(--lamp); }
 .pixel-notice b { display: block; color: var(--lamp); }
 .pixel-notice.off { opacity: 0; }
 /* Below the clock and who has locked in. */
@@ -31,10 +34,22 @@
 .pixel-return { position: absolute; z-index: 20; right: 20px; bottom: 20px; }
 
 @media (max-width: 760px) {
+  .pixel-notice { top: 68px; padding: 10px 46px 10px 16px; border-radius: 20px; font-size: .92rem; line-height: 1.3; }
+  .pixel-notice.brief { padding-right: 16px; }
+  .pixel-notice button { top: 0; right: 0; }
   .pixel-duel .pixel-notice { top: 256px; }
-  .pixel-game .view-controls { bottom: 160px; }
-  .notebook { left: 12px; bottom: 98px; }
-  .pixel-return { left: 12px; right: 12px; bottom: 34px; }
+  /* The clues and the map share the bottom row, each one half. */
+  .pixel-game .view-controls { bottom: 98px; }
+  .notebook { left: 12px; bottom: 34px; }
+  .notebook .btn { width: calc(50vw - 16px); padding-inline: 8px; white-space: nowrap; }
+  .notebook section { width: calc(100vw - 24px); max-height: 50dvh; margin-left: 0; }
+  .pixel-game:has(.notebook section) .view-controls { visibility: hidden; }
+  .pixel-game .guess-map:not(.open), .pixel-return { left: calc(50vw + 4px); right: 12px; }
+  .pixel-return { bottom: 34px; padding-inline: 8px; }
+  /* With a city picked, the button to lock it in needs the room, so the clues move up. */
+  .pixel-game .guess-map:not(.open):has(.light:enabled) { left: 12px; }
+  .pixel-game:has(.guess-map:not(.open) .light:enabled) .notebook { bottom: 98px; }
+  .pixel-game:has(.guess-map:not(.open) .light:enabled) .view-controls { bottom: 160px; }
   /* The list of clues scrolls under the header. */
   .pixel-game .results { overflow: auto; }
   .pixel-game .results > .map { flex: none; height: 50dvh; }

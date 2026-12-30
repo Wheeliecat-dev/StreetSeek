@@ -154,7 +154,13 @@ interface RoundProps {
   onQuit: () => void;
 }
 
-const WELCOME = { title: t('Where are you?'), text: t('Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.') };
+/** A phone has no keys to walk with. */
+const WELCOME = {
+  title: t('Where are you?'),
+  text: matchMedia('(hover: none) and (pointer: coarse)').matches
+    ? t('Drag to look around. Tap the ground to walk. Tap anything that looks like a clue.')
+    : t('Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.'),
+};
 
 function PixelRound({ stop, first, last, countries, units, onProgress, onFinish, onNext, onQuit }: RoundProps) {
   const { city, result } = stop;

@@ -41,7 +41,7 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
   const [error, setError] = useState('');
   const [found, setFound] = useState<string[]>(known ?? []);
   const [away, setAway] = useState(false);
-  const [notice, setNotice] = useState<{ title: string; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ title: string; text: string; brief: boolean } | null>(null);
   const [ring, setRing] = useState<{ x: number; y: number; id: string } | null>(null);
   const timer = useRef(0);
   const calls = useRef({ onOpen, onFound, onFail });
@@ -49,11 +49,16 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
     calls.current = { onOpen, onFound, onFail };
   });
 
-  const tell = useCallback((title: string, text: string, ms = 4500) => {
-    setNotice({ title, text });
+  const tell = useCallback((title: string, text: string, ms = 3500) => {
+    // A message that is gone in a moment needs no button to close it.
+    setNotice({ title, text, brief: ms < 2000 });
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setNotice(null), ms);
   }, []);
+  const dismiss = () => {
+    clearTimeout(timer.current);
+    setNotice(null);
+  };
   useEffect(() => () => clearTimeout(timer.current), []);
   const fail = useCallback((text: string) => {
     if (calls.current.onFail) calls.current.onFail();
@@ -79,7 +84,7 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
           setFound([...collected]);
           setRing({ x, y, id: clue.id });
           play('start');
-          tell(t('{clue}, clue {found} of {clues}', { clue: clue.name, found: collected.length, clues: world.CLUES.length }), clue.see, 6000);
+          tell(t('{clue}, clue {found} of {clues}', { clue: clue.name, found: collected.length, clues: world.CLUES.length }), clue.see, 4500);
           calls.current.onFound?.([...collected], world);
         },
         onNotice: tell,
@@ -89,7 +94,7 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
       street.current = opened;
       const sounds = openAmbience(city.id);
       ambience.current = sounds;
-      if (hint) tell(hint.title, hint.text, 9000);
+      if (hint) tell(hint.title, hint.text, 6000);
       calls.current.onOpen?.(world);
       return () => {
         street.current = null;
@@ -142,9 +147,10 @@ export function PixelStreet({ city, countries, paused = false, known, hint, expl
           <Notebook clues={world.CLUES} found={found} explain={explain} />
         </>
       )}
-      <p className={`pixel-notice ${notice && !paused ? '' : 'off'}`} role="status">
-        {notice && <>{notice.title && <b>{notice.title}</b>}{notice.text}</>}
-      </p>
+      <div className={`pixel-notice ${notice && !paused ? '' : 'off'} ${notice?.brief ? 'brief' : ''}`}>
+        <p role="status">{notice && <>{notice.title && <b>{notice.title}</b>}{notice.text}</>}</p>
+        {notice && !notice.brief && <button type="button" onClick={dismiss} aria-label={t('Dismiss')}>&times;</button>}
+      </div>
       {world && guessing && <CityMap countries={countries} {...guessing} onHint={tell} />}
       {children}
     </>
