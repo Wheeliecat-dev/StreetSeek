@@ -3,5 +3,11 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "trailingSlash": false,
-  "redirects": [{ "source": "/pixelcities", "destination": "/pixel-cities", "permanent": false }]
+  "redirects": [{ "source": "/pixelcities", "destination": "/pixel-cities", "permanent": false }],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
 }

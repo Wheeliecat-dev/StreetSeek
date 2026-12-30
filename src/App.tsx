@@ -1,36 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { WhoContext } from './components/AccountMenu';
-import { AccountPage } from './components/AccountPage';
-import { AnthemPage } from './components/AnthemPage';
-import { BadgesPage } from './components/BadgesPage';
 import { BadgeToasts } from './components/BadgeToasts';
-import { CapitalsPage } from './components/CapitalsPage';
-import { ChallengePage } from './components/ChallengePage';
 import { CrashScreen } from './components/CrashScreen';
-import { DailyPage } from './components/DailyPage';
-import { DuelLobby } from './components/DuelLobby';
-import { DuelScreen } from './components/DuelScreen';
-import { FinalResults } from './components/FinalResults';
-import { FlagPage } from './components/FlagPage';
-import { FriendsPage } from './components/FriendsPage';
-import { GameScreen } from './components/GameScreen';
-import { HelpPage } from './components/HelpPage';
 import { InviteToast } from './components/InviteToast';
-import { LeaderboardPage } from './components/LeaderboardPage';
-import { ModePage } from './components/ModePage';
 import { MainMenu } from './components/MainMenu';
-import { NeighboursPage } from './components/NeighboursPage';
-import { OutlinePage } from './components/OutlinePage';
-import { OwnerPage } from './components/OwnerPage';
-import { QuizzesPage } from './components/QuizzesPage';
-import { RankedPage } from './components/RankedPage';
-import { ProfilePage } from './components/ProfilePage';
 import { Report } from './components/Report';
-import { RoutePage } from './components/RoutePage';
-import { SamePage } from './components/SamePage';
-import { StatsPage } from './components/StatsPage';
-import { WarmerPage } from './components/WarmerPage';
-import { WhoPage } from './components/WhoPage';
 import { useAccount } from './lib/account';
 import { achievementsFor, metricsOf, newUnlocks, worldOf, type Unlock } from './lib/achievements';
 import type { Challenge } from './lib/challenge';
@@ -53,15 +27,19 @@ import { clearGuest, isMiniGame, loadGuest, loadSettings, loadSuggested, remembe
 import { accountsEnabled } from './lib/supabase';
 import { tally, tallyCrash, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
+import { AccountPage, AnthemPage, BadgesPage, CapitalsPage, ChallengePage, DailyPage, DuelLobby, DuelScreen, FinalResults, FlagPage, FriendsPage, GameScreen, HelpPage, LeaderboardPage, ModePage, NeighboursPage, OutlinePage, OwnerPage, ProfilePage, QuizzesPage, RankedPage, RoutePage, SamePage, StatsPage, WarmerPage, WhoPage, preloadPage } from './pages';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
 
 /** Loaded apart: nobody else needs the pixel world. */
 const PixelCitiesPage = lazy(() => import('./components/PixelCitiesPage'));
 
 export default function App() {
+  const [page] = useRoute();
   const [data, setData] = useState<GameData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Together with the data, not after it.
+  useEffect(() => preloadPage(page), []);
   useEffect(() => {
     loadGameData().then(setData, (e: Error) => {
       setError(e.message);
@@ -408,12 +386,14 @@ function Main({ data }: { data: GameData }) {
     }
     : undefined;
 
+  // On a first visit the intro in index.html stays visible instead, as long as the page is empty.
+  const loading = document.getElementById('root')?.hasChildNodes() ? <div className="loader" role="status"><i />{t('Loading')}</div> : null;
   const where = game ? game.config.mode : route[0] || 'home';
 
   return (
     <WhoContext value={who}>
       {/* The key gives the next screen a fresh start after a crash. */}
-      <CrashScreen key={where} where={where}><FriendsContext value={friends}>{screen()}</FriendsContext></CrashScreen>
+      <CrashScreen key={where} where={where}><FriendsContext value={friends}><Suspense fallback={loading}>{screen()}</Suspense></FriendsContext></CrashScreen>
       {problem && (
         <div className="toast" role="alert">
           <div><h3>{t('That did not work')}</h3><p>{problem}</p></div>

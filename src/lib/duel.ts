@@ -19,6 +19,9 @@ interface QuizInfo {
   pool: (countries: Map<string, Country>) => Country[];
 }
 
+/** The time per round, in words. */
+export const timeName = (s: number) => (s < 120 ? t('{s} seconds', { s }) : t('{s} minutes', { s: s / 60 }));
+
 const QUICK = t('You have one answer, and the sooner it comes, the more points it is worth.');
 
 /** Mini-games. In a duel, a round is then a question instead of a place. The server keeps the same lists and scores. */

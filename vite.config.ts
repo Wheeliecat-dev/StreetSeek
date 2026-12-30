@@ -138,4 +138,12 @@ ${urls.map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
 
 export default defineConfig({
   plugins: [react(), landingPages()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // One file, so the styles keep the order of main.tsx however the pages are split.
+        codeSplitting: { groups: [{ name: 'styles', test: /(src[\\/](?!pixel)[\w-]+|leaflet|overpass[\\/]index)\.css$/ }] },
+      },
+    },
+  },
 });

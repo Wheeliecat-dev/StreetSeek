@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { awardDuel, type Award } from '../lib/pixelDuel';
-import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result } from '../lib/duel';
+import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result, timeName } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { formatDistance } from '../lib/format';
 import { modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
@@ -12,7 +12,6 @@ import { rpc } from '../lib/supabase';
 import { levelOf } from '../lib/xp';
 import type { Country, Guess, ModeId, Settings } from '../types/game';
 import { Arena, Lineup } from './Arena';
-import { timeName } from './DuelLobby';
 import { DuelQuestion, QuizAnswer, QuizAnswers, describe, placeOf } from './DuelQuiz';
 import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';

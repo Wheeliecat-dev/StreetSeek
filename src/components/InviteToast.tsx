@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { readCharacter } from '../lib/character';
-import { duelModeName } from '../lib/duel';
+import { duelModeName, timeName } from '../lib/duel';
 import type { Friends } from '../lib/friends';
 import { t } from '../lib/language';
 import { play } from '../lib/sound';
 import { rpc } from '../lib/supabase';
 import { CharacterArt } from './CharacterArt';
-import { timeName } from './DuelLobby';
 import '../friends.css';
 
 /** A friend is waiting in a room and asks you to join. */

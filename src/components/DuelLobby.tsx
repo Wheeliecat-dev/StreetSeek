@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Account } from '../lib/account';
-import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, ROOM_SIZE, type DuelMode, type DuelRecord } from '../lib/duel';
+import { DUEL_MINI_GAMES, DUEL_MODES, DUEL_TIMES, duelModeName, quizOf, ROOM_SIZE, type DuelMode, type DuelRecord, timeName } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
 import { rich, t } from '../lib/language';
 import { rpc } from '../lib/supabase';
@@ -11,7 +11,6 @@ export const RESULTS = { won: t('Won'), lost: t('Lost'), draw: t('Draw') };
 const enter = (id: string) => { location.hash = `#/duel/${id}`; };
 
 const shortTime = (s: number) => (s < 120 ? t('{s} s', { s }) : t('{s} min', { s: s / 60 }));
-export const timeName = (s: number) => (s < 120 ? t('{s} seconds', { s }) : t('{s} minutes', { s: s / 60 }));
 
 /** Where a duel is set up: open a room, for a friend if one is named, or join one with a code or an invitation link. */
 export function DuelLobby({ account, invitation, friend }: { account: Account; invitation?: string; friend?: string }) {
