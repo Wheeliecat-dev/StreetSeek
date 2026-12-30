@@ -72,8 +72,7 @@ export type DuelMode = ModeId | DuelQuiz;
 
 /** The first one is the default. */
 export const DUEL_MODES: DuelMode[] = ['video', 'world', 'europe', 'no-move', 'nmpz', 'pixel'];
-// Landmarks joins once the server has migration 20261230250000_landmark_duels.
-export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'capitals', 'whoami', 'warmer', 'neighbours', 'route', 'satellite'];
+export const DUEL_MINI_GAMES: DuelMode[] = ['outlines', 'flags', 'capitals', 'whoami', 'warmer', 'neighbours', 'route', 'landmarks', 'satellite'];
 
 const isQuiz = (mode: DuelMode): mode is DuelQuiz => mode in QUIZZES;
 export interface Quiz extends QuizInfo { id: DuelQuiz }
