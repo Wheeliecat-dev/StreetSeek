@@ -316,7 +316,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'pixel-cities') {
       return (
         <Suspense fallback={<div className="loader" role="status">{rich('<0/>Loading Pixel Cities', {}, <i />)}</div>}>
-          <PixelCitiesPage countries={data.countries} units={settings.units} onPlaying={setPixelGame} progress={pixel} signedIn={Boolean(profile)} onProgress={checkPixel} />
+          <PixelCitiesPage link={route.slice(1)} countries={data.countries} units={settings.units} onPlaying={setPixelGame} progress={pixel} signedIn={Boolean(profile)} onProgress={checkPixel} />
         </Suspense>
       );
     }

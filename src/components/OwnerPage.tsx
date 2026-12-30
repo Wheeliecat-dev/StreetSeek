@@ -35,7 +35,7 @@ const MEASURES: Record<Measure, string> = {
 const GAMES: Record<string, string> = {
   ...Object.fromEntries(MODES.map((m) => [m.id, m.name])),
   outlines: 'Outlines', flags: 'Guess the flag', anthems: 'Guess the anthem', route: 'Border route', warmer: 'Warmer, colder',
-  whoami: 'Who am I?', same: 'Same country?', capitals: 'Capitals', neighbours: 'Neighbours', daily: 'Daily challenge', challenge: 'Challenge from a friend',
+  whoami: 'Who am I?', same: 'Same country?', capitals: 'Capitals', neighbours: 'Neighbours', daily: 'Daily challenge', challenge: 'Challenge from a friend', 'pixel-challenge': 'Pixel Cities from a friend',
 };
 const PAGES: Record<string, string> = {
   ...Object.fromEntries(LANDINGS.map((l) => [l.route, l.name])),

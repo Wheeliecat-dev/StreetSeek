@@ -45,6 +45,8 @@ npm run dev
 
 Finished streets earn XP and count towards 35 badges, most with several tiers. Pixel Cities has 13 more, without XP, because the browser awards them. Levels are only for show.
 Right guesses in Pixel Cities also earn clothes for the character, one to three pieces per region. `src/lib/wardrobe.ts` says where each comes from, and `src/components/Costumes.tsx` draws them.
+A finished game of Pixel Cities can be shared with a link to the same five cities. `src/lib/pixelChallenge.ts` makes it
+from the ids of the cities, so changing an id breaks older links. Games from such a link are not saved.
 A guest's history and settings are kept in the browser's local storage. Signing in is offered with the results,
 on the statistics page and on the home screen, which also offers to move a guest's games to the account.
 

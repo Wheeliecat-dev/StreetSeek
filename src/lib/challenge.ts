@@ -39,7 +39,7 @@ export function readChallenge([mode, codes = '', points]: string[], data: GameDa
   return places.every((p) => allowed.has(p)) ? { config, places, score } : null;
 }
 
-const square = (score: number) => {
+export const square = (score: number) => {
   const share = score / MAX_ROUND_SCORE;
   return share >= 0.8 ? '🟩' : share >= 0.5 ? '🟨' : share >= 0.2 ? '🟧' : '🟥';
 };

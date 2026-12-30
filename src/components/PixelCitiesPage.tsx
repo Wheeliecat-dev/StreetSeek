@@ -3,6 +3,7 @@ import '../pixel.css';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { LANGUAGE, listed, rich, t } from '../lib/language';
+import { pixelChallengeLink, pixelShareText, type PixelChallenge } from '../lib/pixelChallenge';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
 import { freshest, loadPixel, savePixelGame, saveSeen, saveVisit, type PixelProgress } from '../lib/pixelProgress';
 import { readCharacter } from '../lib/character';
@@ -21,14 +22,18 @@ import { CharacterArt } from './CharacterArt';
 import { Confetti, CountUp } from './Flair';
 import { GameHeader } from './GameScreen';
 import { Logo } from './Logo';
+import { PixelChallengePage } from './PixelChallengePage';
 import { PixelHome } from './PixelHome';
 import { CityResultMap } from './PixelMaps';
 import { PixelStreet } from './PixelStreet';
 import { Report } from './Report';
 import { RoundRings } from './RoundRings';
+import { ShareResult } from './ShareResult';
 import { SoundButton } from './SoundButton';
 
 interface Props {
+  /** What follows "#/pixel-cities/" in the address: somebody's challenge, or nothing. */
+  link: string[];
   countries: Map<string, Country>;
   units: Settings['units'];
   /** Tells whether a game is going on, or the home screen shows. */
@@ -75,18 +80,29 @@ function pick(stops: Stop[], region: Region): City {
 }
 
 /** The home screen of Pixel Cities and its games. Results are saved in this browser, and from there in the account. */
-export default function PixelCitiesPage({ countries, units, onPlaying, progress, signedIn, onProgress }: Props) {
+export default function PixelCitiesPage({ link, countries, units, onPlaying, progress, signedIn, onProgress }: Props) {
   const [region, setRegion] = useState<Region>('all');
   const [stops, setStops] = useState<Stop[]>([]);
   const [upcoming, setUpcoming] = useState<City | null>(null);
   const [over, setOver] = useState(false);
+  /** The game of somebody else that this one follows. The answers may be known, so nothing is saved. */
+  const [rival, setRival] = useState<PixelChallenge | null>(null);
   /** A city from the collection to walk through again. */
   const [visiting, setVisiting] = useState<City | null>(null);
   const start = (where: Region) => {
     setRegion(where);
+    setRival(null);
     setStops([stopAt(pick([], where))]);
     setOver(false);
     tally('start', 'pixel-cities');
+  };
+  const accept = (challenge: PixelChallenge) => {
+    setRival(challenge);
+    setStops([stopAt(challenge.cities[0])]);
+    setOver(false);
+    tally('start', 'pixel-challenge');
+    // Quitting leads to the home screen. The back button returns to the challenge.
+    location.hash = '#/pixel-cities';
   };
   const quit = () => {
     setStops([]);
@@ -102,14 +118,16 @@ export default function PixelCitiesPage({ countries, units, onPlaying, progress,
     const done = stops.map((s, i) => (i === stops.length - 1 ? { ...s, result } : s));
     setStops(done);
     if (done.length >= ROUNDS_PER_GAME) {
-      savePixelGame(done.reduce((sum, s) => sum + (s.result?.judged.total ?? 0), 0), done.reduce((sum, s) => sum + (s.result?.bonus ?? 0), 0));
-      onProgress();
-      tally('finish', 'pixel-cities');
+      if (!rival) {
+        savePixelGame(done.reduce((sum, s) => sum + (s.result?.judged.total ?? 0), 0), done.reduce((sum, s) => sum + (s.result?.bonus ?? 0), 0));
+        onProgress();
+      }
+      tally('finish', rival ? 'pixel-challenge' : 'pixel-cities');
       return;
     }
-    onProgress();
+    if (!rival) onProgress();
     // The next city loads while the player reads the result.
-    const next = pick(done, region);
+    const next = rival?.cities[done.length] ?? pick(done, region);
     setUpcoming(next);
     next.load().catch(() => {});
   };
@@ -121,8 +139,9 @@ export default function PixelCitiesPage({ countries, units, onPlaying, progress,
   const stop = stops.at(-1);
   const results = useMemo(() => stops.flatMap((s) => s.result ?? []), [stops]);
   if (visiting) return <PixelVisit city={visiting} progress={progress} countries={countries} onProgress={onProgress} onQuit={quit} />;
+  if (!stop && link[0]) return <PixelChallengePage link={link} onPlay={accept} />;
   if (!stop) return <PixelHome onPlay={start} onVisit={setVisiting} progress={progress} signedIn={signedIn} countries={countries} />;
-  if (over) return <PixelFinal results={results} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
+  if (over) return <PixelFinal results={results} toBeat={rival?.score} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
       <GameHeader what={t('City')} round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} onQuit={quit} />
@@ -131,6 +150,7 @@ export default function PixelCitiesPage({ countries, units, onPlaying, progress,
         stop={stop}
         first={stops.length === 1}
         last={stops.length >= ROUNDS_PER_GAME}
+        counts={!rival}
         countries={countries}
         units={units}
         onProgress={onProgress}
@@ -146,6 +166,8 @@ interface RoundProps {
   stop: Stop;
   first: boolean;
   last: boolean;
+  /** Whether the guess and the clues go to the collection. */
+  counts: boolean;
   countries: Map<string, Country>;
   units: Settings['units'];
   onProgress: () => void;
@@ -162,7 +184,7 @@ const WELCOME = {
     : t('Drag to look around. Tap the ground to walk, or use W A S D. Tap anything that looks like a clue.'),
 };
 
-function PixelRound({ stop, first, last, countries, units, onProgress, onFinish, onNext, onQuit }: RoundProps) {
+function PixelRound({ stop, first, last, counts, countries, units, onProgress, onFinish, onNext, onQuit }: RoundProps) {
   const { city, result } = stop;
   const [world, setWorld] = useState<World | null>(null);
   const [found, setFound] = useState<string[]>([]);
@@ -175,7 +197,7 @@ function PixelRound({ stop, first, last, countries, units, onProgress, onFinish,
     const answer = cityOf(await loadWorld(countries), world.ANSWER);
     const judged = judge(guess, answer);
     const before = earnedGarments(loadPixel());
-    const stamp = saveVisit(city.id, judged, found, world.CLUES.length);
+    const stamp = counts && saveVisit(city.id, judged, found, world.CLUES.length);
     const garments = [...earnedGarments(loadPixel())].filter((g) => !before.has(g));
     onFinish({ key: stop.key, city, guess, answer, judged, world, found, bonus: bonusOf(found.length, world.CLUES.length), stamp, garments });
   };
@@ -194,6 +216,7 @@ function PixelRound({ stop, first, last, countries, units, onProgress, onFinish,
       // The points and the notebook of the round stay as they were at the guess. Later finds go to the collection.
       onFound={(all, { CLUES }) => {
         if (!result) return setFound(all);
+        if (!counts) return;
         saveSeen(city.id, all, CLUES.length);
         onProgress();
       }}
@@ -314,16 +337,19 @@ function PixelResults({ result, last, countries, units, onLook, onNext }: Result
 
 interface FinalProps {
   results: Result[];
+  /** The score of whoever sent the challenge. */
+  toBeat?: number;
   countries: Map<string, Country>;
   units: Settings['units'];
   onAgain: () => void;
   onMenu: () => void;
 }
 
-function PixelFinal({ results, countries, units, onAgain, onMenu }: FinalProps) {
+function PixelFinal({ results, toBeat, countries, units, onAgain, onMenu }: FinalProps) {
   const score = results.reduce((sum, r) => sum + r.judged.total, 0);
   const max = ROUNDS_PER_GAME * MAX_ROUND_SCORE;
-  const celebrate = score >= max * 0.6;
+  const lead = toBeat === undefined ? 0 : score - toBeat;
+  const celebrate = lead > 0 || score >= max * 0.6;
   const found = results.reduce((sum, r) => sum + r.found.length, 0);
   const bonus = results.reduce((sum, r) => sum + r.bonus, 0);
   const all = results.reduce((sum, r) => sum + r.world.CLUES.length, 0);
@@ -342,6 +368,13 @@ function PixelFinal({ results, countries, units, onAgain, onMenu }: FinalProps) 
           <p>{t('of {max}. {score}.', { max, score: rating(score, max) })}</p>
           <p className="pixel-bonus">{rich('<0>+{bonus}</0> detective bonus, for {found} of {all} clues', { bonus, found, all }, <b />)}</p>
           <p className="mode-name">{t('Pixel Cities')}</p>
+          {toBeat !== undefined && (
+            <p className="verdict">
+              {lead > 0 ? t('You beat {toBeat} by {lead}.', { toBeat, lead })
+                : lead < 0 ? t('{value} short of {toBeat}.', { value: -lead, toBeat })
+                  : t('A draw at {score}.', { score })}
+            </p>
+          )}
         </div>
         <ol className="breakdown">
           {results.map(({ key, answer, judged }) => (
@@ -356,6 +389,7 @@ function PixelFinal({ results, countries, units, onAgain, onMenu }: FinalProps) 
           <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>
           <button className="btn" onClick={onMenu}>{t('Back')}</button>
         </div>
+        <ShareResult text={pixelShareText(results.map((r) => r.judged.total), found, all)} url={pixelChallengeLink(results.map((r) => r.city), score)} />
         <Report />
       </section>
     </div>
