@@ -1594,6 +1594,104 @@ await test('removing a friend works for both sides, and guests have no friends',
   await assert.rejects(as(jon, 'select * from private.friends'), /permission denied/);
 });
 
+await test('blocking keeps two players apart, from both sides', async () => {
+  const [i, j] = [await nameOf(ivy), await nameOf(jon)];
+  await call(jon, 'add_friend', (await call(ivy, 'my_friends')).code);
+  const room = await call(ivy, 'create_duel', 'world', 90, 1, 3);
+  const { code } = (await db.query('select code from private.duels where id = $1', [room])).rows[0];
+  await call(jon, 'join_duel', code);
+  await call(ivy, 'block_player', j.toUpperCase());
+  await call(ivy, 'block_player', j);
+  assert.deepEqual(await call(ivy, 'my_blocks'), [j]);
+  assert.deepEqual(await call(jon, 'my_blocks'), []);
+  for (const user of [ivy, jon]) assert.deepEqual((await call(user, 'my_friends')).friends, []);
+  assert.equal((await db.query('select count(*)::int as n from private.duel_lobby where duel = $1', [room])).rows[0].n, 0);
+  await assert.rejects(call(jon, 'join_duel', code), /not open to others/);
+  for (const [user, other] of [[ivy, jon], [jon, ivy]]) {
+    const theirs = (await call(other, 'my_friends')).code;
+    assert.equal(await call(user, 'friend_of_code', theirs), null);
+    await assert.rejects(call(user, 'add_friend', theirs), /no player with this code/);
+  }
+  await call(ivy, 'leave_duel', room);
+
+  // A rematch, for the one who blocked and for the one who is blocked.
+  const { rows: [{ id: played }] } = await db.query(`insert into private.duels
+    (best_of, mode, seconds, host, guest, started_at, finished_at, ended, winner) values (1, 'world', 90, $1, $2, now(), now(), 'played', 'draw') returning id`, [ivy, jon]);
+  for (const user of [ivy, jon]) await assert.rejects(call(user, 'duel_again', played), /other player is gone/);
+
+  // In ranked they wait side by side.
+  assert.equal((await call(ivy, 'find_ranked')).duel, null);
+  assert.equal((await call(jon, 'find_ranked')).duel, null);
+  for (const user of [ivy, jon]) await call(user, 'stop_ranked');
+
+  await assert.rejects(call(ivy, 'block_player', i), /your own name/);
+  await assert.rejects(call(ivy, 'block_player', 'nobody_at_all'), /no player with this name/);
+  await call(ivy, 'unblock_player', j);
+  assert.deepEqual(await call(ivy, 'my_blocks'), []);
+  assert.equal((await call(ivy, 'find_ranked')).duel, null);
+  const { duel } = await call(jon, 'find_ranked');
+  assert.ok(duel);
+  await call(jon, 'leave_duel', duel);
+  await call(jon, 'add_friend', (await call(ivy, 'my_friends')).code);
+  await call(jon, 'remove_friend', i);
+  await assert.rejects(call(null, 'my_blocks'), /permission denied/);
+  await assert.rejects(as(jon, 'select * from private.blocks'), /permission denied/);
+});
+
+await test('a blocked computer player does not come back, and nothing gives away that it is one', async () => {
+  const { rows } = await db.query('select p.username from private.bots b join public.profiles p on p.id = b.id');
+  const spared = rows.pop().username;
+  for (const { username } of rows) await db.query(`insert into private.blocks select $1, id from public.profiles where username = $2`, [ivy, username]);
+  await call(ivy, 'find_ranked');
+  await db.query(`update private.ranked_queue set joined_at = now() - interval '1 minute' where user_id = $1`, [ivy]);
+  const { duel } = await call(ivy, 'find_ranked');
+  const { rows: [rival] } = await db.query('select p.username from private.duels d join public.profiles p on p.id = d.guest where d.id = $1', [duel]);
+  assert.equal(rival.username, spared);
+  await call(ivy, 'leave_duel', duel);
+  await call(ivy, 'block_player', spared);
+  assert.ok((await call(ivy, 'my_blocks')).includes(spared));
+  await call(ivy, 'report_player', spared, 'cheating', '');
+  await db.query('delete from private.blocks where user_id = $1', [ivy]);
+  const [report] = await call(ann, 'open_reports');
+  assert.equal(report.bot, true);
+  await call(ann, 'settle_report', report.id, true);
+  assert.equal((await db.query('select count(*)::int as n from public.profiles where username = $1', [spared])).rows[0].n, 1);
+});
+
+await test('reports reach only the owner, who can reset a name and a text', async () => {
+  const j = await nameOf(jon);
+  await db.query(`update public.profiles set bio = 'Something rude' where id = $1`, [jon]);
+  await call(ivy, 'report_player', j, 'name', '');
+  await call(ivy, 'report_player', j, 'text', ' Look at the text ');
+  await call(cat, 'report_player', j, 'other', null);
+  assert.equal(await call(ivy, 'open_reports'), null);
+  // Sorted here, because both can come in at the same moment.
+  const reports = (await call(ann, 'open_reports')).sort((x, y) => (x.reason < y.reason ? 1 : -1));
+  assert.deepEqual(reports.map((r) => [r.username, r.by, r.reason, r.note, r.reportedBio, r.bot]),
+    [[j, await nameOf(ivy), 'text', 'Look at the text', 'Something rude', false], [j, await nameOf(cat), 'other', '', 'Something rude', false]]);
+  await assert.rejects(call(ivy, 'settle_report', reports[0].id, true), /Only the owner/);
+  await call(ann, 'settle_report', reports[0].id, true);
+  assert.deepEqual(await call(ann, 'open_reports'), []);
+  const { username, bio } = (await call(jon, 'my_player')).profile;
+  assert.match(username, /^player_[0-9a-f]{10}$/);
+  assert.equal(bio, '');
+  await call(ivy, 'report_player', username, 'behaviour', '');
+  await call(ann, 'settle_report', (await call(ann, 'open_reports'))[0].id, false);
+  assert.equal(await nameOf(jon), username);
+
+  await assert.rejects(call(ivy, 'report_player', username, 'nonsense', ''), /check constraint/);
+  await assert.rejects(call(ivy, 'report_player', username, 'other', 'x'.repeat(501)), /check constraint/);
+  await assert.rejects(call(ivy, 'report_player', await nameOf(ivy), 'other', ''), /your own name/);
+  await assert.rejects((async () => {
+    for (let n = 0; n < 11; n++) {
+      await call(ivy, 'report_player', username, 'other', '');
+      await db.query('update private.reports set settled_at = now()');
+    }
+  })(), /many reports today/);
+  await assert.rejects(call(null, 'report_player', username, 'other', ''), /permission denied/);
+  await assert.rejects(as(jon, 'select * from private.reports'), /permission denied/);
+});
+
 await test('a Google account starts with the first name, and never with the email address', async () => {
   const signUp = async (n, meta) => {
     const id = `00000000-0000-4000-8000-0000000009${n}`;

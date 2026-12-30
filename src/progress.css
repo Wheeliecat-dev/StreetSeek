@@ -104,6 +104,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .form-actions { margin-top: 18px; }
 .form .form-actions { margin: 0; }
 input[type=email], input[type=password], .form input:not([type]), textarea { width: 100%; min-height: 48px; padding: 10px 18px; border: 0; border-radius: 24px; background: var(--night); color: var(--mist); font: inherit; }
+.blocked, .reports { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.blocked li { display: flex; align-items: center; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; }
+.reports li { display: grid; gap: 6px; padding: 14px 18px; border-radius: 20px; background: var(--night); overflow-wrap: anywhere; }
+.reports p { margin: 0; }
+.duel-safety { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-top: 18px; font-size: .95rem; }
+.duel-safety a { padding: 8px 0; }
 textarea { border-radius: 20px; resize: vertical; }
 .form-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .form-error { padding: 12px 18px; border-radius: 20px; background: var(--night); color: #ff9ec4; font-weight: 600; }

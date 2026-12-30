@@ -577,6 +577,9 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
             : duel.canGoOn && !missed && <button className="btn primary" disabled={busy} onClick={() => void again()}>{label}</button>}
           <a className="btn" href={duel.ranked ? '#/ranked' : '#/duel'}>{t('Leave')}</a>
         </div>
+        <p className="duel-safety">
+          {others.map((p) => p && <a key={p.username} href={`#/u/${p.username}/safety`}>{t('Report or block {username}', { username: p.username })}</a>)}
+        </p>
       </section>
     </div>
   );

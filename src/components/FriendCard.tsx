@@ -61,6 +61,7 @@ export function FriendCard({ friend, countries, onClose }: { friend: Friend; cou
       )}
       <a className="btn primary" href={`#/invite/${username}`}>{t('Invite to a room')}</a>
       <a className="btn" href={`#/u/${username}`}>{t('Full profile')}</a>
+      <a className="friend-safety" href={`#/u/${username}/safety`}>{t('Report or block')}</a>
     </aside>
   );
 }

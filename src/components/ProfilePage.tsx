@@ -14,6 +14,7 @@ import { BadgeShelf } from './BadgeShelf';
 import { CharacterArt } from './CharacterArt';
 import { CharacterCreator } from './CharacterCreator';
 import { Page } from './Page';
+import { PlayerSafety } from './PlayerSafety';
 
 interface Loaded {
   profile: Profile;
@@ -49,7 +50,16 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
 
   if (found === 'loading') return <Page title={username}><p role="status">{t('Loading profile')}</p></Page>;
   if (found === 'error') return <Page title={username}><p>{t('This profile could not be loaded. Try again in a moment.')}</p></Page>;
-  if (!found) return <Page title={t('No such player')}><p>{t('There is no public profile called {username}.', { username })}</p></Page>;
+  const signedIn = Boolean(account.player?.profile);
+  // Also for a private profile: you can meet its owner in a duel.
+  if (!found) {
+    return (
+      <Page title={t('No such player')}>
+        <p>{t('There is no public profile called {username}.', { username })}</p>
+        {signedIn && <PlayerSafety key={username} username={username} />}
+      </Page>
+    );
+  }
 
   const { xp, unlocks, stats } = found;
   const own = account.player?.profile;
@@ -118,6 +128,7 @@ export function ProfilePage({ username, account, achievements, countries }: Prop
           <li key={a.id}><BadgeArt achievement={a} tier={tiers.get(a.id)!} />{named(a)}</li>
         ))}
       </ul>
+      {signedIn && !mine && <PlayerSafety key={profile.username} username={profile.username} />}
     </Page>
   );
 }

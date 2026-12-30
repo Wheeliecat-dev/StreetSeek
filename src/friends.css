@@ -31,6 +31,7 @@
 .friend-card .btn { display: grid; place-items: center; text-align: center; text-decoration: none; }
 .friend-card .btn:not(.primary) { background: #e2d7fa; color: var(--night); }
 .friend-card .btn:not(.primary):hover { background: #d5c5f7; }
+.friend-safety { justify-self: center; padding: 6px; color: #5a4690; font-size: .95rem; }
 .friend-card :focus-visible { outline-color: var(--plum-up); }
 
 .friend-code { white-space: nowrap; }

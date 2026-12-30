@@ -28,9 +28,11 @@ const SERVER = [
   'There are no videos for today',
   'There is no open room with this code',
   'There is no player with this code',
+  'There is no player with this name',
   'This duel is over',
   'This game is finished',
   'This is your own code. Send it to a friend.',
+  'This is your own name',
   'This match is not over yet',
   'This player already has the most friends you can have',
   'This player is not one of your friends',
@@ -45,6 +47,8 @@ const SERVER = [
   'You can only show badges you have earned',
   'You have 100 friends, which is the most you can have',
   'You have already played today. Come back tomorrow.',
+  'You have blocked 500 players, which is the most you can block',
+  'You have sent many reports today. Try again tomorrow.',
   'You left this match.',
 ];
 

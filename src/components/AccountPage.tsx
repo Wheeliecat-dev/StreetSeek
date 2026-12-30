@@ -3,30 +3,12 @@ import { signIn, type Account } from '../lib/account';
 import { MODES } from '../lib/gameEngine';
 import { rich, t } from '../lib/language';
 import type { Profile } from '../lib/player';
+import { useAction } from '../lib/useAction';
 import { googleEnabled, googleProblem } from '../lib/google';
 import type { Country, GameRecord } from '../types/game';
 import { CountrySelect } from './CountrySelect';
 import { Page } from './Page';
-
-/** Runs a form action and keeps its outcome next to the form. */
-function useAction(problem = '') {
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(problem ? { text: problem, bad: true } : null);
-  const run = async (action: () => Promise<string | void>) => {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const text = await action();
-      if (text) setMessage({ text, bad: false });
-    } catch (e) {
-      setMessage({ text: (e as Error).message, bad: true });
-    } finally {
-      setBusy(false);
-    }
-  };
-  const note = message && <p className={message.bad ? 'form-error' : 'form-note'} role={message.bad ? 'alert' : 'status'}>{message.text}</p>;
-  return { busy, run, note };
-}
+import { BlockedPlayers } from './PlayerSafety';
 
 interface Props {
   account: Account;
@@ -69,6 +51,7 @@ export function AccountPage({ account, countries, guestGames, onImport, music, o
           </select>
         </label>
       </section>
+      <BlockedPlayers />
       <Login account={account} username={profile.username} />
     </Page>
   );

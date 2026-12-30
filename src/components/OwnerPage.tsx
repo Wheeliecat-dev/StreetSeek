@@ -3,6 +3,7 @@ import type { Account } from '../lib/account';
 import { MODES } from '../lib/gameEngine';
 import { LANDINGS } from '../lib/landing';
 import { rpc } from '../lib/supabase';
+import { OpenReports } from './OpenReports';
 import { Page } from './Page';
 import { ScoreTrend } from './ScoreTrend';
 
@@ -119,6 +120,8 @@ export function OwnerPage({ account }: { account: Account }) {
         </label>
       </div>
       <div className="stats-grid">
+        <OpenReports />
+
         <section className="card wide">
           <h2>Totals</h2>
           <dl className="figures four">
