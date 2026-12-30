@@ -37,6 +37,23 @@
             </intent-filter>
         </activity>
 
+        <!-- The library switches this screen on at every start. Without it here, the app stops at once. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="https://streetseek.app/" />
+        </activity>
+
+        <!-- Shows the site on devices without a browser. See MainActivity. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:enableOnBackInvokedCallback="false"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- Hands the splash picture to Chrome. -->
         <provider
             android:name="androidx.core.content.FileProvider"
