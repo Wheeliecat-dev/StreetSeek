@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { awardDuel, type Award } from '../lib/pixelDuel';
 import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result, timeName } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
@@ -66,6 +67,7 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
   const [draft, setDraft] = useState('');
 
   const status = duel?.status;
+  useBackGuard(status === 'playing', exit, t('The match goes on without you.'));
   useEffect(() => {
     if (status === 'playing') played.current = true;
     // Pixel Cities changes nothing on the server, and its progress may still be on its way there.

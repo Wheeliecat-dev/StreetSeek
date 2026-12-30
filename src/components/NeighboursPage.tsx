@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { meetOverseas, neighboursOf } from '../lib/borders';
 import { rich, t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
@@ -39,6 +40,7 @@ export function NeighboursPage({ countries }: { countries: Map<string, Country> 
   const [phase, setPhase] = useState<'ready' | 'playing' | 'shown'>('ready');
   const [left, setLeft] = useState(0);
   const { best, record, start, finish } = useBest('neighbours');
+  useBackGuard((results.length > 0 || phase !== 'ready') && results.length < asked.length);
 
   const index = results.length - (phase === 'shown' ? 1 : 0);
   const country: Country | undefined = asked[index];

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { drawRoute, hasBorders, isLinked, type Route } from '../lib/borders';
 import { t } from '../lib/language';
 import { COLORS } from '../lib/leaflet';
@@ -55,6 +56,7 @@ export function RoutePage({ countries }: { countries: Map<string, Country> }) {
   const [said, setSaid] = useState('');
   const [shown, setShown] = useState(false);
   const { best, record, start, finish } = useBest('route');
+  useBackGuard(results.length + named.length > 0 && results.length < routes.length);
   const pool = useMemo(() => states(countries.values()), [countries]);
 
   const index = results.length - (shown ? 1 : 0);

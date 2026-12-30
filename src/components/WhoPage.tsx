@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { cluesAbout } from '../lib/clues';
 import { t } from '../lib/language';
 import { draw, states } from '../lib/quizzes';
@@ -34,6 +35,7 @@ export function WhoPage({ countries }: { countries: Map<string, Country> }) {
   const [said, setSaid] = useState('');
   const [shown, setShown] = useState(false);
   const { best, record, start, finish } = useBest('whoami');
+  useBackGuard((results.length > 0 || given > 1) && results.length < asked.length);
 
   const index = results.length - (shown ? 1 : 0);
   const country: Country | undefined = asked[index];

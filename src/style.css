@@ -32,6 +32,9 @@ button, select { font: inherit; color: inherit; }
 .btn.primary:hover:not(:disabled) { background: #ffd071; }
 .btn.light { background: var(--mist); color: var(--night); }
 .btn.light:hover:not(:disabled) { background: #fff; }
+.leave-dialog { width: min(400px, calc(100vw - 32px)); margin: auto; padding: 28px; border: 0; border-radius: 28px; background: var(--plum); color: var(--mist); }
+.leave-dialog::backdrop { background: rgb(20 10 45 / .7); }
+.leave-dialog p { margin: 10px 0 22px; }
 .btn:disabled { background: #35205f; color: #b7a3e6; cursor: default; }
 .btn.quiet { min-height: 44px; padding: 8px 0; background: none; color: var(--orchid); text-decoration: underline; text-underline-offset: 3px; }
 

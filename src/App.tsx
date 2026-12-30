@@ -3,6 +3,7 @@ import { WhoContext } from './components/AccountMenu';
 import { BadgeToasts } from './components/BadgeToasts';
 import { CrashScreen } from './components/CrashScreen';
 import { InviteToast } from './components/InviteToast';
+import { LeaveDialog } from './components/LeaveDialog';
 import { MainMenu } from './components/MainMenu';
 import { Report } from './components/Report';
 import { useAccount } from './lib/account';
@@ -20,6 +21,7 @@ import { picturesAvailable } from './lib/pictures';
 import { awardPixel, PIXEL_BADGES, pixelMetrics } from './lib/pixelBadges';
 import { clearPixel, loadPixel, setPixelAccount } from './lib/pixelProgress';
 import { SHOWCASE_LIMIT, type Player } from './lib/player';
+import { useBackGuard } from './lib/backGuard';
 import { jumpHome, useRoute } from './lib/route';
 import { LocalSession, type GameSession } from './lib/session';
 import { setMuted } from './lib/sound';
@@ -102,6 +104,7 @@ function Main({ data }: { data: GameData }) {
   const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked' && !pixelGame;
   // A duel can start at any moment while its room is open. The page of a mini-game is the mini-game.
   const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]) || pixelGame;
+  useBackGuard(Boolean(game && !game.finished), () => setGame(null));
   useMenuMusic(settings.music, playing);
   const friends = useFriends(profile?.username, watching);
   useEffect(() => {
@@ -395,6 +398,7 @@ function Main({ data }: { data: GameData }) {
     <WhoContext value={who}>
       {/* The key gives the next screen a fresh start after a crash. */}
       <CrashScreen key={where} where={where}><FriendsContext value={friends}><Suspense fallback={loading}>{screen()}</Suspense></FriendsContext></CrashScreen>
+      <LeaveDialog />
       {problem && (
         <div className="toast" role="alert">
           <div><h3>{t('That did not work')}</h3><p>{problem}</p></div>

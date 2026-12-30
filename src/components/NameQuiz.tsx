@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { hintsFor } from '../lib/hints';
 import { lower, t } from '../lib/language';
 import { draw, flagUrl } from '../lib/quizzes';
@@ -46,6 +47,7 @@ export function NameQuiz({ quiz, thing, title, countries, pool, accepts = same, 
   const [shown, setShown] = useState(false);
   const [best, setBest] = useState(() => loadBest(quiz));
   const [record, setRecord] = useState(false);
+  useBackGuard(answers.length > 0 && answers.length < asked.length);
 
   const index = answers.length - (shown ? 1 : 0);
   const country = asked[index];

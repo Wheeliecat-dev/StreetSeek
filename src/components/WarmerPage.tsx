@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { neighboursOf } from '../lib/borders';
 import { formatDistance } from '../lib/format';
 import { rich, t } from '../lib/language';
@@ -80,6 +81,7 @@ export function WarmerPage({ countries, units }: { countries: Map<string, Countr
   const [said, setSaid] = useState('');
   const [end, setEnd] = useState<'found' | 'given up' | null>(null);
   const { best, record, start, finish } = useBest('warmer', true);
+  useBackGuard(tries.length > 0 && !end);
 
   const last = tries[tries.length - 1];
 

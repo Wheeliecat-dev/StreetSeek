@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { placeName } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { playableCountries } from '../lib/gameEngine';
@@ -48,6 +49,7 @@ export function SamePage({ data }: { data: GameData }) {
   const [streak, setStreak] = useState(0);
   const [verdict, setVerdict] = useState<boolean | null>(null);
   const { best, record, start, finish } = useBest('same');
+  useBackGuard(streak > 0 && verdict !== false);
 
   const same = pair[0].country === pair[1].country;
   const loaded = pair.every((l) => ready.has(l.id));

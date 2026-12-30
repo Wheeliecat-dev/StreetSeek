@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useBackGuard } from '../lib/backGuard';
 import { capitalsOf, type Capital } from '../lib/capitals';
 import { formatDistance } from '../lib/format';
 import { distanceKm } from '../lib/geo';
@@ -25,6 +26,7 @@ export function CapitalsPage({ countries, units }: { countries: Map<string, Coun
   const [pin, setPin] = useState<LatLng | null>(null);
   const [shown, setShown] = useState(false);
   const { best, record, start, finish } = useBest('capitals');
+  useBackGuard(results.length > 0 && results.length < asked.length);
 
   const index = results.length - (shown ? 1 : 0);
   const capital: Capital | undefined = asked[index];

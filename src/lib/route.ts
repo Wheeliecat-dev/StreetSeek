@@ -65,7 +65,8 @@ const changed = () => {
 
 /** Goes home at once, in the same step as other changes to the screen. */
 export const jumpHome = () => {
-  window.history.pushState(null, '', `${BASE}#/`);
+  // A game that started at home is there already.
+  if (split(read())[0] !== '') window.history.pushState(null, '', `${BASE}#/`);
   show();
 };
 

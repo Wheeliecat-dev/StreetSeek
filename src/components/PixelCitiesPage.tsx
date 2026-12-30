@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import '../pixel.css';
+import { useBackGuard } from '../lib/backGuard';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { LANGUAGE, listed, rich, t } from '../lib/language';
@@ -114,6 +115,7 @@ export default function PixelCitiesPage({ link, countries, units, onPlaying, pro
     onPlaying(active);
     return () => onPlaying(false);
   }, [active, onPlaying]);
+  useBackGuard(stops.length > 0 && !over, quit);
   const finish = (result: Result) => {
     const done = stops.map((s, i) => (i === stops.length - 1 ? { ...s, result } : s));
     setStops(done);

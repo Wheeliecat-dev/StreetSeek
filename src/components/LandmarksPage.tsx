@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { LANDMARKS, type Landmark } from '../landmarks/models.mjs';
 import { createViewer, type Viewer } from '../landmarks/viewer.mjs';
+import { useBackGuard } from '../lib/backGuard';
 import { nameReader } from '../lib/countryNames';
 import { answersOf, landmarkScore, readAnswers, worthOf, type Answer } from '../lib/landmarks';
 import { LANGUAGE, listed, rich, t } from '../lib/language';
@@ -66,6 +67,7 @@ export function LandmarksPage({ countries }: { countries: Map<string, Country> }
   const [options, setOptions] = useState<Country[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const { best, record, start, finish } = useBest('landmarks');
+  useBackGuard(results.length + found.length > 0 && results.length < asked.length);
   const read = useMemo(() => nameReader(countries.values(), countries.values(), [LANGUAGE, ...navigator.languages]), [countries]);
 
   const index = results.length - (shown ? 1 : 0);

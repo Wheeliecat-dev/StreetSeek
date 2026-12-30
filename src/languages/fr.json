@@ -2296,5 +2296,9 @@
  "Landmark quiz": "Quiz des monuments",
  "A famous landmark appears as a turning wireframe. Name it, its city and its country. Every right answer gives points. Free, no account.": "Un monument célèbre apparaît en modèle filaire qui tourne. Donne son nom, sa ville et son pays. Chaque bonne réponse rapporte des points. Gratuit, sans compte.",
  "Name five wireframes": "Nomme cinq modèles filaires",
- "Name a famous landmark, its city and its country from a wireframe model.": "Nomme un monument célèbre, sa ville et son pays à partir d’un modèle filaire."
+ "Name a famous landmark, its city and its country from a wireframe model.": "Nomme un monument célèbre, sa ville et son pays à partir d’un modèle filaire.",
+ "Leave this game?": "Quitter cette partie ?",
+ "If you leave, this game is over.": "Si tu pars, cette partie est terminée.",
+ "Keep playing": "Continuer à jouer",
+ "The match goes on without you.": "Le match continue sans toi."
 }
