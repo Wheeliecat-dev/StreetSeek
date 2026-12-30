@@ -16,6 +16,8 @@ export interface ModeInfo {
   canPan: boolean;
   /** What must be right to keep a streak going. Absent for five-round games. */
   streak?: 'country' | 'continent' | 'distance';
+  /** Only streets in this continent. */
+  continent?: string;
   /** Shows videos, from their own list of places. */
   video?: boolean;
   /** Shows the surroundings from above. */
@@ -25,12 +27,17 @@ export interface ModeInfo {
 const free = { canMove: true, canPan: true };
 export const MODES: ModeInfo[] = [
   { id: 'world', name: t('World'), description: t('Anywhere on Earth'), ...free },
-  { id: 'europe', name: t('Europe'), description: t('One continent, many road signs'), ...free },
+  { id: 'europe', name: t('Europe'), description: t('One continent, many road signs'), ...free, continent: 'Europe' },
+  { id: 'africa', name: t('Africa'), description: t('One continent'), ...free, continent: 'Africa' },
+  { id: 'asia', name: t('Asia'), description: t('One continent'), ...free, continent: 'Asia' },
+  { id: 'north-america', name: t('North America'), description: t('One continent'), ...free, continent: 'North America' },
+  { id: 'oceania', name: t('Oceania'), description: t('One continent'), ...free, continent: 'Oceania' },
+  { id: 'south-america', name: t('South America'), description: t('One continent'), ...free, continent: 'South America' },
   { id: 'country', name: t('One country'), description: t('Pick a country and know it well'), ...free },
   { id: 'no-move', name: t('No moving'), description: t('Look around from one spot'), canMove: false, canPan: true },
   { id: 'nmpz', name: t('Frozen view'), description: t('No move, no pan, no zoom'), canMove: false, canPan: false },
   { id: 'streak', name: t('Country streak'), description: t('Name the country'), ...free, streak: 'country' },
-  { id: 'streak-europe', name: t('Europe streak'), description: t('Name the country, Europe only'), ...free, streak: 'country' },
+  { id: 'streak-europe', name: t('Europe streak'), description: t('Name the country, Europe only'), ...free, streak: 'country', continent: 'Europe' },
   { id: 'streak-continent', name: t('Continent streak'), description: t('Name the continent'), ...free, streak: 'continent' },
   { id: 'streak-distance', name: t('Distance streak'), description: t('Land within {streakDistanceKm} km', { streakDistanceKm: STREAK_DISTANCE_KM }), ...free, streak: 'distance' },
   { id: 'video', name: t('Video walks'), description: t('Watch somebody walk through a city'), canMove: false, canPan: false, video: true },
@@ -39,17 +46,15 @@ export const MODES: ModeInfo[] = [
 
 export const modeInfo = (id: ModeId): ModeInfo => MODES.find((m) => m.id === id) ?? MODES[0];
 
-/** Drops overseas territories and the Asian part of Russia. Mirrored in the database. */
-const inEurope = (l: GameLocation, countries: Map<string, Country>) =>
-  countries.get(l.country)?.continent === 'Europe' &&
-  l.latitude > 34 && l.longitude > -32 && l.longitude < 60;
+/** Europe drops overseas territories and the Asian part of Russia. Mirrored in the database. */
+const inContinent = (l: GameLocation, continent: string, countries: Map<string, Country>) =>
+  countries.get(l.country)?.continent === continent &&
+  (continent !== 'Europe' || (l.latitude > 34 && l.longitude > -32 && l.longitude < 60));
 
 export function locationsFor(config: GameConfig, data: GameData): GameLocation[] {
   if (config.mode === 'country') return data.locations.filter((l) => l.country === config.country);
-  if (config.mode === 'europe' || config.mode === 'streak-europe') {
-    return data.locations.filter((l) => inEurope(l, data.countries));
-  }
-  return data.locations;
+  const { continent } = modeInfo(config.mode);
+  return continent ? data.locations.filter((l) => inContinent(l, continent, data.countries)) : data.locations;
 }
 
 /** Countries with enough streets for a full game. */

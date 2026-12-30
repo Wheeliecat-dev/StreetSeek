@@ -93,7 +93,7 @@ function PointsSlider({ units }: { units: Settings['units'] }) {
       <div className="help-points-text">
         <h3>{t('Points')}</h3>
         <p>{t('The closer your mark, the more points. The most you can get is {maxRoundScore} per place. Drag the mark to try it.', { maxRoundScore: MAX_ROUND_SCORE })}</p>
-        <p>{t('In Europe and One country the points drop faster, so every kilometre counts.')}</p>
+        <p>{t('In One continent and One country the points drop faster, so every kilometre counts.')}</p>
       </div>
       <p className="help-score"><b>{score.toLocaleString(LANGUAGE)}</b><span>{t('{km} away. {score}.', { km: formatDistance(km, units), score: rating(score, MAX_ROUND_SCORE) })}</span></p>
       <div className="help-track">
@@ -169,7 +169,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
   ];
   const modes: [ReactNode, string, ReactNode, string?][] = [
     [<VideoIcon />, t('Video walks'), t('Watch somebody walk through a city. You cannot steer.')],
-    [<GlobeIcon />, t('World, Europe, One country'), t('Real streets. World can also be played without walking, or with a frozen view.')],
+    [<GlobeIcon />, t('World, One continent, One country'), t('Real streets. World can also be played without walking, or with a frozen view.')],
     [<PixelIcon />, t('Pixel Cities'), t('Walk through a small pixel city, find the clues and pick the city on the map.'), '#/pixel-cities'],
     [<Flame />, t('Streak'), t('Name the country or continent, or land within {streakDistanceKm}, until you miss.', { streakDistanceKm: formatDistance(STREAK_DISTANCE_KM, units) })],
     [<FlagIcon />, t('Mini-games'), t('Quizzes about flags, capitals, borders, anthems and more. The rules of each one are below.'), '#/quizzes'],

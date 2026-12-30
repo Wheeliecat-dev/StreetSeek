@@ -167,6 +167,19 @@ await test('country mode stays in the country', async () => {
   await assert.rejects(call(ann, 'start_game', 'nonsense', null), /check constraint/);
 });
 
+await test('continent modes have the same streets as in the browser, and their own leaderboards', async () => {
+  for (const { id, continent, streak } of engine.MODES.filter((m) => m.continent)) {
+    const { rows } = await db.query('select id from private.playable($1, null) order by id', [id]);
+    const expected = engine.locationsFor({ mode: id }, data).map((l) => l.id).sort();
+    assert(expected.length >= 50, id);
+    assert.deepEqual(rows.map((r) => r.id).sort(), expected, id);
+    if (streak) continue;
+    const g = await call(ann, 'start_game', id, null);
+    assert.equal(data.countries.get((await answer(g.round.locationId)).country).continent, continent);
+    for (const board of ['best-game', 'average', 'games']) await call(ann, 'leaderboard', board, id, 'all', '', '');
+  }
+});
+
 await test('video games show only videos, other modes never do, and the maker is named after the guess', async () => {
   const source = JSON.parse(readFileSync('data/videos.json', 'utf8'));
   assert.equal(videos.length, source.length);
@@ -253,7 +266,7 @@ const guestGames = Array.from({ length: 160 }, (_, i) => {
 });
 
 await test('browser and database give the same points, and small maps are stricter', async () => {
-  for (const mode of ['world', 'europe', 'country', 'video']) for (const code of ['NL', 'LU', 'FR', 'US']) {
+  for (const mode of ['world', 'europe', 'africa', 'asia', 'north-america', 'oceania', 'south-america', 'country', 'video']) for (const code of ['NL', 'LU', 'FR', 'US']) {
     let last = Infinity;
     for (const km of [0, 0.2, 0.21, 1, 5, 15, 50, 200, 1000, 9000]) {
       const { rows: [{ p }] } = await db.query('select private.points($1, $2, $3) p', [mode, code, km]);

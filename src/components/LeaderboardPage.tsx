@@ -25,7 +25,8 @@ interface BoardInfo {
   note: string;
 }
 
-const SCORED: ModeId[] = ['world', 'europe', 'no-move', 'nmpz', 'video', 'satellite'];
+const ONE_CONTINENT: ModeId[] = ['europe', 'africa', 'asia', 'north-america', 'oceania', 'south-america'];
+const SCORED: ModeId[] = ['world', ...ONE_CONTINENT, 'no-move', 'nmpz', 'video', 'satellite'];
 /** Mirrors the checks in the leaderboard function of the database. */
 const BOARDS: BoardInfo[] = [
   { id: 'best-game', picture: 'perfectionist', name: t('Best game'), value: t('Score'), modes: SCORED, note: t('The highest score in one game.') },
@@ -35,7 +36,7 @@ const BOARDS: BoardInfo[] = [
   { id: 'streak', picture: 'on-fire', name: t('Longest streak'), value: t('Streets'), modes: ['streak', 'streak-europe', 'streak-continent', 'streak-distance'], note: t('The most right answers in one streak.') },
   { id: 'perfect-run', picture: 'perfect-round', name: t('Perfect run'), value: t('Streets'), modes: SCORED, note: t('The most streets in a row with 4,900 points or more.') },
   { id: 'days', picture: 'daily-dedication', name: t('Days in a row'), value: t('Days'), modes: [''], note: t('The most days in a row with a finished game.') },
-  { id: 'games', picture: 'high-roller', name: t('Games played'), value: t('Games'), modes: ['', 'world', 'europe', 'country', 'no-move', 'nmpz', 'video', 'satellite'], note: t('Finished games of five streets.') },
+  { id: 'games', picture: 'high-roller', name: t('Games played'), value: t('Games'), modes: ['', 'world', ...ONE_CONTINENT, 'country', 'no-move', 'nmpz', 'video', 'satellite'], note: t('Finished games of five streets.') },
 ];
 
 const PERIODS = [['all', t('All time')], ['month', t('This month')], ['week', t('This week')], ['day', t('Today')]] as const;
@@ -56,7 +57,7 @@ export function LeaderboardPage({ profile, countries, units }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [board, setBoard] = useState<Board | 'loading' | 'error'>('loading');
 
-  const asksStreets = Boolean(info.streets) && mode !== 'europe';
+  const asksStreets = Boolean(info.streets) && !(mode && modeInfo(mode).continent);
   const streetsIn = asksStreets ? streets : '';
 
   useEffect(() => {

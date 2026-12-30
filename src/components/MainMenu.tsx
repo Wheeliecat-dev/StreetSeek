@@ -55,7 +55,10 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
     name: t('World'), description: t('Five streets, anywhere'), label: t('Movement'),
     variants: [['world', t('Walk around')], ['no-move', t('Look, no walking')], ['nmpz', t('Frozen view')]],
   },
-  { name: t('Europe'), description: t('One continent'), variants: [['europe', t('Europe')]] },
+  {
+    name: t('One continent'), description: t('Five streets, your pick'), label: t('Continent'),
+    variants: MODES.filter((m) => m.continent && !m.streak).map((m) => [m.id, m.name]),
+  },
   { name: t('One country'), description: t('Five streets, your pick'), variants: [['country', t('One country')]] },
   {
     name: t('Streak'), description: t('Until you miss'), label: t('What to get right'),
@@ -72,7 +75,15 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
   },
 ];
 
-const EUROPE = { left: -25, right: 45, bottom: 34, top: 72 };
+/** What the picture of a continent shows, and where the globe turns to. */
+const CONTINENTS: Record<string, { within: { left: number; right: number; bottom: number; top: number }; target: LatLng }> = {
+  Europe: { within: { left: -25, right: 45, bottom: 34, top: 72 }, target: { lat: 50, lng: 14 } },
+  Africa: { within: { left: -26, right: 58, bottom: -36, top: 38 }, target: { lat: 3, lng: 20 } },
+  Asia: { within: { left: 25, right: 150, bottom: -12, top: 56 }, target: { lat: 32, lng: 88 } },
+  'North America': { within: { left: -170, right: -50, bottom: 7, top: 84 }, target: { lat: 45, lng: -100 } },
+  Oceania: { within: { left: 110, right: 180, bottom: -48, top: 0 }, target: { lat: -25, lng: 145 } },
+  'South America': { within: { left: -82, right: -34, bottom: -56, top: 13 }, target: { lat: -18, lng: -60 } },
+};
 /** How long the globe rushes closer before the game opens. */
 const LAUNCH_MS = 480;
 /** More would crowd the globe. The page with friends shows them all. */
@@ -112,9 +123,10 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   const [settled] = useState(isSliding);
   const space = useRef<HTMLDivElement>(null);
 
-  const europe = useMemo(
-    () => [...data.countries.values()].filter((c) => c.continent === 'Europe' && c.code !== 'RU'),
-    [data],
+  const continent = MODES.find((m) => m.id === mode)?.continent ?? 'Europe';
+  const land = useMemo(
+    () => [...data.countries.values()].filter((c) => c.continent === continent && c.code !== 'RU'),
+    [data, continent],
   );
   const italy = useMemo(() => {
     const found = data.countries.get('IT');
@@ -144,12 +156,12 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
   const focus = useMemo<GlobeFocus | null>(() => {
     const visited = friendCountry && middleOf(friendCountry, data);
     if (visited) return { target: visited, codes: new Set([friendCountry]), pin: false };
-    if (mode === 'europe' || mode === 'streak-europe') {
-      return { target: { lat: 50, lng: 14 }, codes: new Set(europe.map((c) => c.code)), pin: false };
+    if (MODES.some((m) => m.id === mode && m.continent)) {
+      return { target: CONTINENTS[continent].target, codes: new Set(land.map((c) => c.code)), pin: false };
     }
     const target = mode === 'country' && country && middleOf(country, data);
     return target ? { target, codes: new Set([country]), pin: true } : null;
-  }, [mode, country, data, europe, friendCountry]);
+  }, [mode, country, data, continent, land, friendCountry]);
 
   const { profile } = player;
   const resident = useMemo<Resident | null>(() => {
@@ -159,7 +171,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
 
   const art: Partial<Record<Choice, ReactNode>> = {
     world: <GlobeIcon />,
-    europe: <LandShape countries={europe} within={EUROPE} />,
+    europe: <LandShape key={continent} countries={land} within={CONTINENTS[continent].within} />,
     country: chosen && <LandShape key={country} countries={chosen} />,
     'pixel-cities': <PixelIcon />,
     [MODES.find((m) => m.streak)!.id]: <Flame />,

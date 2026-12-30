@@ -19,7 +19,7 @@ npm run dev
 
 | Mode | Rules |
 | --- | --- |
-| World, Europe, One country | Five rounds, free movement |
+| World, One continent, One country | Five rounds, free movement |
 | No moving | Look around from one spot |
 | Frozen view | No moving, panning or zooming |
 | Country streak, Europe streak | Name the country until you miss |
