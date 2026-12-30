@@ -65,6 +65,7 @@ async function textsInData() {
   const { CATEGORIES, RARITIES, TIER_NAMES } = await load('lib/achievements.ts');
   const { capitalsOf } = await load('lib/capitals.ts');
   const { cluesAbout } = await load('lib/clues.ts');
+  const { LANDMARKS } = await load('landmarks/models.mjs');
   const { hintsFor } = await load('lib/hints.ts');
   const countries = new Map(json('public/data/countries.json').features.map((f) => [f.properties.code, { ...f.properties, geometry: f.geometry }]));
   const capitals = capitalsOf(countries).map((c) => c.city);
@@ -76,6 +77,7 @@ async function textsInData() {
   const sounds = [...readFileSync('src/pixel/ambience.ts', 'utf8').matchAll(/\bname: '([^']+)'/g)].map((m) => m[1]);
   return {
     needed: [
+      ...LANDMARKS.map((l) => l.name),
       HOME.title, ...LANDINGS.flatMap((l) => [l.name, l.description]),
       ...[...json('src/data/achievements.json'), ...PIXEL_BADGES].flatMap((a) => [a.name, a.description]),
       ...RARITIES, ...CATEGORIES, ...TIER_NAMES, ...LEAGUES.map((l) => l.name), ...REGIONS.map(([, name]) => name),
@@ -85,7 +87,7 @@ async function textsInData() {
     ],
     // These show in English until somebody translates them.
     optional: [
-      ...capitals, HOME.description, HOME.heading, ...HOME.text, ...LISTED.flatMap((l) => [l.title, l.heading, ...l.text, ...(l.faq ?? []).flat()]),
+      ...capitals, ...LANDMARKS.flatMap((l) => l.city ?? []), HOME.description, HOME.heading, ...HOME.text, ...LISTED.flatMap((l) => [l.title, l.heading, ...l.text, ...(l.faq ?? []).flat()]),
       ...[...countries.values()].flatMap((c) => [...cluesAbout(c).filter((h) => !own.has(h) && !h.startsWith('It lies in ')), ...['flags', 'outlines', 'anthems'].flatMap((q) => hintsFor(q, c.code))]),
     ],
   };

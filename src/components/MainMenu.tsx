@@ -15,7 +15,7 @@ import { LEAGUES } from '../lib/league';
 import { DayStreak } from './DayStreak';
 import { Donate } from './Donate';
 import {
-  AnthemIcon, CalendarIcon, CapitalIcon, FlagIcon, Flame, GlobeIcon, LandShape, NeighboursIcon, PixelIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon,
+  AnthemIcon, CalendarIcon, CapitalIcon, FlagIcon, Flame, GlobeIcon, LandmarkIcon, LandShape, NeighboursIcon, PixelIcon, RouteIcon, SameIcon, SatelliteIcon, ThermometerIcon,
   VideoIcon, WhoIcon,
 } from './HomeArt';
 import { CharacterArt } from './CharacterArt';
@@ -47,6 +47,9 @@ const TIMERS = [[0, t('No time limit')], [30, t('30 seconds')], [60, t('1 minute
 
 type Choice = ModeId | MiniGame | 'pixel-cities';
 
+const STREAKS = MODES.filter((m) => m.streak);
+const isStreak = (choice: Choice) => STREAKS.some((m) => m.id === choice);
+
 /** All modes, folded into a few choices. The first variant is the default. */
 const CHOICES: { name: string; description: string; label?: string; tiles?: boolean; variants: [Choice, string][] }[] = [
   { name: t('Video walks'), description: t('Five cities on video'), variants: [['video', t('Video walks')]] },
@@ -60,10 +63,7 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
     variants: MODES.filter((m) => m.continent && !m.streak).map((m) => [m.id, m.name]),
   },
   { name: t('One country'), description: t('Five streets, your pick'), variants: [['country', t('One country')]] },
-  {
-    name: t('Streak'), description: t('Until you miss'), label: t('What to get right'),
-    variants: MODES.filter((m) => m.streak).map((m) => [m.id, m.description]),
-  },
+  { name: t('Landmarks'), description: t('Name five wireframes'), variants: [['landmarks', t('Landmarks')]] },
   {
     name: t('Mini-games'), description: t('Something different'), label: t('Mini-game'), tiles: true,
     variants: [
@@ -71,6 +71,8 @@ const CHOICES: { name: string; description: string; label?: string; tiles?: bool
       ...(picturesAvailable ? [['satellite', t('Satellite')] as [Choice, string]] : []),
       ['route', t('Border route')], ['warmer', t('Warmer, colder')], ['whoami', t('Who am I?')],
       ['same', t('Same country?')], ['capitals', t('Capitals')], ['neighbours', t('Neighbours')],
+      // One tile for all streaks. A list below the tiles tells them apart.
+      [STREAKS[0].id, t('Streak')],
     ],
   },
 ];
@@ -174,7 +176,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     europe: <LandShape key={continent} countries={land} within={CONTINENTS[continent].within} />,
     country: chosen && <LandShape key={country} countries={chosen} />,
     'pixel-cities': <PixelIcon />,
-    [MODES.find((m) => m.streak)!.id]: <Flame />,
+    landmarks: <LandmarkIcon />,
     video: <VideoIcon />,
     outlines: italy && <LandShape countries={italy} />,
   };
@@ -189,6 +191,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
     same: <SameIcon />,
     capitals: <CapitalIcon />,
     neighbours: <NeighboursIcon />,
+    [STREAKS[0].id]: <Flame />,
   };
 
   const start = () => {
@@ -222,7 +225,7 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
         <fieldset>
           <legend>{t('Game mode')}</legend>
           {CHOICES.map(({ name, description, label, tiles, variants }) => {
-            const active = variants.some(([id]) => id === mode);
+            const active = variants.some(([id]) => id === mode) || Boolean(tiles && isStreak(mode));
             return (
               <div key={name} className="choice">
                 <label>
@@ -236,12 +239,17 @@ export function MainMenu({ data, player, guestGames, settings, initial, suggeste
                     <div role="radiogroup" aria-label={label}>
                       {variants.map(([id, text]) => (
                         <label key={id}>
-                          <input type="radio" name="tile" checked={id === mode} onChange={() => setMode(id)} />
+                          <input type="radio" name="tile" checked={id === mode || (isStreak(id) && isStreak(mode))} onChange={() => setMode(id)} />
                           <i>{tileArt[id]}</i>{text}
                         </label>
                       ))}
                     </div>
                   </div>
+                )}
+                {active && tiles && isStreak(mode) && (
+                  <select aria-label={t('What to get right')} value={mode} onChange={(e) => setMode(e.target.value as Choice)}>
+                    {STREAKS.map((m) => <option key={m.id} value={m.id}>{m.description}</option>)}
+                  </select>
                 )}
                 {active && !tiles && variants.length > 1 && (
                   <select aria-label={label} value={mode} onChange={(e) => setMode(e.target.value as Choice)}>

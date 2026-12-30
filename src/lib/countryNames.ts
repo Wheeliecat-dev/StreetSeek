@@ -95,3 +95,14 @@ export function nameReader(countries: Iterable<Country>, pool: Iterable<Country>
     return [...new Set([...near, ...found])];
   };
 }
+
+/**
+ * Whether the player means something that goes by any of these names, such as a city or a building.
+ * As forgiving as with countries: capitals, accents and small typos do not matter.
+ */
+export function meansOneOf(typed: string, names: readonly string[]): boolean {
+  const text = plain(typed);
+  return Boolean(text) && names.map(plain).some((name) => text === name || (
+    Math.min(text.length, name.length) >= 4
+    && (rough(text) === rough(name) || typos(text, name) <= slack(Math.min(text.length, name.length)))));
+}

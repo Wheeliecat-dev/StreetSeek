@@ -27,7 +27,7 @@ import { clearGuest, isMiniGame, loadGuest, loadSettings, loadSuggested, remembe
 import { accountsEnabled } from './lib/supabase';
 import { tally, tallyCrash, tallySource } from './lib/tally';
 import { xpOf } from './lib/xp';
-import { AccountPage, AnthemPage, BadgesPage, CapitalsPage, ChallengePage, DailyPage, DuelLobby, DuelScreen, FinalResults, FlagPage, FriendsPage, GameScreen, HelpPage, LeaderboardPage, ModePage, NeighboursPage, OutlinePage, OwnerPage, ProfilePage, QuizzesPage, RankedPage, RoutePage, SamePage, StatsPage, WarmerPage, WhoPage, preloadPage } from './pages';
+import { AccountPage, AnthemPage, BadgesPage, CapitalsPage, ChallengePage, DailyPage, DuelLobby, DuelScreen, FinalResults, FlagPage, FriendsPage, GameScreen, HelpPage, LandmarksPage, LeaderboardPage, ModePage, NeighboursPage, OutlinePage, OwnerPage, ProfilePage, QuizzesPage, RankedPage, RoutePage, SamePage, StatsPage, WarmerPage, WhoPage, preloadPage } from './pages';
 import type { Game, GameConfig, GameData, Guess, Settings } from './types/game';
 
 /** Loaded apart: nobody else needs the pixel world. */
@@ -306,6 +306,7 @@ function Main({ data }: { data: GameData }) {
     if (route[0] === 'same') return <SamePage data={data} />;
     if (route[0] === 'capitals') return <CapitalsPage countries={data.countries} units={settings.units} />;
     if (route[0] === 'neighbours') return <NeighboursPage countries={data.countries} />;
+    if (route[0] === 'landmarks') return <LandmarksPage countries={data.countries} />;
     if (route[0] === 'quizzes') return <QuizzesPage />;
     if (route[0] === 'help') return <HelpPage units={settings.units} />;
     if (route[0] === 'stats') {

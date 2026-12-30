@@ -8,7 +8,7 @@ const KEYS = {
   suggested: 'streetseek.suggested',
   daily: 'streetseek.daily', outlines: 'streetseek.outlines', flags: 'streetseek.flags', anthems: 'streetseek.anthems',
   route: 'streetseek.route', warmer: 'streetseek.warmer', whoami: 'streetseek.whoami',
-  same: 'streetseek.same', capitals: 'streetseek.capitals', neighbours: 'streetseek.neighbours',
+  same: 'streetseek.same', capitals: 'streetseek.capitals', neighbours: 'streetseek.neighbours', landmarks: 'streetseek.landmarks',
 };
 const RECENT_LIMIT = 300;
 const GAME_LIMIT = 5000;
@@ -61,7 +61,7 @@ export const saveGuestDaily = (day: string, score: number): void => write(KEYS.d
 
 export type Quiz = 'outlines' | 'flags' | 'anthems';
 /** These are pages of their own, without streets or a server. */
-export const MINI_GAMES = ['outlines', 'flags', 'anthems', 'route', 'warmer', 'whoami', 'same', 'capitals', 'neighbours'] as const;
+export const MINI_GAMES = ['outlines', 'flags', 'anthems', 'route', 'warmer', 'whoami', 'same', 'capitals', 'neighbours', 'landmarks'] as const;
 export type MiniGame = (typeof MINI_GAMES)[number];
 export const isMiniGame = (name: string): name is MiniGame => (MINI_GAMES as readonly string[]).includes(name);
 /** The best result of a mini-game on this device, or 0 when there is none. */

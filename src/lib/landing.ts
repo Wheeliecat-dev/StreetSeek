@@ -38,7 +38,7 @@ export const HOME: Landing = {
     'Look around a real street and guess where on Earth you are. The closer your pin, the more points you get.',
     'A free geography game in your browser. Play the world, Europe or one country, keep a streak going, or duel a friend on the same streets. You can start without an account.',
     'In Pixel Cities you walk through small cities made of pixels and look for clues.',
-    'There are also ten geography quizzes about flags, capitals, borders, country shapes, anthems and more.',
+    'There are also eleven geography quizzes about flags, capitals, borders, country shapes, anthems and more.',
   ],
 };
 
@@ -290,7 +290,7 @@ export const LANDINGS: Landing[] = [
   {
     path: 'geography-quizzes', route: 'quizzes', name: 'Geography quizzes', hub: true,
     title: 'Free geography quizzes: flags, capitals, borders | StreetSeek',
-    description: 'Ten free geography quizzes and map games: flags, capitals, country shapes, borders, anthems, satellite pictures and more. No account and no ads.',
+    description: 'Eleven free geography quizzes and map games: flags, capitals, country shapes, borders, anthems, satellite pictures and more. No account and no ads.',
     heading: 'Free geography quizzes',
     text: [
       'All mini-games of StreetSeek in one place. Pick a quiz about flags, capital cities, country shapes, borders or national anthems, and play right away in your browser.',
@@ -310,10 +310,21 @@ export const LANDINGS: Landing[] = [
     text: [
       'You are somewhere in the world. Look around, find clues, and mark on the map where you think you are. You can move your mark until you lock in your guess. Most games have five places.',
       'The closer your mark, the more points, up to 5,000 per place. In a streak you go on until you miss.',
-      'There are ten mini-games, each with its own rules. In the flag, outline and anthem quizzes you type the name of the country, and in Who am I? you do so from as few clues as possible. In the capital cities and satellite games you put a pin on the map.',
+      'There are eleven mini-games, each with its own rules. In the flag, outline and anthem quizzes you type the name of the country, and in Who am I? you do so from as few clues as possible. In the capital cities and satellite games you put a pin on the map, and in the landmark quiz you name a wireframe model and where it stands.',
       'Border route asks for the countries between two others, and the neighbours quiz for all countries around one. In Warmer, colder you close in on a hidden country, and in Same country? you compare two streets. Most mini-games can also be played as a duel with a friend.',
       'Drag to look around, click where you want to walk, and scroll or pinch to zoom. Signs, letters, road lines, the side of the road people drive on and the position of the sun all help.',
       'StreetSeek is free and has no ads. You do not need an account, except for duels, ranked, friends and the leaderboards.',
+    ],
+  },
+  {
+    path: 'landmark-quiz', route: 'landmarks', name: 'Landmark quiz', quiz: true,
+    title: 'Landmark quiz: guess the wireframe | StreetSeek',
+    description: 'A famous landmark appears as a turning wireframe. Name it, its city and its country. Every right answer gives points. Free, no account.',
+    heading: 'Landmark quiz: what is this, and where?',
+    text: [
+      'A famous building, statue or mountain draws itself in glowing lines. Turn it around, then type what you know: the name, the city or the country. A game has five landmarks.',
+      'Every right answer counts by itself, so you also get points when you only know the country. After a right answer you can go on with the others, or type everything at once. A landmark is worth up to 5,000 points.',
+      'Spelling is no problem: small typos and other common names, such as Cervino for the Matterhorn, are understood. Your best score is kept in your browser.',
     ],
   },
   {

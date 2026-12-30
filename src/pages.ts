@@ -31,6 +31,7 @@ export const FlagPage = onDemand(() => import('./components/FlagPage').then((m) 
 export const FriendsPage = onDemand(() => import('./components/FriendsPage').then((m) => m.FriendsPage));
 export const GameScreen = onDemand(() => import('./components/GameScreen').then((m) => m.GameScreen));
 export const HelpPage = onDemand(() => import('./components/HelpPage').then((m) => m.HelpPage));
+export const LandmarksPage = onDemand(() => import('./components/LandmarksPage').then((m) => m.LandmarksPage));
 export const LeaderboardPage = onDemand(() => import('./components/LeaderboardPage').then((m) => m.LeaderboardPage));
 export const ModePage = onDemand(() => import('./components/ModePage').then((m) => m.ModePage));
 export const NeighboursPage = onDemand(() => import('./components/NeighboursPage').then((m) => m.NeighboursPage));

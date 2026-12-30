@@ -13,7 +13,7 @@ import { CharacterArt } from './CharacterArt';
 import {
   AnywayScene, Arrow, LandScene, LinesScene, LockScene, LookScene, MarkScene, MiniCompass, PickScene, PointsMap, SignsScene, SunScene, TrafficScene,
 } from './HelpArt';
-import { CalendarIcon, FlagIcon, Flame, GlobeIcon, PixelIcon, VideoIcon } from './HomeArt';
+import { CalendarIcon, FlagIcon, Flame, GlobeIcon, LandmarkIcon, PixelIcon, VideoIcon } from './HomeArt';
 import { LeagueShield } from './LeagueShield';
 import { Page } from './Page';
 import { QuizCards } from './QuizzesPage';
@@ -62,6 +62,7 @@ const QUIZ_RULES: Record<string, string> = {
   same: t('Look around in two streets. Are they in the same country or not? One mistake ends the game.'),
   capitals: t('Pin the capital on a map without names. The closer your pin, the more points, up to {maxRoundScore}. Five capitals per game.', { maxRoundScore: MAX_ROUND_SCORE }),
   neighbours: t('Name every country that borders this one. You get 20 seconds, plus eight for each neighbour. Five countries per game.'),
+  landmarks: t('Name the landmark, its city and its country. Every right answer gives points, and you can type them in one by one or all at once. Five landmarks per game.'),
   satellite: t('You see a place from above. Drag and zoom to look for clues, then put your pin on the map. Five places per game.'),
 };
 
@@ -171,6 +172,7 @@ export function HelpPage({ units }: { units: Settings['units'] }) {
     [<VideoIcon />, t('Video walks'), t('Watch somebody walk through a city. You cannot steer.')],
     [<GlobeIcon />, t('World, One continent, One country'), t('Real streets. World can also be played without walking, or with a frozen view.')],
     [<PixelIcon />, t('Pixel Cities'), t('Walk through a small pixel city, find the clues and pick the city on the map.'), '#/pixel-cities'],
+    [<LandmarkIcon />, t('Landmarks'), t('Name a famous landmark, its city and its country from a wireframe model.'), '#/landmarks'],
     [<Flame />, t('Streak'), t('Name the country or continent, or land within {streakDistanceKm}, until you miss.', { streakDistanceKm: formatDistance(STREAK_DISTANCE_KM, units) })],
     [<FlagIcon />, t('Mini-games'), t('Quizzes about flags, capitals, borders, anthems and more. The rules of each one are below.'), '#/quizzes'],
     ...(accountsEnabled ? [

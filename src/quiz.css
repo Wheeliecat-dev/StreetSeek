@@ -83,3 +83,26 @@
 @media (prefers-reduced-motion: reduce) {
   .page .quiz-shape img, .page .clues li, .page .quiz-dots .latest, .page .quiz-mark, .page .quiz-clock.urgent b, .page .anthem-play.playing::before, .page .anthem-play.playing::after { animation: none; }
 }
+
+/* A landmark is a wireframe that turns. */
+.page .landmark-quiz { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); }
+.page .landmark-model { position: relative; display: grid; min-height: min(70vh, 640px); border-radius: 32px 0 0 32px; background: radial-gradient(circle at 50% 55%, #341d68, var(--night) 75%); overflow: hidden; }
+.page .landmark-model canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.page .landmark-model canvas:active { cursor: grabbing; }
+.page .landmark-model canvas:focus-visible { border-radius: inherit; outline-offset: -4px; }
+.page .landmark-model p { place-self: center; max-width: 24em; padding: 24px; text-align: center; }
+.page .landmark-answers { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.page .landmark-answers li { display: flex; align-items: center; gap: 14px; padding: 9px 18px 7px 12px; border-radius: 20px; background: rgb(24 11 52 / .35); font-weight: 700; line-height: 1.25; }
+.page .landmark-answers li.right { background: rgb(143 227 203 / .16); }
+.page .landmark-answers :is(i, .quiz-mark) { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.page .landmark-answers i { border: 3px dashed var(--line); }
+.page .landmark-answers span { min-width: 0; overflow-wrap: anywhere; }
+.page .landmark-answers small { display: block; color: var(--haze); font-size: .85rem; font-weight: 500; }
+.page .landmark-answers b { margin-left: auto; color: var(--haze); font-variant-numeric: tabular-nums; }
+.page .landmark-answers .right b { color: var(--mint); }
+.page .landmark-quiz .quiz-map { height: 210px; margin-top: 16px; border-radius: 24px; }
+@media (max-width: 760px) {
+  .page .landmark-quiz { grid-template-columns: minmax(0, 1fr); }
+  .page .landmark-model { min-height: 38dvh; border-radius: 26px 26px 0 0; }
+  .page .landmark-answers li { padding-block: 6px 4px; }
+}

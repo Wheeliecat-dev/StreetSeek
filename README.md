@@ -37,6 +37,7 @@ npm run dev
 | Same country? | Two streets side by side, until the first miss |
 | Capitals | Pin five capitals on a map without names. Also for duels |
 | Neighbours | Name all neighbours of five countries against the clock. Also for duels |
+| Landmarks | Name five wireframe landmarks, their city and their country. The models are in `src/landmarks/models.mjs` |
 
 - **Look:** drag, or use the left and right arrow keys. **Zoom:** scroll, pinch, or `+` and `-`.
 - **Walk:** click anywhere in the direction you want to go, or use the up and down arrow keys.

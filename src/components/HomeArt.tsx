@@ -165,6 +165,15 @@ export function CapitalIcon() {
   );
 }
 
+export function LandmarkIcon() {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#ffc145" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M40 6v10M14 74c13-14 21-34 23-58h6c2 24 10 44 23 58M27 74c2-9 7-14 13-14s11 5 13 14M30 44h20M23 58h34" />
+      <path d="M34 30l12 14M46 30 34 44" stroke="#b99dff" strokeWidth="3" />
+    </svg>
+  );
+}
+
 export function NeighboursIcon() {
   return (
     <svg viewBox="0 0 80 80" aria-hidden="true" strokeLinejoin="round" stroke="#180b34" strokeWidth="3">
