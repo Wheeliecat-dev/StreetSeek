@@ -94,6 +94,10 @@ tbody tr:last-child > * { border-bottom: 0; }
   .filters .field { flex: 1 1 140px; margin-top: 8px; }
   .trend text { font-size: 26px; }
   .toast { right: 12px; top: 76px; }
+  /* Small enough for the bar at the top, so that the answer on the map stays in sight. */
+  :root:has(.results, .final) .toast:has(.badge-art) { z-index: 60; top: 8px; align-items: center; gap: 10px; padding: 5px 48px 5px 10px; }
+  :root:has(.results, .final) .toast .badge-art { width: 44px; height: 44px; }
+  :root:has(.results, .final) .toast:has(.badge-art) :is(.badge-meta + h3 + p, .btn) { display: none; }
 }
 
 /* Account and profile */

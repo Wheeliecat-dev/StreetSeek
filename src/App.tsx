@@ -104,7 +104,7 @@ function Main({ data }: { data: GameData }) {
   const watching = !game && !(route[0] === 'duel' && route[1]) && route[0] !== 'ranked' && !pixelGame;
   // A duel can start at any moment while its room is open. The page of a mini-game is the mini-game.
   const playing = Boolean(game && !game.finished) || (route[0] === 'duel' && Boolean(route[1])) || isMiniGame(route[0]) || pixelGame;
-  useBackGuard(Boolean(game && !game.finished), () => setGame(null));
+  useBackGuard(Boolean(game && !game.finished), () => { setGame(null); window.scrollTo(0, 0); });
   useMenuMusic(settings.music, playing);
   const friends = useFriends(profile?.username, watching);
   useEffect(() => {

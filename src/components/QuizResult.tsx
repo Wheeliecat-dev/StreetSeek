@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { focusAtTop } from '../lib/focus';
 import { t } from '../lib/language';
 import { loadBest, saveBest, type MiniGame } from '../lib/storage';
 import { tally } from '../lib/tally';
@@ -50,7 +51,7 @@ export function QuizResult({ title, score, text, best, record, onAgain, children
         <p>{text}</p>
         <p className="mode-name">{record ? <mark>{t('New personal best')}</mark> : best}</p>
       </section>
-      <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>
+      <button className="btn primary" ref={focusAtTop} onClick={onAgain}>{t('Play again')}</button>
       <h2>{t('Your answers')}</h2>
       <ol className="breakdown challenge">{children}</ol>
     </Page>

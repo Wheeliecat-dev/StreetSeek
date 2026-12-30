@@ -268,8 +268,11 @@
   html:not([lang=en]) .arena-header h1 { font-size: 1.05rem; hyphens: auto; overflow-wrap: anywhere; }
 }
 @media (max-width: 480px) {
-  html:not([lang=en]) .game-header { gap: 6px; }
-  html:not([lang=en]) .game-header > .btn { padding-inline: 12px; font-size: .85rem; }
-  html:not([lang=en]) .game-header dl { min-width: 0; padding-inline: 10px; font-size: .85rem; }
-  html:not([lang=en]) .game-header .round-btn { flex: none; }
+  .game-header { gap: 6px; }
+  .game-header > .btn { padding-inline: 12px; font-size: .85rem; }
+  .game-header dl { min-width: 0; padding-inline: 10px; font-size: .85rem; }
+  .game-header .round-btn { flex: none; }
+  /* The numbers say enough here. Screen readers still get the word. */
+  .game-header:not(.duel-header) dl { gap: 10px; }
+  .game-header:not(.duel-header) dl > div:first-child:not(:only-child) dt { position: absolute; clip-path: inset(50%); }
 }

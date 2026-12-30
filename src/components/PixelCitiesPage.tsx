@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import '../pixel.css';
 import { useBackGuard } from '../lib/backGuard';
+import { focusAtTop } from '../lib/focus';
 import { formatDistance } from '../lib/format';
 import { ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { LANGUAGE, listed, rich, t } from '../lib/language';
@@ -109,6 +110,7 @@ export default function PixelCitiesPage({ link, countries, units, onPlaying, pro
     setStops([]);
     setOver(false);
     setVisiting(null);
+    window.scrollTo(0, 0);
   };
   const active = Boolean(visiting) || (stops.length > 0 && !over);
   useEffect(() => {
@@ -146,7 +148,7 @@ export default function PixelCitiesPage({ link, countries, units, onPlaying, pro
   if (over) return <PixelFinal results={results} toBeat={rival?.score} countries={countries} units={units} onAgain={() => start(region)} onMenu={quit} />;
   return (
     <div className="game pixel-game">
-      <GameHeader what={t('City')} round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} onQuit={quit} />
+      <GameHeader what={t('City')} round={stops.length} score={results.reduce((sum, r) => sum + r.judged.total, 0)} />
       <PixelRound
         key={stop.key}
         stop={stop}
@@ -388,7 +390,7 @@ function PixelFinal({ results, toBeat, countries, units, onAgain, onMenu }: Fina
           ))}
         </ol>
         <div className="row">
-          <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>
+          <button className="btn primary" ref={focusAtTop} onClick={onAgain}>{t('Play again')}</button>
           <button className="btn" onClick={onMenu}>{t('Back')}</button>
         </div>
         <ShareResult text={pixelShareText(results.map((r) => r.judged.total), found, all)} url={pixelChallengeLink(results.map((r) => r.city), score)} />

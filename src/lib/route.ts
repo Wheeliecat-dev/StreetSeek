@@ -68,6 +68,7 @@ export const jumpHome = () => {
   // A game that started at home is there already.
   if (split(read())[0] !== '') window.history.pushState(null, '', `${BASE}#/`);
   show();
+  window.scrollTo(0, 0);
 };
 
 /** Whether a slide is bringing the current screen in. */

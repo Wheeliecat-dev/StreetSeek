@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBackGuard } from '../lib/backGuard';
+import { focusAtTop } from '../lib/focus';
 import { awardDuel, type Award } from '../lib/pixelDuel';
 import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result, timeName } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
@@ -462,7 +463,7 @@ function StreetResult({ duel, round, award, countries, units, now, chat, onConti
           <div>
             {!last && round.continued
               ? <p role="status">{t('Waiting for {word}. Next {thing} in {wait} seconds at most.', { word: !group ? soleRival(duel) : slow.length > 2 ? t('{n} players', { n: slow.length }) : listed(slow) || t('the others'), thing: lower(thing), wait })}</p>
-              : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? t('See the result') : t('Next {thing} ({wait})', { thing: lower(thing), wait })}</button>}
+              : <button className="btn primary duel-next" ref={focusAtTop} onClick={onContinue}>{last ? t('See the result') : t('Next {thing} ({wait})', { thing: lower(thing), wait })}</button>}
           </div>
           {chat}
           {award && award.garments.length > 0 && <Suspense><PixelDuelGarments names={award.garments} /></Suspense>}

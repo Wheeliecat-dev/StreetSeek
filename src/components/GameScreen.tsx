@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { askToLeave } from '../lib/backGuard';
 import { currentRound, gameScore, isLastRound, modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { LANGUAGE, t } from '../lib/language';
 import { playCornersOf } from '../lib/mainland';
@@ -71,7 +72,7 @@ export function GameScreen(props: Props) {
 
   return (
     <div className="game">
-      <GameHeader round={game.rounds.length} streak={streak} score={gameScore(game)} onQuit={onQuit} />
+      <GameHeader round={game.rounds.length} streak={streak} score={gameScore(game)} />
       {players.map((id) => (
         <VideoViewer
           key={id}
@@ -123,17 +124,16 @@ interface HeaderProps {
   round: number;
   streak?: boolean;
   score: number;
-  onQuit: () => void;
 }
 
-export function GameHeader({ what = t('Street'), round, streak, score, onQuit }: HeaderProps) {
+export function GameHeader({ what = t('Street'), round, streak, score }: HeaderProps) {
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen().catch(() => {});
   };
   return (
     <header className="game-header">
-      <button className="btn" onClick={onQuit}>{t('Quit')}</button>
+      <button className="btn" onClick={askToLeave}>{t('Quit')}</button>
       <dl>
         <div><dt>{what}</dt><dd>{streak ? round : t('{value} of {goal}', { value: round, goal: ROUNDS_PER_GAME })}</dd></div>
         <div className="total"><dt>{streak ? t('Streak') : t('Score')}</dt><dd>{score.toLocaleString(LANGUAGE)}</dd></div>

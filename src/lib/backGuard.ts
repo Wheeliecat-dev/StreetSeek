@@ -54,6 +54,9 @@ window.addEventListener('popstate', () => {
   else window.history.back();
 });
 
+/** For a button that ends the game. */
+export const askToLeave = () => { if (guard) ask(true); };
+
 /** The player goes on with the game. */
 export const stay = () => {
   ask(false);

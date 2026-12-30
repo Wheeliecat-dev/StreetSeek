@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { focusAtTop } from '../lib/focus';
 import { formatDistance, placeName } from '../lib/format';
 import { STREAK_DISTANCE_KM, type ModeInfo } from '../lib/gameEngine';
 import { rich, t } from '../lib/language';
@@ -74,7 +75,7 @@ export function RoundResults({ round, mode, last, countries, units, onNext }: Pr
             {round.guess && !(known && round.countryCorrect) && <div><dt>{rich('<0/>Your guess', {}, <i className="key key-guess" />)}</dt><dd>{guessed ?? t('Out at sea')}</dd></div>}
             {mode.video && <div><dt>{t('Video by')}</dt><dd><VideoCredit place={round.location!} /></dd></div>}
           </dl>
-          <button className="btn primary" autoFocus onClick={onNext}>{last ? t('See results') : t('Next street')}</button>
+          <button className="btn primary" ref={focusAtTop} onClick={onNext}>{last ? t('See results') : t('Next street')}</button>
         </div>
       </section>
     </div>

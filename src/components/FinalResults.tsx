@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { MAX_SCORE, challengeLink, inARow, shareText } from '../lib/challenge';
 import { gameScore, modeInfo } from '../lib/gameEngine';
 import { dailyLink, dayName } from '../lib/daily';
+import { focusAtTop } from '../lib/focus';
 import { formatDistance, placeName } from '../lib/format';
 import { LANGUAGE, t } from '../lib/language';
 import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
@@ -81,8 +82,8 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
         {!streak && <p className="dim">{t('Total distance: {distance}', { distance: formatDistance(distance, units) })}</p>}
         <div className="row">
           {daily
-            ? <button className="btn primary" autoFocus onClick={onLeave}>{t('See today’s ranking')}</button>
-            : <button className="btn primary" autoFocus onClick={onAgain}>{t('Play again')}</button>}
+            ? <button className="btn primary" ref={focusAtTop} onClick={onLeave}>{t('See today’s ranking')}</button>
+            : <button className="btn primary" ref={focusAtTop} onClick={onAgain}>{t('Play again')}</button>}
           <button className="btn" onClick={onMenu}>{t('Back to menu')}</button>
         </div>
         {toBeat === undefined
