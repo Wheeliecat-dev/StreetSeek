@@ -16,6 +16,7 @@ const geo = await vite.ssrLoadModule('/src/lib/geo.ts');
 const scrambling = await vite.ssrLoadModule('/src/lib/scramble.ts');
 const pixel = await vite.ssrLoadModule('/src/lib/pixelProgress.ts');
 const { PIXEL_BADGES } = await vite.ssrLoadModule('/src/lib/pixelBadges.ts');
+const { pointsFor } = await vite.ssrLoadModule('/src/lib/scoring.ts');
 const { xpOf } = await vite.ssrLoadModule('/src/lib/xp.ts');
 
 const { locations } = JSON.parse(readFileSync('public/data/locations.json', 'utf8'));
@@ -238,7 +239,7 @@ const guestGames = Array.from({ length: 160 }, (_, i) => {
     const km = pinned ? (random() < 0.05 ? null : random() ** (2 + 8 * skill) * 9000) : null;
     return {
       country, guessCountry, km, ms: Math.floor(random() ** 2 * 60000),
-      score: pinned ? (km === null ? 0 : Math.round(5000 * Math.exp(-km / 2000))) : null,
+      score: pinned ? (km === null ? 0 : pointsFor(mode, country, km)) : null,
       correct: streak === 'distance' ? km !== null && km <= 500
         : streak === 'continent' ? Boolean(guessCountry) && data.countries.get(guessCountry).continent === data.countries.get(country).continent
           : guessCountry === country,
@@ -249,6 +250,21 @@ const guestGames = Array.from({ length: 160 }, (_, i) => {
     at: new Date(Date.UTC(2026, 0, 1) + i * 86_400_000 * 0.7).toISOString(),
     finished: random() < 0.9, rounds,
   };
+});
+
+await test('browser and database give the same points, and small maps are stricter', async () => {
+  for (const mode of ['world', 'europe', 'country', 'video']) for (const code of ['NL', 'LU', 'FR', 'US']) {
+    let last = Infinity;
+    for (const km of [0, 0.2, 0.21, 1, 5, 15, 50, 200, 1000, 9000]) {
+      const { rows: [{ p }] } = await db.query('select private.points($1, $2, $3) p', [mode, code, km]);
+      assert.equal(p, pointsFor(mode, code, km), `${mode} ${code} ${km}`);
+      assert(p <= last, 'farther is never better');
+      last = p;
+    }
+  }
+  assert.equal((await db.query("select private.points('europe', 'NL', null) p")).rows[0].p, 0);
+  assert.equal(pointsFor('country', 'NL', 0.1), 5000);
+  assert(pointsFor('world', 'NL', 15) > 4900 && pointsFor('europe', 'NL', 15) < 4500 && pointsFor('country', 'NL', 15) < 4000);
 });
 
 await test('guest history transfers once, with recomputed scores', async () => {

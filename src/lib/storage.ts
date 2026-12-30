@@ -1,5 +1,6 @@
 import type { GameRecord, Settings } from '../types/game';
 import type { Unlock } from './achievements';
+import { rescored } from './scoring';
 
 const KEYS = {
   games: 'streetseek.games', unlocks: 'streetseek.unlocks',
@@ -69,7 +70,7 @@ export const saveBest = (quiz: MiniGame, score: number): void => write(KEYS[quiz
 
 /** Games and badges of a guest. Signed-in players keep theirs on the server. */
 export const loadGuest = (): { games: GameRecord[]; unlocks: Unlock[] } => ({
-  games: readList<GameRecord>(KEYS.games), unlocks: readList<Unlock>(KEYS.unlocks),
+  games: readList<GameRecord>(KEYS.games).map(rescored), unlocks: readList<Unlock>(KEYS.unlocks),
 });
 export function saveGuest(games: GameRecord[], unlocks: Unlock[]): void {
   write(KEYS.games, games.slice(-GAME_LIMIT));

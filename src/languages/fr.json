@@ -508,6 +508,7 @@
  "What if a street or video does not load?": "Et si une rue ou une vidéo ne se charge pas ?",
  "The game looks for another place by itself. If that fails too, it asks you to try again.": "Le jeu cherche un autre lieu tout seul. Si cela échoue aussi, il te propose de réessayer.",
  "The closer your mark, the more points. The most you can get is {maxRoundScore} per place. Drag the mark to try it.": "Plus ton repère est proche, plus tu gagnes de points. Le maximum est de {maxRoundScore} par lieu. Fais glisser le repère pour essayer.",
+ "In Europe and One country the points drop faster, so every kilometre counts.": "En Europe et dans Un pays, les points baissent plus vite : chaque kilomètre compte.",
  "{km} away. {score}.": "À {km}. {score}.",
  "Distance from the right answer": "Distance par rapport à la bonne réponse",
  "{km}, {score} points": "{km}, {score} {score|point|points}",

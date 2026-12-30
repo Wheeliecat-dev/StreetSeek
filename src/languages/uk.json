@@ -508,6 +508,7 @@
  "What if a street or video does not load?": "Що робити, якщо вулиця чи відео не завантажується?",
  "The game looks for another place by itself. If that fails too, it asks you to try again.": "Гра сама шукає інше місце. Якщо й це не вдасться, вона запропонує спробувати ще раз.",
  "The closer your mark, the more points. The most you can get is {maxRoundScore} per place. Drag the mark to try it.": "Що ближча мітка, то більше очок. Найбільше можна отримати {maxRoundScore} за місце. Перетягни мітку, щоб спробувати.",
+ "In Europe and One country the points drop faster, so every kilometre counts.": "У режимах «Європа» та «Одна країна» очки зменшуються швидше, тож важить кожен кілометр.",
  "{km} away. {score}.": "Відстань {km}. {score}.",
  "Distance from the right answer": "Відстань від правильної відповіді",
  "{km}, {score} points": "{km}, {score} {score|очко|очки|очок}",

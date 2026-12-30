@@ -62,7 +62,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Europe map game: which country is this street in?',
     text: [
       'All five streets of this game are in Europe, from Portugal to Finland and from Ireland to Greece. Look around, walk along the road and put your pin on the map. The closer you are, the more points you get.',
-      'Europe is small, so knowing the continent is not enough: the wrong country can still be a good score, but the best scores need the right region. Neighbours can look very much alike.',
+      'Europe is small, so knowing the continent is not enough: the points drop faster than in the world game, and the best scores need the right region. Neighbours can look very much alike.',
       'Language helps most. The letters ł and ż are Polish, ő and ű are Hungarian, and ø is Danish or Norwegian. Greek and Cyrillic signs leave only a few countries. Without any text, look at the roofs, the road markings, the number plates and the landscape.',
       'Once you know your way around, try the Europe streak, where you name the country until you miss, or duel a friend on the same European streets.',
     ],

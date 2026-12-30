@@ -3,7 +3,7 @@ import type {
 } from '../types/game';
 import { distanceKm } from './geo';
 import { t } from './language';
-import { scoreFor } from './scoring';
+import { pointsFor } from './scoring';
 
 export const ROUNDS_PER_GAME = 5;
 export const STREAK_DISTANCE_KM = 500;
@@ -133,7 +133,7 @@ export function scoreGuess(
   const km = guess && distanceKm(guess, { lat: location.latitude, lng: location.longitude });
   return {
     distanceKm: km,
-    score: km === null ? 0 : scoreFor(km),
+    score: km === null ? 0 : pointsFor(mode, location.country, km),
     countryCorrect,
     correct: streak ? km !== null && km <= STREAK_DISTANCE_KM : countryCorrect,
   };

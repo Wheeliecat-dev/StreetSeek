@@ -93,6 +93,7 @@ function PointsSlider({ units }: { units: Settings['units'] }) {
       <div className="help-points-text">
         <h3>{t('Points')}</h3>
         <p>{t('The closer your mark, the more points. The most you can get is {maxRoundScore} per place. Drag the mark to try it.', { maxRoundScore: MAX_ROUND_SCORE })}</p>
+        <p>{t('In Europe and One country the points drop faster, so every kilometre counts.')}</p>
       </div>
       <p className="help-score"><b>{score.toLocaleString(LANGUAGE)}</b><span>{t('{km} away. {score}.', { km: formatDistance(km, units), score: rating(score, MAX_ROUND_SCORE) })}</span></p>
       <div className="help-track">

@@ -508,6 +508,7 @@
  "What if a street or video does not load?": "Wat als een straat of video niet laadt?",
  "The game looks for another place by itself. If that fails too, it asks you to try again.": "Het spel zoekt zelf een andere plek. Lukt dat ook niet, dan vraagt het je om het opnieuw te proberen.",
  "The closer your mark, the more points. The most you can get is {maxRoundScore} per place. Drag the mark to try it.": "Hoe dichter je speld, hoe meer punten. Je kunt hooguit {maxRoundScore} per plek krijgen. Versleep de speld om het te proberen.",
+ "In Europe and One country the points drop faster, so every kilometre counts.": "In Europa en Eén land lopen de punten sneller terug, dus elke kilometer telt.",
  "{km} away. {score}.": "{km} ernaast. {score}.",
  "Distance from the right answer": "Afstand tot het goede antwoord",
  "{km}, {score} points": "{km}, {score} {score|punt|punten}",

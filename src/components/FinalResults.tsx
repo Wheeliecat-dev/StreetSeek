@@ -4,7 +4,7 @@ import { gameScore, modeInfo } from '../lib/gameEngine';
 import { dailyLink, dayName } from '../lib/daily';
 import { formatDistance, placeName } from '../lib/format';
 import { LANGUAGE, t } from '../lib/language';
-import { rating } from '../lib/scoring';
+import { MAX_ROUND_SCORE, rating } from '../lib/scoring';
 import { play } from '../lib/sound';
 import type { Country, Game, Settings } from '../types/game';
 import { Donate } from './Donate';
@@ -48,7 +48,8 @@ export function FinalResults({ game, countries, units, record, onAgain, onMenu, 
         <div className="score-card">
           <Logo />
           <p className="score"><CountUp to={score} ms={1100} /></p>
-          <RoundRings rounds={game.rounds} />
+          <RoundRings rounds={game.config.mode === 'country'
+            ? game.rounds.map((r) => ({ ...r, countryCorrect: (r.score ?? 0) >= MAX_ROUND_SCORE / 2 })) : game.rounds} />
           <p>
             {streak
               ? inARow(streak, score)
