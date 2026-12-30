@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#2b1853" />
+    <title>StreetSeek</title>
+    <style>
+      body { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; margin: 0; background: #2b1853; color: #f5f1ff; font: 1.0625rem/1.6 "Overpass", system-ui, sans-serif; text-align: center; }
+      main { max-width: 26rem; padding: 24px; }
+      svg { width: 88px; }
+      h1 { margin: 20px 0 8px; font-size: 1.8rem; line-height: 1.2; }
+      p { margin: 0 0 24px; color: #cbb9f5; }
+      button { min-height: 48px; padding: 12px 28px; border: 0; border-radius: 24px; background: #ffc145; color: #180b34; font: inherit; font-weight: 800; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #f5f1ff; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#180b34" /><circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="7" /><circle cx="37" cy="35.5" r="5.5" fill="#ffc145" /></svg>
+      <h1>You are offline</h1>
+      <p>StreetSeek needs a connection to load its streets. Check your internet and try again.</p>
+      <button type="button">Try again</button>
+    </main>
+    <script>
+      // This page works without the rest of the game, so it brings its own translations.
+      const texts = {
+        de: ['Du bist offline', 'StreetSeek braucht eine Verbindung, um die Straßen zu laden. Prüfe dein Internet und versuche es noch einmal.', 'Noch einmal versuchen'],
+        es: ['No tienes conexión', 'StreetSeek necesita conexión para cargar las calles. Comprueba tu internet e inténtalo de nuevo.', 'Intentar de nuevo'],
+        fr: ['Tu es hors ligne', 'StreetSeek a besoin d’une connexion pour charger les rues. Vérifie ta connexion et réessaie.', 'Réessayer'],
+        nl: ['Je bent offline', 'StreetSeek heeft een verbinding nodig om de straten te laden. Controleer je internet en probeer het opnieuw.', 'Opnieuw proberen'],
+        uk: ['Немає з’єднання', 'StreetSeek потребує з’єднання, щоб завантажити вулиці. Перевірте інтернет і спробуйте ще раз.', 'Спробувати ще раз'],
+      };
+      let language = null;
+      try { language = localStorage.getItem('streetseek.language'); } catch { /* Storage may be blocked. */ }
+      language ??= navigator.languages.map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'en' || l in texts);
+      if (language in texts) {
+        document.documentElement.lang = language;
+        ['h1', 'p', 'button'].forEach((tag, i) => { document.querySelector(tag).textContent = texts[language][i]; });
+      }
+      document.querySelector('button').addEventListener('click', () => location.reload());
+      addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

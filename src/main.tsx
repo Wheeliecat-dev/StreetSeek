@@ -16,6 +16,8 @@ import './friends.css';
 import './help.css';
 import './stats.css';
 import './home.css';
+// Reads the address before the pages do.
+import './lib/androidApp';
 import App from './App';
 import { CrashScreen } from './components/CrashScreen';
 import { listenForClicks } from './lib/sound';
@@ -25,6 +27,8 @@ listenForClicks();
 // Late enough not to slow down the first page.
 addEventListener('load', () => setTimeout(() => {
   preloadPages();
+  // Only for the page that says there is no connection. While developing it would get in the way.
+  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {});
   // Without it, createMap tries again and has its own fallback.
   import('./lib/leaflet').then(({ preloadMap }) => preloadMap()).catch(() => {});
 }, 1500));

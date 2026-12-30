@@ -1,3 +1,4 @@
+import { IN_ANDROID_APP } from '../lib/androidApp';
 import { rich, t } from '../lib/language';
 import { tally } from '../lib/tally';
 
@@ -8,7 +9,7 @@ const PAGES = [
 ].filter((page) => page.url);
 
 export function Donate() {
-  if (!PAGES.length) return null;
+  if (!PAGES.length || IN_ANDROID_APP) return null;
   return (
     <p className="donate dim">
       {rich('Enjoying the game? Buy me a coffee with <0/>', {}, <>{PAGES.map(({ name, url }, i) => (

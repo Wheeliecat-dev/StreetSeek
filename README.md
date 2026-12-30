@@ -345,6 +345,12 @@ The map comes from OpenFreeMap, which is free and needs no key, with all names i
 cannot load, the game falls back to OpenStreetMap's own tiles, which show local names. To use another
 raster map, set `VITE_MAP_TILES`.
 
+## Android app
+
+The `android` folder holds the app for Google Play, which shows this site full screen. See
+[android/README.md](android/README.md). The site can also be installed from the browser, and shows
+`public/offline.html` without a connection.
+
 ## Credits
 
 Imagery: Panoramax contributors. Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Borders and place names: Natural Earth.
