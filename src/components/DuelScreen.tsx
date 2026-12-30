@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { awardDuel, type Award } from '../lib/pixelDuel';
 import { asRound, bestRival, duelModeName, quizOf, thingOf, useDuel, type Duel, type DuelPlayer, type DuelRound, type Result, timeName } from '../lib/duel';
 import { useFriendList } from '../lib/friends';
@@ -13,6 +13,7 @@ import { levelOf } from '../lib/xp';
 import type { Country, Guess, ModeId, Settings } from '../types/game';
 import { Arena, Lineup } from './Arena';
 import { DuelQuestion, QuizAnswer, QuizAnswers, describe, placeOf } from './DuelQuiz';
+import { DuelChat } from './DuelChat';
 import { Confetti, CountUp } from './Flair';
 import { GuessMap } from './GuessMap';
 import { LeagueShield } from './LeagueShield';
@@ -62,6 +63,7 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
   const { duel, missing, offline, act } = connection;
   const [seen, setSeen] = useState(0);
   const played = useRef(false);
+  const [draft, setDraft] = useState('');
 
   const status = duel?.status;
   useEffect(() => {
@@ -89,11 +91,12 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
   if (!duel) return <div className="loader" role="status"><i /><span>{offline ? t('Trying to connect') : t('Loading')}</span></div>;
   if (duel.status === 'waiting') return <WaitingRoom duel={duel} />;
 
+  const chat = <DuelChat duel={duel} draft={draft} onDraft={setDraft} onSay={connection.say} />;
   const round = duel.rounds.at(-1);
   const away = duel.others.filter((p) => p?.away).map(nameOf);
   // The last result stays up after the match ends, until the player moves on.
   const showResult = round?.location && (duel.status === 'playing' || (duel.ended === 'played' && played.current && seen < round.n));
-  if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} awards={awards} />;
+  if (duel.status === 'finished' && !showResult) return <DuelResult duel={duel} countries={countries} units={units} awards={awards} chat={chat} />;
 
   return (
     <div className="game">
@@ -107,6 +110,7 @@ export function DuelScreen({ id, countries, units, onFinished, onPixel }: Props)
           countries={countries}
           units={units}
           now={connection.now}
+          chat={chat}
           onContinue={() => {
             setSeen(round.n);
             if (duel.status === 'playing') void act('duel_continue', { p_n: round.n });
@@ -399,10 +403,11 @@ interface StreetResultProps {
   countries: Map<string, Country>;
   units: Settings['units'];
   now: () => number;
+  chat: ReactNode;
   onContinue: () => void;
 }
 
-function StreetResult({ duel, round, award, countries, units, now, onContinue }: StreetResultProps) {
+function StreetResult({ duel, round, award, countries, units, now, chat, onContinue }: StreetResultProps) {
   const mine = useMemo(() => [asRound(round, round.mine)], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const theirs = useMemo(() => round.rivals.map((r) => [asRound(round, r.result)]), [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const thisRound = useMemo(() => [round], [round.n]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -457,6 +462,7 @@ function StreetResult({ duel, round, award, countries, units, now, onContinue }:
               ? <p role="status">{t('Waiting for {word}. Next {thing} in {wait} seconds at most.', { word: !group ? soleRival(duel) : slow.length > 2 ? t('{n} players', { n: slow.length }) : listed(slow) || t('the others'), thing: lower(thing), wait })}</p>
               : <button className="btn primary duel-next" autoFocus onClick={onContinue}>{last ? t('See the result') : t('Next {thing} ({wait})', { thing: lower(thing), wait })}</button>}
           </div>
+          {chat}
           {award && award.garments.length > 0 && <Suspense><PixelDuelGarments names={award.garments} /></Suspense>}
         </div>
       </section>
@@ -477,7 +483,7 @@ function headline(duel: Duel): string {
   return won ? t('You won.') : t('You lost.');
 }
 
-function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries: Map<string, Country>; units: Settings['units']; awards: Record<number, Award> }) {
+function DuelResult({ duel, countries, units, awards, chat }: { duel: Duel; countries: Map<string, Country>; units: Settings['units']; awards: Record<number, Award>; chat: ReactNode }) {
   const { me, others, next, seriesOver } = duel;
   const opponent = soleRival(duel);
   const [problem, setProblem] = useState('');
@@ -569,6 +575,7 @@ function DuelResult({ duel, countries, units, awards }: { duel: Duel; countries:
             </li>;
           })}
         </ol>
+        {chat}
         {missed && <p role="status" className="form-note">{t('The next match has started without you.')}</p>}
         {next && !next.joined && !missed && <p role="status" className="form-note">{seriesOver ? t('{name} wants a rematch.', { name: next.by ?? t('Somebody') }) : t('{name} is ready for the next match.', { name: next.by ?? t('Somebody') })}</p>}
         {problem && <p className="form-error" role="alert">{problem}</p>}

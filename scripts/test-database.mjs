@@ -1594,6 +1594,50 @@ await test('removing a friend works for both sides, and guests have no friends',
   await assert.rejects(as(jon, 'select * from private.friends'), /permission denied/);
 });
 
+await test('players can chat between rounds, but not during one, in ranked or after leaving', async () => {
+  const id = await call(cat, 'create_duel', 'flags', 60, 1);
+  await call(ivy, 'join_duel', (await call(cat, 'duel_state', id)).code);
+  const say = (user, text) => call(user, 'duel_say', id, text);
+  const chatOf = async (user) => (await call(user, 'duel_state', id)).chat;
+  assert.equal(await chatOf(cat), null);
+  await assert.rejects(say(cat, 'Too early'), /opens again after this round/);
+  const r = latest(await call(cat, 'duel_state', id));
+  for (const p of [cat, ivy]) await call(p, 'duel_loaded', id, 1, r.locationId);
+  await passes(id, '4 seconds');
+  await assert.rejects(say(cat, 'It is France'), /opens again after this round/);
+  for (const p of [cat, ivy]) await call(p, 'duel_name', id, 1, r.locationId);
+  assert.deepEqual(await chatOf(cat), []);
+
+  const sent = (await say(cat, '  Well\n\tplayed  ')).chat;
+  assert.deepEqual(sent.map((m) => [m.by, m.mine, m.text]), [[await nameOf(cat), true, 'Well played']]);
+  assert.deepEqual((await chatOf(ivy)).map((m) => [m.mine, m.text]), [[false, 'Well played']]);
+  assert.equal((await say(cat, ' \n ')).chat.length, 1, 'an empty message is not sent');
+  assert.equal((await say(ivy, 'x'.repeat(300))).chat[1].text.length, 200);
+  await assert.rejects(say(jon, 'Hello'), /Duel not found/);
+  await assert.rejects(say(null, 'Hello'), /permission denied/);
+  await assert.rejects(as(cat, 'select * from private.duel_messages'), /permission denied/);
+  for (let n = 0; n < 4; n++) await say(cat, `${n}`);
+  await assert.rejects(say(cat, 'One more'), /too fast/);
+
+  await call(ivy, 'block_player', await nameOf(cat));
+  assert.deepEqual((await chatOf(ivy)).map((m) => m.mine), [true]);
+  await call(ivy, 'unblock_player', await nameOf(cat));
+
+  for (const p of [cat, ivy]) await call(p, 'duel_continue', id, 1);
+  assert.equal(latest(await call(cat, 'duel_state', id)).n, 2);
+  assert.equal(await chatOf(cat), null);
+  await call(ivy, 'leave_duel', id);
+  assert.equal(await chatOf(ivy), null);
+  assert.equal((await chatOf(cat)).length, 6);
+
+  await db.query(`update private.duel_messages set sent_at = sent_at - interval '2 days'`);
+  assert.deepEqual((await say(cat, 'Bye')).chat.map((m) => m.text), ['Bye']);
+  await db.query('update private.duels set ranked = true, seconds = null where id = $1', [id]);
+  assert.equal(await chatOf(cat), null);
+  await db.query(`update private.duels set ranked = false, seconds = 60, finished_at = finished_at - interval '11 minutes' where id = $1`, [id]);
+  assert.equal(await chatOf(cat), null);
+});
+
 await test('blocking keeps two players apart, from both sides', async () => {
   const [i, j] = [await nameOf(ivy), await nameOf(jon)];
   await call(jon, 'add_friend', (await call(ivy, 'my_friends')).code);

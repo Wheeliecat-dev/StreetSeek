@@ -176,6 +176,13 @@ p.room-code { padding: 18px 12px 12px; border-radius: 24px; background: var(--ni
 .duel-guesses.many > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; }
 .duel-guesses.many dt { overflow-wrap: anywhere; }
 .duel-guesses.many .duel-detail { grid-column: 1 / -1; padding-left: 26px; }
+/* Between the rounds, in the panel with the result */
+.duel-chat { display: grid; gap: 10px; }
+.duel-chat ul { display: grid; gap: 6px; max-height: 132px; margin: 0; padding: 12px 18px; border-radius: 20px; background: var(--night); list-style: none; overflow: auto; overflow-wrap: anywhere; }
+.duel-chat form { display: flex; gap: 8px; }
+.duel-chat input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 18px; border: 0; border-radius: 24px; background: var(--night); color: var(--mist); font: inherit; }
+.final-panel .duel-chat { margin-top: 20px; }
+@media (max-width: 760px) { .reveal .duel-chat :is(ul, input) { background: var(--plum); } }
 .duel-next { width: 100%; font-variant-numeric: tabular-nums; }
 .duel-card { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .duel-ranking { list-style: none; padding: 14px 24px; }

@@ -159,6 +159,8 @@ three, with a rematch afterwards. The server decides everything:
 - A rematch starts when everybody has accepted, or earlier if the player who asked for it starts it.
 - In a best of three, a match without a single winner counts for nobody. After three matches it is over.
 - Streets are picked where Google has a picture. If Google refuses, a player sees Panoramax there instead.
+- Between rounds, and for ten minutes after the match, players can send each other messages. The server keeps them for a
+  day at most. Ranked has no chat.
 - Duels count for statistics, badges and XP, but not for the leaderboards.
 
 Pixel Cities and most mini-games work in duels too. All players get the same question, worth 5,000 points at most:

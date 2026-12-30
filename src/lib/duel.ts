@@ -141,6 +141,14 @@ export interface DuelRound {
   rivals: Rival[];
 }
 
+export interface ChatMessage {
+  id: number;
+  /** The username of the player who sent it. */
+  by: string;
+  mine: boolean;
+  text: string;
+}
+
 export interface Duel {
   id: string;
   code: string | null;
@@ -165,6 +173,8 @@ export interface Duel {
   rounds: DuelRound[];
   /** Whether this player can ask for the next match or a rematch. */
   canGoOn: boolean;
+  /** null while the chat is closed: during a round, in ranked and long after the match. */
+  chat?: ChatMessage[] | null;
   next: { id: string; by: string | null; joined: boolean; started: boolean } | null;
 }
 
@@ -256,6 +266,8 @@ export function useDuel(id: string) {
     (name: string, args: Record<string, unknown>) => call(name, args).catch(() => setOffline(true)),
     [call],
   );
+  /** Sends a chat message. Fails with the reason, so that the player can try again. */
+  const say = useCallback((text: string) => call('duel_say', { p_text: text }), [call]);
   const now = useCallback(() => Date.now() + clock.current.offset, []);
-  return { duel, missing, offline, act, now };
+  return { duel, missing, offline, act, say, now };
 }
