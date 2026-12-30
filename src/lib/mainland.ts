@@ -40,6 +40,19 @@ export const cornersOf = (countries: Country[]): LatLng[] => countries.flatMap((
   return [{ lat: bottom, lng: left }, { lat: top, lng: right }];
 });
 
+/**
+ * The corners of a box around the mainland and every nearby piece of land with a street
+ * on it, such as both halves of Malaysia. Parts far overseas would shrink the rest too much.
+ */
+export function playCornersOf(country: Country, streets: LatLng[]): LatLng[] {
+  const { box } = mainlandOf(country);
+  const reach = Math.max(0.5, box.right - box.left, box.top - box.bottom);
+  const parts = outerRings(country).map(span).filter((b) =>
+    b.left >= box.left - reach && b.right <= box.right + reach && b.bottom >= box.bottom - reach && b.top <= box.top + reach
+    && streets.some(({ lat, lng }) => lng >= b.left && lng <= b.right && lat >= b.bottom && lat <= b.top));
+  return [box, ...parts].flatMap((b) => [{ lat: b.bottom, lng: b.left }, { lat: b.top, lng: b.right }]);
+}
+
 /** Too small to see on a map of the world. */
 export const isTiny = (country: Country): boolean => {
   const { left, right, bottom, top } = mainlandOf(country).box;

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { currentRound, gameScore, isLastRound, modeInfo, ROUNDS_PER_GAME } from '../lib/gameEngine';
 import { LANGUAGE, t } from '../lib/language';
+import { playCornersOf } from '../lib/mainland';
 import { play } from '../lib/sound';
 import { imagery } from '../providers/imagery';
 import { ImageryBusyError } from '../providers/imagery/http';
-import type { Country, Game, GameData, Guess, Round, Settings } from '../types/game';
+import type { Country, Game, GameData, Guess, LatLng, Round, Settings } from '../types/game';
 import { GuessMap } from './GuessMap';
 import { RoundResults } from './RoundResults';
 import { SatelliteViewer } from './SatelliteViewer';
@@ -39,6 +40,14 @@ export function GameScreen(props: Props) {
   const [videos, setVideos] = useState<Record<string, VideoState>>({});
   const [marked, setMarked] = useState('');
   const [upcoming, setUpcoming] = useState({ after: '', placeId: '' });
+
+  const chosen = game.config.country;
+  const focus = useMemo(() => {
+    const country = chosen && data.countries.get(chosen);
+    return country
+      ? playCornersOf(country, data.locations.filter((l) => l.country === chosen).map((l) => ({ lat: l.latitude, lng: l.longitude })))
+      : undefined;
+  }, [chosen, data]);
 
   // Not from the start of the round: two videos at once take a lot of data.
   const preload = Boolean(mode.video) && !isLastRound(game) && (round.finished || marked === round.locationId);
@@ -94,6 +103,7 @@ export function GameScreen(props: Props) {
           videoState={videos[round.locationId]}
           satellite={mode.satellite}
           pick={mode.streak === 'distance' ? undefined : mode.streak}
+          focus={focus}
           timer={settings.timer}
           busy={busy}
           onMark={() => setMarked(round.locationId)}
@@ -148,6 +158,8 @@ interface PlayRoundProps {
   videoState?: VideoState;
   satellite?: boolean;
   pick?: 'country' | 'continent';
+  /** The corners of the country the player chose to play in. */
+  focus?: LatLng[];
   timer: number;
   busy: boolean;
   /** The player put a mark on the map. */
@@ -164,7 +176,7 @@ let failuresInARow = 0;
 
 function PlayRound(props: PlayRoundProps) {
   const {
-    round, databaseProvider, countries, canMove, canPan, video, videoState, satellite, pick, timer, busy, onMark, onReady, onSubmit, onReplace, onQuit,
+    round, databaseProvider, countries, canMove, canPan, video, videoState, satellite, pick, focus, timer, busy, onMark, onReady, onSubmit, onReplace, onQuit,
   } = props;
   const { location } = round;
   const [panoramaId, setPanoramaId] = useState(!video && !satellite && databaseProvider === imagery.id ? round.locationId : null);
@@ -241,7 +253,7 @@ function PlayRound(props: PlayRoundProps) {
         />
       )}
       {timer > 0 && ready && <Timer seconds={timer} onEnd={() => onSubmit(guess && (!pick || guess.country) ? guess : null, timer * 1000)} />}
-      <GuessMap countries={countries} pick={pick} guess={guess} onChange={(g) => { setGuess(g); onMark(); }} onSubmit={submit} />
+      <GuessMap countries={countries} pick={pick} focus={focus} guess={guess} onChange={(g) => { setGuess(g); onMark(); }} onSubmit={submit} />
     </>
   );
 }

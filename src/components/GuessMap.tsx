@@ -4,19 +4,21 @@ import { countryAt, wrapLng } from '../lib/geo';
 import { t } from '../lib/language';
 import { COLORS, createMap, marker } from '../lib/leaflet';
 import { play } from '../lib/sound';
-import type { Country, Guess } from '../types/game';
+import type { Country, Guess, LatLng } from '../types/game';
 
 interface Props {
   countries: Map<string, Country>;
   /** In some streaks the mark picks a whole country or continent, so the map highlights it. */
   pick?: 'country' | 'continent';
+  /** Points to open the map on. Without any, the whole world. Must stay the same array during a round. */
+  focus?: LatLng[];
   guess: Guess | null;
   onChange: (guess: Guess) => void;
   onSubmit: () => void;
 }
 
 /** Mounted fresh for every round, so no guess can carry over. */
-export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) {
+export function GuessMap({ countries, pick, focus, guess, onChange, onSubmit }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map>(null);
   const onChangeRef = useRef(onChange);
@@ -47,6 +49,23 @@ export function GuessMap({ countries, pick, guess, onChange, onSubmit }: Props) 
       created.destroy();
     };
   }, [countries]);
+
+  useEffect(() => {
+    if (!focus) return;
+    const [shown, element] = [map.current!, container.current!];
+    const bounds = L.latLngBounds(focus.map((p) => [p.lat, p.lng]));
+    // On a phone the map has no size until it opens.
+    const fit = () => { if (element.clientWidth) shown.fitBounds(bounds, { animate: false, padding: [12, 12] }); };
+    // The map grows when it opens, so it keeps fitting until the player takes over.
+    const taken = new AbortController();
+    const stop = () => { taken.abort(); shown.off('resize', fit); };
+    for (const event of ['pointerdown', 'wheel', 'keydown']) {
+      element.addEventListener(event, stop, { capture: true, passive: true, signal: taken.signal });
+    }
+    shown.on('resize', fit);
+    fit();
+    return stop;
+  }, [focus, countries]);
 
   const picked = pick && guess?.country ? countries.get(guess.country) : undefined;
   useEffect(() => {
